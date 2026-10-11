@@ -173,8 +173,9 @@ with `DOMAINMAP_CONTRACTS=<id> npx playwright test contract`.
    and writes `eval-results/<id>.json`. `npm run eval` does the same for one checkout.
    `--skip-scale` leaves out the large dataset; `--offline` skips the registry lookups.
 4. `npm run eval:serve` (optionally `-- --blind`) starts the viewers and the launcher for
-   the hands-on sessions, about 30-60 minutes per iteration. Exported sessions go to
-   `eval-results/sessions/`.
+   the hands-on sessions, about 30-60 minutes per iteration. Candidates that failed a hard
+   gate in their last evaluation are left out (`--include-failed` serves them anyway).
+   Exported sessions go to `eval-results/sessions/`.
 5. `npm run eval:report` drafts `docs/evaluation/iteration-<n>.md` from the measurements
    and sessions; the scores and the decision are added by hand.
 6. The maintainer decides which candidates continue.
