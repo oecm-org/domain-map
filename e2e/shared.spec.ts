@@ -1,8 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 
 const examples = join(import.meta.dirname, '..', 'examples');
+
+/**
+ * Opens a viewer address with the list and plain-text renderers, which every build contains,
+ * so that the shared journeys behave the same on main and on candidate branches.
+ */
+function open(page: Page, address: string) {
+  const separator = address.includes('?') ? '&' : '?';
+  return page.goto(`${address}${separator}graph=list&contracts=raw`);
+}
 
 test.describe('@shared journeys', () => {
   test('opens the demo from the start screen', async ({ page }) => {
@@ -15,7 +25,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('finds a component by codename and shows what it does', async ({ page }) => {
-    await page.goto('/#/?dataset=demo');
+    await open(page, '/#/?dataset=demo');
     await page.getByRole('combobox', { name: 'Search' }).fill('purse');
     await page.getByRole('option', { name: /Wallet service/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Wallet service' })).toBeVisible();
@@ -28,7 +38,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('collapses and expands the interactions between two components', async ({ page }) => {
-    await page.goto('/#/component/web-wallet?dataset=demo');
+    await open(page, '/#/component/web-wallet?dataset=demo');
     const sends = page.getByRole('region', { name: 'Sends to', exact: true });
     await expect(sends).toContainText('http ×5');
     await sends.getByRole('button', { name: 'Expand interactions' }).click();
@@ -38,7 +48,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('lists everything between two components and goes back', async ({ page }) => {
-    await page.goto('/#/component/web-wallet?dataset=demo');
+    await open(page, '/#/component/web-wallet?dataset=demo');
     await page
       .getByRole('region', { name: 'Sends to' })
       .getByRole('link', { name: 'details' })
@@ -57,7 +67,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('keeps environments apart', async ({ page }) => {
-    await page.goto('/#/component/transfer-service?dataset=demo');
+    await open(page, '/#/component/transfer-service?dataset=demo');
     await page.getByLabel('Environment').selectOption('staging');
     const sends = page.getByRole('region', { name: 'Sends to', exact: true });
     await expect(sends.getByRole('link', { name: 'Payment sandbox' })).toBeVisible();
@@ -66,7 +76,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('shows where things run across the cloud and the data center', async ({ page }) => {
-    await page.goto('/#/?dataset=demo&view=deployment');
+    await open(page, '/#/?dataset=demo&view=deployment');
     const datacenter = page.getByRole('region', { name: 'Main data center' });
     await expect(datacenter.locator('[data-component-id="ledger-service"]')).toBeVisible();
     const cloud = page.getByRole('region', { name: 'Wallet cloud account' });
@@ -74,10 +84,10 @@ test.describe('@shared journeys', () => {
   });
 
   test('shows uncertainty as text', async ({ page }) => {
-    await page.goto('/#/component/onprem-broker?dataset=demo');
+    await open(page, '/#/component/onprem-broker?dataset=demo');
     await expect(page.locator('.view-header .badge', { hasText: 'contradicted' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Evidence' })).toContainText('Sources disagree');
-    await page.goto('/#/component/tax-reporting?dataset=demo');
+    await open(page, '/#/component/tax-reporting?dataset=demo');
     await expect(page.getByText(/Unresolved:/)).toBeVisible();
   });
 
@@ -100,7 +110,7 @@ test.describe('@shared journeys', () => {
     await expect(page.getByRole('status')).toContainText('validation errors');
   });
   test('walks through a flow and opens the operation behind a step', async ({ page }) => {
-    await page.goto('/#/flows?dataset=demo');
+    await open(page, '/#/flows?dataset=demo');
     await page.getByRole('link', { name: 'Add money from a card' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Add money from a card' }),
@@ -110,7 +120,7 @@ test.describe('@shared journeys', () => {
     await page.getByRole('button', { name: 'Next step' }).click();
     await expect(page.locator('#step-check-token')).toHaveClass(/selected/);
 
-    await page.goto('/#/flow/top-up/step/charge-card?dataset=demo');
+    await open(page, '/#/flow/top-up/step/charge-card?dataset=demo');
     const step = page.locator('#step-charge-card');
     await expect(step).toHaveClass(/selected/);
     await expect(step).toContainText('retried: up to 3 attempts');
@@ -126,7 +136,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('opens an AsyncAPI message from an interaction', async ({ page }) => {
-    await page.goto('/#/pair/transfer-service/ledger-postings?dataset=demo');
+    await open(page, '/#/pair/transfer-service/ledger-postings?dataset=demo');
     await page.getByRole('link', { name: 'ledgerPostings / postingRequested' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: /Message postingRequested/ }),
@@ -137,7 +147,7 @@ test.describe('@shared journeys', () => {
     await expect(page.getByRole('region', { name: 'Used by' })).toContainText('Posting request');
   });
   test('browses database structures and shows where sources differ', async ({ page }) => {
-    await page.goto('/#/data?dataset=demo');
+    await open(page, '/#/data?dataset=demo');
     await page.getByRole('link', { name: 'Wallet database' }).click();
     await page.getByRole('link', { name: 'payments.transfers' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'payments.transfers' })).toBeVisible();
@@ -155,7 +165,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('summarizes coverage and uncertainty', async ({ page }) => {
-    await page.goto('/#/coverage?dataset=demo');
+    await open(page, '/#/coverage?dataset=demo');
     await expect(page.getByText('It is not a guaranteed complete inventory.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Unresolved' })).toContainText(
       'Unidentified tax reporting endpoint',
@@ -169,19 +179,19 @@ test.describe('@shared journeys', () => {
   });
 
   test('explains business terms and links to what they relate to', async ({ page }) => {
-    await page.goto('/#/glossary?dataset=demo');
+    await open(page, '/#/glossary?dataset=demo');
     const posting = page.locator('#term-term-posting');
     await expect(posting).toContainText('add up to zero');
     await posting.getByRole('link', { name: 'Ledger service' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
   });
   test('saves a view, exports it and imports it again', async ({ page }) => {
-    await page.goto('/#/component/ledger-service?dataset=demo&env=production');
+    await open(page, '/#/component/ledger-service?dataset=demo&env=production');
     await page.getByRole('button', { name: 'Saved views (0)' }).click();
     await page.getByLabel('Name for this view').fill('Ledger in production');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-    await page.goto('/#/flows?dataset=demo');
+    await open(page, '/#/flows?dataset=demo');
     await page.getByRole('link', { name: 'Ledger in production' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
     await expect(page).toHaveURL(/env=production/);

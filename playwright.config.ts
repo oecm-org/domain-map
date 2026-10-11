@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4174;
+// npm run eval picks a free port, so that a server left over from another checkout is
+// never tested by mistake.
+const PORT = Number(process.env['DOMAINMAP_E2E_PORT'] ?? 4174);
 
 export default defineConfig({
   testDir: 'e2e',
