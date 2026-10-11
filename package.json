@@ -1,0 +1,17 @@
+{
+  "name": "domain-map",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline, read-only explorer for software architecture, data and business flows.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scarfSettings": {
+    "enabled": false
+  }
+}

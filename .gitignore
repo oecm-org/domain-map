@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Test and evaluation output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+eval-results/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment and local configuration
+.env
+.env.*
+*.local
+.npmrc
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
