@@ -1,0 +1,744 @@
+# Demo: a fictional multi-currency digital wallet and payments system.
+# Every name, host, account and value is invented. The system runs half in a public cloud and
+# half in an on-premise data center, connected by a site-to-site VPN.
+# Build the self-contained dataset with:
+#   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
+specVersion: '0.1'
+dataset:
+  id: wallet-demo
+  name: Multi-currency wallet (demo)
+  description: >-
+    A fictional wallet and payments system. Customers hold balances in several currencies, top
+    up from cards, send transfers and convert between currencies. Cloud services handle
+    customer traffic; the ledger and nightly reconciliation run in an on-premise data center.
+  revision: '2026-10-11'
+  generatedAt: '2026-10-11T09:00:00Z'
+  generator:
+    name: hand-written
+  staleAfterDays: 180
+
+glossary:
+  - id: term-wallet
+    term: Wallet
+    definition: A customer's balance in one currency. A customer can hold several wallets.
+    relatedIds: [wallet-service, wallets-table, balances-table]
+  - id: term-top-up
+    term: Top-up
+    definition: Adding money to a wallet from a card through the payment provider.
+    relatedIds: [transfer-service, payment-provider]
+  - id: term-transfer
+    term: Transfer
+    definition: Moving money from one wallet to another, possibly converting the currency.
+    relatedIds: [transfer-service, transfers-table]
+  - id: term-exchange-quote
+    term: Exchange quote
+    definition: A rate for converting between two currencies, valid for a short time.
+    relatedIds: [fx-quote-service]
+  - id: term-posting
+    term: Posting
+    definition: >-
+      One line of a double-entry booking. The postings of a journal entry always add up to zero
+      per currency.
+    synonyms: [ledger line]
+    relatedIds: [ledger-service, postings-table]
+  - id: term-settlement-file
+    term: Settlement file
+    definition: The payment provider's daily list of the payments it has collected or paid out.
+    relatedIds: [reconciliation-job, payment-provider]
+  - id: term-reconciliation
+    term: Reconciliation
+    definition: Checking that the settlement file and the ledger agree, and booking corrections.
+    relatedIds: [reconciliation-job]
+
+domains:
+  - id: customer-experience
+    name: Customer experience
+    description: Sign-in and the customer-facing apps.
+  - id: payments
+    name: Payments
+    description: Wallets, transfers, risk decisions and currency conversion.
+  - id: accounting
+    name: Accounting
+    description: The ledger and reconciliation.
+
+environments:
+  - { id: production, name: Production, kind: production }
+  - { id: staging, name: Staging, kind: staging }
+
+repositories:
+  - id: web-wallet-repo
+    name: web-wallet
+    url: https://git.example.com/wallet/web-wallet
+  - id: wallet-platform-repo
+    name: wallet-platform
+    url: https://git.example.com/wallet/wallet-platform
+    description: One repository with the wallet, transfer, risk and quote services.
+  - id: identity-repo
+    name: identity
+    url: https://git.example.com/wallet/identity
+  - id: ledger-repo
+    name: ledger
+    url: https://git.example.com/accounting/ledger
+    description: The ledger service and the nightly reconciliation job.
+  - id: notifications-repo
+    name: notifications
+    url: https://git.example.com/wallet/notifications
+
+components:
+  # Customer-facing parts in the cloud
+  - id: web-wallet
+    name: Web wallet
+    kind: web-client
+    purpose: Lets customers see balances, add money and send transfers.
+    technology: { language: TypeScript, framework: React }
+    domainId: customer-experience
+    repositoryIds: [web-wallet-repo]
+  - id: api-gateway
+    name: API gateway
+    kind: gateway
+    purpose: Single entry point for client requests; checks access tokens and routes calls.
+    technology: { product: Managed API gateway }
+    domainId: customer-experience
+    infrastructureIds: [wallet-public-api]
+  - id: identity-service
+    name: Identity service
+    kind: service
+    purpose: Signs customers in and issues access tokens.
+    technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
+    domainId: customer-experience
+    repositoryIds: [identity-repo]
+
+  # Payment services in the cloud
+  - id: wallet-service
+    name: Wallet service
+    kind: service
+    purpose: Keeps each customer's wallets and balances per currency.
+    responsibilities:
+      - Open wallets in new currencies
+      - Reserve and release funds for transfers
+      - Apply balance changes exactly once
+    technology: { language: Kotlin, runtime: JVM 21, framework: Spring Boot }
+    domainId: payments
+    repositoryIds: [wallet-platform-repo]
+    codenames: [purse]
+  - id: transfer-service
+    name: Transfer service
+    kind: service
+    purpose: Runs top-ups, transfers and refunds from request to completion.
+    responsibilities:
+      - Ask for a risk decision before moving money
+      - Reserve funds, charge cards and apply balance changes
+      - Ignore duplicate provider callbacks
+      - Send postings to the ledger
+    technology: { language: Go, version: '1.23' }
+    domainId: payments
+    repositoryIds: [wallet-platform-repo]
+    aliases: [payments orchestrator]
+  - id: risk-service
+    name: Risk service
+    kind: service
+    purpose: Approves or rejects money movements using risk rules.
+    technology: { language: Python, runtime: CPython 3.12, framework: FastAPI }
+    domainId: payments
+    repositoryIds: [wallet-platform-repo]
+  - id: fx-quote-service
+    name: Exchange quote service
+    kind: service
+    purpose: Provides exchange rates and short-lived quotes for currency conversion.
+    technology: { language: TypeScript, runtime: Node.js 22 }
+    domainId: payments
+    repositoryIds: [wallet-platform-repo]
+    aliases: [fx service]
+  - id: notification-function
+    name: Notification function
+    kind: function
+    purpose: Sends e-mail and push messages when a transfer changes status.
+    technology: { language: Python, runtime: python3.12, product: AWS Lambda }
+    domainId: customer-experience
+    repositoryIds: [notifications-repo]
+  - id: transfer-events
+    name: Transfer events
+    kind: channel
+    purpose: Announces every status change of a top-up, transfer or refund.
+    technology: { product: Amazon SNS topic }
+    infrastructureIds: [transfer-status-topic]
+  - id: wallet-db
+    name: Wallet database
+    kind: data-store
+    purpose: Stores wallets, balances and transfer records.
+    technology: { product: PostgreSQL, version: '16' }
+    domainId: payments
+
+  # Accounting in the on-premise data center
+  - id: onprem-broker
+    name: Data center message broker
+    kind: broker
+    purpose: Carries messages from the cloud to the accounting systems.
+    technology: { product: Apache Kafka }
+  - id: ledger-postings
+    name: Ledger postings
+    kind: channel
+    purpose: Posting requests sent to the ledger.
+    parentId: onprem-broker
+    infrastructureIds: [ledger.postings.v1]
+  - id: ledger-service
+    name: Ledger service
+    kind: service
+    purpose: Books every money movement as balanced double-entry postings.
+    technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
+    domainId: accounting
+    repositoryIds: [ledger-repo]
+  - id: reconciliation-job
+    name: Reconciliation job
+    kind: job
+    purpose: Every night, compares the provider's settlement file with the ledger.
+    technology: { language: Java, runtime: JVM 21 }
+    domainId: accounting
+    repositoryIds: [ledger-repo]
+  - id: ledger-db
+    name: Ledger database
+    kind: data-store
+    purpose: Stores accounts and journal entries.
+    technology: { product: PostgreSQL, version: '15' }
+    domainId: accounting
+
+  # Outside parties
+  - id: payment-provider
+    name: Payment provider
+    kind: external-system
+    purpose: Simulated card payment provider for top-ups and refunds.
+  - id: payment-sandbox
+    name: Payment sandbox
+    kind: external-system
+    purpose: Test double of the payment provider, used in staging.
+  - id: tax-reporting
+    name: Unidentified tax reporting endpoint
+    kind: unknown
+    purpose: Receives reports of taxable events.
+    resolution: unresolved
+    resolutionHint: The ledger calls tax-report.example.invalid; nobody has claimed it yet.
+
+deploymentResources:
+  # Cloud
+  - id: cloud-account
+    name: Wallet cloud account
+    kind: cloud-account
+    provider: aws
+    infrastructureIds: ['123456789012']
+  - id: cloud-region
+    name: Primary region
+    kind: region
+    provider: aws
+    parentId: cloud-account
+  - id: wallet-network
+    name: Wallet network
+    kind: network
+    provider: aws
+    parentId: cloud-region
+  - id: vpn-to-datacenter
+    name: Site-to-site VPN
+    kind: network
+    provider: aws
+    parentId: wallet-network
+    description: Encrypted link between the wallet network and the main data center.
+  - id: wallet-cluster
+    name: Wallet cluster
+    kind: cluster
+    provider: aws
+    parentId: wallet-network
+    environmentId: production
+    description: Managed Kubernetes (EKS) cluster for the cloud services.
+  - id: customer-namespace
+    name: customer
+    kind: namespace
+    provider: aws
+    parentId: wallet-cluster
+  - id: payments-namespace
+    name: payments
+    kind: namespace
+    provider: aws
+    parentId: wallet-cluster
+  - id: staging-cluster
+    name: Staging cluster
+    kind: cluster
+    provider: aws
+    parentId: wallet-network
+    environmentId: staging
+  - id: staging-namespace
+    name: wallet-staging
+    kind: namespace
+    provider: aws
+    parentId: staging-cluster
+  - id: web-hosting
+    name: Web hosting bucket
+    kind: bucket
+    provider: aws
+    parentId: cloud-region
+  - id: public-api
+    name: Public API
+    kind: managed-gateway
+    provider: aws
+    parentId: cloud-region
+  - id: notification-lambda
+    name: Notification function
+    kind: function
+    provider: aws
+    parentId: cloud-region
+  - id: wallet-database-instance
+    name: Wallet database instance
+    kind: managed-database
+    provider: aws
+    parentId: wallet-network
+  - id: event-topics
+    name: Event topics
+    kind: managed-queue
+    provider: aws
+    parentId: cloud-region
+
+  # On-premise
+  - id: main-datacenter
+    name: Main data center
+    kind: datacenter
+    provider: on-premise
+  - id: core-cluster
+    name: Core cluster
+    kind: cluster
+    provider: on-premise
+    parentId: main-datacenter
+    environmentId: production
+    description: Self-managed Kubernetes cluster.
+  - id: accounting-namespace
+    name: accounting
+    kind: namespace
+    provider: on-premise
+    parentId: core-cluster
+  - id: batch-vm
+    name: Batch VM
+    kind: vm
+    provider: on-premise
+    parentId: main-datacenter
+  - id: ledger-db-host
+    name: Ledger database host
+    kind: host
+    provider: on-premise
+    parentId: main-datacenter
+  - id: broker-hosts
+    name: Broker hosts
+    kind: host
+    provider: on-premise
+    parentId: main-datacenter
+
+deployments:
+  - id: web-wallet-production
+    componentId: web-wallet
+    resourceId: web-hosting
+    environmentId: production
+  - id: api-gateway-production
+    componentId: api-gateway
+    resourceId: public-api
+    environmentId: production
+  - id: identity-production
+    componentId: identity-service
+    resourceId: customer-namespace
+    environmentId: production
+  - id: wallet-production
+    componentId: wallet-service
+    resourceId: payments-namespace
+    environmentId: production
+  - id: transfer-production
+    componentId: transfer-service
+    resourceId: payments-namespace
+    environmentId: production
+  - id: risk-production
+    componentId: risk-service
+    resourceId: payments-namespace
+    environmentId: production
+  - id: fx-production
+    componentId: fx-quote-service
+    resourceId: payments-namespace
+    environmentId: production
+  - id: notification-production
+    componentId: notification-function
+    resourceId: notification-lambda
+    environmentId: production
+  - id: transfer-events-production
+    componentId: transfer-events
+    resourceId: event-topics
+    environmentId: production
+  - id: wallet-db-production
+    componentId: wallet-db
+    resourceId: wallet-database-instance
+    environmentId: production
+  - id: wallet-staging
+    componentId: wallet-service
+    resourceId: staging-namespace
+    environmentId: staging
+  - id: transfer-staging
+    componentId: transfer-service
+    resourceId: staging-namespace
+    environmentId: staging
+  - id: broker-production
+    componentId: onprem-broker
+    resourceId: broker-hosts
+    environmentId: production
+  - id: ledger-production
+    componentId: ledger-service
+    resourceId: accounting-namespace
+    environmentId: production
+  - id: reconciliation-production
+    componentId: reconciliation-job
+    resourceId: batch-vm
+    environmentId: production
+  - id: ledger-db-production
+    componentId: ledger-db
+    resourceId: ledger-db-host
+    environmentId: production
+
+interactions:
+  # Web wallet to gateway: several calls between the same pair
+  - id: web-wallet-signs-in
+    sourceId: web-wallet
+    targetId: api-gateway
+    name: Sign in
+    protocol: http
+    pattern: request-response
+  - id: web-wallet-reads-balances
+    sourceId: web-wallet
+    targetId: api-gateway
+    name: Read balances
+    protocol: http
+    pattern: request-response
+  - id: web-wallet-requests-quote
+    sourceId: web-wallet
+    targetId: api-gateway
+    name: Request exchange quote
+    protocol: http
+    pattern: request-response
+  - id: web-wallet-starts-top-up
+    sourceId: web-wallet
+    targetId: api-gateway
+    name: Start top-up
+    protocol: http
+    pattern: request-response
+  - id: web-wallet-starts-transfer
+    sourceId: web-wallet
+    targetId: api-gateway
+    name: Start transfer
+    protocol: http
+    pattern: request-response
+
+  # Gateway routing
+  - id: gateway-routes-sign-in
+    sourceId: api-gateway
+    targetId: identity-service
+    name: Sign in
+    protocol: http
+    pattern: request-response
+  - id: gateway-checks-token
+    sourceId: api-gateway
+    targetId: identity-service
+    name: Check access token
+    protocol: http
+    pattern: request-response
+  - id: gateway-routes-balances
+    sourceId: api-gateway
+    targetId: wallet-service
+    name: Read balances
+    protocol: http
+    pattern: request-response
+  - id: gateway-routes-quote
+    sourceId: api-gateway
+    targetId: fx-quote-service
+    name: Request quote
+    protocol: http
+    pattern: request-response
+  - id: gateway-routes-top-up
+    sourceId: api-gateway
+    targetId: transfer-service
+    name: Start top-up
+    protocol: http
+    pattern: request-response
+  - id: gateway-routes-transfer
+    sourceId: api-gateway
+    targetId: transfer-service
+    name: Start transfer
+    protocol: http
+    pattern: request-response
+
+  # Transfer orchestration
+  - id: transfer-asks-risk
+    sourceId: transfer-service
+    targetId: risk-service
+    name: Assess money movement
+    protocol: grpc
+    pattern: request-response
+  - id: transfer-reserves-funds
+    sourceId: transfer-service
+    targetId: wallet-service
+    name: Reserve funds
+    protocol: grpc
+    pattern: request-response
+  - id: transfer-applies-balance-change
+    sourceId: transfer-service
+    targetId: wallet-service
+    name: Apply balance change
+    protocol: grpc
+    pattern: request-response
+  - id: transfer-releases-funds
+    sourceId: transfer-service
+    targetId: wallet-service
+    name: Release funds
+    protocol: grpc
+    pattern: request-response
+  - id: transfer-confirms-quote
+    sourceId: transfer-service
+    targetId: fx-quote-service
+    name: Confirm quote
+    protocol: http
+    pattern: request-response
+  - id: transfer-stores-records
+    sourceId: transfer-service
+    targetId: wallet-db
+    name: Store transfer records
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: transfers-table, mode: read-write }
+      - { entityId: top-ups-table, mode: read-write }
+  - id: wallet-stores-balances
+    sourceId: wallet-service
+    targetId: wallet-db
+    name: Store wallets and balances
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: wallets-table, mode: read-write }
+      - { entityId: balances-table, mode: read-write }
+
+  # Payment provider: production uses the provider, staging the sandbox
+  - id: transfer-charges-card
+    sourceId: transfer-service
+    targetId: payment-provider
+    name: Charge card
+    protocol: http
+    pattern: request-response
+    environmentIds: [production]
+  - id: transfer-charges-sandbox
+    sourceId: transfer-service
+    targetId: payment-sandbox
+    name: Charge card (sandbox)
+    protocol: http
+    pattern: request-response
+    environmentIds: [staging]
+  - id: provider-reports-payment
+    sourceId: payment-provider
+    targetId: api-gateway
+    name: Payment result callback
+    description: Can arrive minutes later, and sometimes more than once.
+    protocol: http
+    pattern: callback
+    correlatesWith: transfer-charges-card
+    environmentIds: [production]
+  - id: gateway-forwards-payment-result
+    sourceId: api-gateway
+    targetId: transfer-service
+    name: Forward payment result
+    protocol: http
+    pattern: request-response
+
+  # Events and notifications
+  - id: transfer-publishes-status
+    sourceId: transfer-service
+    targetId: transfer-events
+    name: Transfer status changed
+    protocol: sns
+    pattern: publish-subscribe
+  - id: notification-receives-status
+    sourceId: transfer-events
+    targetId: notification-function
+    name: Transfer status changed
+    protocol: sns
+    pattern: publish-subscribe
+
+  # Cloud to data center
+  - id: transfer-sends-postings
+    sourceId: transfer-service
+    targetId: ledger-postings
+    name: Posting request
+    description: Crosses the site-to-site VPN into the data center.
+    protocol: kafka
+    pattern: publish-subscribe
+  - id: ledger-receives-postings
+    sourceId: ledger-postings
+    targetId: ledger-service
+    name: Posting request
+    protocol: kafka
+    pattern: publish-subscribe
+  - id: ledger-writes-journal
+    sourceId: ledger-service
+    targetId: ledger-db
+    name: Write journal entries
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: journal-entries-table, mode: write }
+      - { entityId: postings-table, mode: write }
+      - { entityId: ledger-accounts-table, mode: read }
+  - id: ledger-reports-tax
+    sourceId: ledger-service
+    targetId: tax-reporting
+    name: Report taxable events
+    protocol: http
+    pattern: one-way
+
+  # Nightly reconciliation
+  - id: reconciliation-downloads-settlement
+    sourceId: reconciliation-job
+    targetId: payment-provider
+    name: Download settlement file
+    protocol: sftp
+    pattern: batch
+    environmentIds: [production]
+  - id: reconciliation-reads-journal
+    sourceId: reconciliation-job
+    targetId: ledger-db
+    name: Read journal entries
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: journal-entries-table, mode: read }
+      - { entityId: postings-table, mode: read }
+  - id: reconciliation-books-corrections
+    sourceId: reconciliation-job
+    targetId: ledger-service
+    name: Book corrections
+    protocol: http
+    pattern: request-response
+
+dataStores:
+  - id: wallet-store
+    componentId: wallet-db
+    engine: postgresql
+    engineVersion: '16'
+    entities:
+      - id: wallets-table
+        name: wallets
+        kind: table
+        namespace: wallet
+        description: One row per customer and currency.
+      - id: balances-table
+        name: balances
+        kind: table
+        namespace: wallet
+        description: Available and reserved amounts of each wallet.
+      - id: transfers-table
+        name: transfers
+        kind: table
+        namespace: payments
+        description: Transfers and refunds with their status.
+      - id: top-ups-table
+        name: top_ups
+        kind: table
+        namespace: payments
+        description: Card top-ups and the provider's references.
+  - id: ledger-store
+    componentId: ledger-db
+    engine: postgresql
+    engineVersion: '15'
+    entities:
+      - id: ledger-accounts-table
+        name: accounts
+        kind: table
+        namespace: ledger
+        description: The chart of accounts, with one account per wallet.
+      - id: journal-entries-table
+        name: journal_entries
+        kind: table
+        namespace: ledger
+        description: One entry per booked money movement.
+      - id: postings-table
+        name: postings
+        kind: table
+        namespace: ledger
+        description: The balanced debit and credit lines of each journal entry.
+
+sources:
+  - id: wallet-platform-head
+    kind: repository
+    repositoryId: wallet-platform-repo
+    commit: 7c1e5aa
+  - id: ledger-head
+    kind: repository
+    repositoryId: ledger-repo
+    commit: e03b9f2
+  - id: broker-configuration
+    kind: repository
+    repositoryId: ledger-repo
+    commit: e03b9f2
+    path: deploy/broker
+  - id: provider-integration-guide
+    kind: document
+    version: '2.3'
+    description: The provider's (fictional) integration guide.
+  - id: old-wiki-page
+    kind: other
+    capturedAt: '2025-11-02'
+    description: An outdated wiki page (fictional).
+
+discoveryRuns:
+  - id: initial-review
+    method: manual
+    startedAt: '2026-10-07'
+    completedAt: '2026-10-09'
+    analyzedIds:
+      [web-wallet-repo, wallet-platform-repo, identity-repo, ledger-repo, notifications-repo]
+    notes: The tax reporting endpoint was only seen from the ledger side.
+
+evidence:
+  - id: evidence-postings
+    subjectId: transfer-sends-postings
+    basis: declared
+    confidence: high
+    observedAt: '2026-10-08'
+    sourceId: wallet-platform-head
+    discoveryRunId: initial-review
+  - id: evidence-settlement-download
+    subjectId: reconciliation-downloads-settlement
+    basis: documented
+    confidence: medium
+    observedAt: '2026-02-14'
+    sourceId: provider-integration-guide
+    note: Based on the provider's guide; older than the stale threshold.
+  - id: evidence-tax-reporting
+    subjectId: tax-reporting
+    basis: inferred
+    confidence: low
+    observedAt: '2026-10-08'
+    sourceId: ledger-head
+    discoveryRunId: initial-review
+  - id: evidence-broker-kafka
+    subjectId: onprem-broker
+    field: /technology/product
+    basis: declared
+    confidence: high
+    observedAt: '2026-10-08'
+    sourceId: broker-configuration
+  - id: evidence-broker-rabbitmq
+    subjectId: onprem-broker
+    field: /technology/product
+    basis: documented
+    confidence: low
+    observedAt: '2025-11-02'
+    sourceId: old-wiki-page
+
+contradictions:
+  - id: broker-product
+    subjectId: onprem-broker
+    field: /technology/product
+    description: The deployment configuration and an old wiki page disagree about the broker.
+    claims:
+      - value: Apache Kafka
+        evidenceIds: [evidence-broker-kafka]
+      - value: RabbitMQ
+        evidenceIds: [evidence-broker-rabbitmq]
+        note: The page predates a migration.

@@ -59,6 +59,7 @@ jobs:
         run: |
           npx domain-map validate examples/minimal/minimal.dataset.yaml --strict
           npx domain-map validate examples/feature-tour/feature-tour.dataset.yaml --strict
+          npx domain-map validate examples/demo/wallet.dataset.yaml --strict
 
   secrets:
     name: Secret scan

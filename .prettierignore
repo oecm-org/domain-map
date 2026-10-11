@@ -5,6 +5,7 @@ LICENSE
 packages/schema/spec/**/*.json
 packages/schema/src/generated/
 examples/feature-tour/feature-tour.dataset.yaml
+examples/demo/wallet.dataset.yaml
 
 # Fixtures whose exact line numbers are part of the tests
 examples/diagnostics/

@@ -6,8 +6,17 @@ import { bundleSource, parseText, validateText } from '../src/index.ts';
 
 const examples = join(import.meta.dirname, '..', '..', '..', 'examples');
 
+/** Bundled examples: the committed dataset and the source it is generated from. */
+const BUNDLED = [
+  {
+    dataset: 'feature-tour/feature-tour.dataset.yaml',
+    source: 'feature-tour/src/feature-tour.source.yaml',
+  },
+  { dataset: 'demo/wallet.dataset.yaml', source: 'demo/src/wallet.source.yaml' },
+];
+
 describe('examples', () => {
-  it.each(['minimal/minimal.dataset.yaml', 'feature-tour/feature-tour.dataset.yaml'])(
+  it.each(['minimal/minimal.dataset.yaml', ...BUNDLED.map((item) => item.dataset)])(
     '%s is valid and has no warnings',
     (file) => {
       const result = validateText(readFileSync(join(examples, file), 'utf8'));
@@ -15,18 +24,14 @@ describe('examples', () => {
     },
   );
 
-  it('keeps the bundled feature tour in sync with its source', () => {
-    const sourceDir = join(examples, 'feature-tour', 'src');
-    const parsed = parseText(readFileSync(join(sourceDir, 'feature-tour.source.yaml'), 'utf8'));
-    if (!parsed.ok) throw new Error('the feature tour source does not parse');
+  it.each(BUNDLED)('keeps $dataset in sync with its source', ({ dataset, source }) => {
+    const sourcePath = join(examples, source);
+    const parsed = parseText(readFileSync(sourcePath, 'utf8'));
+    if (!parsed.ok) throw new Error(`${source} does not parse`);
     const bundled = bundleSource(parsed.parsed.value, {
-      readFile: (path) => readFileSync(join(sourceDir, path), 'utf8'),
+      readFile: (path) => readFileSync(join(sourcePath, '..', path), 'utf8'),
     });
-    const committed = readFileSync(
-      join(examples, 'feature-tour', 'feature-tour.dataset.yaml'),
-      'utf8',
-    );
     expect(bundled.diagnostics).toEqual([]);
-    expect(parse(committed)).toEqual(bundled.value);
+    expect(parse(readFileSync(join(examples, dataset), 'utf8'))).toEqual(bundled.value);
   });
 });
