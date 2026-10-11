@@ -7,6 +7,14 @@ export {
 } from './aggregate.ts';
 export { channelConnections, type ChannelConnection } from './connections.ts';
 export { locateTarget, referenceClosure, type LocatedTarget } from './contracts.ts';
+export {
+  compareStructures,
+  entityStructures,
+  entityUsage,
+  hasDifferences,
+  ORIGIN_BASIS,
+  type StructureDifference,
+} from './data.ts';
 export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
   DEFAULT_STALE_AFTER_DAYS,
