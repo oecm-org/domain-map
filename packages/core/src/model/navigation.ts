@@ -1,0 +1,109 @@
+import type { Interaction } from '@domain-map/schema';
+import { channelConnections, type ChannelConnection } from './connections.ts';
+import { interactionMatches, type FilterContext } from './filter.ts';
+import type { DatasetModel } from './model.ts';
+
+export interface PairInteractions {
+  /** Interactions from the first component to the second. */
+  forward: readonly Interaction[];
+  /** Interactions from the second component to the first. */
+  backward: readonly Interaction[];
+  /** Connections between the two through channels, in either direction (derived). */
+  viaChannels: readonly ChannelConnection[];
+}
+
+/** Everything known between two components within the current filter. */
+export function interactionsBetween(
+  context: FilterContext,
+  firstId: string,
+  secondId: string,
+): PairInteractions {
+  const { model } = context;
+  const matches = (interaction: Interaction) => interactionMatches(interaction, context);
+  const between = (from: string, to: string) =>
+    (model.outgoing.get(from) ?? []).filter((item) => item.targetId === to && matches(item));
+  const viaChannels = channelConnections(model).filter((connection) => {
+    const pair =
+      (connection.sourceId === firstId && connection.targetId === secondId) ||
+      (connection.sourceId === secondId && connection.targetId === firstId);
+    if (!pair) return false;
+    return connection.derivedFrom.every((id) => {
+      const interaction = model.interactions.get(id);
+      return interaction !== undefined && matches(interaction);
+    });
+  });
+  return { forward: between(firstId, secondId), backward: between(secondId, firstId), viaChannels };
+}
+
+export interface NeighborhoodOptions {
+  /** How many hops to follow against the direction of interactions (callers). */
+  upstream?: number;
+  /** How many hops to follow along the direction of interactions (callees). */
+  downstream?: number;
+}
+
+export interface Neighborhood {
+  focusId: string;
+  /** Component IDs mapped to their distance: negative upstream, positive downstream, 0 focus. */
+  distances: ReadonlyMap<string, number>;
+  /** Interactions between the components of the neighborhood that the traversal followed. */
+  interactions: readonly Interaction[];
+}
+
+/**
+ * Follows interactions from a focused component: downstream to what it calls or sends to,
+ * upstream to what calls or sends to it. Each direction is a breadth-first search with its
+ * own depth, and cycles are handled.
+ */
+export function neighborhood(
+  context: FilterContext,
+  focusId: string,
+  options: NeighborhoodOptions = {},
+): Neighborhood {
+  const { model } = context;
+  const distances = new Map<string, number>([[focusId, 0]]);
+  const followed = new Map<string, Interaction>();
+
+  const walk = (depth: number, sign: 1 | -1) => {
+    let frontier = [focusId];
+    for (let level = 1; level <= depth && frontier.length > 0; level++) {
+      const next: string[] = [];
+      for (const id of frontier) {
+        const edges = sign === 1 ? model.outgoing.get(id) : model.incoming.get(id);
+        for (const interaction of edges ?? []) {
+          if (!interactionMatches(interaction, context)) continue;
+          followed.set(interaction.id, interaction);
+          const neighbor = sign === 1 ? interaction.targetId : interaction.sourceId;
+          if (distances.has(neighbor)) continue;
+          distances.set(neighbor, sign * level);
+          next.push(neighbor);
+        }
+      }
+      frontier = next;
+    }
+  };
+  walk(options.downstream ?? 1, 1);
+  walk(options.upstream ?? 1, -1);
+
+  const order = [...model.interactions.keys()];
+  const interactions = [...followed.values()].sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+  );
+  return { focusId, distances, interactions };
+}
+
+/** The four default label parts: name, purpose, kind and technology. */
+export function componentLabel(model: DatasetModel, componentId: string) {
+  const component = model.components.get(componentId);
+  if (!component) return { name: componentId, purpose: '', kind: 'unknown', technology: '' };
+  const technology = component.technology ?? {};
+  return {
+    name: component.name,
+    purpose: component.purpose ?? '',
+    kind: component.kind,
+    technology: [technology.language, technology.runtime, technology.framework, technology.product]
+      .concat(technology.version && !technology.runtime ? [technology.version] : [])
+      .filter((part): part is string => Boolean(part))
+      .join(', '),
+  };
+}

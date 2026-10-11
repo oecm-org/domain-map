@@ -13,6 +13,7 @@ export {
 } from './diagnostics.ts';
 export { inspectDocument, type InspectedDocument, type TargetIndex } from './documents.ts';
 export { extensionsOf } from './extensions.ts';
+export * from './model/index.ts';
 export { parseText, type ParsedText, type ParseResult } from './parse.ts';
 export { escapeSegment, joinPointer, parsePointer, resolvePointer } from './pointer.ts';
 export {

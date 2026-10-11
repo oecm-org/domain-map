@@ -1,0 +1,37 @@
+export {
+  aggregateInteractions,
+  edgeKey,
+  summarizeCounts,
+  type AggregatedEdge,
+  type Count,
+} from './aggregate.ts';
+export { channelConnections, type ChannelConnection } from './connections.ts';
+export {
+  DEFAULT_STALE_AFTER_DAYS,
+  evidenceStatus,
+  type Confidence,
+  type EvidenceFlag,
+  type EvidenceStatus,
+} from './evidence.ts';
+export {
+  componentMatches,
+  interactionInEnvironment,
+  interactionMatches,
+  type FilterContext,
+  type ModelFilter,
+} from './filter.ts';
+export { buildModel, type DatasetModel } from './model.ts';
+export {
+  componentLabel,
+  interactionsBetween,
+  neighborhood,
+  type Neighborhood,
+  type NeighborhoodOptions,
+  type PairInteractions,
+} from './navigation.ts';
+export {
+  createSearchIndex,
+  type SearchIndex,
+  type SearchResult,
+  type SearchResultType,
+} from './search.ts';
