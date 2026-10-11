@@ -1,0 +1,15 @@
+{
+  "name": "@domain-map/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Command-line validator and bundler for DomainMap datasets.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "domain-map": "./src/main.ts"
+  },
+  "dependencies": {
+    "@domain-map/core": "0.0.0",
+    "yaml": "^2.9.1"
+  }
+}
