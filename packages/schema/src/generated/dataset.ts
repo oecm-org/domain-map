@@ -245,6 +245,9 @@ export interface DocTarget {
    * JSON Pointer into the document, for example /components/schemas/Order.
    */
   pointer?: string;
+  /**
+   * A name for the target, shown to readers. In formats without the locators above, such as protobuf or Markdown, it names the place, for example a gRPC method.
+   */
   label?: string;
 }
 /**
