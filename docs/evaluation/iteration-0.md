@@ -1,8 +1,8 @@
 # Iteration 0: gate checks
 
 Before any hands-on testing, every candidate was checked against the
-[hard gates](README.md#hard-gates). The two candidates without known risks were built in
-full; the risky ones were tried with a spike that exercises exactly the risk. All runs
+[hard gates](README.md#hard-gates). The candidates without known risks were built in full;
+the risky ones were tried with a spike that exercises exactly the risk. All runs
 used the demo dataset, Chromium 156 and Node.js 22 on Windows; the spikes are committed on
 their branches, so every finding can be reproduced.
 
@@ -10,7 +10,7 @@ their branches, so every finding can be reproduced.
 | --------------------------- | ------------------------------------- | --------------------------------------------------------------- |
 | xyflow with ELK             | `candidate/graph-xyflow-elk`          | Passes every gate; ready for iteration 1                        |
 | LikeC4                      | `candidate/graph-likec4`              | Fails the Content Security Policy; proposed for elimination     |
-| Cytoscape.js                | `candidate/graph-cytoscape`           | Built after this report                                         |
+| Cytoscape.js                | `candidate/graph-cytoscape`           | Passes every gate, with two workarounds; ready for iteration 1  |
 | Structured text (own)       | `candidate/contract-custom`           | Passes every gate; ready for iteration 1                        |
 | Swagger UI with AsyncAPI UI | `candidate/contract-swagger-asyncapi` | The AsyncAPI part needs `unsafe-eval`; proposed for elimination |
 
@@ -37,6 +37,23 @@ with `@likec4/diagram` 1.59.4.
 
 **Proposal:** eliminate. Continuing needs an architecture decision to allow inline styles,
 plus a layout and a conversion that the xyflow candidate already provides directly.
+
+## Cytoscape.js
+
+Built in full with `cytoscape` 3.34.3. It uses the same ELK layout and routes as the
+xyflow candidate, so that the two differ only in drawing (canvas against HTML and SVG) and
+interaction.
+
+- **Content Security Policy:** on first use, Cytoscape adds a `style` element with one
+  rule for its container, which the policy blocks. Cytoscape skips it when an element
+  with its stylesheet ID already exists, so the adapter adds an empty one; the viewer's
+  own styles position the container.
+- **Clicks after the page moves:** Cytoscape keeps the position of its canvas until the
+  page scrolls or resizes. When content above the diagram grows, clicks land beside their
+  target. The adapter refreshes the position when the pointer enters or presses.
+- **Accessibility:** the canvas cannot be read by screen readers; the diagram can be
+  panned and zoomed with the keyboard, and the list view remains the accessible
+  alternative.
 
 ## Swagger UI with the AsyncAPI React component
 

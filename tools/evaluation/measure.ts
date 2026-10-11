@@ -191,9 +191,17 @@ function checkReact() {
       .filter(([, versions]) => versions.length > 1)
       .map(([name, versions]) => `${name} is bundled as ${versions.join(' and ')}`),
   ];
-  if (!bundled['react']) problems.push('react is not in the bundled dependency list');
+  // Without the dependency report only the installed copies can be checked.
+  const reported = result.licenses !== undefined;
+  if (reported && !bundled['react']) problems.push('react is not in the bundled dependency list');
   result.gates.singleReact =
-    problems.length > 0 ? fail(problems.join('; ')) : pass(`react ${bundled['react']?.[0]}`);
+    problems.length > 0
+      ? fail(problems.join('; '))
+      : pass(
+          reported
+            ? `react ${bundled['react']?.[0]}`
+            : 'one installed copy; the bundle was not checked without a dependency report',
+        );
 }
 
 async function runJourneys() {
@@ -234,8 +242,16 @@ async function runJourneys() {
       ? pass(`${sum('passed')} passed, ${sum('skipped')} skipped`)
       : fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`);
 
+  // The guard's assertion that failed opens the message; the code excerpt after it names both.
+  const opening = (failure: { message: string }) =>
+    stripColors(failure.message).trimStart().split('\n')[0] ?? '';
   const traffic = failures.filter((failure) =>
-    /requests outside the viewer|Content Security Policy violations/.test(failure.message),
+    opening(failure).includes('requests outside the viewer'),
+  );
+  const evaluated = failures.filter(
+    (failure) =>
+      opening(failure).includes('Content Security Policy violations') &&
+      /blocked eval/.test(failure.message),
   );
   const offline = byFile['offline.spec.ts'];
   if (traffic.length > 0) {
@@ -244,6 +260,11 @@ async function runJourneys() {
     result.gates.offline = fail('the offline tests did not pass');
   } else {
     result.gates.offline = pass('no request left the viewer in any journey');
+  }
+  if (evaluated.length > 0 && result.gates.noUnsafeEval.passed) {
+    result.gates.noUnsafeEval = fail(
+      `code tried to evaluate strings at run time in: ${evaluated.map((f) => f.title).join('; ')}`,
+    );
   }
 }
 
@@ -469,4 +490,9 @@ function summarize() {
     `  adapter: ${adapterLines} lines, ${workarounds} workarounds, ` +
       `${changedLinesOutsideAdapter} lines changed elsewhere`,
   );
+}
+
+/** Removes the terminal color codes that Playwright puts into error messages. */
+function stripColors(text: string): string {
+  return text.replaceAll(/\u001b\[[0-9;]*m/g, '');
 }

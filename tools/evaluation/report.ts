@@ -261,8 +261,15 @@ function usability(): string[] {
 }
 
 function scores(): string[] {
-  const ids = candidates.map((result) => result.id);
-  if (ids.length === 0) return [];
+  const passed = (result: EvaluationResult) =>
+    Object.values(result.gates).every((gate) => gate.passed);
+  const ids = candidates.filter(passed).map((result) => result.id);
+  const failed = candidates.filter((result) => !passed(result)).map((result) => result.id);
+  const note =
+    failed.length > 0
+      ? [`Not scored, because they failed a hard gate: ${failed.join(', ')}.`, '']
+      : [];
+  if (ids.length === 0) return ['## Scores', '', ...note];
   const criteria = [
     ['Requirement fit and usability', '35%'],
     ['Scale', '20%'],
@@ -277,6 +284,7 @@ function scores(): string[] {
     '',
     'From 1 to 5 per criterion, filled in after the sessions.',
     '',
+    ...note,
     table(
       ['Criterion', 'Weight', ...ids],
       criteria.map(([name, weight]) => [name ?? '', weight ?? '', ...ids.map(() => '')]),
