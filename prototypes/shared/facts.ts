@@ -29,7 +29,7 @@ export interface ComponentFacts {
   calls: Connection[];
   calledBy: Connection[];
   provides: string[];
-  data: { entity: string; store: string; mode: string }[];
+  data: { entity: string; entityId: string; store: string; mode: string }[];
   flows: { id: string; name: string }[];
   runsOn: { environment: string; path: string }[];
 }
@@ -70,7 +70,12 @@ export function describeComponent(
       const entry = model.dataEntities.get(access.entityId);
       if (!entry) continue;
       const store = model.components.get(entry.store.componentId)?.name ?? entry.store.id;
-      const item = { entity: entry.entity.name, store, mode: access.mode };
+      const item = {
+        entity: entry.entity.name,
+        entityId: access.entityId,
+        store,
+        mode: access.mode,
+      };
       if (
         !data.some((existing) => existing.entity === item.entity && existing.mode === item.mode)
       ) {

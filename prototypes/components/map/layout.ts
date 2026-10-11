@@ -72,9 +72,13 @@ export function regionOf(componentId: string): string {
 
 /**
  * One stable layout for every zoom level: each domain is a region with its components laid
- * out top-down inside, and the regions are packed together like countries on a map.
+ * out top-down inside, and the regions are packed together like countries on a map. A
+ * prototype can give some cards another size, for example to fit a store's tables.
  */
-export async function layoutMap(): Promise<MapLayout> {
+export async function layoutMap(
+  options: { size?(componentId: string): { width: number; height: number } | undefined } = {},
+): Promise<MapLayout> {
+  const sizeOf = (id: string) => options.size?.(id) ?? CARD;
   const components = [...model.components.values()];
   const interactions = [...model.interactions.values()];
 
@@ -179,7 +183,7 @@ export async function layoutMap(): Promise<MapLayout> {
           'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
           'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
         },
-        children: place.members.map((id) => ({ id: `card:${id}`, ...CARD })),
+        children: place.members.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
         edges,
       };
     }),
@@ -202,9 +206,9 @@ export async function layoutMap(): Promise<MapLayout> {
     // Packing stretches regions to fill their row; their cards move to the middle of the space.
     const inner = child.children ?? [];
     const left = Math.min(...inner.map((card) => card.x ?? 0));
-    const right = Math.max(...inner.map((card) => (card.x ?? 0) + CARD.width));
+    const right = Math.max(...inner.map((card) => (card.x ?? 0) + (card.width ?? CARD.width)));
     const top = Math.min(...inner.map((card) => card.y ?? 0));
-    const bottom = Math.max(...inner.map((card) => (card.y ?? 0) + CARD.height));
+    const bottom = Math.max(...inner.map((card) => (card.y ?? 0) + (card.height ?? CARD.height)));
     const shiftX = (region.width - (right - left)) / 2 - left;
     const room = region.height - REGION_PADDING.top - REGION_PADDING.bottom;
     const shiftY = REGION_PADDING.top + Math.max(0, (room - (bottom - top)) / 2) - top;
@@ -212,8 +216,8 @@ export async function layoutMap(): Promise<MapLayout> {
       cards.set(card.id.slice('card:'.length), {
         x: region.x + (card.x ?? 0) + shiftX,
         y: region.y + (card.y ?? 0) + shiftY,
-        width: CARD.width,
-        height: CARD.height,
+        width: card.width ?? CARD.width,
+        height: card.height ?? CARD.height,
         regionId: place.id,
       });
     }

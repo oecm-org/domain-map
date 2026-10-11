@@ -1,0 +1,169 @@
+<title>DomainMap Data Structures</title>
+<style>
+  {{style}}
+</style>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">Iteration C · data structures</p>
+    <h1>Four ways to look at the data</h1>
+    <p class="lead">
+      Every prototype shows the same two databases of the demo wallet: seven tables with their
+      fields and keys, the links between them, two snapshots of the wallet database that disagree,
+      and the components that read and write each table. The details on the right are the same in
+      all four. They differ in what they put first: the whole schema, a grid, one table, or the
+      architecture map you kept.
+    </p>
+  </header>
+
+  <div class="variants">
+    <article class="variant">
+      <img
+        src="{{thumb:er}}"
+        alt="An entity-relationship diagram of the wallet and ledger databases, with the components that use them on the left"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Entity-relationship diagram</h2>
+          <span class="paradigm">the whole schema as a drawing</span>
+        </div>
+        <p>
+          Each table is a box with its fields and types inside a frame for its database. Lines run
+          from field to field in crow’s foot notation, solid for a foreign key and dashed for a
+          relation nothing enforces. The components that read or write sit on the left, with an
+          arrow into a table for a write and out of it for a read. Each database’s header switches
+          between its snapshots.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>
+              Switch the Wallet database to Production export and find what is struck through.
+            </li>
+            <li>Hover a field with an arrow to light up its link.</li>
+            <li>Choose Keys only, then click the Ledger service.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:er}}" target="_blank" rel="noreferrer">Open the diagram</a>
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:matrix}}"
+        alt="A grid with tables down the side, components across the top and read and write marks in the cells"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Access matrix</h2>
+          <span class="paradigm">everything as grids</span>
+        </div>
+        <p>
+          A CRUD matrix: tables down the side, the components that use them across the top, and R, W
+          or RW where they meet. The columns can be the flows instead, and a last column flags
+          tables nobody writes or reads. A second grid lines up every field, key and index against
+          the snapshots of its database, so a missing field is one colored cell.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Switch the columns to Flows.</li>
+            <li>Tick “Also who reaches it through them”.</li>
+            <li>Open “Fields in each snapshot” and tick “Only what differs”.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:matrix}}" target="_blank" rel="noreferrer">Open the matrix</a>
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:focus}}"
+        alt="The transfers table in the middle, the wallets table on the left, the tables that point to it on the right and the transfer service above"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Table in focus</h2>
+          <span class="paradigm">one table and its surroundings</span>
+        </div>
+        <p>
+          One table fills the middle with all its fields and a dot per snapshot on each row. The
+          tables it points to sit on the left and those pointing to it on the right, each joined at
+          the fields that link them. Above it are the components that write it, read and write it,
+          or read it. Click a table at the side and it moves to the middle.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Click wallets on the left, then a table on the right.</li>
+            <li>Pick ledger.journal_entries in the Table list.</li>
+            <li>Hover movement_id to light up its links.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:focus}}" target="_blank" rel="noreferrer"
+          >Open the table focus</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:datamap}}"
+        alt="The zoom map with the wallet database opened into its tables and a line from the transfer service to the transfers table"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Data on the map</h2>
+          <span class="paradigm">the zoom map, with a data layer</span>
+        </div>
+        <p>
+          The zoom map from the first round, with the databases opened up. At the component level a
+          database shows its tables; zoomed in further, their fields. Every read and write runs from
+          a component to one table, while the other traffic fades into the background.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Choose Components, then click the transfers table.</li>
+            <li>Search for idempotency_key.</li>
+            <li>Untick Other traffic.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:datamap}}" target="_blank" rel="noreferrer"
+          >Open the data map</a
+        >
+      </div>
+    </article>
+  </div>
+
+  <div class="columns">
+    <section>
+      <h2>The same three questions in each</h2>
+      <p>They take a minute per prototype and show how each one gets you to an answer.</p>
+      <ol class="tasks">
+        <li>
+          Which tables are linked to payments.transfers, and which of those links does nothing
+          enforce?
+        </li>
+        <li>
+          What does the production export of the wallet database lack or add, compared with the
+          migrations?
+        </li>
+        <li>Which table does nobody write, and who reads it?</li>
+      </ol>
+    </section>
+    <section>
+      <h2>How to answer</h2>
+      <p>
+        Say which ones to keep and what to change, in the chat or as a comment on this page. The
+        views you keep go into the DomainMap viewer next to the component and flow charts, with the
+        full quality checks.
+      </p>
+    </section>
+  </div>
+
+  <footer>
+    All names, numbers and accounts in the demo are made up. Each prototype is a single page that
+    runs without loading anything from elsewhere.
+  </footer>
+</main>

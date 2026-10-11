@@ -14,11 +14,14 @@ export function Details({
   selection,
   onSelect,
   actions,
+  onSelectEntity,
 }: {
   selection: Selection | undefined;
   onSelect(selection: Selection): void;
   /** Extra buttons a prototype offers for the selection, such as "Show its neighborhood". */
   actions?: { label: string; run(): void }[];
+  /** Makes the tables in the Data section links, for prototypes that show data structures. */
+  onSelectEntity?(id: string): void;
 }) {
   return (
     <aside className="details" aria-label="Details">
@@ -27,7 +30,12 @@ export function Details({
           Select a component or a domain to see what it does, what it talks to and where it runs.
         </p>
       ) : selection.type === 'component' ? (
-        <ComponentDetails id={selection.id} onSelect={onSelect} actions={actions} />
+        <ComponentDetails
+          id={selection.id}
+          onSelect={onSelect}
+          actions={actions}
+          onSelectEntity={onSelectEntity}
+        />
       ) : (
         <DomainDetails id={selection.id} onSelect={onSelect} actions={actions} />
       )}
@@ -39,10 +47,12 @@ function ComponentDetails({
   id,
   onSelect,
   actions,
+  onSelectEntity,
 }: {
   id: string;
   onSelect(selection: Selection): void;
   actions: { label: string; run(): void }[] | undefined;
+  onSelectEntity: ((id: string) => void) | undefined;
 }) {
   const facts = useMemo(() => describeComponent(model, id), [id]);
   const kind = kindInfo(facts.kind);
@@ -108,8 +118,18 @@ function ComponentDetails({
           <ul className="details-plain">
             {facts.data.map((item) => (
               <li key={`${item.entity}-${item.mode}`}>
-                <code>{item.entity}</code> in {item.store}{' '}
-                <span className="muted">({item.mode})</span>
+                {onSelectEntity ? (
+                  <button
+                    type="button"
+                    className="details-link"
+                    onClick={() => onSelectEntity(item.entityId)}
+                  >
+                    <code>{item.entity}</code>
+                  </button>
+                ) : (
+                  <code>{item.entity}</code>
+                )}{' '}
+                in {item.store} <span className="muted">({item.mode})</span>
               </li>
             ))}
           </ul>

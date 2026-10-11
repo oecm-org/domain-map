@@ -1,0 +1,302 @@
+import { layout, type ElkExtendedEdge, type ElkNode } from '../../shared/elk.ts';
+import { access, entities, entity, links, stores, type FieldFacts } from '../../shared/entities.ts';
+import type { Box } from '../../shared/usePanZoom.ts';
+
+export const TABLE = { width: 280, header: 42, row: 23, bottom: 8 };
+export const PILL = { width: 196, height: 46 };
+const STORE_PADDING = { top: 74, side: 30, bottom: 30 };
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface PlacedTable extends Box {
+  id: string;
+  rows: FieldFacts[];
+}
+
+export interface PlacedFrame extends Box {
+  id: string;
+  label: string;
+}
+
+export interface PlacedEdge {
+  id: string;
+  points: Point[];
+  /** Where a label fits, when the route knows a better place than its middle. */
+  label?: Point;
+}
+
+export interface ErLayout {
+  bounds: Box;
+  stores: PlacedFrame[];
+  tables: Map<string, PlacedTable>;
+  pills: Map<string, Box>;
+  /** Routes of the links between tables, from the referencing field to the referenced one. */
+  links: Map<string, PlacedEdge>;
+  /** Routes from each component to each table it reads or writes. */
+  access: Map<string, PlacedEdge>;
+}
+
+/** The fields drawn for a table: all of them, or only those that identify or point. */
+export function shownRows(id: string, keysOnly: boolean): FieldFacts[] {
+  const facts = entity(id);
+  if (!facts) return [];
+  if (!keysOnly) return facts.fields;
+  const pointedAt = new Set(facts.linkedFrom.flatMap((link) => link.toFields));
+  return facts.fields.filter(
+    (field) =>
+      field.primary || field.unique || field.pointsTo !== undefined || pointedAt.has(field.name),
+  );
+}
+
+export function rowY(table: PlacedTable, field: string): number {
+  const index = table.rows.findIndex((row) => row.name === field);
+  return table.y + TABLE.header + (Math.max(index, 0) + 0.5) * TABLE.row;
+}
+
+export const accessKey = (componentId: string, entityId: string) => `${componentId}->${entityId}`;
+
+/**
+ * Tables inside their store, readers and writers to the left, and every link inside a store
+ * from the referenced table to the referencing one, so tables that others point to come
+ * first. Links leave and enter at the rows of their fields. Links across stores are routed
+ * afterwards, around the right side, so the stores can sit below each other.
+ */
+export async function layoutEr(options: {
+  keysOnly: boolean;
+  showUsers: boolean;
+}): Promise<ErLayout> {
+  const rows = new Map(entities.map((facts) => [facts.id, shownRows(facts.id, options.keysOnly)]));
+  const height = (id: string) =>
+    TABLE.header + (rows.get(id)?.length ?? 0) * TABLE.row + TABLE.bottom;
+  const portY = (id: string, field: string) => {
+    const list = rows.get(id) ?? [];
+    const index = Math.max(
+      list.findIndex((row) => row.name === field),
+      0,
+    );
+    return TABLE.header + (index + 0.5) * TABLE.row;
+  };
+
+  const ports = new Map<string, { id: string; side: 'EAST' | 'WEST'; y: number }[]>();
+  const addPort = (entityId: string, field: string, side: 'EAST' | 'WEST') => {
+    const id = `port:${entityId}:${field}:${side}`;
+    const list = ports.get(entityId) ?? [];
+    if (!list.some((port) => port.id === id)) list.push({ id, side, y: portY(entityId, field) });
+    ports.set(entityId, list);
+    return id;
+  };
+
+  const edges: ElkExtendedEdge[] = [];
+  for (const link of links) {
+    if (link.crossStore) continue;
+    const from = link.toFields[0] ?? '';
+    const to = link.fromFields[0] ?? '';
+    edges.push({
+      id: `link:${link.id}`,
+      sources: [addPort(link.toEntityId, from, 'EAST')],
+      targets: [addPort(link.fromEntityId, to, 'WEST')],
+    });
+  }
+  const users = options.showUsers ? [...new Set(access.map((item) => item.componentId))] : [];
+  if (options.showUsers) {
+    for (const item of access) {
+      edges.push({
+        id: `access:${accessKey(item.componentId, item.entityId)}`,
+        sources: [`pill:${item.componentId}`],
+        targets: [`table:${item.entityId}`],
+      });
+    }
+  }
+
+  const tableNode = (id: string): ElkNode => ({
+    id: `table:${id}`,
+    width: TABLE.width,
+    height: height(id),
+    layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
+    ports: (ports.get(id) ?? []).map((port) => ({
+      id: port.id,
+      width: 1,
+      height: 1,
+      x: port.side === 'EAST' ? TABLE.width : -1,
+      y: port.y,
+      layoutOptions: { 'elk.port.side': port.side },
+    })),
+  });
+
+  const graph: ElkNode = {
+    id: 'root',
+    layoutOptions: {
+      'elk.algorithm': 'layered',
+      'elk.direction': 'RIGHT',
+      'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
+      'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.spacing.nodeNode': '34',
+      'elk.layered.spacing.nodeNodeBetweenLayers': '84',
+      'elk.spacing.edgeNode': '18',
+      'elk.spacing.edgeEdge': '10',
+      'elk.layered.spacing.edgeNodeBetweenLayers': '20',
+      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      'elk.json.shapeCoords': 'ROOT',
+      'elk.json.edgeCoords': 'ROOT',
+    },
+    children: [
+      ...users.map((id) => ({ id: `pill:${id}`, width: PILL.width, height: PILL.height })),
+      ...stores.map((store) => ({
+        id: `store:${store.id}`,
+        layoutOptions: {
+          'elk.padding': `[top=${STORE_PADDING.top},left=${STORE_PADDING.side},bottom=${STORE_PADDING.bottom},right=${STORE_PADDING.side}]`,
+        },
+        children: store.entities.map(tableNode),
+      })),
+    ],
+    edges,
+  };
+
+  const result = await layout(graph);
+  const boxOf = (node: ElkNode): Box => ({
+    x: node.x ?? 0,
+    y: node.y ?? 0,
+    width: node.width ?? 0,
+    height: node.height ?? 0,
+  });
+  const placedStores: PlacedFrame[] = [];
+  const tables = new Map<string, PlacedTable>();
+  const pills = new Map<string, Box>();
+  for (const child of result.children ?? []) {
+    if (child.id.startsWith('pill:')) {
+      pills.set(child.id.slice('pill:'.length), boxOf(child));
+      continue;
+    }
+    const storeId = child.id.slice('store:'.length);
+    placedStores.push({ id: storeId, label: storeId, ...boxOf(child) });
+    for (const table of child.children ?? []) {
+      const id = table.id.slice('table:'.length);
+      tables.set(id, { id, rows: rows.get(id) ?? [], ...boxOf(table) });
+    }
+  }
+
+  const routes = new Map<string, PlacedEdge>();
+  const collect = (node: ElkNode) => {
+    for (const edge of node.edges ?? []) {
+      const section = edge.sections?.[0];
+      if (!section) continue;
+      routes.set(edge.id, {
+        id: edge.id,
+        points: [section.startPoint, ...(section.bendPoints ?? []), section.endPoint],
+      });
+    }
+    for (const child of node.children ?? []) collect(child);
+  };
+  collect(result);
+
+  const linkRoutes = new Map<string, PlacedEdge>();
+  const accessRoutes = new Map<string, PlacedEdge>();
+  for (const [id, route] of routes) {
+    if (id.startsWith('link:')) linkRoutes.set(id.slice('link:'.length), route);
+    else if (id.startsWith('access:')) accessRoutes.set(id.slice('access:'.length), route);
+  }
+
+  // Across stores: out of the side of each table that has nothing else on that row, along
+  // the inside edge of its store, and through the gap between the two stores. When there is no
+  // such way, around the right of everything.
+  const frameOf = (entityId: string) =>
+    placedStores.find((frame) => frame.id === entity(entityId)?.storeId);
+  const freeSide = (table: PlacedTable, y: number): 'EAST' | 'WEST' | undefined => {
+    const storeId = entity(table.id)?.storeId;
+    const row = [...tables.values()].filter(
+      (other) =>
+        other !== table &&
+        entity(other.id)?.storeId === storeId &&
+        y >= other.y - 6 &&
+        y <= other.y + other.height + 6,
+    );
+    if (!row.some((other) => other.x < table.x)) return 'WEST';
+    if (!row.some((other) => other.x > table.x)) return 'EAST';
+    return undefined;
+  };
+  const outside = Math.max(...placedStores.map((box) => box.x + box.width));
+  let lane = 0;
+  let around = 0;
+  for (const link of links) {
+    if (!link.crossStore) continue;
+    const from = tables.get(link.toEntityId);
+    const to = tables.get(link.fromEntityId);
+    const fromFrame = frameOf(link.toEntityId);
+    const toFrame = frameOf(link.fromEntityId);
+    if (!from || !to || !fromFrame || !toFrame) continue;
+    const fromY = rowY(from, link.toFields[0] ?? '');
+    const toY = rowY(to, link.fromFields[0] ?? '');
+    const fromSide = freeSide(from, fromY);
+    const toSide = freeSide(to, toY);
+    const [upper, lower] = fromFrame.y < toFrame.y ? [fromFrame, toFrame] : [toFrame, fromFrame];
+    const apart = upper.y + upper.height < lower.y;
+    if (fromSide && toSide && apart) {
+      const channel = (frame: PlacedFrame, side: 'EAST' | 'WEST') =>
+        side === 'WEST' ? frame.x + 14 + lane * 8 : frame.x + frame.width - 14 - lane * 8;
+      const edge = (table: PlacedTable, side: 'EAST' | 'WEST') =>
+        side === 'WEST' ? table.x : table.x + table.width;
+      const gap = (upper.y + upper.height + lower.y) / 2;
+      const fromX = channel(fromFrame, fromSide);
+      const toX = channel(toFrame, toSide);
+      lane += 1;
+      linkRoutes.set(link.id, {
+        id: link.id,
+        points: simplify([
+          { x: edge(from, fromSide), y: fromY },
+          { x: fromX, y: fromY },
+          { x: fromX, y: gap },
+          { x: toX, y: gap },
+          { x: toX, y: toY },
+          { x: edge(to, toSide), y: toY },
+        ]),
+        label: { x: toX + 10, y: gap + 4 },
+      });
+      continue;
+    }
+    const x = outside + 28 + around * 14;
+    around += 1;
+    linkRoutes.set(link.id, {
+      id: link.id,
+      points: [
+        { x: from.x + from.width, y: fromY },
+        { x, y: fromY },
+        { x, y: toY },
+        { x: to.x + to.width, y: toY },
+      ],
+    });
+  }
+
+  const all = [...placedStores, ...pills.values()];
+  const left = Math.min(...all.map((box) => box.x));
+  const top = Math.min(...all.map((box) => box.y));
+  const right = Math.max(...all.map((box) => box.x + box.width), outside + 28 + around * 14);
+  const bottom = Math.max(...all.map((box) => box.y + box.height));
+  return {
+    bounds: { x: left, y: top, width: right - left, height: bottom - top },
+    stores: placedStores,
+    tables,
+    pills,
+    links: linkRoutes,
+    access: accessRoutes,
+  };
+}
+
+/** Drops repeated points and points in the middle of a straight run. */
+function simplify(points: Point[]): Point[] {
+  const unique = points.filter(
+    (point, index) =>
+      index === 0 || point.x !== points[index - 1]?.x || point.y !== points[index - 1]?.y,
+  );
+  return unique.filter((point, index) => {
+    const before = unique[index - 1];
+    const after = unique[index + 1];
+    if (!before || !after) return true;
+    return !(
+      (before.x === point.x && point.x === after.x) ||
+      (before.y === point.y && point.y === after.y)
+    );
+  });
+}

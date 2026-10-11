@@ -2,9 +2,13 @@
 // Builds the gallery pages that link the prototypes of each iteration. Thumbnails come from
 // dist/screens/thumb-<name>.jpg (take them with the tour script) and the links from
 // dist/links.json, which stays out of the repository: it holds private addresses.
-// Usage: npm run gallery --workspace @domain-map/prototypes
+// Usage: npm run gallery --workspace @domain-map/prototypes [-- --only <gallery name>]
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+
+// One round's gallery alone needs only that round's thumbnails.
+const { values } = parseArgs({ options: { only: { type: 'string' } } });
 
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
@@ -15,8 +19,11 @@ const links: Record<string, string> = existsSync(linksFile)
 
 // One gallery per round: every template in gallery/ becomes gallery-<template name>, so a new
 // round only adds its own template.
-for (const template of readdirSync(join(root, 'gallery')).filter((file) => file.endsWith('.html')))
-  build(template, `gallery-${template.slice(0, -'.html'.length)}`);
+const templates = readdirSync(join(root, 'gallery')).filter((file) => file.endsWith('.html'));
+for (const template of templates) {
+  const name = `gallery-${template.slice(0, -'.html'.length)}`;
+  if (!values.only || values.only === name) build(template, name);
+}
 
 function build(template: string, name: string) {
   const style = readFileSync(join(root, 'gallery', 'gallery.css'), 'utf8');

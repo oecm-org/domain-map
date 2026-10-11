@@ -37,6 +37,7 @@ From `prototypes/`:
 ```sh
 node scripts/tour.ts c4 dblnode:Payments shot:c4-domain   # screenshots to dist/screens
 npm run gallery                                           # one page per iteration
+npm run gallery -- --only gallery-data                    # only the page of one iteration
 ```
 
 `dist/fragments/` holds each page without its document skeleton, for hosts that add their own.
