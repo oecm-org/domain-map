@@ -1,0 +1,37 @@
+asyncapi: 3.0.0
+info:
+  title: Order events
+  version: 1.1.0
+  description: Fictional events of the bookshop feature tour.
+channels:
+  orderEvents:
+    address: bookshop.orders
+    messages:
+      orderPlaced:
+        $ref: '#/components/messages/orderPlaced'
+operations:
+  publishOrderPlaced:
+    action: send
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/orderPlaced'
+  consumeOrderPlaced:
+    action: receive
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/orderPlaced'
+components:
+  messages:
+    orderPlaced:
+      summary: An order was paid and can be shipped.
+      payload:
+        type: object
+        required: [orderId, placedAt]
+        properties:
+          orderId:
+            type: string
+          placedAt:
+            type: string
+            format: date-time
