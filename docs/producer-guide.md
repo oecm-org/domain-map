@@ -199,6 +199,10 @@ part of it. Use at most one way of targeting:
 
 The validator checks that the operation, channel, message or fragment exists.
 
+`label` names the target for readers. In formats without these locators, such as protobuf
+or Markdown, it is the only way to name the place, for example `ReserveFunds` for a gRPC
+method; viewers show it and may use it to find that place in the document.
+
 ## Data stores
 
 A data store describes the data of a component of kind `data-store`. Its `entities` (tables,

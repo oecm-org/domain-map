@@ -22,7 +22,8 @@ changes in a way that keeps old links working, or with a major version.
 | `#/diagnostics`                          | The validation report                                    |
 
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
-`pointer`, and `from` to link back to where they were opened.
+`pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
+link back to where they were opened.
 
 These parameters work on every view and are kept when moving between views:
 
