@@ -1,0 +1,15 @@
+# Git hooks, installed by lefthook on `npm install` (or manually: npx lefthook install).
+pre-commit:
+  parallel: true
+  commands:
+    denylist:
+      run: node tools/hygiene/denylist-scan.mjs {staged_files}
+    language:
+      run: node tools/hygiene/language-scan.mjs {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}
+    denylist:
+      run: node tools/hygiene/denylist-scan.mjs {1}

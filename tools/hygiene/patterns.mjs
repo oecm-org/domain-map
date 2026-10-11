@@ -1,0 +1,7 @@
+// Hungarian letters with diacritics, written as code points to keep this file ASCII-only.
+const HUNGARIAN_CODE_POINTS = [
+  0xe1, 0xe9, 0xed, 0xf3, 0xf6, 0x151, 0xfa, 0xfc, 0x171,
+  0xc1, 0xc9, 0xcd, 0xd3, 0xd6, 0x150, 0xda, 0xdc, 0x170,
+];
+
+export const HUNGARIAN_LETTERS = new RegExp(`[${String.fromCodePoint(...HUNGARIAN_CODE_POINTS)}]`, 'u');

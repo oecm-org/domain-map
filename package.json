@@ -11,7 +11,17 @@
   "engines": {
     "node": ">=22.12"
   },
+  "scripts": {
+    "check:denylist": "node tools/hygiene/denylist-scan.mjs",
+    "check:language": "node tools/hygiene/language-scan.mjs",
+    "hooks:install": "lefthook install"
+  },
   "scarfSettings": {
     "enabled": false
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "lefthook": "^2.2.1"
   }
 }
