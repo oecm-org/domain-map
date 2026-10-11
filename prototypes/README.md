@@ -8,26 +8,19 @@ Each prototype is one HTML file that runs without loading anything from elsewher
 shows the same facts in the same details panel (`shared/Details.tsx`); only the drawing and the
 navigation differ.
 
-## Iteration A: component chart
+## Layout
 
-| Name     | Folder              | Idea                                                               |
-| -------- | ------------------- | ------------------------------------------------------------------ |
-| `c4`     | `components/c4`     | C4-style boxes and boundaries; landscape, domain and context views |
-| `map`    | `components/map`    | One stable map with semantic zoom: domains, components, details    |
-| `radial` | `components/radial` | A focus in the middle, callers left, callees right, animated walk  |
-| `likec4` | `components/likec4` | The dataset exported to LikeC4, drawn by LikeC4's own viewer       |
+Each round has its own folder with a README that lists its prototypes and links the decision,
+for example `components/` (iteration A) and `flows/` (iteration B). Every folder with an
+`index.html` is a prototype page named after its folder, and every template in `gallery/`
+becomes a gallery page, so a new round only adds files:
 
-## Iteration B: flow chart
+- its pages, in a new folder such as `data/<name>/index.html`;
+- its gallery template, `gallery/<round>.html`, built as `gallery-<round>`;
+- shared helpers as new files in `shared/`, rather than changes to the existing ones.
 
-The flow prototypes share the flow logic in `shared/flowlogic.ts`: what each step means, a walk
-along one way through a flow, and every distinct way through it.
-
-| Name           | Folder              | Idea                                                          |
-| -------------- | ------------------- | ------------------------------------------------------------- |
-| `sequence`     | `flows/sequence`    | A sequence diagram with alt, par, loop, break and ref boxes   |
-| `swimlane`     | `flows/swimlane`    | A flowchart with a lane per component or per domain           |
-| `route`        | `flows/route`       | The flow played on the zoom map, with a choice at each branch |
-| `likec4-flows` | `components/likec4` | Every way through every flow as a LikeC4 dynamic view         |
+Rounds that run at the same time then touch different files. Avoid new dependencies where
+the existing ones will do; two rounds that both add some meet again in `package-lock.json`.
 
 ## Commands
 

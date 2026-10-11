@@ -3,7 +3,7 @@
 // dist/screens/thumb-<name>.jpg (take them with the tour script) and the links from
 // dist/links.json, which stays out of the repository: it holds private addresses.
 // Usage: npm run gallery --workspace @domain-map/prototypes
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -13,13 +13,10 @@ const links: Record<string, string> = existsSync(linksFile)
   ? (JSON.parse(readFileSync(linksFile, 'utf8')) as Record<string, string>)
   : {};
 
-/** One gallery per iteration: its template in gallery/ and the page it becomes. */
-const GALLERIES = [
-  { template: 'components.html', name: 'gallery' },
-  { template: 'flows.html', name: 'gallery-flows' },
-];
-
-for (const gallery of GALLERIES) build(gallery.template, gallery.name);
+// One gallery per round: every template in gallery/ becomes gallery-<template name>, so a new
+// round only adds its own template.
+for (const template of readdirSync(join(root, 'gallery')).filter((file) => file.endsWith('.html')))
+  build(template, `gallery-${template.slice(0, -'.html'.length)}`);
 
 function build(template: string, name: string) {
   const style = readFileSync(join(root, 'gallery', 'gallery.css'), 'utf8');

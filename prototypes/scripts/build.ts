@@ -3,7 +3,7 @@
 // page as a fragment in prototypes/dist/fragments for publishing on a host that adds the
 // document skeleton itself.
 // Usage: npm run proto:build [-- --only <name>]
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import react from '@vitejs/plugin-react';
@@ -16,19 +16,31 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 mkdirSync(join(dist, 'fragments'), { recursive: true });
 
-const PAGES = [
-  { name: 'c4', dir: 'components/c4' },
-  { name: 'map', dir: 'components/map' },
-  { name: 'radial', dir: 'components/radial' },
-  { name: 'sequence', dir: 'flows/sequence' },
-  { name: 'swimlane', dir: 'flows/swimlane' },
-  { name: 'route', dir: 'flows/route' },
-];
+/** Folders that never hold a prototype page. */
+const SKIP = new Set(['dist', 'node_modules', 'shared', 'scripts', 'test', 'gallery']);
 
-for (const page of PAGES) {
+/**
+ * Every folder with an index.html is a prototype, named after its folder, so a new round
+ * only adds folders and parallel rounds don't edit a shared list.
+ */
+function discover(dir: string, found: { name: string; dir: string }[] = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || SKIP.has(entry.name)) continue;
+    const path = join(dir, entry.name);
+    if (existsSync(join(path, 'index.html'))) {
+      const clash = found.find((page) => page.name === entry.name);
+      if (clash) throw new Error(`Two prototypes are named "${entry.name}"; rename one folder.`);
+      found.push({ name: entry.name, dir: path });
+    } else {
+      discover(path, found);
+    }
+  }
+  return found;
+}
+
+for (const page of discover(root)) {
   if (values.only && values.only !== page.name) continue;
-  const dir = join(root, page.dir);
-  if (!existsSync(join(dir, 'index.html'))) continue;
+  const dir = page.dir;
   console.log(`- ${page.name}`);
   await build({
     configFile: false,
