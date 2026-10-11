@@ -1,8 +1,6 @@
 import {
   Controls,
-  Handle,
   MiniMap,
-  Position,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -10,33 +8,19 @@ import {
   type Edge,
   type EdgeProps,
   type Node,
-  type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { model } from '../../shared/data.ts';
 import { Details, type Selection } from '../../shared/Details.tsx';
-import { describeComponent } from '../../shared/facts.ts';
-import { kindInfo, KindIcon } from '../../shared/kinds.tsx';
+import { KindIcon } from '../../shared/kinds.tsx';
 import '../../shared/theme.css';
 import '../../shared/controls.css';
 import { arc, layoutMap, NO_DOMAIN, type Arc, type MapLayout, type RouteKind } from './layout.ts';
 import './map.css';
+import { CardView, LEVELS, levelOf, RegionView, type CardNode, type RegionNode } from './views.tsx';
 
-/** Zoomed out: regions. In between: components. Zoomed in: what each component offers. */
-const LEVELS = [
-  { name: 'Domains', zoom: 0.42 },
-  { name: 'Components', zoom: 0.8 },
-  { name: 'Details', zoom: 1.35 },
-] as const;
-
-function levelOf(zoom: number): 0 | 1 | 2 {
-  return zoom < 0.62 ? 0 : zoom < 1.1 ? 1 : 2;
-}
-
-type RegionNode = Node<{ regionId: string; lit: boolean }, 'region'>;
-type CardNode = Node<{ componentId: string; lit: boolean; dimmed: boolean }, 'card'>;
 type ArcEdge = Edge<
   {
     arc: Arc;
@@ -155,7 +139,7 @@ function MapView({
         position: { x: region.x, y: region.y },
         width: region.width,
         height: region.height,
-        data: { regionId: region.id, lit: selectedRegion === region.id },
+        data: { region, lit: selectedRegion === region.id },
         className: `region-node s${region.slot}`,
         zIndex: 0,
         selectable: false,
@@ -170,6 +154,7 @@ function MapView({
         height: card.height,
         data: {
           componentId: id,
+          slot: laid.regions.get(card.regionId)?.slot ?? 0,
           lit: selectedCard === id,
           dimmed: litCards !== undefined && !litCards.has(id),
         },
@@ -264,7 +249,7 @@ function MapView({
           if (node.type === 'card') {
             onSelect({ type: 'component', id: (node as CardNode).data.componentId });
           } else if (node.type === 'region') {
-            const regionId = (node as RegionNode).data.regionId;
+            const regionId = (node as RegionNode).data.region.id;
             if (regionId !== NO_DOMAIN) onSelect({ type: 'domain', id: regionId });
             if (level === 0) zoomToRegion(regionId);
           }
@@ -333,71 +318,6 @@ function MapDetails({
             },
           ];
   return <Details selection={selection} onSelect={onSelect} actions={actions} />;
-}
-
-function RegionView({ data }: NodeProps<RegionNode>) {
-  const region = mapLayout?.regions.get(data.regionId);
-  if (!region) return null;
-  const kinds = new Map<string, number>();
-  for (const id of region.members) {
-    const label = kindInfo(model.components.get(id)?.kind ?? 'unknown').label.toLowerCase();
-    kinds.set(label, (kinds.get(label) ?? 0) + 1);
-  }
-  const stats = [...kinds].map(([label, count]) => `${count} ${label}${count > 1 ? 's' : ''}`);
-  return (
-    <div className={`region${data.lit ? ' is-lit' : ''}`}>
-      <Handle type="target" position={Position.Top} className="hidden-handle" />
-      <div className="region-title">{region.name}</div>
-      <div className="region-overview">
-        <strong>{region.name}</strong>
-        <span>{region.description}</span>
-        <span className="region-stats">{stats.join(' · ')}</span>
-      </div>
-      <Handle type="source" position={Position.Bottom} className="hidden-handle" />
-    </div>
-  );
-}
-
-function CardView({ data }: NodeProps<CardNode>) {
-  const facts = useMemo(() => describeComponent(model, data.componentId), [data.componentId]);
-  const kind = kindInfo(facts.kind);
-  const slot = mapLayout?.regions.get(mapLayout.cards.get(data.componentId)?.regionId ?? '')?.slot;
-  const offers = facts.provides.map((item) => item.split(' · ')[0] ?? item);
-  return (
-    <div
-      className={`card s${slot ?? 0}${data.lit ? ' is-lit' : ''}${data.dimmed ? ' is-dimmed' : ''}`}
-      title={facts.purpose}
-    >
-      <Handle type="target" position={Position.Top} className="hidden-handle" />
-      <div className="card-brief">
-        <KindIcon kind={facts.kind} size={34} />
-        <strong>{facts.name}</strong>
-      </div>
-      <div className="card-full">
-        <div className="card-head">
-          <KindIcon kind={facts.kind} size={16} />
-          <strong>{facts.name}</strong>
-        </div>
-        <div className="card-meta">
-          {kind.label}
-          {facts.technology ? ` · ${facts.technology}` : ''}
-        </div>
-        <div className="card-purpose">{facts.purpose}</div>
-        {offers.length > 0 && (
-          <div className="card-list">
-            <span>Offers</span> {offers.slice(0, 3).join(', ')}
-            {offers.length > 3 ? ` +${offers.length - 3}` : ''}
-          </div>
-        )}
-        {facts.data.length > 0 && (
-          <div className="card-list">
-            <span>Data</span> {[...new Set(facts.data.map((item) => item.entity))].join(', ')}
-          </div>
-        )}
-      </div>
-      <Handle type="source" position={Position.Bottom} className="hidden-handle" />
-    </div>
-  );
 }
 
 function ArcView({ data }: EdgeProps<ArcEdge>) {

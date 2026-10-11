@@ -5,6 +5,6 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "node"]
   },
-  "include": ["shared", "components", "gallery", "scripts"],
+  "include": ["shared", "components", "flows", "gallery", "scripts", "test"],
   "exclude": []
 }

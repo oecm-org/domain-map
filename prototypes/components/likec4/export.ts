@@ -13,6 +13,7 @@ import {
   type DatasetModel,
   type DeploymentResource,
 } from '@domain-map/core';
+import { scenarios, type WalkEntry } from '../../shared/flowlogic.ts';
 
 const output = process.argv[2];
 if (!output) throw new Error('Name the output file, for example dist/likec4-src/wallet.c4.');
@@ -213,8 +214,84 @@ function toLikeC4(model: DatasetModel): string {
     write(2, 'autoLayout TopBottom');
     write(1, '}');
   }
+  // Flows: one dynamic view for every way through each flow, the usual way first.
+  for (const flow of model.flows.values()) {
+    scenarios(model, flow).forEach((scenario, index) => {
+      const id = index === 0 ? flowView(flow.id) : `${flowView(flow.id)}_${index + 1}`;
+      const ending = scenario.walk.entries.at(-1)?.facts.outcome;
+      write(1, `dynamic view ${id} {`);
+      write(2, `title ${text(index === 0 ? flow.name : `${flow.name}: ${scenario.name}`)}`);
+      write(
+        2,
+        `description ${text(
+          [
+            flow.trigger ? `Starts when ${lowerFirst(flow.trigger)}` : '',
+            index === 0 ? '' : `This way: ${scenario.name}.`,
+            ending === 'success' ? 'Ends successfully.' : ending ? 'Ends in failure.' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        )}`,
+      );
+      writeSteps(scenario.walk.entries);
+      write(1, '}');
+    });
+  }
   write(0, '}');
   return `${lines.join('\n')}\n`;
+
+  function writeSteps(entries: WalkEntry[]) {
+    let inParallel = false;
+    let pending: string[] = [];
+    let subflow: string | undefined;
+    for (const entry of entries) {
+      const { facts } = entry;
+      if (entry.parallel && !inParallel) {
+        write(2, 'parallel {');
+        inParallel = true;
+      } else if (!entry.parallel && inParallel) {
+        write(2, '}');
+        inParallel = false;
+      }
+      const depth = inParallel ? 3 : 2;
+      if (facts.type === 'choice') {
+        const chosen = entries[entries.indexOf(entry) + 1]?.path.at(-1);
+        if (chosen) pending.push(`Way taken: ${chosen}.`);
+        continue;
+      }
+      if (facts.type === 'parallel' || facts.type === 'end' || facts.type === 'subflow') continue;
+      const component = (id: string | undefined) => {
+        const found = id ? model.components.get(id) : undefined;
+        return found ? path(found) : undefined;
+      };
+      const from = component(facts.from ?? facts.actor);
+      const to = component(facts.to ?? facts.actor);
+      if (!from || !to) continue;
+      const notes = [
+        ...pending,
+        facts.description ?? '',
+        facts.operations.length > 0 ? `Operation: ${facts.operations.join(', ')}.` : '',
+        facts.retry ? `Retried: ${facts.retry}.` : '',
+        facts.timeout ? `Gives up after ${facts.timeout}.` : '',
+        facts.async ? 'The rest continues in the background.' : '',
+      ].filter(Boolean);
+      pending = [];
+      const title = facts.title;
+      const step = facts.response ? `${to} <- ${from}` : `${from} -> ${to}`;
+      write(depth, `${step} ${text(title)} {`);
+      if (facts.protocol) write(depth + 1, `technology ${text(facts.protocol)}`);
+      if (notes.length > 0) write(depth + 1, `notes ${text(notes.join(' '))}`);
+      // The first step of a flow run inside this one links to that flow's own view.
+      const inner = entry.within.at(-1);
+      if (inner && inner !== subflow) {
+        const target = [...model.flows.values()].find((item) => item.name === inner);
+        if (target) write(depth + 1, `navigateTo ${flowView(target.id)}`);
+      }
+      subflow = inner;
+      write(depth, '}');
+    }
+    if (inParallel) write(2, '}');
+  }
 }
 
 const KINDS: Record<string, { notation: string; style: string[] }> = {
@@ -315,6 +392,14 @@ const NODE_ICONS: Record<string, string> = {
   'on-premise:vm': 'tech:linux',
   'on-premise:host': 'tech:linux',
 };
+
+function flowView(flowId: string): string {
+  return `flow_${name(flowId)}`;
+}
+
+function lowerFirst(value: string): string {
+  return value.charAt(0).toLowerCase() + value.slice(1);
+}
 
 /** A LikeC4 name: letters, digits and underscores, not starting with a digit. */
 function name(id: string): string {

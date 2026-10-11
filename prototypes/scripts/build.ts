@@ -20,6 +20,9 @@ const PAGES = [
   { name: 'c4', dir: 'components/c4' },
   { name: 'map', dir: 'components/map' },
   { name: 'radial', dir: 'components/radial' },
+  { name: 'sequence', dir: 'flows/sequence' },
+  { name: 'swimlane', dir: 'flows/swimlane' },
+  { name: 'route', dir: 'flows/route' },
 ];
 
 for (const page of PAGES) {
