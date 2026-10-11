@@ -1,0 +1,50 @@
+# Diagnostics
+
+The validator reports problems with a stable code, a severity, a JSON Pointer path and, when
+possible, a line and column. Errors make a dataset invalid; warnings and notes do not, unless
+`--strict` is used, which turns warnings into failures. Every code has an example in
+[examples/diagnostics](../examples/diagnostics/).
+
+Structural checks run first. Semantic checks only run once the dataset matches the schema, so
+fixing structural errors can reveal further problems.
+
+## Reading and structure
+
+| Code                       | Severity | Meaning and fix                                                                                    |
+| -------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `parse-error`              | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax. |
+| `duplicate-key`            | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.         |
+| `unsupported-spec-version` | error    | `specVersion` names a format this version of DomainMap does not read. Convert the dataset.         |
+| `schema-violation`         | error    | The dataset does not match the schema: missing or unknown properties, wrong types or values.       |
+
+## Identifiers and references
+
+| Code                   | Severity | Meaning and fix                                                                                   |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `duplicate-id`         | error    | An ID is used twice (step IDs: twice in one flow). IDs must be unique; rename one.                |
+| `duplicate-entry`      | error    | A field, or the structure of an entity, is listed twice in one place. Merge the entries.          |
+| `unknown-reference`    | error    | A reference names an ID that does not exist. If it was renamed, the message names the new ID.     |
+| `wrong-reference-type` | error    | A reference names an object of the wrong kind, or a data entity of another data store.            |
+| `former-id-conflict`   | error    | A former ID is still used by a live object, or listed by two objects. Former IDs must be retired. |
+| `removed-id`           | warning  | With `--previous`: an ID disappeared. If the object was renamed, list the old ID in `formerIds`.  |
+
+## Model rules
+
+| Code                | Severity | Meaning and fix                                                                                 |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `parent-cycle`      | error    | Following `parentId` leads back to the start (domains, components, deployment resources).       |
+| `subflow-cycle`     | error    | Flows run each other in a loop through subflow steps.                                           |
+| `unknown-field`     | error    | A key, index or relation names a field that the structure does not define.                      |
+| `self-interaction`  | warning  | An interaction starts and ends at the same component. Describe internal work as an action step. |
+| `unresolved-entity` | note     | A component is declared as unresolved: known to exist, but not identified. Shown for awareness. |
+
+## Documents
+
+| Code                   | Severity | Meaning and fix                                                                                              |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `document-parse-error` | error    | An embedded OpenAPI, AsyncAPI, JSON Schema or Avro document is not valid JSON or YAML.                       |
+| `invalid-doc-target`   | error    | A documentation target combines several ways of targeting, or uses one the format does not support.          |
+| `unknown-doc-target`   | error    | The operation, channel, message or JSON Pointer of a documentation target does not exist.                    |
+| `external-reference`   | warning  | A document refers to another file or URL. It is never fetched; bundle it into the document.                  |
+| `broken-reference`     | warning  | A document refers to a part of itself that does not exist.                                                   |
+| `invalid-content-file` | error    | Bundling only: a `contentFile` is missing, unsafe (outside the source directory) or combined with `content`. |
