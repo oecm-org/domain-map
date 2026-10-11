@@ -20,6 +20,7 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), contentSecurityPolicy()],
-  build: { target: 'es2022', license: true },
+  // workaround: Vite's license list fails on packages that ship a LICENSES directory.
+  build: { target: 'es2022', license: false },
   worker: { format: 'es' },
 });
