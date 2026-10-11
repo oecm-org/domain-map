@@ -1,7 +1,7 @@
 # Demo: a fictional multi-currency digital wallet and payments system.
 # Every name, host, account and value is invented. The system runs half in a public cloud and
 # half in an on-premise data center, connected by a site-to-site VPN.
-# Build the self-contained dataset with:
+# Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
 specVersion: '0.1'
 dataset:
@@ -100,6 +100,8 @@ components:
     technology: { product: Managed API gateway }
     domainId: customer-experience
     infrastructureIds: [wallet-public-api]
+    documentation:
+      - { documentId: public-api-openapi, label: Public API }
   - id: identity-service
     name: Identity service
     kind: service
@@ -121,6 +123,9 @@ components:
     domainId: payments
     repositoryIds: [wallet-platform-repo]
     codenames: [purse]
+    documentation:
+      - { documentId: wallet-api, label: Read API }
+      - { documentId: wallet-funds-grpc, label: Funds API (gRPC) }
   - id: transfer-service
     name: Transfer service
     kind: service
@@ -134,6 +139,8 @@ components:
     domainId: payments
     repositoryIds: [wallet-platform-repo]
     aliases: [payments orchestrator]
+    documentation:
+      - { documentId: transfer-api, label: Internal API }
   - id: risk-service
     name: Risk service
     kind: service
@@ -149,6 +156,8 @@ components:
     domainId: payments
     repositoryIds: [wallet-platform-repo]
     aliases: [fx service]
+    documentation:
+      - { documentId: fx-api }
   - id: notification-function
     name: Notification function
     kind: function
@@ -162,6 +171,8 @@ components:
     purpose: Announces every status change of a top-up, transfer or refund.
     technology: { product: Amazon SNS topic }
     infrastructureIds: [transfer-status-topic]
+    documentation:
+      - { documentId: transfer-events-asyncapi, channel: transferStatus }
   - id: wallet-db
     name: Wallet database
     kind: data-store
@@ -181,6 +192,8 @@ components:
     purpose: Posting requests sent to the ledger.
     parentId: onprem-broker
     infrastructureIds: [ledger.postings.v1]
+    documentation:
+      - { documentId: ledger-postings-asyncapi, channel: ledgerPostings }
   - id: ledger-service
     name: Ledger service
     kind: service
@@ -188,6 +201,8 @@ components:
     technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
     domainId: accounting
     repositoryIds: [ledger-repo]
+    documentation:
+      - { documentId: ledger-api, label: Corrections API }
   - id: reconciliation-job
     name: Reconciliation job
     kind: job
@@ -195,6 +210,8 @@ components:
     technology: { language: Java, runtime: JVM 21 }
     domainId: accounting
     repositoryIds: [ledger-repo]
+    documentation:
+      - { documentId: settlement-file, label: Settlement file format }
   - id: ledger-db
     name: Ledger database
     kind: data-store
@@ -207,6 +224,8 @@ components:
     name: Payment provider
     kind: external-system
     purpose: Simulated card payment provider for top-ups and refunds.
+    documentation:
+      - { documentId: provider-api }
   - id: payment-sandbox
     name: Payment sandbox
     kind: external-system
@@ -402,30 +421,40 @@ interactions:
     name: Sign in
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: public-api-openapi, operationId: signIn }
   - id: web-wallet-reads-balances
     sourceId: web-wallet
     targetId: api-gateway
     name: Read balances
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: public-api-openapi, operationId: listWallets }
   - id: web-wallet-requests-quote
     sourceId: web-wallet
     targetId: api-gateway
     name: Request exchange quote
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: public-api-openapi, operationId: createQuote }
   - id: web-wallet-starts-top-up
     sourceId: web-wallet
     targetId: api-gateway
     name: Start top-up
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: public-api-openapi, operationId: startTopUp }
   - id: web-wallet-starts-transfer
     sourceId: web-wallet
     targetId: api-gateway
     name: Start transfer
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: public-api-openapi, operationId: startTransfer }
 
   # Gateway routing
   - id: gateway-routes-sign-in
@@ -446,24 +475,32 @@ interactions:
     name: Read balances
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: wallet-api, operationId: listCustomerWallets }
   - id: gateway-routes-quote
     sourceId: api-gateway
     targetId: fx-quote-service
     name: Request quote
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: fx-api, operationId: issueQuote }
   - id: gateway-routes-top-up
     sourceId: api-gateway
     targetId: transfer-service
     name: Start top-up
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: transfer-api, operationId: createTopUp }
   - id: gateway-routes-transfer
     sourceId: api-gateway
     targetId: transfer-service
     name: Start transfer
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: transfer-api, operationId: createTransfer }
 
   # Transfer orchestration
   - id: transfer-asks-risk
@@ -478,24 +515,32 @@ interactions:
     name: Reserve funds
     protocol: grpc
     pattern: request-response
+    targets:
+      - { documentId: wallet-funds-grpc, label: ReserveFunds }
   - id: transfer-applies-balance-change
     sourceId: transfer-service
     targetId: wallet-service
     name: Apply balance change
     protocol: grpc
     pattern: request-response
+    targets:
+      - { documentId: wallet-funds-grpc, label: ApplyBalanceChange }
   - id: transfer-releases-funds
     sourceId: transfer-service
     targetId: wallet-service
     name: Release funds
     protocol: grpc
     pattern: request-response
+    targets:
+      - { documentId: wallet-funds-grpc, label: ReleaseFunds }
   - id: transfer-confirms-quote
     sourceId: transfer-service
     targetId: fx-quote-service
     name: Confirm quote
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: fx-api, operationId: confirmQuote }
   - id: transfer-stores-records
     sourceId: transfer-service
     targetId: wallet-db
@@ -522,6 +567,8 @@ interactions:
     name: Charge card
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: provider-api, operationId: createCharge }
     environmentIds: [production]
   - id: transfer-charges-sandbox
     sourceId: transfer-service
@@ -529,7 +576,18 @@ interactions:
     name: Charge card (sandbox)
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: provider-api, operationId: createCharge }
     environmentIds: [staging]
+  - id: transfer-refunds-card
+    sourceId: transfer-service
+    targetId: payment-provider
+    name: Refund card payment
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: provider-api, operationId: createRefund }
+    environmentIds: [production]
   - id: provider-reports-payment
     sourceId: payment-provider
     targetId: api-gateway
@@ -537,6 +595,8 @@ interactions:
     description: Can arrive minutes later, and sometimes more than once.
     protocol: http
     pattern: callback
+    targets:
+      - { documentId: public-api-openapi, operationId: receivePaymentResult }
     correlatesWith: transfer-charges-card
     environmentIds: [production]
   - id: gateway-forwards-payment-result
@@ -545,6 +605,8 @@ interactions:
     name: Forward payment result
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: transfer-api, operationId: applyPaymentResult }
 
   # Events and notifications
   - id: transfer-publishes-status
@@ -553,12 +615,20 @@ interactions:
     name: Transfer status changed
     protocol: sns
     pattern: publish-subscribe
+    targets:
+      - {
+          documentId: transfer-events-asyncapi,
+          channel: transferStatus,
+          message: transferStatusChanged,
+        }
   - id: notification-receives-status
     sourceId: transfer-events
     targetId: notification-function
     name: Transfer status changed
     protocol: sns
     pattern: publish-subscribe
+    targets:
+      - { documentId: transfer-events-asyncapi, operationId: receiveTransferStatus }
 
   # Cloud to data center
   - id: transfer-sends-postings
@@ -568,12 +638,16 @@ interactions:
     description: Crosses the site-to-site VPN into the data center.
     protocol: kafka
     pattern: publish-subscribe
+    targets:
+      - { documentId: ledger-postings-asyncapi, channel: ledgerPostings, message: postingRequested }
   - id: ledger-receives-postings
     sourceId: ledger-postings
     targetId: ledger-service
     name: Posting request
     protocol: kafka
     pattern: publish-subscribe
+    targets:
+      - { documentId: ledger-postings-asyncapi, operationId: receivePostingRequests }
   - id: ledger-writes-journal
     sourceId: ledger-service
     targetId: ledger-db
@@ -598,6 +672,8 @@ interactions:
     name: Download settlement file
     protocol: sftp
     pattern: batch
+    targets:
+      - { documentId: settlement-file }
     environmentIds: [production]
   - id: reconciliation-reads-journal
     sourceId: reconciliation-job
@@ -614,6 +690,438 @@ interactions:
     name: Book corrections
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: ledger-api, operationId: bookCorrection }
+
+flows:
+  - id: top-up
+    name: Add money from a card
+    description: >-
+      A customer tops up a wallet from a card. The card charge is confirmed later by the
+      provider's callback, which can be delayed and can arrive more than once.
+    trigger: The customer confirms a top-up in the web wallet.
+    steps:
+      - type: interaction
+        id: request-top-up
+        interactionId: web-wallet-starts-top-up
+        leg: request
+        description: The web wallet sends the amount and a card token.
+      - type: interaction
+        id: check-token
+        interactionId: gateway-checks-token
+        description: The gateway checks the customer's access token.
+      - type: interaction
+        id: route-top-up
+        interactionId: gateway-routes-top-up
+        description: The gateway passes the request to the transfer service.
+      - type: interaction
+        id: assess-risk
+        interactionId: transfer-asks-risk
+        description: The risk service approves or rejects the top-up.
+      - type: choice
+        id: risk-decision
+        branches:
+          - condition: Rejected by risk rules
+            steps:
+              - type: action
+                id: reject-top-up
+                componentId: transfer-service
+                description: Records the top-up as rejected, with the reason.
+              - type: interaction
+                id: report-rejection
+                interactionId: web-wallet-starts-top-up
+                leg: response
+                description: The customer sees why the top-up was rejected.
+              - type: end
+                id: top-up-rejected
+                outcome: failure
+          - condition: Approved
+            steps:
+              - type: interaction
+                id: store-pending
+                interactionId: transfer-stores-records
+                description: Stores the top-up as pending.
+              - type: interaction
+                id: charge-card
+                interactionId: transfer-charges-card
+                description: Asks the payment provider to charge the card.
+                retry:
+                  maxAttempts: 3
+                  backoff: exponential, starting at 1 second
+                onFailure:
+                  description: The provider stays unreachable.
+                  steps:
+                    - type: action
+                      id: mark-charge-failed
+                      componentId: transfer-service
+                      description: Marks the top-up as failed.
+                    - type: end
+                      id: charge-unavailable
+                      outcome: failure
+              - type: interaction
+                id: confirm-pending
+                interactionId: web-wallet-starts-top-up
+                leg: response
+                asyncBoundary: true
+                description: The customer sees the top-up as pending; the rest happens in the background.
+              - type: wait
+                id: await-payment-result
+                description: Waits for the provider's callback, which can take several minutes.
+                timeout: 30 minutes
+                onFailure:
+                  description: No callback arrives in time.
+                  steps:
+                    - type: action
+                      id: escalate-missing-callback
+                      componentId: transfer-service
+                      description: Keeps the top-up pending and flags it for reconciliation.
+                    - type: end
+                      id: callback-missing
+                      outcome: failure
+              - type: interaction
+                id: receive-callback
+                interactionId: provider-reports-payment
+                description: The provider reports the result to the public API.
+              - type: interaction
+                id: forward-callback
+                interactionId: gateway-forwards-payment-result
+                description: The gateway forwards the result to the transfer service.
+              - type: choice
+                id: duplicate-check
+                description: Results are identified by their eventId.
+                branches:
+                  - condition: The eventId was already processed (duplicate callback)
+                    steps:
+                      - type: action
+                        id: ignore-duplicate
+                        componentId: transfer-service
+                        description: Ignores the duplicate and answers as if it were new.
+                      - type: end
+                        id: duplicate-ignored
+                        outcome: success
+                  - condition: Payment declined
+                    steps:
+                      - type: action
+                        id: mark-declined
+                        componentId: transfer-service
+                        description: Marks the top-up as failed.
+                      - type: interaction
+                        id: announce-declined
+                        interactionId: transfer-publishes-status
+                        description: Publishes the failed status.
+                      - type: end
+                        id: top-up-declined
+                        outcome: failure
+                  - condition: Payment approved
+                    steps:
+                      - type: interaction
+                        id: credit-wallet
+                        interactionId: transfer-applies-balance-change
+                        description: Credits the wallet exactly once.
+                      - type: parallel
+                        id: after-credit
+                        branches:
+                          - name: Bookkeeping
+                            steps:
+                              - type: interaction
+                                id: send-postings
+                                interactionId: transfer-sends-postings
+                                asyncBoundary: true
+                                description: Sends a balanced journal entry to the ledger.
+                              - type: subflow
+                                id: book-entry
+                                flowId: book-journal-entry
+                          - name: Customer notification
+                            steps:
+                              - type: interaction
+                                id: announce-completed
+                                interactionId: transfer-publishes-status
+                                description: Publishes the completed status.
+                              - type: interaction
+                                id: notify-customer
+                                interactionId: notification-receives-status
+                                description: The notification function e-mails the customer.
+                      - type: end
+                        id: top-up-completed
+                        outcome: success
+
+  - id: transfer
+    name: Send money with currency conversion
+    description: A customer sends money from a wallet in one currency to a wallet in another.
+    trigger: The customer confirms a transfer in the web wallet.
+    steps:
+      - type: interaction
+        id: request-quote
+        interactionId: web-wallet-requests-quote
+        description: The web wallet asks for an exchange quote.
+      - type: interaction
+        id: issue-quote
+        interactionId: gateway-routes-quote
+        description: The quote service returns a rate that is valid for 30 seconds.
+      - type: interaction
+        id: request-transfer
+        interactionId: web-wallet-starts-transfer
+        leg: request
+        description: The customer accepts the quote and starts the transfer.
+      - type: interaction
+        id: route-transfer
+        interactionId: gateway-routes-transfer
+      - type: interaction
+        id: assess-transfer-risk
+        interactionId: transfer-asks-risk
+      - type: choice
+        id: transfer-risk-decision
+        branches:
+          - condition: Rejected by risk rules
+            steps:
+              - type: interaction
+                id: report-transfer-rejection
+                interactionId: web-wallet-starts-transfer
+                leg: response
+                description: The customer sees that the transfer was rejected.
+              - type: end
+                id: transfer-rejected
+                outcome: failure
+          - condition: Approved
+            steps:
+              - type: interaction
+                id: confirm-quote
+                interactionId: transfer-confirms-quote
+                description: Uses the quote; fails when it expired or was already used.
+                onFailure:
+                  description: The quote expired.
+                  steps:
+                    - type: end
+                      id: quote-expired
+                      outcome: failure
+              - type: interaction
+                id: reserve-funds
+                interactionId: transfer-reserves-funds
+                description: Reserves the amount in the sending wallet.
+                onFailure:
+                  description: Not enough money in the wallet.
+                  steps:
+                    - type: end
+                      id: insufficient-funds
+                      outcome: failure
+              - type: interaction
+                id: move-money
+                interactionId: transfer-applies-balance-change
+                description: Debits the sending wallet and credits the receiving one.
+              - type: parallel
+                id: after-transfer
+                branches:
+                  - name: Bookkeeping
+                    steps:
+                      - type: interaction
+                        id: send-transfer-postings
+                        interactionId: transfer-sends-postings
+                        asyncBoundary: true
+                        description: Sends one entry with an EUR and a USD part, each balanced.
+                      - type: subflow
+                        id: book-transfer-entry
+                        flowId: book-journal-entry
+                  - name: Customer notification
+                    steps:
+                      - type: interaction
+                        id: announce-transfer
+                        interactionId: transfer-publishes-status
+              - type: interaction
+                id: report-transfer-result
+                interactionId: web-wallet-starts-transfer
+                leg: response
+              - type: end
+                id: transfer-completed
+                outcome: success
+
+  - id: refund
+    name: Refund a top-up
+    trigger: Customer support approves a refund.
+    steps:
+      - type: action
+        id: receive-refund-request
+        componentId: transfer-service
+        description: Receives the approved refund from the support tools (not described here).
+      - type: interaction
+        id: request-refund
+        interactionId: transfer-refunds-card
+        description: Asks the provider to refund the card.
+        retry:
+          maxAttempts: 5
+          backoff: exponential, starting at 2 seconds
+      - type: wait
+        id: await-refund-result
+        description: Waits for the provider's callback.
+        timeout: 1 day
+      - type: interaction
+        id: receive-refund-callback
+        interactionId: provider-reports-payment
+      - type: interaction
+        id: forward-refund-callback
+        interactionId: gateway-forwards-payment-result
+      - type: interaction
+        id: debit-wallet
+        interactionId: transfer-applies-balance-change
+        description: Debits the refunded amount from the wallet.
+      - type: interaction
+        id: send-refund-postings
+        interactionId: transfer-sends-postings
+        asyncBoundary: true
+      - type: subflow
+        id: book-refund-entry
+        flowId: book-journal-entry
+      - type: end
+        id: refund-completed
+        outcome: success
+
+  - id: book-journal-entry
+    name: Book a journal entry
+    description: How the ledger books a posting request; used by the other flows.
+    trigger: A posting request arrives on the ledger postings topic.
+    steps:
+      - type: interaction
+        id: receive-posting
+        interactionId: ledger-receives-postings
+        description: The ledger receives the request; redelivery is possible.
+      - type: action
+        id: check-balance
+        componentId: ledger-service
+        description: Checks that debits equal credits for every currency and that the idempotency key is new.
+      - type: interaction
+        id: write-entry
+        interactionId: ledger-writes-journal
+        description: Writes the journal entry and its postings in one database transaction.
+      - type: end
+        id: entry-booked
+        outcome: success
+
+  - id: nightly-reconciliation
+    name: Reconcile the settlement file
+    trigger: Every night at 02:00.
+    steps:
+      - type: interaction
+        id: download-file
+        interactionId: reconciliation-downloads-settlement
+        description: Downloads yesterday's settlement file.
+        retry:
+          maxAttempts: 5
+          backoff: every 10 minutes
+        onFailure:
+          description: The file is still missing.
+          steps:
+            - type: action
+              id: alert-operations
+              componentId: reconciliation-job
+              description: Alerts the operations team.
+            - type: end
+              id: file-missing
+              outcome: failure
+      - type: interaction
+        id: read-journal
+        interactionId: reconciliation-reads-journal
+      - type: action
+        id: match-lines
+        componentId: reconciliation-job
+        description: Matches settlement lines with journal entries by movement ID.
+      - type: choice
+        id: differences
+        branches:
+          - condition: Everything matches
+            steps:
+              - type: end
+                id: reconciled
+                outcome: success
+          - condition: Differences found
+            steps:
+              - type: interaction
+                id: book-corrections
+                interactionId: reconciliation-books-corrections
+                description: Books a balanced correction for each difference.
+              - type: interaction
+                id: write-corrections
+                interactionId: ledger-writes-journal
+              - type: end
+                id: corrected
+                outcome: success
+
+documents:
+  - id: public-api-openapi
+    name: Wallet public API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 2.4.0
+    mediaType: application/yaml
+    sourceId: wallet-platform-head
+    contentFile: contracts/public-api.openapi.yaml
+  - id: transfer-api
+    name: Transfer service internal API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.9.0
+    mediaType: application/yaml
+    sourceId: wallet-platform-head
+    contentFile: contracts/transfer-api.openapi.yaml
+  - id: wallet-api
+    name: Wallet service read API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/yaml
+    sourceId: wallet-platform-head
+    contentFile: contracts/wallet-api.openapi.yaml
+  - id: wallet-funds-grpc
+    name: Wallet funds API (gRPC)
+    format: protobuf
+    documentVersion: v1
+    mediaType: text/plain
+    sourceId: wallet-platform-head
+    contentFile: contracts/wallet-funds.proto
+  - id: fx-api
+    name: Exchange quote service API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.2.0
+    mediaType: application/yaml
+    sourceId: wallet-platform-head
+    contentFile: contracts/fx-api.openapi.yaml
+  - id: provider-api
+    name: Payment provider API (simulated)
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 5.0.0
+    mediaType: application/yaml
+    sourceId: provider-integration-guide
+    contentFile: contracts/provider-api.openapi.yaml
+  - id: ledger-api
+    name: Ledger service API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 3.1.0
+    mediaType: application/yaml
+    sourceId: ledger-head
+    contentFile: contracts/ledger-api.openapi.yaml
+  - id: transfer-events-asyncapi
+    name: Transfer events
+    format: asyncapi
+    formatVersion: 3.0.0
+    documentVersion: 1.3.0
+    mediaType: application/yaml
+    sourceId: wallet-platform-head
+    contentFile: contracts/transfer-events.asyncapi.yaml
+  - id: ledger-postings-asyncapi
+    name: Ledger postings
+    format: asyncapi
+    formatVersion: 3.0.0
+    documentVersion: 2.0.0
+    mediaType: application/yaml
+    sourceId: ledger-head
+    contentFile: contracts/ledger-postings.asyncapi.yaml
+  - id: settlement-file
+    name: Settlement file format
+    format: markdown
+    mediaType: text/markdown
+    sourceId: provider-integration-guide
+    contentFile: contracts/settlement-file.md
 
 dataStores:
   - id: wallet-store

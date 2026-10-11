@@ -10,7 +10,7 @@ test.describe('@shared journeys', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
     ).toBeVisible();
-    await expect(page.getByText(/18 components, 31 known interactions/)).toBeVisible();
+    await expect(page.getByText(/18 components, 32 known interactions/)).toBeVisible();
   });
 
   test('finds a component by codename and shows what it does', async ({ page }) => {

@@ -34,4 +34,26 @@ describe('examples', () => {
     expect(bundled.diagnostics).toEqual([]);
     expect(parse(readFileSync(join(examples, dataset), 'utf8'))).toEqual(bundled.value);
   });
+
+  it('keeps every ledger example of the demo balanced per currency', () => {
+    const dataset = parse(readFileSync(join(examples, 'demo', 'wallet.dataset.yaml'), 'utf8'));
+    const document = dataset.documents.find(
+      (item: { id: string }) => item.id === 'ledger-postings-asyncapi',
+    );
+    const asyncapi = parse(document.content);
+    const entries = asyncapi.components.messages.postingRequested.examples;
+    expect(entries.length).toBeGreaterThanOrEqual(3);
+    for (const entry of entries) {
+      const balance = new Map<string, number>();
+      for (const posting of entry.payload.postings) {
+        const [whole = '0', fraction = ''] = String(posting.amount).split('.');
+        const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0').slice(0, 2));
+        const signed = posting.side === 'debit' ? cents : -cents;
+        balance.set(posting.currency, (balance.get(posting.currency) ?? 0) + signed);
+      }
+      expect(Object.fromEntries(balance), entry.name).toEqual(
+        Object.fromEntries([...balance.keys()].map((currency) => [currency, 0])),
+      );
+    }
+  });
 });

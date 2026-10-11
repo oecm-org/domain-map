@@ -1,0 +1,63 @@
+openapi: 3.1.0
+info:
+  title: Exchange quote service API
+  version: 1.2.0
+  description: Fictional; part of the DomainMap demo.
+paths:
+  /quotes:
+    post:
+      operationId: issueQuote
+      summary: Issue a quote that is valid for 30 seconds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sellCurrency, buyCurrency, sellAmount]
+              properties:
+                sellCurrency:
+                  type: string
+                buyCurrency:
+                  type: string
+                sellAmount:
+                  type: string
+      responses:
+        '201':
+          description: The quote.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+  /quotes/{quoteId}/confirmation:
+    post:
+      operationId: confirmQuote
+      summary: Use a quote for a transfer; fails when it has expired or was used
+      parameters:
+        - name: quoteId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '409':
+          description: The quote expired or was already used.
+components:
+  schemas:
+    Quote:
+      type: object
+      required: [quoteId, rate, expiresAt]
+      properties:
+        quoteId:
+          type: string
+        rate:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time

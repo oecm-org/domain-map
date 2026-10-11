@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: Ledger service API
+  version: 3.1.0
+  description: Used by the reconciliation job to book corrections. Fictional; part of the DomainMap demo.
+paths:
+  /corrections:
+    post:
+      operationId: bookCorrection
+      summary: Book a correcting journal entry
+      description: Rejected unless the postings of the entry add up to zero per currency.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+      responses:
+        '201':
+          description: Booked.
+        '422':
+          description: The postings are not balanced.
+components:
+  schemas:
+    Correction:
+      type: object
+      required: [reason, postings]
+      properties:
+        reason:
+          type: string
+        settlementLine:
+          type: string
+        postings:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/Posting'
+    Posting:
+      type: object
+      required: [account, side, amount, currency]
+      properties:
+        account:
+          type: string
+        side:
+          type: string
+          enum: [debit, credit]
+        amount:
+          type: string
+        currency:
+          type: string

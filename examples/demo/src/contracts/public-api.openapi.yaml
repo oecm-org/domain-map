@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: Wallet public API
+  version: 2.4.0
+  description: >-
+    The API that the web wallet and the payment provider use, exposed by the API gateway.
+    Fictional; part of the DomainMap demo.
+paths:
+  /sessions:
+    post:
+      operationId: signIn
+      summary: Sign in and receive an access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '201':
+          description: Signed in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Problem'
+  /wallets:
+    get:
+      operationId: listWallets
+      summary: List the customer's wallets and balances
+      responses:
+        '200':
+          description: One wallet per currency.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Wallet'
+  /quotes:
+    post:
+      operationId: createQuote
+      summary: Get an exchange quote, valid for a short time
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+      responses:
+        '201':
+          description: The quote and when it expires.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+  /top-ups:
+    post:
+      operationId: startTopUp
+      summary: Add money to a wallet from a card
+      description: >-
+        Returns as soon as the card charge is requested. The final result arrives later
+        through the provider's callback; the top-up stays pending until then.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopUpRequest'
+      responses:
+        '202':
+          description: Accepted; the top-up is pending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneyMovement'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /transfers:
+    post:
+      operationId: startTransfer
+      summary: Send money to another wallet, optionally converting the currency
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '201':
+          description: The transfer was completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneyMovement'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /transfers/{movementId}:
+    get:
+      operationId: getMoneyMovement
+      summary: Read the status of a top-up, transfer or refund
+      parameters:
+        - name: movementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The money movement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneyMovement'
+  /provider-callbacks/payments:
+    post:
+      operationId: receivePaymentResult
+      summary: Callback used by the payment provider
+      description: >-
+        The provider may call several minutes after the charge, and may send the same
+        result more than once. Results are identified by eventId and applied only once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentResult'
+      responses:
+        '204':
+          description: Recorded, or ignored because it was already processed.
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Repeating a request with the same key returns the original result.
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: The request could not be processed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: string
+          description: Decimal amount, for example "12.50".
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          pattern: '^[A-Z]{3}$'
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    Session:
+      type: object
+      required: [accessToken, expiresAt]
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    Wallet:
+      type: object
+      required: [walletId, available, reserved]
+      properties:
+        walletId:
+          type: string
+        available:
+          $ref: '#/components/schemas/Money'
+        reserved:
+          $ref: '#/components/schemas/Money'
+    QuoteRequest:
+      type: object
+      required: [sell, buyCurrency]
+      properties:
+        sell:
+          $ref: '#/components/schemas/Money'
+        buyCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+    Quote:
+      type: object
+      required: [quoteId, sell, buy, rate, expiresAt]
+      properties:
+        quoteId:
+          type: string
+        sell:
+          $ref: '#/components/schemas/Money'
+        buy:
+          $ref: '#/components/schemas/Money'
+        rate:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    TopUpRequest:
+      type: object
+      required: [walletId, amount, cardToken]
+      properties:
+        walletId:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        cardToken:
+          type: string
+          description: A token from the provider's card form; card numbers never reach the wallet.
+    TransferRequest:
+      type: object
+      required: [fromWalletId, toWalletId, amount]
+      properties:
+        fromWalletId:
+          type: string
+        toWalletId:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        quoteId:
+          type: string
+          description: Required when the wallets have different currencies.
+    MoneyMovement:
+      type: object
+      required: [movementId, kind, status, amount]
+      properties:
+        movementId:
+          type: string
+        kind:
+          type: string
+          enum: [top-up, transfer, refund]
+        status:
+          type: string
+          enum: [pending, completed, rejected, failed, refunded]
+        amount:
+          $ref: '#/components/schemas/Money'
+        rejectionReason:
+          type: string
+    PaymentResult:
+      type: object
+      required: [eventId, providerReference, outcome]
+      properties:
+        eventId:
+          type: string
+          description: Unique per result; duplicates carry the same value.
+        providerReference:
+          type: string
+        outcome:
+          type: string
+          enum: [approved, declined]
+    Problem:
+      type: object
+      required: [type, title]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        detail:
+          type: string

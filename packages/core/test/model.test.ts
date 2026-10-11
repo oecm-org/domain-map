@@ -72,7 +72,7 @@ describe('aggregation', () => {
     const transferToProvider = edges.find(
       (edge) => edge.sourceId === 'transfer-service' && edge.targetId === 'payment-provider',
     );
-    expect(transferToProvider?.environments).toEqual([{ value: 'production', count: 1 }]);
+    expect(transferToProvider?.environments).toEqual([{ value: 'production', count: 2 }]);
     expect(
       edges.some((edge) => edge.sourceId === 'api-gateway' && edge.targetId === 'web-wallet'),
     ).toBe(false);
