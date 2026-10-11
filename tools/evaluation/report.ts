@@ -109,6 +109,21 @@ function gates(): string[] {
       .filter((name) => !result.gates[name].passed)
       .map((name) => `- ${result.id}, ${name}: ${result.gates[name].detail}`),
   );
+  // A policy that differs from the baseline's needs a decision even when no gate fails.
+  const policies = results
+    .filter(
+      (result) =>
+        baseline?.contentSecurityPolicy !== undefined &&
+        result.contentSecurityPolicy !== undefined &&
+        result.contentSecurityPolicy !== baseline.contentSecurityPolicy,
+    )
+    .map((result) => {
+      const own = new Set(baseline?.contentSecurityPolicy?.split('; ') ?? []);
+      const changed = (result.contentSecurityPolicy ?? '')
+        .split('; ')
+        .filter((directive) => !own.has(directive));
+      return `- ${result.id} changes the Content Security Policy: ${changed.join('; ')}`;
+    });
   return [
     '## Hard gates',
     '',
@@ -121,6 +136,7 @@ function gates(): string[] {
     ),
     '',
     ...(failures.length > 0 ? [...failures, ''] : []),
+    ...(policies.length > 0 ? [...policies, ''] : []),
   ];
 }
 
