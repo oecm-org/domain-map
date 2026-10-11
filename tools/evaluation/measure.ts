@@ -242,16 +242,19 @@ async function runJourneys() {
       ? pass(`${sum('passed')} passed, ${sum('skipped')} skipped`)
       : fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`);
 
-  // The guard's assertion that failed opens the message; the code excerpt after it names both.
-  const opening = (failure: { message: string }) =>
-    stripColors(failure.message).trimStart().split('\n')[0] ?? '';
-  const traffic = failures.filter((failure) =>
-    opening(failure).includes('requests outside the viewer'),
+  // A failed test can report several errors: its own, then the guard's. Each error opens
+  // with the assertion that failed; the code excerpt after it names both guard checks.
+  const failedTests = tests.filter((test) => test.status === 'unexpected');
+  const opening = (error: string) => stripColors(error).trimStart().split('\n')[0] ?? '';
+  const traffic = failedTests.filter((test) =>
+    test.errors.some((error) => opening(error).includes('requests outside the viewer')),
   );
-  const evaluated = failures.filter(
-    (failure) =>
-      opening(failure).includes('Content Security Policy violations') &&
-      /blocked eval/.test(failure.message),
+  const evaluated = failedTests.filter((test) =>
+    test.errors.some(
+      (error) =>
+        opening(error).includes('Content Security Policy violations') &&
+        error.includes('blocked eval'),
+    ),
   );
   const offline = byFile['offline.spec.ts'];
   if (traffic.length > 0) {
@@ -300,7 +303,10 @@ interface ReportedTest {
   file: string;
   title: string;
   status: 'expected' | 'unexpected' | 'flaky' | 'skipped';
+  /** All error messages, joined for reading. */
   message: string;
+  /** Each error message on its own. */
+  errors: string[];
   annotations: { type: string; description?: string }[];
 }
 
@@ -360,14 +366,15 @@ function collectTests(report: JsonReport): ReportedTest[] {
           ...(test.annotations ?? []),
           ...test.results.flatMap((item) => item.annotations ?? []),
         ];
+        const errors = test.results
+          .flatMap((item) => item.errors ?? [])
+          .map((error) => error.message ?? '');
         tests.push({
           file: spec.file.split('/').pop() ?? spec.file,
           title: [...path, spec.title].filter(Boolean).join(' › '),
           status: test.status,
-          message: test.results
-            .flatMap((item) => item.errors ?? [])
-            .map((error) => error.message ?? '')
-            .join('\n'),
+          message: errors.join('\n'),
+          errors,
           annotations,
         });
       }
