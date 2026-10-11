@@ -298,6 +298,7 @@ async function playwright(
   };
   if (!env['DOMAINMAP_SCALE']) delete environment['DOMAINMAP_SCALE'];
   delete environment['DOMAINMAP_GRAPH'];
+  delete environment['DOMAINMAP_CONTRACTS'];
   const cli = join(root, 'node_modules', '@playwright', 'test', 'cli.js');
   run(process.execPath, [cli, 'test', ...args, '--reporter=dot,json'], {
     cwd: root,

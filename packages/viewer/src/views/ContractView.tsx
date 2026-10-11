@@ -98,13 +98,15 @@ export function ContractView({ documentId }: { documentId: string }) {
           ))}
         </nav>
       )}
-      <Renderer
-        document={document}
-        inspected={inspected}
-        target={target}
-        located={located}
-        references={references}
-      />
+      <div data-contract-renderer={renderer.id}>
+        <Renderer
+          document={document}
+          inspected={inspected}
+          target={target}
+          located={located}
+          references={references}
+        />
+      </div>
     </article>
   );
 }

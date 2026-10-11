@@ -143,6 +143,13 @@ A candidate registers its renderer in `packages/viewer/src/graph/active.ts` or
 plain-text renderers stay selectable with `graph=list` and `contracts=raw`. Run the graph
 journeys against a specific renderer with `DOMAINMAP_GRAPH=<id> npx playwright test graph`.
 
+The `@contract` journeys open operations, messages and a protobuf contract directly and
+check that the renderer shows what a reader needs without further clicks: the fields of a
+request, referenced parameters, error responses, a message payload, the channel of an
+AsyncAPI operation. They look for visible text inside the element marked
+`data-contract-renderer`, so they suit any renderer that draws HTML. Select a renderer
+with `DOMAINMAP_CONTRACTS=<id> npx playwright test contract`.
+
 ## Fairness
 
 - the same seeded datasets, the same journeys and the same task lists for everyone;
