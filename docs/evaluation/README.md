@@ -199,18 +199,25 @@ What `npm run eval` measures besides the gates:
 - **Iteration 0, gate checks:** done; see the [report](iteration-0.md).
 - **Iteration 1, renderer candidates in the viewer:** done; see the [report](iteration-1.md).
   The candidates proved too alike, so the evaluation continues with visual iterations.
+- **Visual iteration A, component chart:** done; see the [report](iteration-a.md). All four
+  approaches are kept as switchable views.
+- **Visual iteration B, flow chart:** done; see the [report](iteration-b.md). The swimlane and
+  the route on the map come first; the sequence diagram and LikeC4's dynamic views follow as
+  further options.
+- **Next:** build the kept views of A and B into the viewer, switchable, with the hard gates,
+  the journeys and the measurements. The later visual iterations follow.
 
 ## Visual iterations
 
 From the second round on, each round covers one view and compares clearly different
 visual approaches to it, instead of different libraries behind the same approach:
 
-1. **Component and architecture chart:** a site generated with LikeC4 from the dataset,
-   an own diagram in C4 style, a map with semantic zoom, and a radial focus graph.
-2. **Flow chart:** LikeC4 dynamic views, a sequence diagram, a swimlane flowchart, and an
-   animated route on the architecture map.
-3. **Later:** data structures, contract pages, deployment, and the navigation between
-   views, in an order decided after the first two rounds.
+- **A, component and architecture chart:** a site generated with LikeC4 from the dataset,
+  an own diagram in C4 style, a map with semantic zoom, and a radial focus graph.
+- **B, flow chart:** LikeC4 dynamic views, a sequence diagram, a swimlane flowchart, and an
+  animated route on the architecture map.
+- **Later:** data structures, contract pages, deployment, and the navigation between views,
+  one round each, in an order the maintainer picks.
 
 Each approach starts as a **prototype**: a standalone page on the demo dataset, built on the
 `explore/visuals` branch under `prototypes/`. Prototypes share the information they show
