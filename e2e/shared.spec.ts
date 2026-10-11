@@ -1,0 +1,101 @@
+import { join } from 'node:path';
+import { expect, test } from './guard.ts';
+
+const examples = join(import.meta.dirname, '..', 'examples');
+
+test.describe('@shared journeys', () => {
+  test('opens the demo from the start screen', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Explore the demo' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
+    ).toBeVisible();
+    await expect(page.getByText(/18 components, 31 known interactions/)).toBeVisible();
+  });
+
+  test('finds a component by codename and shows what it does', async ({ page }) => {
+    await page.goto('/#/?dataset=demo');
+    await page.getByRole('combobox', { name: 'Search' }).fill('purse');
+    await page.getByRole('option', { name: /Wallet service/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Wallet service' })).toBeVisible();
+    await expect(
+      page.getByText("Keeps each customer's wallets and balances per currency.").first(),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Names and identifiers' })).toContainText(
+      'purse',
+    );
+  });
+
+  test('collapses and expands the interactions between two components', async ({ page }) => {
+    await page.goto('/#/component/web-wallet?dataset=demo');
+    const sends = page.getByRole('region', { name: 'Sends to', exact: true });
+    await expect(sends).toContainText('http ×5');
+    await sends.getByRole('button', { name: 'Expand interactions' }).click();
+    await expect(sends.getByText('Request exchange quote')).toBeVisible();
+    await sends.getByRole('button', { name: 'Collapse interactions' }).click();
+    await expect(sends.getByText('Request exchange quote')).toBeHidden();
+  });
+
+  test('lists everything between two components and goes back', async ({ page }) => {
+    await page.goto('/#/component/web-wallet?dataset=demo');
+    await page
+      .getByRole('region', { name: 'Sends to' })
+      .getByRole('link', { name: 'details' })
+      .click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Web wallet and API gateway' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: /Web wallet → API gateway/ }).locator('tbody tr'),
+    ).toHaveCount(5);
+    await expect(page.getByRole('region', { name: /API gateway → Web wallet/ })).toContainText(
+      'Nothing recorded in this direction.',
+    );
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: 'Web wallet' })).toBeVisible();
+  });
+
+  test('keeps environments apart', async ({ page }) => {
+    await page.goto('/#/component/transfer-service?dataset=demo');
+    await page.getByLabel('Environment').selectOption('staging');
+    const sends = page.getByRole('region', { name: 'Sends to', exact: true });
+    await expect(sends.getByRole('link', { name: 'Payment sandbox' })).toBeVisible();
+    await expect(sends.getByRole('link', { name: 'Payment provider' })).toHaveCount(0);
+    await expect(page).toHaveURL(/env=staging/);
+  });
+
+  test('shows where things run across the cloud and the data center', async ({ page }) => {
+    await page.goto('/#/?dataset=demo&view=deployment');
+    const datacenter = page.getByRole('region', { name: 'Main data center' });
+    await expect(datacenter.locator('[data-component-id="ledger-service"]')).toBeVisible();
+    const cloud = page.getByRole('region', { name: 'Wallet cloud account' });
+    await expect(cloud.locator('[data-component-id="transfer-service"]')).toBeVisible();
+  });
+
+  test('shows uncertainty as text', async ({ page }) => {
+    await page.goto('/#/component/onprem-broker?dataset=demo');
+    await expect(page.locator('.view-header .badge', { hasText: 'contradicted' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Evidence' })).toContainText('Sources disagree');
+    await page.goto('/#/component/tax-reporting?dataset=demo');
+    await expect(page.getByText(/Unresolved:/)).toBeVisible();
+  });
+
+  test('opens a dataset file', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .locator('input[type=file]')
+      .setInputFiles(join(examples, 'minimal', 'minimal.dataset.yaml'));
+    await expect(page.getByRole('heading', { level: 1, name: 'Minimal example' })).toBeVisible();
+  });
+
+  test('reports validation errors and can open the dataset anyway', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .locator('input[type=file]')
+      .setInputFiles(join(examples, 'diagnostics', 'unknown-reference.yaml'));
+    await expect(page.getByRole('heading', { name: 'Validation report' })).toBeVisible();
+    await expect(page.getByRole('table')).toContainText('unknown-reference');
+    await page.getByRole('button', { name: /Open anyway/ }).click();
+    await expect(page.getByRole('status')).toContainText('validation errors');
+  });
+});
