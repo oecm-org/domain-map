@@ -1,0 +1,24 @@
+export { SPEC_VERSION } from '@domain-map/schema';
+export type * from '@domain-map/schema';
+export { bundleSource, type BundleOptions, type BundleResult } from './bundle.ts';
+export {
+  DIAGNOSTIC_SEVERITY,
+  summarize,
+  type Diagnostic,
+  type DiagnosticCode,
+  type DiagnosticSummary,
+  type Location,
+  type RelatedLocation,
+  type Severity,
+} from './diagnostics.ts';
+export { inspectDocument, type InspectedDocument, type TargetIndex } from './documents.ts';
+export { extensionsOf } from './extensions.ts';
+export { parseText, type ParsedText, type ParseResult } from './parse.ts';
+export { escapeSegment, joinPointer, parsePointer, resolvePointer } from './pointer.ts';
+export {
+  locateDiagnostics,
+  validateDataset,
+  validateText,
+  type ValidationOptions,
+  type ValidationResult,
+} from './validate.ts';
