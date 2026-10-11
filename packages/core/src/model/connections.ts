@@ -16,8 +16,21 @@ export interface ChannelConnection {
   environmentIds: readonly string[];
 }
 
-/** Derives every producer-to-consumer connection through components of kind channel. */
-export function channelConnections(model: DatasetModel): ChannelConnection[] {
+const cache = new WeakMap<DatasetModel, readonly ChannelConnection[]>();
+
+/**
+ * Derives every producer-to-consumer connection through components of kind channel. The
+ * model is immutable, so the result is computed once per model.
+ */
+export function channelConnections(model: DatasetModel): readonly ChannelConnection[] {
+  const cached = cache.get(model);
+  if (cached) return cached;
+  const connections = deriveConnections(model);
+  cache.set(model, connections);
+  return connections;
+}
+
+function deriveConnections(model: DatasetModel): ChannelConnection[] {
   const connections: ChannelConnection[] = [];
   for (const component of model.components.values()) {
     if (component.kind !== 'channel') continue;

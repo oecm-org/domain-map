@@ -1,26 +1,51 @@
 import { summarizeCounts } from '@domain-map/core';
+import { useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { EvidenceFlags } from '../components/EvidenceFlags.tsx';
 import { KindBadge } from '../components/links.tsx';
-import type { GraphEdge, GraphGroup, GraphNode } from './graph.ts';
+import type { DerivedEdge, GraphEdge, GraphGroup, GraphNode } from './graph.ts';
 import {
   GRAPH_RENDERER_API_VERSION,
   type GraphRenderer,
   type GraphRendererProps,
 } from './renderer.ts';
 
+interface Indexes {
+  nodes: ReadonlyMap<string, GraphNode>;
+  outgoing: ReadonlyMap<string, GraphEdge[]>;
+  incomingCount: ReadonlyMap<string, number>;
+  derived: ReadonlyMap<string, DerivedEdge[]>;
+}
+
 /**
  * Draws graph data as nested lists. It is the fallback when no graph renderer is selected,
- * and the accessible equivalent of every graph view.
+ * and the accessible equivalent of every graph view. In the overview, the connections of a
+ * component are shown on request, which keeps large systems readable and fast.
  */
 function ListGraph(props: GraphRendererProps) {
   const { graph } = props;
-  const outgoing = new Map<string, GraphEdge[]>();
-  for (const edge of graph.edges)
-    outgoing.set(edge.sourceId, [...(outgoing.get(edge.sourceId) ?? []), edge]);
+  const indexes = useMemo<Indexes>(() => {
+    const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+    const outgoing = new Map<string, GraphEdge[]>();
+    const incomingCount = new Map<string, number>();
+    for (const edge of graph.edges) {
+      const list = outgoing.get(edge.sourceId);
+      if (list) list.push(edge);
+      else outgoing.set(edge.sourceId, [edge]);
+      incomingCount.set(edge.targetId, (incomingCount.get(edge.targetId) ?? 0) + 1);
+    }
+    const derived = new Map<string, DerivedEdge[]>();
+    for (const edge of graph.derivedEdges) {
+      const list = derived.get(edge.sourceId);
+      if (list) list.push(edge);
+      else derived.set(edge.sourceId, [edge]);
+    }
+    return { nodes, outgoing, incomingCount, derived };
+  }, [graph]);
 
-  if (graph.nodes.length === 0)
+  if (graph.nodes.length === 0) {
     return <p className="empty">Nothing matches the current filters.</p>;
+  }
 
   if (graph.focusId !== undefined) {
     const by = (predicate: (node: GraphNode) => boolean) =>
@@ -36,22 +61,31 @@ function ListGraph(props: GraphRendererProps) {
           title="Upstream: what calls or sends to it"
           nodes={by((node) => (node.distance ?? 0) < 0)}
           props={props}
-          outgoing={outgoing}
+          indexes={indexes}
         />
         <NodeSection
           title="Downstream: what it calls or sends to"
           nodes={by((node) => (node.distance ?? 0) > 0)}
           props={props}
-          outgoing={outgoing}
+          indexes={indexes}
         />
       </div>
     );
   }
 
   const children = new Map<string | undefined, GraphGroup[]>();
-  for (const group of graph.groups)
-    children.set(group.parentId, [...(children.get(group.parentId) ?? []), group]);
-  const nodesIn = (groupId: string) => graph.nodes.filter((node) => node.groupId === groupId);
+  for (const group of graph.groups) {
+    const list = children.get(group.parentId);
+    if (list) list.push(group);
+    else children.set(group.parentId, [group]);
+  }
+  const members = new Map<string, GraphNode[]>();
+  for (const node of graph.nodes) {
+    const key = node.groupId ?? '';
+    const list = members.get(key);
+    if (list) list.push(node);
+    else members.set(key, [node]);
+  }
   const renderGroup = (group: GraphGroup, depth: number) => (
     <section
       key={group.id}
@@ -61,15 +95,10 @@ function ListGraph(props: GraphRendererProps) {
       <h3>
         {group.name} {group.detail && <span className="group-detail">{group.detail}</span>}
       </h3>
-      {nodesIn(group.id).length > 0 && (
+      {(members.get(group.id)?.length ?? 0) > 0 && (
         <ul className="node-list">
-          {nodesIn(group.id).map((node) => (
-            <NodeItem
-              key={node.id}
-              node={node}
-              props={props}
-              outgoing={outgoing.get(node.id) ?? []}
-            />
+          {members.get(group.id)?.map((node) => (
+            <NodeItem key={node.id} node={node} props={props} indexes={indexes} collapsible />
           ))}
         </ul>
       )}
@@ -87,12 +116,12 @@ function NodeSection({
   title,
   nodes,
   props,
-  outgoing,
+  indexes,
 }: {
   title: string;
   nodes: GraphNode[];
   props: GraphRendererProps;
-  outgoing: Map<string, GraphEdge[]>;
+  indexes: Indexes;
 }) {
   return (
     <section className="group" aria-label={title}>
@@ -106,7 +135,8 @@ function NodeSection({
               key={node.id}
               node={node}
               props={props}
-              outgoing={outgoing.get(node.id) ?? []}
+              indexes={indexes}
+              collapsible={false}
             />
           ))}
         </ul>
@@ -118,19 +148,27 @@ function NodeSection({
 function NodeItem({
   node,
   props,
-  outgoing,
+  indexes,
+  collapsible,
 }: {
   node: GraphNode;
   props: GraphRendererProps;
-  outgoing: GraphEdge[];
+  indexes: Indexes;
+  collapsible: boolean;
 }) {
   const { model } = useModel();
-  const { graph } = props;
-  const derived = graph.derivedEdges.filter((edge) => edge.sourceId === node.id);
+  const [open, setOpen] = useState(false);
+  const outgoing = indexes.outgoing.get(node.id) ?? [];
+  const derived = indexes.derived.get(node.id) ?? [];
+  const incoming = indexes.incomingCount.get(node.id) ?? 0;
+  const anyExpanded = outgoing.some((edge) => props.expandedEdges.has(edge.key));
+  const showConnections = !collapsible || open || anyExpanded;
   const hops =
     node.distance === undefined || node.distance === 0
       ? ''
       : `${Math.abs(node.distance)} hop${Math.abs(node.distance) > 1 ? 's' : ''}`;
+  const name = (id: string) => indexes.nodes.get(id)?.name ?? id;
+
   return (
     <li className="node" data-component-id={node.id}>
       <div className="node-title">
@@ -147,18 +185,35 @@ function NodeItem({
         <EvidenceFlags flags={node.flags} />
       </div>
       {node.purpose && <p className="purpose">{node.purpose}</p>}
-      {(outgoing.length > 0 || derived.length > 0) && (
+      {collapsible && (outgoing.length > 0 || derived.length > 0 || incoming > 0) && (
+        <p className="connections-summary">
+          <span className="muted">
+            sends to {outgoing.length} component{outgoing.length === 1 ? '' : 's'}, receives from{' '}
+            {incoming}
+          </span>
+          {(outgoing.length > 0 || derived.length > 0) && (
+            <button
+              type="button"
+              className="link-button small"
+              aria-expanded={showConnections}
+              onClick={() => setOpen(!showConnections)}
+            >
+              {showConnections ? 'hide connections' : 'show connections'}
+            </button>
+          )}
+        </p>
+      )}
+      {showConnections && (outgoing.length > 0 || derived.length > 0) && (
         <ul className="edge-list" aria-label={`Connections from ${node.name}`}>
           {outgoing.map((edge) => {
             const expanded = props.expandedEdges.has(edge.key);
-            const target = graph.nodes.find((item) => item.id === edge.targetId);
             return (
               <li key={edge.key} className="edge" data-edge-key={edge.key}>
                 <button
                   type="button"
                   className="toggle"
                   aria-expanded={expanded}
-                  aria-label={`${expanded ? 'Collapse' : 'Expand'} ${edge.interactionIds.length} interactions to ${target?.name ?? edge.targetId}`}
+                  aria-label={`${expanded ? 'Collapse' : 'Expand'} ${edge.interactionIds.length} interactions to ${name(edge.targetId)}`}
                   onClick={() => props.onToggleEdge(edge.key)}
                 >
                   {expanded ? '▾' : '▸'}
@@ -171,7 +226,7 @@ function NodeItem({
                   className="link-button"
                   onClick={() => props.onSelectComponent(edge.targetId)}
                 >
-                  {target?.name ?? edge.targetId}
+                  {name(edge.targetId)}
                 </button>
                 <span className="edge-summary">
                   {edge.interactionIds.length} interaction
@@ -207,28 +262,24 @@ function NodeItem({
               </li>
             );
           })}
-          {derived.map((edge) => {
-            const target = graph.nodes.find((item) => item.id === edge.targetId);
-            const channel = model.components.get(edge.channelId);
-            return (
-              <li key={edge.key} className="edge derived" data-edge-key={edge.key}>
-                <span className="arrow" aria-hidden="true">
-                  {'⇢'}
-                </span>
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => props.onSelectComponent(edge.targetId)}
-                >
-                  {target?.name ?? edge.targetId}
-                </button>
-                <span className="edge-summary">
-                  via {channel?.name ?? edge.channelId} ({edge.protocol}, derived from two
-                  interactions)
-                </span>
-              </li>
-            );
-          })}
+          {derived.map((edge) => (
+            <li key={edge.key} className="edge derived" data-edge-key={edge.key}>
+              <span className="arrow" aria-hidden="true">
+                {'⇢'}
+              </span>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => props.onSelectComponent(edge.targetId)}
+              >
+                {name(edge.targetId)}
+              </button>
+              <span className="edge-summary">
+                via {model.components.get(edge.channelId)?.name ?? edge.channelId} ({edge.protocol},
+                derived from two interactions)
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </li>

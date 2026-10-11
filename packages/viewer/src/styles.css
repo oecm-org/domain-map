@@ -696,3 +696,11 @@ pre.source {
 .reference h3 {
   font-size: 0.95rem;
 }
+
+.connections-summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0.1rem 0;
+  font-size: 0.85rem;
+}
