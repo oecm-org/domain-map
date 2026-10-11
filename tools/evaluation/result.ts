@@ -70,7 +70,10 @@ export interface EvaluationResult {
     adapterLines: number;
     /** Comments marked "workaround:" in the adapter code. */
     workarounds: number;
-    /** Lines added and removed outside the adapter, compared to main (lockfile and docs excluded). */
+    /**
+     * Lines added and removed outside the adapter, compared to main (lockfile, docs and unit
+     * tests excluded).
+     */
     changedLinesOutsideAdapter: number;
     addedDependencies: Record<string, string>;
     overrides: number;
