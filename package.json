@@ -45,5 +45,11 @@
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
+  },
+  "overrides": {
+    "@likec4/diagram": {
+      "react": "^19.3.0",
+      "react-dom": "^19.3.0"
+    }
   }
 }

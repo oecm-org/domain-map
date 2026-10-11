@@ -5,7 +5,8 @@
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
-  "style-src 'self'",
+  // workaround: LikeC4 writes its theme colors into style elements at run time.
+  "style-src 'self' 'nonce-likec4-theme'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",
