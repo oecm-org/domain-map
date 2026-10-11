@@ -1,0 +1,9 @@
+# Secret scanning keeps every default rule. The demo dataset is synthetic: its idempotency
+# keys match the generic API key rule but are example values.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic idempotency keys in the demo contracts and dataset"
+regexTarget = "line"
+regexes = ['''idempotencyKey: (?:top-up|transfer|refund)-mv-\d+''']
