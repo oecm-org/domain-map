@@ -180,7 +180,8 @@ What `npm run eval` measures besides the gates:
   time until the overview and a component's neighborhood are drawn, the frame rate while
   scrolling or zooming over the graph, and the JavaScript heap;
 - **integration cost:** lines in the adapter folder, lines changed elsewhere compared to
-  `main` (lockfile and documentation excluded), comments marked `workaround:` in the
+  `main` (lockfile, documentation and unit tests excluded; changes to the end-to-end suite
+  count), comments marked `workaround:` in the
   adapter, dependency overrides and patches;
 - **maintenance facts** about added dependencies from the npm registry: latest version and
   its date, license, number of maintainers, deprecation.

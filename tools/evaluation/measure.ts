@@ -381,9 +381,13 @@ function integration(): EvaluationResult['integration'] {
   if (base) {
     for (const line of (output('git', ['diff', '--numstat', base], root) ?? '').split('\n')) {
       const [added, removed, path] = line.split('\t');
-      if (!path || added === '-' || path === 'package-lock.json' || path.startsWith('docs/')) {
-        continue;
-      }
+      // The lockfile, documentation and unit tests are not integration cost. Changes to the
+      // end-to-end suite do count, since candidates must pass it unchanged.
+      const excluded =
+        path === 'package-lock.json' ||
+        path?.startsWith('docs/') ||
+        /^packages\/[^/]+\/test\//.test(path ?? '');
+      if (!path || added === '-' || excluded) continue;
       if (adapterPaths.some((folder) => path.startsWith(`${folder}/`))) continue;
       changed += Number(added) + Number(removed);
     }
