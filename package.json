@@ -14,7 +14,11 @@
   "scripts": {
     "check:denylist": "node tools/hygiene/denylist-scan.mjs",
     "check:language": "node tools/hygiene/language-scan.mjs",
-    "hooks:install": "lefthook install"
+    "hooks:install": "lefthook install",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "scarfSettings": {
     "enabled": false
@@ -22,6 +26,10 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
-    "lefthook": "^2.2.1"
+    "@types/node": "^24.19.2",
+    "lefthook": "^2.2.1",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
   }
 }

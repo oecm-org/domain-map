@@ -27,14 +27,14 @@ that they are up to date.
 The same subset (technology, documentation target, component, interaction) was written
 both ways and compared:
 
-| Aspect | JSON Schema in YAML | TypeBox 1.x |
-| --- | --- | --- |
-| Emitted schema | 2.2 KB, five named `$defs` | 2.7 KB, every reference inlined (named definitions need extra work) |
-| Errors for the same invalid sample (Ajv) | 4 | 13 (unions of literals become `anyOf`) |
-| Type safety | closed interfaces, literal unions; a misspelled property fails | equivalent, but literal unions need care to avoid `never` |
-| Standalone validator | no `require`, usable in the browser | same |
-| Reviewing a change | the diff is the contract | the contract is a generated artifact |
-| Dependency risk | generator used at build time only | runtime-adjacent, ESM-only, single maintainer |
+| Aspect                                   | JSON Schema in YAML                                            | TypeBox 1.x                                                         |
+| ---------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Emitted schema                           | 2.2 KB, five named `$defs`                                     | 2.7 KB, every reference inlined (named definitions need extra work) |
+| Errors for the same invalid sample (Ajv) | 4                                                              | 13 (unions of literals become `anyOf`)                              |
+| Type safety                              | closed interfaces, literal unions; a misspelled property fails | equivalent, but literal unions need care to avoid `never`           |
+| Standalone validator                     | no `require`, usable in the browser                            | same                                                                |
+| Reviewing a change                       | the diff is the contract                                       | the contract is a generated artifact                                |
+| Dependency risk                          | generator used at build time only                              | runtime-adjacent, ESM-only, single maintainer                       |
 
 ### Consequences
 

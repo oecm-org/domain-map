@@ -30,13 +30,13 @@ together with the viewer shell.
 
 ## Areas and candidates
 
-| Area | Branch | Candidate | Main risks to examine |
-| --- | --- | --- | --- |
-| Graph | `candidate/graph-xyflow-elk` | @xyflow/react with elkjs (layout in a web worker) | Scale with a DOM-based renderer, layout time |
-| Graph | `candidate/graph-likec4` | @likec4/diagram | Ships its own React copy; must accept a model built at runtime; remote font by default; Graphviz WebAssembly needs `wasm-unsafe-eval`; identifiers derived from nesting |
-| Graph | `candidate/graph-cytoscape` | Cytoscape.js with cytoscape-elk or fcose | Canvas rendering: rich cards need overlays; accessibility; testability |
-| Contract | `candidate/contract-custom` | Own focused operation, message and schema panel with `$ref` closure | Effort to cover OpenAPI 3.0-3.2 and AsyncAPI 2.6/3.0 |
-| Contract | `candidate/contract-swagger-asyncapi` | swagger-ui-react with @asyncapi/react-component | Deep linking broken in the React flavor; writes to `location.hash`; install-time analytics dependency; outdated AsyncAPI renderer dependencies; large bundle. "Try it out" and the online validator must be disabled, specs reduced to the target, remote references blocked. |
+| Area     | Branch                                | Candidate                                                           | Main risks to examine                                                                                                                                                                                                                                                         |
+| -------- | ------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Graph    | `candidate/graph-xyflow-elk`          | @xyflow/react with elkjs (layout in a web worker)                   | Scale with a DOM-based renderer, layout time                                                                                                                                                                                                                                  |
+| Graph    | `candidate/graph-likec4`              | @likec4/diagram                                                     | Ships its own React copy; must accept a model built at runtime; remote font by default; Graphviz WebAssembly needs `wasm-unsafe-eval`; identifiers derived from nesting                                                                                                       |
+| Graph    | `candidate/graph-cytoscape`           | Cytoscape.js with cytoscape-elk or fcose                            | Canvas rendering: rich cards need overlays; accessibility; testability                                                                                                                                                                                                        |
+| Contract | `candidate/contract-custom`           | Own focused operation, message and schema panel with `$ref` closure | Effort to cover OpenAPI 3.0-3.2 and AsyncAPI 2.6/3.0                                                                                                                                                                                                                          |
+| Contract | `candidate/contract-swagger-asyncapi` | swagger-ui-react with @asyncapi/react-component                     | Deep linking broken in the React flavor; writes to `location.hash`; install-time analytics dependency; outdated AsyncAPI renderer dependencies; large bundle. "Try it out" and the online validator must be disabled, specs reduced to the target, remote references blocked. |
 
 ### Not considered for now
 
@@ -78,14 +78,14 @@ A candidate that fails any gate is eliminated immediately:
 
 Each criterion is scored from 1 to 5 and weighted:
 
-| Criterion | Weight |
-| --- | --- |
-| Requirement fit and usability | 35% |
-| Scale: layout time, frame rate, memory, first render on the large dataset | 20% |
-| Integration cost: adapter size, workarounds, patches | 15% |
-| Bundle size, measured as the increase over the `main` baseline | 10% |
-| Maintenance health | 10% |
-| Accessibility | 10% |
+| Criterion                                                                 | Weight |
+| ------------------------------------------------------------------------- | ------ |
+| Requirement fit and usability                                             | 35%    |
+| Scale: layout time, frame rate, memory, first render on the large dataset | 20%    |
+| Integration cost: adapter size, workarounds, patches                      | 15%    |
+| Bundle size, measured as the increase over the `main` baseline            | 10%    |
+| Maintenance health                                                        | 10%    |
+| Accessibility                                                             | 10%    |
 
 ### Usability testing
 

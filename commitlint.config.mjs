@@ -56,7 +56,10 @@ export default {
         'no-tracker-keys': ({ raw }) => {
           const keys = (raw ?? '').match(TRACKER_KEY) ?? [];
           const offending = keys.filter((key) => !ALLOWED_KEY_PREFIXES.has(key.split('-')[0]));
-          return [offending.length === 0, `remove issue-tracker references: ${offending.join(', ')}`];
+          return [
+            offending.length === 0,
+            `remove issue-tracker references: ${offending.join(', ')}`,
+          ];
         },
       },
     },

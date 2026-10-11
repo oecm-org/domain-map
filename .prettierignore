@@ -1,0 +1,7 @@
+# Generated or vendored files
+package-lock.json
+CHANGELOG.md
+LICENSE
+packages/schema/spec/**/*.json
+packages/schema/src/generated/
+examples/**/*.dataset.json

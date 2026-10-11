@@ -6,6 +6,8 @@ pre-commit:
       run: node tools/hygiene/denylist-scan.mjs {staged_files}
     language:
       run: node tools/hygiene/language-scan.mjs {staged_files}
+    format:
+      run: npx --no -- prettier --check --ignore-unknown {staged_files}
 
 commit-msg:
   commands:

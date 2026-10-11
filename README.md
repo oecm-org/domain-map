@@ -31,14 +31,14 @@ tool, as long as they follow the published schema.
 
 ## Repository layout (planned)
 
-| Path | Purpose |
-| --- | --- |
-| `packages/schema` | JSON Schema of the dataset format |
-| `packages/core` | Parsing, validation and the normalized model, shared by the CLI and the viewer |
-| `packages/cli` | Command-line validator and bundler |
-| `packages/viewer` | Browser application and a loopback-only local server |
-| `examples/` | Synthetic example datasets |
-| `docs/` | Architecture decision records, evaluation reports and guides |
+| Path              | Purpose                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `packages/schema` | JSON Schema of the dataset format                                              |
+| `packages/core`   | Parsing, validation and the normalized model, shared by the CLI and the viewer |
+| `packages/cli`    | Command-line validator and bundler                                             |
+| `packages/viewer` | Browser application and a loopback-only local server                           |
+| `examples/`       | Synthetic example datasets                                                     |
+| `docs/`           | Architecture decision records, evaluation reports and guides                   |
 
 ## Development
 
