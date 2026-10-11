@@ -12,6 +12,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "build:schema": "npm run build --workspace @domain-map/schema",
     "check:denylist": "node tools/hygiene/denylist-scan.mjs",
     "check:language": "node tools/hygiene/language-scan.mjs",
     "hooks:install": "lefthook install",
