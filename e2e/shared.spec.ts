@@ -135,4 +135,43 @@ test.describe('@shared journeys', () => {
     );
     await expect(page.getByRole('region', { name: 'Used by' })).toContainText('Posting request');
   });
+  test('browses database structures and shows where sources differ', async ({ page }) => {
+    await page.goto('/#/data?dataset=demo');
+    await page.getByRole('link', { name: 'Wallet database' }).click();
+    await page.getByRole('link', { name: 'payments.transfers' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'payments.transfers' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Used by' })).toContainText(
+      'Store transfer records',
+    );
+    const indexes = page.getByRole('table', { name: 'Indexes' });
+    await expect(indexes).toContainText('transfers_by_provider_event');
+    await expect(indexes).toContainText('Makes duplicate provider callbacks harmless.');
+    await page.getByRole('link', { name: 'Captured (production)' }).click();
+    await expect(page.getByRole('table', { name: 'Indexes' })).toContainText('transfers_recent');
+    await expect(page.getByRole('region', { name: 'Differences between sources' })).toContainText(
+      'Indexes only in Captured (production): transfers_recent',
+    );
+  });
+
+  test('summarizes coverage and uncertainty', async ({ page }) => {
+    await page.goto('/#/coverage?dataset=demo');
+    await expect(page.getByText('It is not a guaranteed complete inventory.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Unresolved' })).toContainText(
+      'Unidentified tax reporting endpoint',
+    );
+    await expect(page.getByRole('region', { name: 'Outdated' })).toContainText(
+      'Download settlement file',
+    );
+    await expect(page.getByRole('region', { name: 'Contradictions' })).toContainText(
+      'Data center message broker',
+    );
+  });
+
+  test('explains business terms and links to what they relate to', async ({ page }) => {
+    await page.goto('/#/glossary?dataset=demo');
+    const posting = page.locator('#term-term-posting');
+    await expect(posting).toContainText('add up to zero');
+    await posting.getByRole('link', { name: 'Ledger service' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
+  });
 });
