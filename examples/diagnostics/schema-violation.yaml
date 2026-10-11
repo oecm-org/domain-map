@@ -1,0 +1,21 @@
+# schema-violation: the dataset does not match the JSON Schema.
+specVersion: '0.1'
+dataset: { id: Fixture One, name: Schema violation }
+components:
+  - id: api
+    name: API
+  - id: web
+    name: Web
+    kind: web-client
+    colour: blue
+interactions:
+  - id: call
+    sourceId: web
+    targetId: api
+    protocol: http
+    pattern: rpc
+flows:
+  - id: login
+    name: Login
+    steps:
+      - { type: jump, id: start }

@@ -1,0 +1,20 @@
+# external-reference: an embedded document refers to another file or URL, which is never fetched.
+specVersion: '0.1'
+dataset: { id: fixture, name: External reference }
+documents:
+  - id: orders-openapi
+    name: Orders API
+    format: openapi
+    content: |
+      openapi: 3.1.0
+      info: { title: Orders, version: 1.0.0 }
+      paths:
+        /orders:
+          get:
+            operationId: listOrders
+            responses:
+              '200':
+                description: OK
+                content:
+                  application/json:
+                    schema: { $ref: './common.yaml#/components/schemas/OrderList' }

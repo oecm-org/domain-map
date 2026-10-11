@@ -1,0 +1,29 @@
+# unknown-field: a key, index or relation names a field that the structure does not define.
+specVersion: '0.1'
+dataset: { id: fixture, name: Unknown field }
+components:
+  - { id: orders-db, name: Orders database, kind: data-store }
+dataStores:
+  - id: orders-store
+    componentId: orders-db
+    engine: postgresql
+    entities:
+      - { id: orders-table, name: orders }
+      - { id: customers-table, name: customers }
+    snapshots:
+      - id: orders-migrations
+        origin: migrations
+        structures:
+          - entityId: customers-table
+            fields:
+              - { name: id, type: uuid }
+          - entityId: orders-table
+            fields:
+              - { name: id, type: uuid }
+              - { name: customer_id, type: uuid }
+            indexes:
+              - { name: orders_by_date, fields: [created_at] }
+            keys:
+              - kind: foreign
+                fields: [customer_id]
+                references: { entityId: customers-table, fields: [customer_key] }

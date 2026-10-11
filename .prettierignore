@@ -4,4 +4,7 @@ CHANGELOG.md
 LICENSE
 packages/schema/spec/**/*.json
 packages/schema/src/generated/
-examples/**/*.dataset.json
+examples/feature-tour/feature-tour.dataset.yaml
+
+# Fixtures whose exact line numbers are part of the tests
+examples/diagnostics/

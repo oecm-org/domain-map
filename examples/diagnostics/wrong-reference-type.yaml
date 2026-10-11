@@ -1,0 +1,27 @@
+# wrong-reference-type: a reference names an object of the wrong kind.
+specVersion: '0.1'
+dataset: { id: fixture, name: Wrong reference type }
+environments:
+  - { id: production, name: Production }
+components:
+  - { id: api, name: API, kind: service }
+  - { id: orders-db, name: Orders database, kind: data-store }
+  - { id: stock-db, name: Stock database, kind: data-store }
+deploymentResources:
+  - { id: cluster, name: Cluster, kind: cluster }
+deployments:
+  - { id: api-on-cluster, componentId: production, resourceId: cluster }
+dataStores:
+  - id: orders-store
+    componentId: orders-db
+    engine: postgresql
+    entities: [{ id: orders-table, name: orders }]
+  - id: stock-store
+    componentId: stock-db
+    engine: postgresql
+    entities: [{ id: stock-table, name: stock }]
+    snapshots:
+      - id: stock-migrations
+        origin: migrations
+        structures:
+          - entityId: orders-table

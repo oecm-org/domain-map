@@ -1,0 +1,7 @@
+# self-interaction: an interaction starts and ends at the same component.
+specVersion: '0.1'
+dataset: { id: fixture, name: Self interaction }
+components:
+  - { id: api, name: API, kind: service }
+interactions:
+  - { id: recalculate, sourceId: api, targetId: api, protocol: unknown, pattern: unknown }

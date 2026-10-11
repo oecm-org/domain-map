@@ -1,0 +1,63 @@
+# Expected diagnostics for every fixture in this directory: code, line and JSON Pointer path.
+# packages/core/test/fixtures.test.ts requires an exact match, in this order.
+broken-reference.yaml:
+  - { code: broken-reference, line: 8, path: /documents/0/content }
+document-parse-error.yaml:
+  - { code: document-parse-error, line: 8, path: /documents/0/content }
+duplicate-entry.yaml:
+  - { code: duplicate-entry, line: 19, path: /dataStores/0/snapshots/0/structures/0/fields/1/name }
+  - { code: duplicate-entry, line: 20, path: /dataStores/0/snapshots/0/structures/1/entityId }
+duplicate-id.yaml:
+  - { code: duplicate-id, line: 8, path: /environments/0/id }
+  - { code: duplicate-id, line: 14, path: /flows/0/steps/1/id }
+duplicate-key.yaml:
+  - { code: duplicate-key, line: 6, path: '' }
+external-reference.yaml:
+  - { code: external-reference, line: 8, path: /documents/0/content }
+former-id-conflict.yaml:
+  - { code: former-id-conflict, line: 6, path: /components/1/formerIds/0 }
+  - { code: former-id-conflict, line: 7, path: /components/2/formerIds/0 }
+invalid-content-file.source.yaml:
+  - { code: invalid-content-file, line: 6, path: /documents/0/contentFile }
+  - { code: invalid-content-file, line: 7, path: /documents/1/contentFile }
+invalid-doc-target.yaml:
+  - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
+  - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
+parent-cycle.yaml:
+  - { code: parent-cycle, line: 6, path: /domains/1/parentId }
+parse-error.yaml:
+  - { code: parse-error, line: 4, path: '' }
+removed-id.yaml:
+  - { code: removed-id, line: 5, path: /components }
+schema-violation.yaml:
+  - { code: schema-violation, line: 3, path: /dataset/id }
+  - { code: schema-violation, line: 5, path: /components/0 }
+  - { code: schema-violation, line: 10, path: /components/1/colour }
+  - { code: schema-violation, line: 16, path: /interactions/0/pattern }
+  - { code: schema-violation, line: 21, path: /flows/0/steps/0/type }
+self-interaction.yaml:
+  - { code: self-interaction, line: 7, path: /interactions/0/targetId }
+subflow-cycle.yaml:
+  - { code: subflow-cycle, line: 12, path: /flows/1/steps/0/flowId }
+unknown-doc-target.yaml:
+  - { code: unknown-doc-target, line: 15, path: /interactions/0/targets/0/operationId }
+  - { code: unknown-doc-target, line: 16, path: /interactions/0/targets/1/path }
+  - { code: unknown-doc-target, line: 17, path: /interactions/0/targets/2/pointer }
+  - { code: unknown-doc-target, line: 24, path: /interactions/1/targets/0/message }
+unknown-field.yaml:
+  - { code: unknown-field, line: 25, path: /dataStores/0/snapshots/0/structures/1/indexes/0/fields/0 }
+  - {
+      code: unknown-field,
+      line: 29,
+      path: /dataStores/0/snapshots/0/structures/1/keys/0/references/fields/0,
+    }
+unknown-reference.yaml:
+  - { code: unknown-reference, line: 8, path: /interactions/0/targetId }
+  - { code: unknown-reference, line: 9, path: /interactions/1/targetId }
+unresolved-entity.yaml:
+  - { code: unresolved-entity, line: 6, path: /components/1 }
+unsupported-spec-version.yaml:
+  - { code: unsupported-spec-version, line: 2, path: /specVersion }
+wrong-reference-type.yaml:
+  - { code: wrong-reference-type, line: 13, path: /deployments/0/componentId }
+  - { code: wrong-reference-type, line: 27, path: /dataStores/1/snapshots/0/structures/0/entityId }

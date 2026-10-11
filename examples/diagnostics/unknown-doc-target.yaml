@@ -1,0 +1,50 @@
+# unknown-doc-target: the operation, message or fragment does not exist in the document.
+specVersion: '0.1'
+dataset: { id: fixture, name: Unknown documentation target }
+components:
+  - { id: web, name: Web app, kind: web-client }
+  - { id: orders-api, name: Orders API, kind: service }
+  - { id: order-events, name: Order events, kind: channel }
+interactions:
+  - id: create-order
+    sourceId: web
+    targetId: orders-api
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: createOrder }
+      - { documentId: orders-openapi, method: delete, path: /orders }
+      - { documentId: orders-openapi, pointer: /components/schemas/Invoice }
+  - id: publish-order-cancelled
+    sourceId: orders-api
+    targetId: order-events
+    protocol: amqp
+    pattern: publish-subscribe
+    targets:
+      - { documentId: orders-asyncapi, channel: orderEvents, message: orderCancelled }
+documents:
+  - id: orders-openapi
+    name: Orders API
+    format: openapi
+    content: |
+      openapi: 3.1.0
+      info: { title: Orders, version: 1.0.0 }
+      paths:
+        /orders:
+          post:
+            operationId: placeOrder
+            responses: { '201': { description: Created } }
+      components:
+        schemas:
+          Order: { type: object }
+  - id: orders-asyncapi
+    name: Order events
+    format: asyncapi
+    content: |
+      asyncapi: 3.0.0
+      info: { title: Order events, version: 1.0.0 }
+      channels:
+        orderEvents:
+          address: orders.events
+          messages:
+            orderCreated: { payload: { type: object } }

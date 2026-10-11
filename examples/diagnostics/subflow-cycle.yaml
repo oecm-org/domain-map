@@ -1,0 +1,12 @@
+# subflow-cycle: flows call each other endlessly.
+specVersion: '0.1'
+dataset: { id: fixture, name: Subflow cycle }
+flows:
+  - id: checkout
+    name: Checkout
+    steps:
+      - { type: subflow, id: pay, flowId: payment }
+  - id: payment
+    name: Payment
+    steps:
+      - { type: subflow, id: back, flowId: checkout }

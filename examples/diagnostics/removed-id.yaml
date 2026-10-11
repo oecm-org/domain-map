@@ -1,0 +1,7 @@
+# removed-id: an ID of the previous revision disappeared without a formerIds entry.
+# Validate with: domain-map validate removed-id.yaml --previous removed-id.previous.yaml
+specVersion: '0.1'
+dataset: { id: fixture, name: Removed ID }
+components:
+  - { id: api, name: API, kind: service }
+  - { id: orders-api, name: Orders API, kind: service, formerIds: [order-service] }

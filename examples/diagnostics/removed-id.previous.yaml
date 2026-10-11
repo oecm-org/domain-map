@@ -1,0 +1,7 @@
+# The previous revision that removed-id.yaml is compared with.
+specVersion: '0.1'
+dataset: { id: fixture, name: Removed ID }
+components:
+  - { id: api, name: API, kind: service }
+  - { id: legacy-worker, name: Legacy worker, kind: job }
+  - { id: order-service, name: Order service, kind: service }

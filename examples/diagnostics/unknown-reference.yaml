@@ -1,0 +1,9 @@
+# unknown-reference: a reference names an ID that does not exist.
+specVersion: '0.1'
+dataset: { id: fixture, name: Unknown reference }
+components:
+  - { id: web, name: Web app, kind: web-client }
+  - { id: orders-api, name: Orders API, kind: service, formerIds: [order-service] }
+interactions:
+  - { id: list-orders, sourceId: web, targetId: order-service, protocol: http, pattern: request-response }
+  - { id: get-stock, sourceId: web, targetId: stock-api, protocol: http, pattern: request-response }
