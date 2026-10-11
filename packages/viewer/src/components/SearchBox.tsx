@@ -9,6 +9,8 @@ const TYPE_LABELS: Record<string, string> = {
   interaction: 'Interaction',
   dataEntity: 'Data',
   glossaryTerm: 'Term',
+  flow: 'Flow',
+  document: 'Contract',
 };
 
 /** Searches names, aliases, codenames, repositories, identifiers, interactions and data. */
@@ -32,13 +34,14 @@ export function SearchBox() {
       }
       case 'dataEntity': {
         const store = model.dataEntities.get(result.id)?.store;
-        return store ? href(['component', store.componentId], { entity: result.id }) : undefined;
+        return store ? href(['data', store.id, result.id]) : undefined;
       }
+      case 'flow':
+        return href(['flow', result.id]);
+      case 'document':
+        return href(['contract', result.id]);
       case 'glossaryTerm': {
-        const related = model.glossary
-          .get(result.id)
-          ?.relatedIds?.find((id) => model.components.has(id));
-        return related ? href(['component', related]) : undefined;
+        return href(['glossary'], { term: result.id });
       }
       default:
         return undefined;

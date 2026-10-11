@@ -238,17 +238,17 @@ export function ComponentView({ id }: { id: string }) {
               <>
                 <p>
                   Stores data in <strong>{ownedStore.engine}</strong>
-                  {ownedStore.engineVersion ? ` ${ownedStore.engineVersion}` : ''}:
+                  {ownedStore.engineVersion ? ` ${ownedStore.engineVersion}` : ''} (
+                  <a href={href(['data', ownedStore.id])}>browse the structure</a>):
                 </p>
                 <ul>
                   {ownedStore.entities.map((entity) => (
-                    <li
-                      key={entity.id}
-                      className={route.params.get('entity') === entity.id ? 'highlight' : undefined}
-                    >
-                      <code>
-                        {entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name}
-                      </code>
+                    <li key={entity.id}>
+                      <a href={href(['data', ownedStore.id, entity.id])}>
+                        <code>
+                          {entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name}
+                        </code>
+                      </a>
                       {entity.description && <span className="muted"> {entity.description}</span>}
                     </li>
                   ))}
@@ -261,7 +261,15 @@ export function ComponentView({ id }: { id: string }) {
                   const entry = model.dataEntities.get(access.entityId);
                   return (
                     <li key={`${interaction.id}:${access.entityId}`}>
-                      {access.mode} <code>{entry ? entry.entity.name : access.entityId}</code> in{' '}
+                      {access.mode}{' '}
+                      {entry ? (
+                        <a href={href(['data', entry.store.id, access.entityId])}>
+                          <code>{entry.entity.name}</code>
+                        </a>
+                      ) : (
+                        <code>{access.entityId}</code>
+                      )}{' '}
+                      in{' '}
                       {entry ? <ComponentLink id={entry.store.componentId} /> : 'an unknown store'}
                     </li>
                   );

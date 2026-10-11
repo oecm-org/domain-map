@@ -11,6 +11,9 @@ export type Route =
   | { name: 'flows'; params: URLSearchParams }
   | { name: 'flow'; id: string; stepId?: string; params: URLSearchParams }
   | { name: 'contract'; documentId: string; params: URLSearchParams }
+  | { name: 'data'; storeId?: string; entityId?: string; params: URLSearchParams }
+  | { name: 'coverage'; params: URLSearchParams }
+  | { name: 'glossary'; params: URLSearchParams }
   | { name: 'diagnostics'; params: URLSearchParams }
   | { name: 'not-found'; params: URLSearchParams };
 
@@ -40,6 +43,13 @@ export function parseHash(hash: string): Route {
   if (first === 'contract' && second !== undefined && third === undefined) {
     return { name: 'contract', documentId: second, params };
   }
+  if (first === 'data' && fourth === undefined) {
+    if (second === undefined) return { name: 'data', params };
+    if (third === undefined) return { name: 'data', storeId: second, params };
+    return { name: 'data', storeId: second, entityId: third, params };
+  }
+  if (first === 'coverage' && second === undefined) return { name: 'coverage', params };
+  if (first === 'glossary' && second === undefined) return { name: 'glossary', params };
   if (first === 'diagnostics' && second === undefined) return { name: 'diagnostics', params };
   return { name: 'not-found', params };
 }

@@ -3,9 +3,12 @@ import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
 import { ContractView } from '../views/ContractView.tsx';
+import { CoverageView } from '../views/CoverageView.tsx';
+import { DataView } from '../views/DataView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
 import { FlowView } from '../views/FlowView.tsx';
+import { GlossaryView } from '../views/GlossaryView.tsx';
 import { NotFound } from '../views/NotFound.tsx';
 import { Overview } from '../views/Overview.tsx';
 import { PairView } from '../views/PairView.tsx';
@@ -87,6 +90,24 @@ function Shell() {
           >
             Flows
           </a>
+          <a
+            href={buildHash(['data'], route.params)}
+            aria-current={route.name === 'data' ? 'page' : undefined}
+          >
+            Data
+          </a>
+          <a
+            href={buildHash(['glossary'], route.params)}
+            aria-current={route.name === 'glossary' ? 'page' : undefined}
+          >
+            Glossary
+          </a>
+          <a
+            href={buildHash(['coverage'], route.params)}
+            aria-current={route.name === 'coverage' ? 'page' : undefined}
+          >
+            Coverage
+          </a>
         </nav>
         <SearchBox />
         <a className="diagnostics-link" href={diagnosticsHref}>
@@ -110,6 +131,9 @@ function Shell() {
         {route.name === 'flows' && <FlowsView />}
         {route.name === 'flow' && <FlowView key={route.id} id={route.id} stepId={route.stepId} />}
         {route.name === 'contract' && <ContractView documentId={route.documentId} />}
+        {route.name === 'data' && <DataView storeId={route.storeId} entityId={route.entityId} />}
+        {route.name === 'coverage' && <CoverageView />}
+        {route.name === 'glossary' && <GlossaryView />}
         {route.name === 'diagnostics' && (
           <DiagnosticsView name={dataset.name} result={dataset.result} />
         )}
