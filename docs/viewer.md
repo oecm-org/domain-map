@@ -1,0 +1,74 @@
+# The viewer
+
+The viewer is a read-only web application. It opens one dataset at a time, from a file or
+the bundled demo, and validates it in the browser before showing it. Start it as described
+in the [README](../README.md#running-the-viewer).
+
+## Views and their addresses
+
+Every view has an address in the URL fragment, so it can be bookmarked, saved and shared
+with others who have the same dataset. The address format is a public interface: it only
+changes in a way that keeps old links working, or with a major version.
+
+| Address                                  | View                                                     |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `#/`                                     | Overview, by domain or (`view=deployment`) where it runs |
+| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)    |
+| `#/pair/<first>/<second>`                | Everything known between two components                  |
+| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                    |
+| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
+| `#/data/<store>/<entity>`                | A table or collection and its structure per source       |
+| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
+| `#/diagnostics`                          | The validation report                                    |
+
+Contract addresses also accept `method` with `path`, `channel` with `message`, or
+`pointer`, and `from` to link back to where they were opened.
+
+These parameters work on every view and are kept when moving between views:
+
+| Parameter   | Meaning                                                        |
+| ----------- | -------------------------------------------------------------- |
+| `dataset`   | `demo` opens the bundled demo dataset                          |
+| `env`       | Only interactions that exist in this environment               |
+| `domain`    | Only components of this domain                                 |
+| `kind`      | Only components of this kind                                   |
+| `tech`      | Only components using this technology                          |
+| `protocol`  | Only interactions with this protocol                           |
+| `evidence`  | Only objects with this evidence status, for example `outdated` |
+| `graph`     | The graph renderer to use, when the build has more than one    |
+| `contracts` | The contract renderer to use, when the build has more than one |
+
+## Saved views
+
+**Saved views** in the top bar stores the current address under a name. Saved views are
+kept apart from the dataset: the browser keeps them per dataset ID, and they can be
+exported to and imported from a file such as `wallet-demo.views.json`:
+
+```json
+{
+  "overlayVersion": 1,
+  "datasetId": "wallet-demo",
+  "views": [
+    {
+      "id": "view-mg1x2k3",
+      "name": "Ledger in production",
+      "hash": "#/component/ledger-service?env=production",
+      "createdAt": "2026-10-11T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+Only addresses inside the viewer (starting with `#/`) are accepted. When a dataset no
+longer contains an object that a saved view refers to, the view is marked instead of
+removed, because stable IDs (and `formerIds`) usually make such links work again.
+
+## Privacy and offline use
+
+- The viewer makes no network requests except to the local server it was loaded from:
+  no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
+  dataset. External links open only when clicked.
+- A Content Security Policy enforces this in the browser, and the browser tests fail on
+  any request outside the viewer.
+- Dataset text is shown as text; no markup or scripts from a dataset are executed.
+- The local server only listens on `127.0.0.1` and answers requests addressed to it.

@@ -122,12 +122,19 @@ pictures of them.
 
 ### Acceptance suite
 
-The Playwright journeys in `e2e/journeys` are tagged `@shared` (lists, panels, search,
-filters, offline behavior), `@graph` and `@contract`. Fallback renderers must pass the
-`@shared` journeys; candidates must also pass the journeys of their area. Graph
-candidates expose a test API (`window.__domainMapTest`) that reports the screen position
-and state of nodes and edges, while the tests still click and type with real input
-events, so canvas-based candidates receive the same interactions as DOM-based ones.
+The Playwright journeys in `e2e/` are tagged `@shared` (lists, panels, search, filters,
+flows, contracts, data, saved views, offline behavior), `@graph` and `@contract`. Fallback
+renderers must pass the `@shared` journeys; candidates must also pass the journeys of their
+area. Every graph view publishes a test API (`window.__domainMapTest`) that reports the
+screen position, label and state of drawn components and edges and can bring one into
+view. The tests read positions from it but still click and type with real input events,
+so canvas-based candidates receive the same interactions as DOM-based ones. DOM renderers
+get the API from `data-*` attributes; canvas renderers implement `createTestApi`.
+
+A candidate registers its renderer in `packages/viewer/src/graph/active.ts` or
+`packages/viewer/src/contracts/active.ts` and becomes the default there; the list and
+plain-text renderers stay selectable with `graph=list` and `contracts=raw`. Run the graph
+journeys against a specific renderer with `DOMAINMAP_GRAPH=<id> npx playwright test graph`.
 
 ## Fairness
 

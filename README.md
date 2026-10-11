@@ -45,6 +45,7 @@ Stop the server with `Ctrl+C`. Use `npm run viewer -- --port 8080` for another p
 
 In the viewer, open a dataset file (JSON or YAML) or choose **Explore the demo**. Every
 view has its own address, so links can be bookmarked and shared together with the dataset.
+The [viewer guide](docs/viewer.md) lists the addresses and describes saved views.
 
 ## Writing and checking a dataset
 
