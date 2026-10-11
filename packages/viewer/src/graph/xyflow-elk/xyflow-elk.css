@@ -1,0 +1,263 @@
+.xf-graph {
+  position: relative;
+  height: clamp(420px, 72vh, 960px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+
+  --xy-edge-stroke-default: #7b8496;
+  --xy-edge-stroke-width-default: 1.5;
+  --xy-controls-button-background-color-default: var(--surface);
+}
+
+.xf-graph.xf-focus {
+  height: clamp(360px, 60vh, 680px);
+}
+
+/* Edge labels stay above components, so that an expanded list is never hidden. */
+.xf-graph .react-flow__edgelabel-renderer {
+  z-index: 50;
+}
+
+.xf-status {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.9rem;
+}
+
+.xf-status.xf-failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.xf-hint {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  z-index: 60;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.xf-note {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Components */
+
+.xf-node {
+  width: 100%;
+  height: 100%;
+}
+
+.xf-node-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.4rem 0.6rem;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  cursor: pointer;
+}
+
+.xf-node-button:hover {
+  border-color: var(--accent);
+}
+
+.xf-node-name {
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xf-node-meta {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  min-width: 0;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xf-node-button .badges {
+  font-size: 0.75rem;
+}
+
+.xf-focus .xf-node-button {
+  border-left-color: var(--muted);
+}
+
+.xf-node.xf-focus .xf-node-button {
+  border: 2px solid var(--accent);
+  border-left-width: 6px;
+  background: var(--accent-soft);
+}
+
+.xf-node.is-dimmed {
+  opacity: 0.35;
+}
+
+.xf-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Groups: transparent to the pointer, so that edges and labels below them stay usable. */
+
+.react-flow__node.xf-group-node {
+  pointer-events: none;
+}
+
+.xf-group {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #c3cad6;
+  border-radius: 10px;
+  background: rgb(31 95 191 / 4%);
+}
+
+.xf-group.xf-depth-1 {
+  background: rgb(31 95 191 / 6%);
+}
+
+.xf-group.xf-depth-2,
+.xf-group.xf-depth-3,
+.xf-group.xf-depth-4 {
+  background: rgb(31 95 191 / 8%);
+  border-style: dashed;
+}
+
+.xf-group.xf-group-none {
+  background: rgb(91 101 119 / 5%);
+  border-style: dotted;
+}
+
+.xf-group-title {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xf-group-title .group-detail {
+  font-weight: normal;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Edges */
+
+.xf-edge.is-highlighted {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.xf-edge.is-dimmed {
+  opacity: 0.2;
+}
+
+.xf-edge.is-derived {
+  stroke-dasharray: 6 4;
+}
+
+.xf-map-edge .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.xf-edge-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: all;
+  font-size: 0.8rem;
+}
+
+.xf-edge-label.is-dimmed {
+  opacity: 0.3;
+}
+
+.xf-edge-label.is-expanded {
+  z-index: 10;
+}
+
+.xf-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  font: inherit;
+  color: var(--text);
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.xf-toggle:hover,
+.xf-edge-label.is-highlighted .xf-toggle {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.xf-derived-label {
+  padding: 0.15rem 0.45rem;
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+}
+
+.xf-interactions {
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  min-width: 16rem;
+  max-width: 24rem;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.xf-interactions ul {
+  margin: 0 0 0.25rem;
+  padding-left: 1rem;
+}
+
+.xf-interactions li {
+  margin-bottom: 0.15rem;
+}
+
+.xf-interactions .pattern,
+.xf-interactions .environments {
+  color: var(--muted);
+}
