@@ -2,7 +2,10 @@ import { useEffect } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
+import { ContractView } from '../views/ContractView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
+import { FlowsView } from '../views/FlowsView.tsx';
+import { FlowView } from '../views/FlowView.tsx';
 import { NotFound } from '../views/NotFound.tsx';
 import { Overview } from '../views/Overview.tsx';
 import { PairView } from '../views/PairView.tsx';
@@ -71,6 +74,20 @@ function Shell() {
         <span className="dataset-name" title={dataset.name}>
           {dataset.name}
         </span>
+        <nav className="main-nav" aria-label="Views">
+          <a
+            href={buildHash([], route.params)}
+            aria-current={route.name === 'overview' ? 'page' : undefined}
+          >
+            Overview
+          </a>
+          <a
+            href={buildHash(['flows'], route.params)}
+            aria-current={route.name === 'flows' || route.name === 'flow' ? 'page' : undefined}
+          >
+            Flows
+          </a>
+        </nav>
         <SearchBox />
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
@@ -90,6 +107,9 @@ function Shell() {
         {route.name === 'overview' && <Overview />}
         {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
         {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
+        {route.name === 'flows' && <FlowsView />}
+        {route.name === 'flow' && <FlowView key={route.id} id={route.id} stepId={route.stepId} />}
+        {route.name === 'contract' && <ContractView documentId={route.documentId} />}
         {route.name === 'diagnostics' && (
           <DiagnosticsView name={dataset.name} result={dataset.result} />
         )}

@@ -597,3 +597,102 @@ th {
     animation: none !important;
   }
 }
+
+/* Navigation, flows and contracts */
+.main-nav {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.main-nav a {
+  text-decoration: none;
+}
+
+.main-nav a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.flow-list {
+  list-style: none;
+  padding: 0;
+}
+
+.walkthrough {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.steps {
+  padding-left: 1.5rem;
+}
+
+.step {
+  margin: 0.4rem 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius);
+}
+
+.step.selected {
+  background: var(--warning-soft);
+  outline: 2px solid var(--warning);
+}
+
+.step-title {
+  margin: 0;
+}
+
+.step-anchor {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.step-links {
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.branch {
+  border-left: 3px solid var(--border);
+  padding-left: 0.75rem;
+  margin: 0.35rem 0;
+}
+
+.branch.failure {
+  border-left-color: var(--danger);
+}
+
+.branch-label {
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.end-success {
+  color: var(--info);
+}
+
+.end-failure,
+.end-cancelled {
+  color: var(--danger);
+}
+
+pre.source {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 32rem;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  font-size: 0.85rem;
+  white-space: pre;
+}
+
+.reference h3 {
+  font-size: 0.95rem;
+}

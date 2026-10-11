@@ -3,10 +3,14 @@ import {
   channelConnections,
   componentLabel,
   evidenceStatus,
+  flattenSteps,
+  flowsInvolving,
   interactionMatches,
+  stepComponents,
   summarizeCounts,
   type AggregatedEdge,
 } from '@domain-map/core';
+import { ContractLink } from '../contracts/links.tsx';
 import { useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
@@ -58,6 +62,11 @@ export function ComponentView({ id }: { id: string }) {
   const ownedStore = [...model.dataStores.values()].find((store) => store.componentId === id);
   const terms = model.termsBySubject.get(id) ?? [];
   const contradictions = model.contradictionsBySubject.get(id) ?? [];
+  const flows = flowsInvolving(model, id).map((flow) => ({
+    flow,
+    firstStep: flattenSteps(flow.steps).find(({ step }) => stepComponents(model, step).includes(id))
+      ?.step.id,
+  }));
   const domain = component.domainId ? model.domains.get(component.domainId) : undefined;
   const Renderer = listRenderer.Component;
 
@@ -133,6 +142,42 @@ export function ComponentView({ id }: { id: string }) {
             ) : null}
           </dl>
         </section>
+
+        {(component.documentation?.length || flows.length > 0) && (
+          <section className="card" aria-labelledby="documentation-title">
+            <h2 id="documentation-title">Documentation and flows</h2>
+            {component.documentation?.length ? (
+              <ul>
+                {component.documentation.map((target, index) => (
+                  <li key={index}>
+                    <ContractLink target={target} />
+                    <span className="muted"> {model.documents.get(target.documentId)?.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {flows.length > 0 && (
+              <>
+                <p>Takes part in:</p>
+                <ul>
+                  {flows.map(({ flow, firstStep }) => (
+                    <li key={flow.id}>
+                      <a
+                        href={
+                          firstStep
+                            ? href(['flow', flow.id, 'step', firstStep])
+                            : href(['flow', flow.id])
+                        }
+                      >
+                        {flow.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
 
         <section className="card" aria-labelledby="runs-title">
           <h2 id="runs-title">Where it runs</h2>

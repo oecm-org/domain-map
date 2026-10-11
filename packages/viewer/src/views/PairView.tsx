@@ -10,6 +10,7 @@ import { useFilterContext } from '../app/filters.ts';
 import { useRoute } from '../app/router.ts';
 import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
 import { ComponentLink, useHref } from '../components/links.tsx';
+import { ContractLink } from '../contracts/links.tsx';
 import { NotFound } from './NotFound.tsx';
 
 /** Everything known between two components, in both directions. */
@@ -99,6 +100,7 @@ export function PairView({ first, second }: { first: string; second: string }) {
                 <th scope="col">Pattern</th>
                 <th scope="col">Direction</th>
                 <th scope="col">Environments</th>
+                <th scope="col">Operation</th>
                 <th scope="col">Evidence</th>
               </tr>
             </thead>
@@ -141,6 +143,17 @@ export function PairView({ first, second }: { first: string; second: string }) {
                     {interaction.environmentIds?.length
                       ? interaction.environmentIds.join(', ')
                       : 'all'}
+                  </td>
+                  <td>
+                    {interaction.targets?.length ? (
+                      interaction.targets.map((target, index) => (
+                        <div key={index}>
+                          <ContractLink target={target} />
+                        </div>
+                      ))
+                    ) : (
+                      <span className="muted">not documented</span>
+                    )}
                   </td>
                   <td>
                     <EvidenceBadges status={evidenceStatus(model, interaction.id, context.now)} />

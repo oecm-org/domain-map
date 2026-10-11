@@ -8,6 +8,9 @@ export type Route =
   | { name: 'overview'; params: URLSearchParams }
   | { name: 'component'; id: string; params: URLSearchParams }
   | { name: 'pair'; first: string; second: string; params: URLSearchParams }
+  | { name: 'flows'; params: URLSearchParams }
+  | { name: 'flow'; id: string; stepId?: string; params: URLSearchParams }
+  | { name: 'contract'; documentId: string; params: URLSearchParams }
   | { name: 'diagnostics'; params: URLSearchParams }
   | { name: 'not-found'; params: URLSearchParams };
 
@@ -19,13 +22,23 @@ export function parseHash(hash: string): Route {
   const [path = '/', query = ''] = raw.split('?', 2);
   const params = new URLSearchParams(query);
   const segments = path.split('/').filter(Boolean).map(safeDecode);
-  const [first, second, third] = segments;
+  const [first, second, third, fourth, fifth] = segments;
   if (first === undefined) return { name: 'overview', params };
   if (first === 'component' && second !== undefined && third === undefined) {
     return { name: 'component', id: second, params };
   }
-  if (first === 'pair' && second !== undefined && third !== undefined) {
+  if (first === 'pair' && second !== undefined && third !== undefined && fourth === undefined) {
     return { name: 'pair', first: second, second: third, params };
+  }
+  if (first === 'flows' && second === undefined) return { name: 'flows', params };
+  if (first === 'flow' && second !== undefined) {
+    if (third === undefined) return { name: 'flow', id: second, params };
+    if (third === 'step' && fourth !== undefined && fifth === undefined) {
+      return { name: 'flow', id: second, stepId: fourth, params };
+    }
+  }
+  if (first === 'contract' && second !== undefined && third === undefined) {
+    return { name: 'contract', documentId: second, params };
   }
   if (first === 'diagnostics' && second === undefined) return { name: 'diagnostics', params };
   return { name: 'not-found', params };
