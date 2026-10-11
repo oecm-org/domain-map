@@ -27,6 +27,21 @@ browser-based coding session that clones the repository:
 - Nothing in the project needs network access at run time; only installing dependencies
   does.
 
+For a hosted coding session, for example Claude Code on the web, set up its environment
+once:
+
+- **Network access:** the usual package registries, plus `cdn.playwright.dev` and
+  `playwright.download.prss.microsoft.com`, where Playwright downloads Chromium.
+- **Setup script:** install Chromium with its system libraries, at the Playwright version
+  in `package-lock.json`, so the environment's cache keeps it for later sessions:
+
+  ```sh
+  #!/bin/bash
+  npx -y playwright@1.64.0 install --with-deps chromium
+  ```
+
+- **Each session:** run `npm ci` first when `node_modules` is missing.
+
 ## Prototypes
 
 Visual approaches are tried out as prototypes before they are built into the viewer; see
