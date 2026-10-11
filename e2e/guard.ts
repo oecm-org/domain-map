@@ -15,7 +15,8 @@ export async function installGuard(context: BrowserContext, page: Page, origin: 
   const record: TrafficRecord = { external: [], violations: [] };
   await context.route('**/*', (route) => {
     const url = route.request().url();
-    if (url === origin || url.startsWith(`${origin}/`)) return route.continue();
+    const local = url.startsWith('blob:') || url.startsWith('data:');
+    if (local || url === origin || url.startsWith(`${origin}/`)) return route.continue();
     record.external.push(url);
     return route.abort('blockedbyclient');
   });

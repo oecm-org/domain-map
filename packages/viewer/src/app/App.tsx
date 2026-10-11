@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
+import { SavedViews } from '../saved/SavedViews.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
 import { ContractView } from '../views/ContractView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
@@ -110,6 +111,7 @@ function Shell() {
           </a>
         </nav>
         <SearchBox />
+        <SavedViews />
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
         </a>

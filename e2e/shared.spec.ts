@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './guard.ts';
 
@@ -173,5 +174,29 @@ test.describe('@shared journeys', () => {
     await expect(posting).toContainText('add up to zero');
     await posting.getByRole('link', { name: 'Ledger service' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
+  });
+  test('saves a view, exports it and imports it again', async ({ page }) => {
+    await page.goto('/#/component/ledger-service?dataset=demo&env=production');
+    await page.getByRole('button', { name: 'Saved views (0)' }).click();
+    await page.getByLabel('Name for this view').fill('Ledger in production');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    await page.goto('/#/flows?dataset=demo');
+    await page.getByRole('link', { name: 'Ledger in production' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
+    await expect(page).toHaveURL(/env=production/);
+
+    await page.getByRole('button', { name: 'Saved views (1)' }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export to a file' }).click(),
+    ]);
+    const file = await download.path();
+    expect(JSON.parse(readFileSync(file, 'utf8')).views[0].name).toBe('Ledger in production');
+
+    await page.getByRole('button', { name: 'Delete Ledger in production' }).click();
+    await expect(page.getByText('No saved views for this dataset yet.')).toBeVisible();
+    await page.getByLabel('Saved views file').setInputFiles(file);
+    await expect(page.getByRole('link', { name: 'Ledger in production' })).toBeVisible();
   });
 });
