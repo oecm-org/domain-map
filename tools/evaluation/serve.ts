@@ -3,7 +3,9 @@
 // 127.0.0.1, with a launcher page that links to them and suggests, per task, the order in
 // which to try them. With --blind, candidates appear as "Graph candidate A" and so on, and
 // the mapping is written to eval-results/blind-mapping.json, to be opened after scoring.
-// Usage: npm run eval:serve [-- --blind]
+// Candidates whose last "npm run eval" failed a hard gate are left out, since failing a
+// gate eliminates them; --include-failed serves them anyway.
+// Usage: npm run eval:serve [-- --blind] [--include-failed]
 import {
   copyFileSync,
   existsSync,
@@ -18,8 +20,14 @@ import { HOST, startServer } from '../../packages/viewer/serve.ts';
 import { latestTasks } from '../../packages/viewer/src/evaluation/tasks.ts';
 import { BASELINE_ID, loadConfig, worktreePath, type Area } from './common.ts';
 import { rotate, shuffle, todaySeed } from './order.ts';
+import type { EvaluationResult } from './result.ts';
 
-const { values } = parseArgs({ options: { blind: { type: 'boolean', default: false } } });
+const { values } = parseArgs({
+  options: {
+    blind: { type: 'boolean', default: false },
+    'include-failed': { type: 'boolean', default: false },
+  },
+});
 const config = loadConfig();
 const results = join(config.repository, 'eval-results');
 
@@ -47,6 +55,13 @@ const candidates = values.blind ? shuffle(config.candidates, todaySeed()) : conf
 for (const candidate of candidates) {
   const build = join(worktreePath(config, candidate), 'packages', 'viewer', 'dist-eval');
   if (!existsSync(join(build, 'index.html'))) continue;
+  const failed = failedGates(candidate.id);
+  if (failed.length > 0 && !values['include-failed']) {
+    console.log(
+      `  ${candidate.id} is left out: it failed ${failed.join(', ')} in its last evaluation.`,
+    );
+    continue;
+  }
   await serve(candidate.port, build);
   const index = counters.get(candidate.area) ?? 0;
   counters.set(candidate.area, index + 1);
@@ -79,6 +94,20 @@ await serve(config.launcherPort, launcher);
 console.log(`Evaluation launcher: http://${HOST}:${config.launcherPort}/ (press Ctrl+C to stop)`);
 for (const viewer of viewers) console.log(`  ${viewer.label}: ${viewer.origin}/`);
 process.on('SIGINT', () => process.exit(0));
+
+/** The hard gates a candidate failed in its last evaluation, if it has one. */
+function failedGates(id: string): string[] {
+  const file = join(results, `${id}.json`);
+  if (!existsSync(file)) return [];
+  try {
+    const result = JSON.parse(readFileSync(file, 'utf8')) as EvaluationResult;
+    return Object.entries(result.gates)
+      .filter(([, gate]) => !gate.passed)
+      .map(([name]) => name);
+  } catch {
+    return [];
+  }
+}
 
 async function serve(port: number, root: string) {
   try {
