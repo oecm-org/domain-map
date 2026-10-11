@@ -64,14 +64,17 @@ self-contained dataset from a source whose contract documents live in separate f
 
 ## Repository layout
 
-| Path              | Purpose                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `packages/schema` | JSON Schema of the dataset format                                              |
-| `packages/core`   | Parsing, validation and the normalized model, shared by the CLI and the viewer |
-| `packages/cli`    | Command-line validator and bundler                                             |
-| `packages/viewer` | Browser application and a loopback-only local server                           |
-| `examples/`       | Synthetic example datasets and one example per diagnostic                      |
-| `docs/`           | Architecture decision records, evaluation reports and guides                   |
+| Path                 | Purpose                                                                        |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `packages/schema`    | JSON Schema of the dataset format                                              |
+| `packages/core`      | Parsing, validation and the normalized model, shared by the CLI and the viewer |
+| `packages/cli`       | Command-line validator and bundler                                             |
+| `packages/viewer`    | Browser application and a loopback-only local server                           |
+| `packages/generator` | Seeded generator of large synthetic datasets for scale tests                   |
+| `examples/`          | Synthetic example datasets and one example per diagnostic                      |
+| `e2e/`               | Browser journeys, offline checks and scale measurements                        |
+| `tools/`             | Repository hygiene checks and the candidate evaluation tooling                 |
+| `docs/`              | Architecture decision records, evaluation reports and guides                   |
 
 ## Development
 

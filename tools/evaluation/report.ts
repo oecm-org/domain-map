@@ -1,0 +1,307 @@
+#!/usr/bin/env node
+// Drafts the iteration report from eval-results: the measurements written by "npm run eval"
+// and the sessions exported from the evaluation panel (in eval-results/sessions). The draft
+// goes to docs/evaluation/iteration-<n>.md, or to eval-results when that file exists and
+// --force is not given. Scores and the decision are filled in by hand.
+// Usage: npm run eval:report [-- --iteration <n>] [--force]
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parseArgs } from 'node:util';
+import { latestTasks, type EvaluationTask } from '../../packages/viewer/src/evaluation/tasks.ts';
+import { BASELINE_ID, loadConfig } from './common.ts';
+import { RESULT_VERSION, type EvaluationResult } from './result.ts';
+import { readSessions, summarizeSessions, viewerOf, type ViewerSummary } from './sessions.ts';
+
+const { values } = parseArgs({
+  options: { iteration: { type: 'string' }, force: { type: 'boolean', default: false } },
+});
+const config = loadConfig();
+const folder = join(config.repository, 'eval-results');
+const docs = join(config.repository, 'docs', 'evaluation');
+
+const taskFiles = Object.fromEntries(
+  readdirSync(docs)
+    .filter((name) => /^tasks-\d+\.md$/.test(name))
+    .map((name) => [name, readFileSync(join(docs, name), 'utf8')]),
+);
+const latest = latestTasks(taskFiles);
+const iteration = Number(values.iteration ?? latest.iteration);
+const tasks =
+  values.iteration === undefined
+    ? latest.tasks
+    : latestTasks(
+        Object.fromEntries(
+          Object.entries(taskFiles).filter(([name]) => name === `tasks-${iteration}.md`),
+        ),
+      ).tasks;
+
+const order = [BASELINE_ID, ...config.candidates.map((candidate) => candidate.id)];
+const results = readResults().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const candidates = results.filter((result) => result.id !== BASELINE_ID);
+const baseline = results.find((result) => result.id === BASELINE_ID);
+const sessions = summarizeSessions(readSessions(join(folder, 'sessions')), (session) =>
+  viewerOf(session, config),
+);
+
+const report = [
+  `# Iteration ${iteration} report`,
+  '',
+  `Draft generated on ${new Date().toISOString().slice(0, 10)} by \`npm run eval:report\`. The ` +
+    'scores and the decision are filled in by hand; see the [evaluation process](README.md).',
+  '',
+  ...setup(),
+  ...gates(),
+  ...measurements(),
+  ...usability(),
+  ...scores(),
+  '## Decision',
+  '',
+  'To be completed by the maintainer: which candidates continue, which are eliminated, and why.',
+  '',
+].join('\n');
+
+const draft = join(docs, `iteration-${iteration}.md`);
+const target =
+  existsSync(draft) && !values.force ? join(folder, `iteration-${iteration}.md`) : draft;
+writeFileSync(target, report);
+console.log(`Wrote ${relative(process.cwd(), target)}`);
+if (target !== draft)
+  console.log(`(${relative(process.cwd(), draft)} exists; use --force to replace it)`);
+
+function readResults(): EvaluationResult[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((name) => name.endsWith('.json'))
+    .flatMap((name) => {
+      try {
+        const value = JSON.parse(readFileSync(join(folder, name), 'utf8')) as EvaluationResult;
+        return value.resultVersion === RESULT_VERSION ? [value] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
+function setup(): string[] {
+  const environment = (baseline ?? results[0])?.environment;
+  if (!environment) return ['## Setup', '', 'No measurements yet: run `npm run eval:all`.', ''];
+  return [
+    '## Setup',
+    '',
+    table(
+      ['', ''],
+      [
+        ['Machine', `${environment.os}; ${environment.cpu}; ${environment.memoryGb} GB`],
+        ['Node.js', environment.node],
+        ['Browser', `${environment.browser} (Playwright ${environment.playwright})`],
+        ['Commits', results.map((result) => `${result.id} ${result.commit}`).join(', ')],
+      ],
+    ),
+    '',
+  ];
+}
+
+function gates(): string[] {
+  if (results.length === 0) return [];
+  const names = ['offline', 'noUnsafeEval', 'licenses', 'singleReact', 'journeys'] as const;
+  const failures = results.flatMap((result) =>
+    names
+      .filter((name) => !result.gates[name].passed)
+      .map((name) => `- ${result.id}, ${name}: ${result.gates[name].detail}`),
+  );
+  return [
+    '## Hard gates',
+    '',
+    table(
+      ['Viewer', 'No outside requests', 'No unsafe-eval', 'Licenses', 'One React', 'Journeys'],
+      results.map((result) => [
+        result.id,
+        ...names.map((name) => (result.gates[name].passed ? 'pass' : 'fail')),
+      ]),
+    ),
+    '',
+    ...(failures.length > 0 ? [...failures, ''] : []),
+  ];
+}
+
+function measurements(): string[] {
+  if (results.length === 0) return [];
+  const scale = (result: EvaluationResult, name: string) => {
+    const measurement = result.scale?.measurements[name];
+    return measurement ? `${measurement.value} ${measurement.unit}` : '-';
+  };
+  const delta = (result: EvaluationResult) => {
+    if (!result.bundle || !baseline?.bundle || result === baseline) return '-';
+    const difference = result.bundle.totalGzipKb - baseline.bundle.totalGzipKb;
+    return `${difference >= 0 ? '+' : ''}${difference.toFixed(1)} kB`;
+  };
+  return [
+    '## Measurements',
+    '',
+    'Bundle sizes are gzip-compressed. Scale figures come from the generated dataset with ' +
+      '2,000 components and 20,000 interactions.',
+    '',
+    table(
+      [
+        'Viewer',
+        'Bundle',
+        'Over baseline',
+        'Before first view',
+        'Overview drawn',
+        'Component drawn',
+        'Frame rate',
+        'Heap',
+      ],
+      results.map((result) => [
+        result.id,
+        result.bundle ? `${result.bundle.totalGzipKb} kB` : '-',
+        delta(result),
+        result.bundle ? `${result.bundle.initialGzipKb} kB` : '-',
+        scale(result, 'overview-drawn'),
+        scale(result, 'component-drawn'),
+        scale(result, 'overview-frame-rate'),
+        scale(result, 'heap-after-overview'),
+      ]),
+    ),
+    '',
+    table(
+      ['Viewer', 'Adapter lines', 'Lines changed elsewhere', 'Workarounds', 'Added dependencies'],
+      results.map((result) => [
+        result.id,
+        String(result.integration.adapterLines),
+        String(result.integration.changedLinesOutsideAdapter),
+        String(
+          result.integration.workarounds +
+            result.integration.patches +
+            result.integration.overrides,
+        ),
+        Object.keys(result.integration.addedDependencies).join(', ') || '-',
+      ]),
+    ),
+    '',
+    ...maintenance(),
+  ];
+}
+
+function maintenance(): string[] {
+  const rows = candidates.flatMap((result) =>
+    (result.maintenance ?? []).map((item) => [
+      result.id,
+      item.name,
+      item.latest ?? '-',
+      item.released ?? '-',
+      item.license ?? '-',
+      item.maintainers === undefined ? '-' : String(item.maintainers),
+      item.deprecated ? `deprecated: ${item.deprecated}` : (item.error ?? ''),
+    ]),
+  );
+  if (rows.length === 0) return [];
+  return [
+    table(
+      ['Candidate', 'Dependency', 'Latest', 'Released', 'License', 'Maintainers', 'Notes'],
+      rows,
+    ),
+    '',
+  ];
+}
+
+function usability(): string[] {
+  if (sessions.size === 0) {
+    return [
+      '## Usability sessions',
+      '',
+      'No sessions yet. Export them from the evaluation panel into `eval-results/sessions/`.',
+      '',
+    ];
+  }
+  const viewers = order.filter((id) => sessions.has(id));
+  const cell = (summary: ViewerSummary | undefined, task: EvaluationTask) => {
+    const item = summary?.tasks.get(task.id);
+    if (!item) return '-';
+    const parts = [`${item.done}/${item.attempts} done`, clock(item.medianSeconds)];
+    if (item.averageRating !== undefined) parts.push(`rated ${item.averageRating.toFixed(1)}`);
+    if (item.averageBackNavigations !== undefined) {
+      parts.push(`${item.averageBackNavigations.toFixed(1)} back`);
+    }
+    return parts.join(', ');
+  };
+  const comments = viewers.flatMap((id) =>
+    [...(sessions.get(id)?.tasks ?? [])].flatMap(([taskId, item]) =>
+      item.comments.map((comment) => `- ${id}, ${taskId}: ${comment.replaceAll('\n', ' ')}`),
+    ),
+  );
+  return [
+    '## Usability sessions',
+    '',
+    'Per task: attempts finished, median time, average ease rating (1 very hard, 5 very ' +
+      'easy) and average back navigations.',
+    '',
+    table(
+      ['Task', ...viewers],
+      tasks.map((task) => [
+        `${task.id}. ${task.title}`,
+        ...viewers.map((id) => cell(sessions.get(id), task)),
+      ]),
+    ),
+    '',
+    table(
+      ['Viewer', 'Sessions', 'System Usability Scale'],
+      viewers.map((id) => {
+        const summary = sessions.get(id);
+        return [
+          id,
+          String(summary?.sessions ?? 0),
+          summary?.sus === undefined ? '-' : summary.sus.toFixed(1),
+        ];
+      }),
+    ),
+    '',
+    ...(comments.length > 0 ? ['Comments:', '', ...comments, ''] : []),
+  ];
+}
+
+function scores(): string[] {
+  const ids = candidates.map((result) => result.id);
+  if (ids.length === 0) return [];
+  const criteria = [
+    ['Requirement fit and usability', '35%'],
+    ['Scale', '20%'],
+    ['Integration cost', '15%'],
+    ['Bundle size', '10%'],
+    ['Maintenance health', '10%'],
+    ['Accessibility', '10%'],
+    ['Weighted total', ''],
+  ];
+  return [
+    '## Scores',
+    '',
+    'From 1 to 5 per criterion, filled in after the sessions.',
+    '',
+    table(
+      ['Criterion', 'Weight', ...ids],
+      criteria.map(([name, weight]) => [name ?? '', weight ?? '', ...ids.map(() => '')]),
+    ),
+    '',
+  ];
+}
+
+function clock(seconds: number): string {
+  const rounded = Math.round(seconds);
+  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`;
+}
+
+/** A Markdown table with aligned columns. */
+function table(headers: readonly string[], rows: readonly (readonly string[])[]): string {
+  const clean = (text: string) => text.replaceAll('|', '\\|');
+  const all = [headers, ...rows].map((row) => row.map(clean));
+  const widths = headers.map((_, column) =>
+    Math.max(3, ...all.map((row) => (row[column] ?? '').length)),
+  );
+  const line = (row: readonly string[]) =>
+    `| ${widths.map((width, column) => (row[column] ?? '').padEnd(width)).join(' | ')} |`;
+  return [
+    line(all[0] ?? []),
+    `| ${widths.map((width) => '-'.repeat(width)).join(' | ')} |`,
+    ...all.slice(1).map(line),
+  ].join('\n');
+}

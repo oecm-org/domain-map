@@ -1,0 +1,37 @@
+{
+  "worktreeRoot": "../domain-map-candidates",
+  "launcherPort": 4100,
+  "baselinePort": 4109,
+  "candidates": [
+    {
+      "id": "graph-xyflow-elk",
+      "branch": "candidate/graph-xyflow-elk",
+      "area": "graph",
+      "port": 4101
+    },
+    {
+      "id": "graph-likec4",
+      "branch": "candidate/graph-likec4",
+      "area": "graph",
+      "port": 4102
+    },
+    {
+      "id": "graph-cytoscape",
+      "branch": "candidate/graph-cytoscape",
+      "area": "graph",
+      "port": 4103
+    },
+    {
+      "id": "contract-custom",
+      "branch": "candidate/contract-custom",
+      "area": "contracts",
+      "port": 4104
+    },
+    {
+      "id": "contract-swagger-asyncapi",
+      "branch": "candidate/contract-swagger-asyncapi",
+      "area": "contracts",
+      "port": 4105
+    }
+  ]
+}

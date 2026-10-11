@@ -6,9 +6,6 @@ measured against the same requirements, and the weakest are eliminated after eac
 iteration until one remains. The final choice and the reasons for every elimination are
 recorded in an [architecture decision record](../adr/).
 
-The evaluation tooling referenced below (`npm run eval`, `npm run eval:serve`) arrives
-together with the viewer shell.
-
 ## Branch model
 
 - **`main`** holds everything the candidates share: the dataset schema, the core
@@ -18,15 +15,17 @@ together with the viewer shell.
   the raw document focused on the target instead of a rendered contract), the demo data,
   the dataset generator, the acceptance suite and the evaluation tooling. Only `main` is
   released.
-- **`candidate/<area>-<name>`** branches contain one thin adapter package (for example
-  `packages/graph-likec4`) with its own dependencies and the wiring that selects it.
+- **`candidate/<area>-<name>`** branches contain one thin adapter: a folder such as
+  `packages/viewer/src/graph/likec4/` with the renderer, its dependencies in
+  `packages/viewer/package.json`, and the line in `active.ts` that makes it the default.
   `main` is merged into every candidate at the start of each iteration.
 - The renderer interfaces are versioned and frozen during an iteration. Changes land at
   iteration boundaries and are merged into all candidates at the same time.
 - The winner is squash-merged into `main` together with its ADR. Eliminated candidates
   are tagged `archive/<branch>` and their branches are deleted.
-- Candidates can be checked out side by side with `git worktree` (keep paths short on
-  Windows and enable `core.longpaths`), each serving on its own port (4101-4105).
+- `npm run eval:prepare` checks every candidate out side by side with `git worktree` in
+  `../domain-map-candidates/<id>`, each with its own `node_modules`, and
+  `npm run eval:serve` serves each on its own port (4101-4105).
 
 ## Areas and candidates
 
@@ -67,13 +66,19 @@ These can be revisited if all candidates in an area fail.
 
 ## Hard gates
 
-A candidate that fails any gate is eliminated immediately:
+A candidate that fails any gate is eliminated immediately. `npm run eval` checks them all:
 
-- zero outbound network requests while viewing;
-- no `unsafe-eval` in the Content Security Policy (`wasm-unsafe-eval` only with an ADR);
-- every dependency license on the project allowlist;
-- a single React instance (checked with `npm ls react` and bundle analysis);
-- the acceptance journeys of the current iteration pass.
+- **zero outbound network requests while viewing:** every end-to-end test aborts and
+  reports requests outside the viewer and Content Security Policy violations;
+- **no `unsafe-eval`** in the Content Security Policy of the build (`wasm-unsafe-eval`
+  only with an ADR);
+- **every bundled dependency on the license allowlist:** permissive licenses (MIT, ISC,
+  BSD, Apache-2.0 and similar) are accepted; file-level copyleft licenses (EPL-2.0,
+  MPL-2.0) only for unmodified dependencies, whose license texts then ship in the notices;
+  anything else needs an ADR first. The list comes from the dependency report of the build;
+- **a single React instance:** one installed copy of `react` and `react-dom`
+  (`npm query`) and one bundled version of each;
+- **the acceptance journeys of the current iteration pass.**
 
 ## Scoring
 
@@ -93,25 +98,26 @@ Each criterion is scored from 1 to 5 and weighted:
 Usability is the main goal, so it is judged by using the candidates, not by looking at
 pictures of them.
 
-- `npm run eval:serve` starts every candidate on its own loopback port. A launcher page
-  at `http://127.0.0.1:4100` links to them, optionally anonymized as A, B, C until the
-  scores are in.
+- `npm run eval:serve` starts the baseline (the list and plain-text renderers of `main`)
+  and every candidate on its own loopback port. A launcher page at
+  `http://127.0.0.1:4100` links to them; with `--blind` the candidates appear as A, B, C
+  until the scores are in. Candidates label their renderer neutrally (for example
+  "Diagram") so that the viewer itself does not give the name away, although a library
+  may still be recognizable by its look.
 - Every candidate runs the complete viewer shell, so navigation can be tested end to end:
   search, focus, pair view, flow steps, contracts, back and forward, deep links and
   keyboard use.
-- Each iteration has a fixed task list in `docs/evaluation/tasks-<n>.md`, for example:
-  - find out which components call the ledger;
-  - open the operation behind step 3 of the transfer flow, then go back;
-  - collapse and expand the interactions between the wallet service and the ledger;
-  - find the index that reconciliation relies on;
-  - list the interactions that cross the boundary between the cloud and the on-premise
-    part of the demo, with their protocols.
-- For every task we record success, time, wrong turns, a 1-5 rating and comments. Each
-  iteration ends with a System Usability Scale questionnaire.
-- The order of candidates rotates from task to task to reduce learning effects.
-- Evaluation builds contain an opt-in session recorder that keeps route changes, clicks
-  and task timings in memory and exports them as JSON. It never sends anything anywhere
-  and is excluded from release builds.
+- Each iteration has a fixed task list in `docs/evaluation/tasks-<n>.md`, with the
+  answers in a separate file. Graph tasks are done in the baseline and every graph
+  candidate, contract tasks in the baseline and every contract candidate. The launcher
+  rotates the order of the viewers from task to task to reduce learning effects.
+- Evaluation builds (`npm run eval:build`) contain an **Evaluation** panel. The tester
+  picks a task and starts it, which opens the starting point of the task; the panel then
+  counts address changes, back navigations, pointer and key presses (not which keys) until
+  the task is done or given up, and asks for a 1-5 rating and a comment. Each viewer ends
+  with the System Usability Scale questionnaire. The session stays in the browser until it
+  is exported as JSON; nothing is ever sent anywhere, and release builds do not contain
+  the panel.
 - Testers unfamiliar with the domain are welcome, since the views should make sense
   without prior knowledge.
 - An objective checklist complements the sessions, for example: labels show name, kind
@@ -123,9 +129,10 @@ pictures of them.
 ### Acceptance suite
 
 The Playwright journeys in `e2e/` are tagged `@shared` (lists, panels, search, filters,
-flows, contracts, data, saved views, offline behavior), `@graph` and `@contract`. Fallback
-renderers must pass the `@shared` journeys; candidates must also pass the journeys of their
-area. Every graph view publishes a test API (`window.__domainMapTest`) that reports the
+flows, contracts, data, saved views, offline behavior), `@graph` and `@contract`. The
+`@shared` journeys always run with the fallback renderers (`graph=list&contracts=raw`),
+which every build keeps; candidates must also pass the journeys of their area with their
+own renderer. Every graph view publishes a test API (`window.__domainMapTest`) that reports the
 screen position, label and state of drawn components and edges and can bring one into
 view. The tests read positions from it but still click and type with real input events,
 so canvas-based candidates receive the same interactions as DOM-based ones. DOM renderers
@@ -151,11 +158,32 @@ journeys against a specific renderer with `DOMAINMAP_GRAPH=<id> npx playwright t
 
 ## Iteration flow
 
-1. Run the automated gates and measurements.
-2. Prepare the launcher and the task list.
-3. Run the hands-on usability sessions (about 30-60 minutes per iteration).
-4. Summarize the results in `docs/evaluation/iteration-<n>.md`.
-5. Decide which candidates continue.
+1. Merge `main` into every candidate branch and write the task list
+   `docs/evaluation/tasks-<n>.md` with its answers.
+2. `npm run eval:prepare` creates or updates the worktrees, installs their dependencies
+   and builds the evaluation viewers (`--only <id>` for one candidate).
+3. `npm run eval:all` runs the hard gates and measurements in `main` and every worktree
+   and writes `eval-results/<id>.json`. `npm run eval` does the same for one checkout.
+   `--skip-scale` leaves out the large dataset; `--offline` skips the registry lookups.
+4. `npm run eval:serve` (optionally `-- --blind`) starts the viewers and the launcher for
+   the hands-on sessions, about 30-60 minutes per iteration. Exported sessions go to
+   `eval-results/sessions/`.
+5. `npm run eval:report` drafts `docs/evaluation/iteration-<n>.md` from the measurements
+   and sessions; the scores and the decision are added by hand.
+6. The maintainer decides which candidates continue.
+
+What `npm run eval` measures besides the gates:
+
+- **bundle size:** gzip size of all code, styles, fonts and WebAssembly in the build, and
+  of what loads before the first view, compared to the baseline;
+- **scale:** on the generated dataset with 2,000 components and 20,000 interactions, the
+  time until the overview and a component's neighborhood are drawn, the frame rate while
+  scrolling or zooming over the graph, and the JavaScript heap;
+- **integration cost:** lines in the adapter folder, lines changed elsewhere compared to
+  `main` (lockfile and documentation excluded), comments marked `workaround:` in the
+  adapter, dependency overrides and patches;
+- **maintenance facts** about added dependencies from the npm registry: latest version and
+  its date, license, number of maintainers, deprecation.
 
 ## Schedule
 

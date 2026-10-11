@@ -21,6 +21,7 @@
     "packages/*/src",
     "packages/*/test",
     "packages/*/scripts",
+    "tools/evaluation",
     "vitest.config.ts",
     "e2e",
     "playwright.config.ts"
