@@ -1,0 +1,14 @@
+{
+  "name": "@domain-map/generator",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generates large, deterministic synthetic DomainMap datasets for scale tests.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/generate.ts"
+  },
+  "dependencies": {
+    "@domain-map/schema": "0.0.0"
+  }
+}

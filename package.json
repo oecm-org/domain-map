@@ -19,7 +19,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "generate:medium": "node packages/generator/src/main.ts --components 300 --interactions 3000 --output generated/medium.dataset.json",
+    "generate:large": "node packages/generator/src/main.ts --components 2000 --interactions 20000 --output generated/large.dataset.json"
   },
   "scarfSettings": {
     "enabled": false
