@@ -31,10 +31,13 @@ test('@scale opens and navigates a dataset with 2,000 components and 20,000 inte
   measure('overview-frame-rate', await frameRate(page), 'fps');
   measure('heap-after-overview', await heap(page), 'MB');
 
+  // The overview has a level-one heading too: wait until the component's heading replaces it.
+  const overviewTitle = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
   const searchStarted = Date.now();
   await page.getByRole('combobox', { name: 'Search' }).fill('service 0042');
   await page.getByRole('option').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/component\//);
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(overviewTitle);
   const component = Date.now() - searchStarted;
   measure('component-ready', component, 'ms');
   await expect.poll(() => drawnNodes(page), { timeout: 60_000 }).toBeGreaterThan(0);
