@@ -196,13 +196,32 @@ What `npm run eval` measures besides the gates:
 
 ## Schedule
 
-- **Iteration 0, gate checks** (at most one day per risky candidate): LikeC4 must render
-  a model supplied at runtime with a single React instance, offline, under the CSP; the
-  Swagger UI and AsyncAPI combination must render reduced specs offline under the CSP.
-- **Iteration 1** (after the viewer shell): labels, logical grouping, focus with upstream
-  and downstream, parallel interactions and aggregation; opening the exact operation or
-  message from an interaction or component, with its schemas and a way back.
-- **Iteration 2** (after flows and contracts are in the demo): deployment nesting across
-  the cloud and on-premise parts, highlighting flow steps, the large dataset; entering a
-  contract from a flow step, AsyncAPI coverage, a focused single-operation view.
-- The winners are merged into `main` before the first complete delivery.
+- **Iteration 0, gate checks:** done; see the [report](iteration-0.md).
+- **Iteration 1, renderer candidates in the viewer:** done; see the [report](iteration-1.md).
+  The candidates proved too alike, so the evaluation continues with visual iterations.
+
+## Visual iterations
+
+From the second round on, each round covers one view and compares clearly different
+visual approaches to it, instead of different libraries behind the same approach:
+
+1. **Component and architecture chart:** a site generated with LikeC4 from the dataset,
+   an own diagram in C4 style, a map with semantic zoom, and a radial focus graph.
+2. **Flow chart:** LikeC4 dynamic views, a sequence diagram, a swimlane flowchart, and an
+   animated route on the architecture map.
+3. **Later:** data structures, contract pages, deployment, and the navigation between
+   views, in an order decided after the first two rounds.
+
+Each approach starts as a **prototype**: a standalone page on the demo dataset, built on the
+`explore/visuals` branch under `prototypes/`. Prototypes share the information they show
+(a details panel with name, kind, technology, purpose and evidence, and links to the
+matching viewer pages), and must render without errors and without any outside request.
+They skip the full gates, the journeys and the scale measurements, which keeps a round
+cheap.
+
+All prototypes of a round are presented together in a gallery, locally and as private web
+pages, and the maintainer picks the approach to continue with, or asks for another round.
+The chosen approach is then built into the viewer or the generator properly, and only
+then has to pass the [hard gates](#hard-gates), the journeys and the measurements. Timed
+sessions with the evaluation panel and the questionnaire remain available when two
+approaches are hard to tell apart.

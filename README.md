@@ -89,7 +89,8 @@ npm run build:schema   # regenerate schema JSON, types and validator after editi
 npm run test:e2e       # build the viewer and run the browser tests with outbound traffic blocked
 ```
 
-Contributions follow [Conventional Commits](https://www.conventionalcommits.org/) and
+[docs/development.md](docs/development.md) covers the setup, also in cloud development
+environments. Contributions follow [Conventional Commits](https://www.conventionalcommits.org/) and
 [Semantic Versioning](https://semver.org/); see [CONTRIBUTING.md](CONTRIBUTING.md).
 Library choices are made by comparing candidate implementations side by side; see
 [docs/evaluation](docs/evaluation/README.md).

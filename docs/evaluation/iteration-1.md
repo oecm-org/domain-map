@@ -63,24 +63,30 @@ Bundle sizes are gzip-compressed. Scale figures come from the generated dataset 
 
 ## Usability sessions
 
-No sessions yet. Export them from the evaluation panel into `eval-results/sessions/`.
+The maintainer tried the viewers by hand instead of in timed sessions:
+
+- **Baseline:** no diagram at all, only long descriptions and arrows in text; too dry.
+- **xyflow with ELK:** clearly the best. The overview diagram works, but the neighborhood
+  of a component, laid out from left to right, reads like a flow, and flows themselves
+  are still shown as text.
+- **Cytoscape:** less appealing to look at than xyflow.
+- **Structured contracts:** looked the same as the baseline, because it changes only the
+  contract pages and the launcher opened the overview.
+- **Overall:** the candidates were too alike to compare. They shared the viewer shell and,
+  on purpose, the same ELK layout, while the question was which visual approach works.
 
 ## Scores
 
-From 1 to 5 per criterion, filled in after the sessions.
-
-Not scored, because they failed a hard gate: graph-likec4, contract-swagger-asyncapi.
-
-| Criterion                     | Weight | graph-xyflow-elk | graph-cytoscape | contract-custom |
-| ----------------------------- | ------ | ---------------- | --------------- | --------------- |
-| Requirement fit and usability | 35%    |                  |                 |                 |
-| Scale                         | 20%    |                  |                 |                 |
-| Integration cost              | 15%    |                  |                 |                 |
-| Bundle size                   | 10%    |                  |                 |                 |
-| Maintenance health            | 10%    |                  |                 |                 |
-| Accessibility                 | 10%    |                  |                 |                 |
-| Weighted total                |        |                  |                 |                 |
+Not scored: the hands-on review settled the decision below.
 
 ## Decision
 
-To be completed by the maintainer: which candidates continue, which are eliminated, and why.
+- **Cytoscape:** eliminated, as it was less convincing to look at than xyflow.
+- **LikeC4 inside the viewer:** eliminated as a renderer; LikeC4 returns as a direction of
+  its own, a site generated from the dataset, in the next round.
+- **Swagger UI with the AsyncAPI React component:** eliminated by the unsafe-eval gate.
+- **xyflow with ELK:** continues as the base of the own diagram directions.
+- **Structured contracts:** continue to a later round on contract pages.
+
+The evaluation continues view by view, with prototypes of clearly different visual
+approaches; see [visual iterations](README.md#visual-iterations).
