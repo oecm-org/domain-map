@@ -57,12 +57,13 @@ These can be revisited if all candidates in an area fail.
 
 ### Smaller choices without branches
 
-- **Schema source:** TypeBox or hand-written JSON Schema with generated types. The same
-  subset is written both ways; the committed JSON Schema is the contract either way.
-- **Client-side search:** MiniSearch, FlexSearch and Fuse.js are compared in a
-  micro-benchmark on the large synthetic dataset, behind one interface.
-- **Routing:** TanStack Router with hash history by default. The route format is the
-  public interface, so the router itself stays replaceable.
+- **Schema source:** decided in [ADR 0002](../adr/0002-schema-source-format.md): JSON Schema
+  authored in YAML, with generated types.
+- **Client-side search:** a small built-in index behind the `SearchIndex` interface is the
+  baseline (about 11 ms per query on 2,000 components and 20,000 interactions). MiniSearch,
+  FlexSearch and Fuse.js can be compared against it behind the same interface.
+- **Routing:** a small built-in hash router with no dependencies. The route format is the
+  public interface, so a library such as TanStack Router can replace it later.
 
 ## Hard gates
 
