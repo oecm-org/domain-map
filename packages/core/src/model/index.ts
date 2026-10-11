@@ -6,6 +6,8 @@ export {
   type Count,
 } from './aggregate.ts';
 export { channelConnections, type ChannelConnection } from './connections.ts';
+export { locateTarget, referenceClosure, type LocatedTarget } from './contracts.ts';
+export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
   DEFAULT_STALE_AFTER_DAYS,
   evidenceStatus,
