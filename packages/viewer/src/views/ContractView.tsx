@@ -4,7 +4,7 @@ import { useModel } from '../app/dataset.tsx';
 import { parseHash, useRoute } from '../app/router.ts';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
 import { targetFromParams, targetLabel } from '../contracts/links.tsx';
-import { rawContractRenderer } from '../contracts/RawContractRenderer.tsx';
+import { CONTRACT_RENDERERS } from '../contracts/active.ts';
 import { NotFound } from './NotFound.tsx';
 
 /** One operation, message or schema of a contract document, with what it needs. */
@@ -37,7 +37,10 @@ export function ContractView({ documentId }: { documentId: string }) {
   const usedBy = [...model.interactions.values()].filter((interaction) =>
     interaction.targets?.some(sameTarget),
   );
-  const Renderer = rawContractRenderer.Component;
+  const wanted = route.params.get('contracts');
+  const renderer = CONTRACT_RENDERERS.find((item) => item.id === wanted) ?? CONTRACT_RENDERERS[0];
+  if (!renderer) throw new Error('No contract renderer is configured');
+  const Renderer = renderer.Component;
 
   return (
     <article aria-labelledby="contract-title">
@@ -78,6 +81,22 @@ export function ContractView({ documentId }: { documentId: string }) {
             ))}
           </ul>
         </section>
+      )}
+      {CONTRACT_RENDERERS.length > 1 && (
+        <nav className="segmented" aria-label="Show contract as">
+          {CONTRACT_RENDERERS.map((item, index) => (
+            <a
+              key={item.id}
+              href={href(['contract', documentId], {
+                ...Object.fromEntries(route.params),
+                contracts: index === 0 ? undefined : item.id,
+              })}
+              aria-current={item === renderer ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       )}
       <Renderer
         document={document}

@@ -18,7 +18,17 @@ export type Route =
   | { name: 'not-found'; params: URLSearchParams };
 
 /** Parameters that stay in place when moving between views. */
-export const GLOBAL_PARAMS = ['dataset', 'env', 'domain', 'kind', 'tech', 'protocol', 'evidence'];
+export const GLOBAL_PARAMS = [
+  'dataset',
+  'env',
+  'domain',
+  'kind',
+  'tech',
+  'protocol',
+  'evidence',
+  'graph',
+  'contracts',
+];
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '') || '/';

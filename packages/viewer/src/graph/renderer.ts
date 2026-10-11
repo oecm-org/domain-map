@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { GraphData } from './graph.ts';
+import type { GraphTestApi } from './testApi.ts';
 
 /**
  * The contract between the viewer and every graph renderer (the list fallback and each
@@ -22,4 +23,9 @@ export interface GraphRenderer {
   label: string;
   apiVersion: number;
   Component: ComponentType<GraphRendererProps>;
+  /**
+   * Renderers that do not draw marked HTML or SVG elements (canvas, WebGL) describe what
+   * they draw for the shared journeys. Others get a DOM-based implementation.
+   */
+  createTestApi?(root: () => HTMLElement | null): GraphTestApi;
 }

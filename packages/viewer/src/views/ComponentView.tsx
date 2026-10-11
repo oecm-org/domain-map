@@ -18,7 +18,7 @@ import { navigate, useRoute } from '../app/router.ts';
 import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { buildGraph } from '../graph/graph.ts';
-import { listRenderer } from '../graph/ListRenderer.tsx';
+import { GraphPanel } from '../graph/GraphPanel.tsx';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
 
@@ -68,7 +68,6 @@ export function ComponentView({ id }: { id: string }) {
       ?.step.id,
   }));
   const domain = component.domainId ? model.domains.get(component.domainId) : undefined;
-  const Renderer = listRenderer.Component;
 
   return (
     <article aria-labelledby="component-title">
@@ -342,7 +341,7 @@ export function ComponentView({ id }: { id: string }) {
             </a>
           ))}
         </p>
-        <Renderer
+        <GraphPanel
           graph={graph}
           expandedEdges={expanded}
           onToggleEdge={(key) => setExpanded(toggle(expanded, key))}

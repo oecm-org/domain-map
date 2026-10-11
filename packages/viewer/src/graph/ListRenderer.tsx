@@ -64,6 +64,12 @@ function ListGraph(props: GraphRendererProps) {
           indexes={indexes}
         />
         <NodeSection
+          title="The component itself"
+          nodes={by((node) => node.distance === 0)}
+          props={props}
+          indexes={indexes}
+        />
+        <NodeSection
           title="Downstream: what it calls or sends to"
           nodes={by((node) => (node.distance ?? 0) > 0)}
           props={props}
@@ -171,10 +177,11 @@ function NodeItem({
 
   return (
     <li className="node" data-component-id={node.id}>
-      <div className="node-title">
+      <div className="node-title" data-node-label>
         <button
           type="button"
           className="node-name"
+          data-node-target
           onClick={() => props.onSelectComponent(node.id)}
         >
           {node.name}
@@ -208,10 +215,18 @@ function NodeItem({
           {outgoing.map((edge) => {
             const expanded = props.expandedEdges.has(edge.key);
             return (
-              <li key={edge.key} className="edge" data-edge-key={edge.key}>
+              <li
+                key={edge.key}
+                className="edge"
+                data-edge-key={edge.key}
+                data-source-id={edge.sourceId}
+                data-target-id={edge.targetId}
+                data-interaction-count={edge.interactionIds.length}
+              >
                 <button
                   type="button"
                   className="toggle"
+                  data-edge-toggle
                   aria-expanded={expanded}
                   aria-label={`${expanded ? 'Collapse' : 'Expand'} ${edge.interactionIds.length} interactions to ${name(edge.targetId)}`}
                   onClick={() => props.onToggleEdge(edge.key)}

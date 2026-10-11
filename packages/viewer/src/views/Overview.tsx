@@ -4,7 +4,7 @@ import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, useRoute } from '../app/router.ts';
 import { useHref } from '../components/links.tsx';
 import { buildGraph, type Perspective } from '../graph/graph.ts';
-import { listRenderer } from '../graph/ListRenderer.tsx';
+import { GraphPanel } from '../graph/GraphPanel.tsx';
 
 export function Overview() {
   const { model } = useModel();
@@ -15,7 +15,6 @@ export function Overview() {
     route.params.get('view') === 'deployment' ? 'deployment' : 'logical';
   const graph = useMemo(() => buildGraph(context, { perspective }), [context, perspective]);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const Renderer = listRenderer.Component;
   const info = model.dataset.dataset;
   const interactionCount = graph.edges.reduce((sum, edge) => sum + edge.interactionIds.length, 0);
 
@@ -56,7 +55,7 @@ export function Overview() {
           Collapse all
         </button>
       </div>
-      <Renderer
+      <GraphPanel
         graph={graph}
         expandedEdges={expanded}
         onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
