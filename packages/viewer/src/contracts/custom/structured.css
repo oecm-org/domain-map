@@ -1,0 +1,217 @@
+.ct-contract .card {
+  margin-bottom: 1rem;
+}
+
+.ct-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  align-items: baseline;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.ct-endpoint {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.ct-method,
+.ct-action,
+.ct-status {
+  display: inline-block;
+  min-width: 3.2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+  color: #fff;
+  background: var(--muted);
+}
+
+.ct-method-get {
+  background: #1b6b4a;
+}
+
+.ct-method-post,
+.ct-action-send,
+.ct-action-publish {
+  background: var(--accent);
+}
+
+.ct-method-put,
+.ct-method-patch {
+  background: #8a5a00;
+}
+
+.ct-method-delete {
+  background: var(--danger);
+}
+
+.ct-action-receive,
+.ct-action-subscribe {
+  background: #6a3fa0;
+}
+
+.ct-status-2 {
+  background: #1b6b4a;
+}
+
+.ct-status-3 {
+  background: var(--accent);
+}
+
+.ct-status-4 {
+  background: #8a5a00;
+}
+
+.ct-status-5 {
+  background: var(--danger);
+}
+
+.ct-path,
+.ct-address {
+  font-size: 1rem;
+}
+
+.ct-table {
+  width: 100%;
+}
+
+.ct-responses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ct-response {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ct-response:last-child {
+  border-bottom: none;
+}
+
+.ct-response summary,
+.ct-field summary {
+  cursor: pointer;
+}
+
+.ct-media h3,
+.ct-message h3,
+.ct-message h4 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.ct-message {
+  padding: 0.5rem 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ct-message:last-child {
+  border-bottom: none;
+}
+
+.ct-definition {
+  margin: 0.25rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ct-fields {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid var(--border);
+}
+
+.ct-field {
+  padding: 0.3rem 0;
+}
+
+.ct-field-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+}
+
+.ct-name {
+  font-weight: 600;
+}
+
+.ct-type {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.ct-required {
+  padding: 0 0.35rem;
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.ct-limit {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ct-description {
+  margin: 0.15rem 0 0.15rem;
+  font-size: 0.9rem;
+}
+
+.ct-description p {
+  margin: 0.15rem 0;
+}
+
+.ct-allowed {
+  margin: 0.15rem 0;
+  font-size: 0.85rem;
+}
+
+.ct-value {
+  display: inline-block;
+  margin: 0 0.25rem 0.15rem 0;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.ct-items > p,
+.ct-options > p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.ct-type-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0.25rem 0;
+}
+
+.ct-examples details {
+  margin: 0.35rem 0;
+}
+
+.ct-operation-list {
+  padding-left: 1.25rem;
+}
+
+.ct-operation-list li {
+  margin: 0.3rem 0;
+}
+
+.ct-markdown table {
+  margin: 0.5rem 0;
+}
