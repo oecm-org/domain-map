@@ -36,7 +36,10 @@ const START = `<script>if(!location.hash||location.hash==='#/')history.replaceSt
 // The page's own name, and no icon file: the page is published alone.
 const built = readFileSync(join(site, 'index.html'), 'utf8')
   .replace(/<title>[^<]*<\/title>/, '<title>DomainMap LikeC4</title>')
-  .replace(/<link rel="icon"[^>]*>/g, '');
+  .replace(/<link rel="icon"[^>]*>/g, '')
+  // The bundle has a few literal replacement characters in template strings; some hosts refuse
+  // them in a page, and the escape means the same.
+  .replace(/�/g, '\\uFFFD');
 const first = built.indexOf('<script');
 const html = first < 0 ? built : `${built.slice(0, first)}${START}${built.slice(first)}`;
 writeFileSync(join(dist, 'likec4.html'), html);
