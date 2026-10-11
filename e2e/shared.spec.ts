@@ -98,4 +98,41 @@ test.describe('@shared journeys', () => {
     await page.getByRole('button', { name: /Open anyway/ }).click();
     await expect(page.getByRole('status')).toContainText('validation errors');
   });
+  test('walks through a flow and opens the operation behind a step', async ({ page }) => {
+    await page.goto('/#/flows?dataset=demo');
+    await page.getByRole('link', { name: 'Add money from a card' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Add money from a card' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Start walkthrough' }).click();
+    await expect(page.getByText(/Step 1 of \d+/)).toBeVisible();
+    await page.getByRole('button', { name: 'Next step' }).click();
+    await expect(page.locator('#step-check-token')).toHaveClass(/selected/);
+
+    await page.goto('/#/flow/top-up/step/charge-card?dataset=demo');
+    const step = page.locator('#step-charge-card');
+    await expect(step).toHaveClass(/selected/);
+    await expect(step).toContainText('retried: up to 3 attempts');
+    await step.getByRole('link', { name: 'createCharge' }).first().click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'POST /charges (createCharge)' }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: /Referenced definitions/ })).toContainText(
+      '/components/schemas/ChargeRequest',
+    );
+    await page.getByRole('link', { name: 'Back to the flow step' }).click();
+    await expect(page.locator('#step-charge-card')).toHaveClass(/selected/);
+  });
+
+  test('opens an AsyncAPI message from an interaction', async ({ page }) => {
+    await page.goto('/#/pair/transfer-service/ledger-postings?dataset=demo');
+    await page.getByRole('link', { name: 'ledgerPostings / postingRequested' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Message postingRequested/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: /Referenced definitions/ })).toContainText(
+      'Posting',
+    );
+    await expect(page.getByRole('region', { name: 'Used by' })).toContainText('Posting request');
+  });
 });
