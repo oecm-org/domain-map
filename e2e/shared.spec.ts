@@ -146,6 +146,16 @@ test.describe('@shared journeys', () => {
     );
     await expect(page.getByRole('region', { name: 'Used by' })).toContainText('Posting request');
   });
+
+  test('opens a gRPC method that only has a name', async ({ page }) => {
+    await open(page, '/#/pair/transfer-service/wallet-service?dataset=demo');
+    await page.getByRole('link', { name: 'ReserveFunds' }).click();
+    await expect(page).toHaveURL(/label=ReserveFunds/);
+    const usedBy = page.getByRole('region', { name: 'Used by' });
+    await expect(usedBy).toContainText('Reserve funds');
+    await expect(usedBy).not.toContainText('Release funds');
+  });
+
   test('browses database structures and shows where sources differ', async ({ page }) => {
     await open(page, '/#/data?dataset=demo');
     await page.getByRole('link', { name: 'Wallet database' }).click();

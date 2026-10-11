@@ -4,7 +4,7 @@ import { useHref } from '../components/links.tsx';
 
 /** A short label for a documentation target, such as "startTopUp" or "GET /wallets". */
 export function targetLabel(model: DatasetModel, target: DocTarget): string {
-  if (target.label && !target.operationId && !target.method && !target.channel && !target.pointer) {
+  if (target.label && !hasLocator(target)) {
     return target.label;
   }
   if (target.operationId) return target.operationId;
@@ -27,6 +27,8 @@ export function ContractLink({ target, from }: { target: DocTarget; from?: strin
     channel: target.channel,
     message: target.message,
     pointer: target.pointer,
+    // Without a locator, the label is what names the place (a gRPC method, for example).
+    label: hasLocator(target) ? undefined : target.label,
     from: from ?? window.location.hash.replace(/^#/, ''),
   });
   return (
@@ -55,5 +57,12 @@ export function targetFromParams(documentId: string, params: URLSearchParams): D
   if (message) target.message = message;
   const pointer = read('pointer');
   if (pointer) target.pointer = pointer;
+  const label = read('label');
+  if (label && !hasLocator(target)) target.label = label;
   return target;
+}
+
+/** Whether a target locates its place by operation, method and path, channel or pointer. */
+export function hasLocator(target: DocTarget): boolean {
+  return Boolean(target.operationId || target.method || target.channel || target.pointer);
 }

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { parseHash, useRoute } from '../app/router.ts';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
-import { targetFromParams, targetLabel } from '../contracts/links.tsx';
+import { hasLocator, targetFromParams, targetLabel } from '../contracts/links.tsx';
 import { CONTRACT_RENDERERS } from '../contracts/active.ts';
 import { NotFound } from './NotFound.tsx';
 
@@ -33,7 +33,8 @@ export function ContractView({ documentId }: { documentId: string }) {
     other.path === target.path &&
     other.channel === target.channel &&
     other.message === target.message &&
-    other.pointer === target.pointer;
+    other.pointer === target.pointer &&
+    (hasLocator(target) || other.label === target.label);
   const usedBy = [...model.interactions.values()].filter((interaction) =>
     interaction.targets?.some(sameTarget),
   );
