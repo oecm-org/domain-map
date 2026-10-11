@@ -11,3 +11,9 @@ if (root) {
     </StrictMode>,
   );
 }
+
+// Evaluation builds (npm run eval:build) add a panel for timing usability tasks. Release
+// builds leave it out completely.
+if (import.meta.env.MODE === 'evaluation') {
+  void import('./evaluation/mount.tsx').then((module) => module.mountEvaluation());
+}

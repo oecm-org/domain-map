@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "build:eval": "vite build --mode evaluation --outDir dist-eval",
     "serve": "node serve.ts"
   },
   "dependencies": {

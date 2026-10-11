@@ -1,0 +1,84 @@
+.evaluation {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+.evaluation.closed {
+  width: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.evaluation.running {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.evaluation.running details {
+  flex: 1 1 100%;
+}
+
+.evaluation header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.evaluation h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.evaluation label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.evaluation select,
+.evaluation textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
+.evaluation fieldset {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: none;
+}
+
+.evaluation legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.evaluation .evaluation-choice {
+  display: inline-block;
+  margin-right: 0.75rem;
+  white-space: nowrap;
+}
+
+.evaluation-timer {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.evaluation-questionnaire,
+.evaluation-results {
+  padding-left: 1.25rem;
+}
