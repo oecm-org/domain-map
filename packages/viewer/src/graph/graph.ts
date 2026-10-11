@@ -1,0 +1,220 @@
+import {
+  aggregateInteractions,
+  channelConnections,
+  componentLabel,
+  componentMatches,
+  evidenceStatus,
+  interactionMatches,
+  neighborhood,
+  type Count,
+  type EvidenceFlag,
+  type FilterContext,
+} from '@domain-map/core';
+
+export type Perspective = 'logical' | 'deployment';
+
+export interface GraphNode {
+  id: string;
+  name: string;
+  purpose: string;
+  kind: string;
+  technology: string;
+  groupId?: string;
+  /** In focus graphs: negative upstream, positive downstream, 0 for the focus. */
+  distance?: number;
+  flags: readonly EvidenceFlag[];
+}
+
+export interface GraphGroup {
+  id: string;
+  name: string;
+  kind: 'domain' | 'resource' | 'none';
+  /** For nested deployment resources. */
+  parentId?: string;
+  detail?: string;
+}
+
+/** All interactions in one direction between two components, collapsed into one edge. */
+export interface GraphEdge {
+  key: string;
+  sourceId: string;
+  targetId: string;
+  interactionIds: readonly string[];
+  protocols: readonly Count[];
+  environments: readonly Count[];
+}
+
+/** A producer-to-consumer connection derived through a channel. */
+export interface DerivedEdge {
+  key: string;
+  sourceId: string;
+  targetId: string;
+  channelId: string;
+  derivedFrom: readonly [string, string];
+  protocol: string;
+}
+
+export interface GraphData {
+  perspective: Perspective;
+  focusId?: string;
+  nodes: readonly GraphNode[];
+  groups: readonly GraphGroup[];
+  edges: readonly GraphEdge[];
+  derivedEdges: readonly DerivedEdge[];
+}
+
+export interface GraphOptions {
+  perspective: Perspective;
+  focusId?: string;
+  upstream?: number;
+  downstream?: number;
+}
+
+/**
+ * Turns the filtered model into renderer-independent graph data. Every renderer, the list
+ * fallback and the graph candidates alike, draws exactly this.
+ */
+export function buildGraph(context: FilterContext, options: GraphOptions): GraphData {
+  const { model, filter } = context;
+  const interactionFiltered =
+    filter.protocols !== undefined ||
+    filter.environmentId !== undefined ||
+    filter.evidence !== undefined;
+
+  let nodeIds: string[];
+  let interactions;
+  let distances: ReadonlyMap<string, number> | undefined;
+  if (options.focusId !== undefined) {
+    const result = neighborhood(context, options.focusId, {
+      upstream: options.upstream ?? 1,
+      downstream: options.downstream ?? 1,
+    });
+    distances = result.distances;
+    nodeIds = [...result.distances.keys()];
+    interactions = result.interactions;
+  } else {
+    interactions = [...model.interactions.values()].filter((item) =>
+      interactionMatches(item, context),
+    );
+    const componentContext = { ...context, filter: { ...filter, evidence: undefined } };
+    const touched = new Set(interactions.flatMap((item) => [item.sourceId, item.targetId]));
+    nodeIds = [...model.components.values()]
+      .filter((component) => componentMatches(component, componentContext))
+      .filter((component) => !interactionFiltered || touched.has(component.id))
+      .map((component) => component.id);
+  }
+
+  const groupOf = groupAssignment(context, options.perspective);
+  const nodes: GraphNode[] = nodeIds.map((id) => {
+    const label = componentLabel(model, id);
+    const node: GraphNode = { id, ...label, flags: evidenceStatus(model, id, context.now).flags };
+    const groupId = groupOf(id);
+    if (groupId !== undefined) node.groupId = groupId;
+    const distance = distances?.get(id);
+    if (distance !== undefined) node.distance = distance;
+    return node;
+  });
+
+  const visible = new Set(nodeIds);
+  const edges = aggregateInteractions(
+    interactions.filter((item) => visible.has(item.sourceId) && visible.has(item.targetId)),
+  ).map(({ key, sourceId, targetId, interactionIds, protocols, environments }) => ({
+    key,
+    sourceId,
+    targetId,
+    interactionIds,
+    protocols,
+    environments,
+  }));
+
+  const derivedEdges = channelConnections(model)
+    .filter((connection) => visible.has(connection.sourceId) && visible.has(connection.targetId))
+    .filter((connection) =>
+      connection.derivedFrom.every((id) => {
+        const interaction = model.interactions.get(id);
+        return interaction !== undefined && interactionMatches(interaction, context);
+      }),
+    )
+    .map((connection) => ({
+      key: `${connection.derivedFrom[0]}+${connection.derivedFrom[1]}`,
+      sourceId: connection.sourceId,
+      targetId: connection.targetId,
+      channelId: connection.channelId,
+      derivedFrom: connection.derivedFrom,
+      protocol: connection.protocol,
+    }));
+
+  const usedGroups = new Set(nodes.map((node) => node.groupId).filter((id) => id !== undefined));
+  const data: GraphData = {
+    perspective: options.perspective,
+    nodes,
+    groups: groupsFor(context, options.perspective, usedGroups),
+    edges,
+    derivedEdges,
+  };
+  if (options.focusId !== undefined) data.focusId = options.focusId;
+  return data;
+}
+
+const NO_DOMAIN = 'no-domain';
+const NOT_DEPLOYED = 'not-deployed';
+
+function groupAssignment(
+  context: FilterContext,
+  perspective: Perspective,
+): (id: string) => string | undefined {
+  const { model, filter } = context;
+  if (perspective === 'logical') {
+    return (id) => model.components.get(id)?.domainId ?? NO_DOMAIN;
+  }
+  return (id) => {
+    const deployments = model.deploymentsByComponent.get(id) ?? [];
+    const preferred =
+      deployments.find((item) => item.environmentId === (filter.environmentId ?? 'production')) ??
+      deployments[0];
+    return preferred?.resourceId ?? NOT_DEPLOYED;
+  };
+}
+
+function groupsFor(
+  context: FilterContext,
+  perspective: Perspective,
+  used: ReadonlySet<string>,
+): GraphGroup[] {
+  const { model } = context;
+  if (perspective === 'logical') {
+    const groups: GraphGroup[] = [...model.domains.values()]
+      .filter((domain) => used.has(domain.id))
+      .map((domain) => ({ id: domain.id, name: domain.name, kind: 'domain' }));
+    if (used.has(NO_DOMAIN)) groups.push({ id: NO_DOMAIN, name: 'No domain', kind: 'none' });
+    return groups;
+  }
+  // Include every ancestor of a used resource so that nesting can be drawn.
+  const needed = new Set<string>();
+  for (const id of used) {
+    let current: string | undefined = id;
+    while (
+      current !== undefined &&
+      !needed.has(current) &&
+      model.deploymentResources.has(current)
+    ) {
+      needed.add(current);
+      current = model.deploymentResources.get(current)?.parentId;
+    }
+  }
+  const groups: GraphGroup[] = [...model.deploymentResources.values()]
+    .filter((resource) => needed.has(resource.id))
+    .map((resource) => {
+      const group: GraphGroup = {
+        id: resource.id,
+        name: resource.name,
+        kind: 'resource',
+        detail: [resource.kind, resource.provider].filter(Boolean).join(' · '),
+      };
+      if (resource.parentId !== undefined) group.parentId = resource.parentId;
+      return group;
+    });
+  if (used.has(NOT_DEPLOYED))
+    groups.push({ id: NOT_DEPLOYED, name: 'Not deployed here', kind: 'none' });
+  return groups;
+}

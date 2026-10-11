@@ -16,12 +16,16 @@
     "check:denylist": "node tools/hygiene/denylist-scan.mjs",
     "check:language": "node tools/hygiene/language-scan.mjs",
     "hooks:install": "lefthook install",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/viewer/tsconfig.json",
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:medium": "node packages/generator/src/main.ts --components 300 --interactions 3000 --output generated/medium.dataset.json",
-    "generate:large": "node packages/generator/src/main.ts --components 2000 --interactions 20000 --output generated/large.dataset.json"
+    "generate:large": "node packages/generator/src/main.ts --components 2000 --interactions 20000 --output generated/large.dataset.json",
+    "viewer:build": "npm run build --workspace @domain-map/viewer",
+    "viewer:dev": "npm run dev --workspace @domain-map/viewer",
+    "viewer": "node packages/viewer/serve.ts",
+    "test:e2e": "npm run viewer:build && playwright test"
   },
   "scarfSettings": {
     "enabled": false
@@ -29,6 +33,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
+    "@playwright/test": "^1.64.0",
     "@types/node": "^24.19.2",
     "lefthook": "^2.2.1",
     "prettier": "^3.9.10",

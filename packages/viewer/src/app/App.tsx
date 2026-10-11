@@ -1,0 +1,105 @@
+import { useEffect } from 'react';
+import { FilterBar } from '../components/FilterBar.tsx';
+import { SearchBox } from '../components/SearchBox.tsx';
+import { ComponentView } from '../views/ComponentView.tsx';
+import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
+import { NotFound } from '../views/NotFound.tsx';
+import { Overview } from '../views/Overview.tsx';
+import { PairView } from '../views/PairView.tsx';
+import { StartScreen } from '../views/StartScreen.tsx';
+import { DatasetProvider, useDataset } from './dataset.tsx';
+import { buildHash, navigate, useRoute } from './router.ts';
+
+export function App() {
+  return (
+    <DatasetProvider>
+      <Shell />
+    </DatasetProvider>
+  );
+}
+
+function Shell() {
+  const { state, openDemo, openAnyway, close } = useDataset();
+  const route = useRoute();
+  const wantsDemo = route.params.get('dataset') === 'demo';
+
+  useEffect(() => {
+    if (wantsDemo && state.status === 'empty') openDemo();
+  }, [wantsDemo, state.status, openDemo]);
+
+  switch (state.status) {
+    case 'empty':
+      return <StartScreen />;
+    case 'loading':
+      return (
+        <main className="start" aria-busy="true">
+          <p>Reading and checking {state.name}...</p>
+        </main>
+      );
+    case 'failed':
+      return <StartScreen message={`${state.name} could not be opened: ${state.message}`} />;
+    case 'invalid':
+      return (
+        <main className="page">
+          <DiagnosticsView name={state.dataset.name} result={state.dataset.result} />
+          <p className="actions">
+            {state.dataset.result.dataset && (
+              <button type="button" className="secondary" onClick={openAnyway}>
+                Open anyway (some views may be incomplete)
+              </button>
+            )}{' '}
+            <button type="button" className="secondary" onClick={() => leave(close)}>
+              Open another dataset
+            </button>
+          </p>
+        </main>
+      );
+    case 'ready':
+      break;
+  }
+
+  const { dataset } = state;
+  const { errors, warnings } = dataset.result.summary;
+  const diagnosticsHref = buildHash(['diagnostics'], route.params);
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <a className="brand" href={buildHash([], route.params)}>
+          DomainMap
+        </a>
+        <span className="dataset-name" title={dataset.name}>
+          {dataset.name}
+        </span>
+        <SearchBox />
+        <a className="diagnostics-link" href={diagnosticsHref}>
+          {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
+        </a>
+        <button type="button" className="link-button" onClick={() => leave(close)}>
+          Open another
+        </button>
+      </header>
+      <FilterBar />
+      {dataset.degraded && (
+        <p className="notice banner" role="status">
+          This dataset has validation errors, so some views may be incomplete.{' '}
+          <a href={diagnosticsHref}>See the report</a>.
+        </p>
+      )}
+      <main className="page" id="main">
+        {route.name === 'overview' && <Overview />}
+        {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
+        {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
+        {route.name === 'diagnostics' && (
+          <DiagnosticsView name={dataset.name} result={dataset.result} />
+        )}
+        {route.name === 'not-found' && <NotFound what="such view" />}
+      </main>
+    </div>
+  );
+}
+
+function leave(close: () => void) {
+  navigate('#/');
+  close();
+}

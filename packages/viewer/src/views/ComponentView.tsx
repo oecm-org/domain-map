@@ -1,0 +1,419 @@
+import {
+  aggregateInteractions,
+  channelConnections,
+  componentLabel,
+  evidenceStatus,
+  interactionMatches,
+  summarizeCounts,
+  type AggregatedEdge,
+} from '@domain-map/core';
+import { useMemo, useState } from 'react';
+import { useModel } from '../app/dataset.tsx';
+import { useFilterContext } from '../app/filters.ts';
+import { navigate, useRoute } from '../app/router.ts';
+import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
+import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
+import { buildGraph } from '../graph/graph.ts';
+import { listRenderer } from '../graph/ListRenderer.tsx';
+import { NotFound } from './NotFound.tsx';
+import { toggle } from './Overview.tsx';
+
+export function ComponentView({ id }: { id: string }) {
+  const { model } = useModel();
+  const context = useFilterContext();
+  const route = useRoute();
+  const href = useHref();
+  const component = model.components.get(id);
+  const depth = clampDepth(route.params.get('depth'));
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+
+  const graph = useMemo(
+    () =>
+      buildGraph(context, {
+        perspective: 'logical',
+        focusId: id,
+        upstream: depth,
+        downstream: depth,
+      }),
+    [context, id, depth],
+  );
+
+  if (!component) return <NotFound what={`component '${id}'`} />;
+
+  const label = componentLabel(model, id);
+  const status = evidenceStatus(model, id, context.now);
+  const outgoing = aggregateInteractions(
+    (model.outgoing.get(id) ?? []).filter((item) => interactionMatches(item, context)),
+  );
+  const incoming = aggregateInteractions(
+    (model.incoming.get(id) ?? []).filter((item) => interactionMatches(item, context)),
+  );
+  const viaChannels = channelConnections(model).filter(
+    (item) => item.sourceId === id || item.targetId === id,
+  );
+  const deployments = model.deploymentsByComponent.get(id) ?? [];
+  const accessed = (model.outgoing.get(id) ?? []).flatMap((interaction) =>
+    (interaction.dataAccess ?? []).map((access) => ({ access, interaction })),
+  );
+  const ownedStore = [...model.dataStores.values()].find((store) => store.componentId === id);
+  const terms = model.termsBySubject.get(id) ?? [];
+  const contradictions = model.contradictionsBySubject.get(id) ?? [];
+  const domain = component.domainId ? model.domains.get(component.domainId) : undefined;
+  const Renderer = listRenderer.Component;
+
+  return (
+    <article aria-labelledby="component-title">
+      <nav className="breadcrumbs" aria-label="Breadcrumbs">
+        <a href={href([])}>Overview</a>
+        {domain && (
+          <>
+            {' / '}
+            <a href={href([], { domain: domain.id })}>{domain.name}</a>
+          </>
+        )}
+      </nav>
+      <header className="view-header">
+        <h1 id="component-title">{label.name}</h1>
+        <p className="label-line">
+          <KindBadge kind={label.kind} />
+          {label.technology && <span className="technology">{label.technology}</span>}
+          <EvidenceBadges status={status} />
+        </p>
+        {label.purpose && <p className="lead">{label.purpose}</p>}
+        {component.resolution === 'unresolved' && (
+          <p className="notice">
+            Unresolved: {component.resolutionHint ?? 'known to exist, but not identified.'}
+          </p>
+        )}
+      </header>
+
+      <div className="detail-grid">
+        {(component.description || component.responsibilities?.length) && (
+          <section className="card" aria-labelledby="what-title">
+            <h2 id="what-title">What it does</h2>
+            {component.description && <p className="prose">{component.description}</p>}
+            {component.responsibilities && (
+              <ul>
+                {component.responsibilities.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        <section className="card" aria-labelledby="identifiers-title">
+          <h2 id="identifiers-title">Names and identifiers</h2>
+          <dl className="facts">
+            <dt>ID</dt>
+            <dd>
+              <code>{component.id}</code>
+            </dd>
+            <Fact label="Aliases" values={component.aliases} />
+            <Fact label="Codenames" values={component.codenames} />
+            <Fact label="Infrastructure IDs" values={component.infrastructureIds} code />
+            {component.repositoryIds?.length ? (
+              <>
+                <dt>Repositories</dt>
+                <dd>
+                  {component.repositoryIds.map((repositoryId) => {
+                    const repository = model.repositories.get(repositoryId);
+                    return (
+                      <span key={repositoryId} className="item">
+                        {repository?.url ? (
+                          <ExternalLink url={repository.url}>{repository.name}</ExternalLink>
+                        ) : (
+                          (repository?.name ?? repositoryId)
+                        )}
+                      </span>
+                    );
+                  })}
+                </dd>
+              </>
+            ) : null}
+          </dl>
+        </section>
+
+        <section className="card" aria-labelledby="runs-title">
+          <h2 id="runs-title">Where it runs</h2>
+          {deployments.length === 0 ? (
+            <p className="empty">No deployment recorded.</p>
+          ) : (
+            <ul>
+              {deployments.map((deployment) => (
+                <li key={deployment.id}>
+                  <strong>
+                    {deployment.environmentId
+                      ? (model.environments.get(deployment.environmentId)?.name ??
+                        deployment.environmentId)
+                      : 'Any environment'}
+                  </strong>
+                  : {resourcePath(model, deployment.resourceId)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <EdgeSection
+          title="Sends to"
+          direction="outgoing"
+          edges={outgoing}
+          expanded={expanded}
+          setExpanded={setExpanded}
+        />
+        <EdgeSection
+          title="Receives from"
+          direction="incoming"
+          edges={incoming}
+          expanded={expanded}
+          setExpanded={setExpanded}
+        />
+
+        {viaChannels.length > 0 && (
+          <section className="card" aria-labelledby="channels-title">
+            <h2 id="channels-title">Through channels (derived)</h2>
+            <ul>
+              {viaChannels.map((connection) => (
+                <li key={connection.derivedFrom.join('+')}>
+                  <ComponentLink id={connection.sourceId} /> {'⇢'}{' '}
+                  <ComponentLink id={connection.targetId} /> via{' '}
+                  <ComponentLink id={connection.channelId} />{' '}
+                  <span className="muted">({connection.protocol})</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(accessed.length > 0 || ownedStore) && (
+          <section className="card" aria-labelledby="data-title">
+            <h2 id="data-title">Data</h2>
+            {ownedStore && (
+              <>
+                <p>
+                  Stores data in <strong>{ownedStore.engine}</strong>
+                  {ownedStore.engineVersion ? ` ${ownedStore.engineVersion}` : ''}:
+                </p>
+                <ul>
+                  {ownedStore.entities.map((entity) => (
+                    <li
+                      key={entity.id}
+                      className={route.params.get('entity') === entity.id ? 'highlight' : undefined}
+                    >
+                      <code>
+                        {entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name}
+                      </code>
+                      {entity.description && <span className="muted"> {entity.description}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {accessed.length > 0 && (
+              <ul>
+                {accessed.map(({ access, interaction }) => {
+                  const entry = model.dataEntities.get(access.entityId);
+                  return (
+                    <li key={`${interaction.id}:${access.entityId}`}>
+                      {access.mode} <code>{entry ? entry.entity.name : access.entityId}</code> in{' '}
+                      {entry ? <ComponentLink id={entry.store.componentId} /> : 'an unknown store'}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {terms.length > 0 && (
+          <section className="card" aria-labelledby="terms-title">
+            <h2 id="terms-title">Business vocabulary</h2>
+            <dl className="terms">
+              {terms.map((term) => (
+                <div key={term.id}>
+                  <dt>{term.term}</dt>
+                  <dd>{term.definition}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {(status.evidence.length > 0 || contradictions.length > 0) && (
+          <section className="card" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Evidence</h2>
+            <ul>
+              {status.evidence.map((item) => (
+                <li key={item.id}>
+                  {item.basis}
+                  {item.field ? <code> {item.field}</code> : null}
+                  {item.confidence ? `, ${item.confidence} confidence` : ''}
+                  {item.observedAt ? `, last confirmed ${item.observedAt}` : ''}
+                  {item.sourceId ? <span className="muted"> (source: {item.sourceId})</span> : null}
+                </li>
+              ))}
+            </ul>
+            {contradictions.map((contradiction) => (
+              <div key={contradiction.id} className="contradiction">
+                <p>
+                  <strong>Sources disagree</strong> about <code>{contradiction.field}</code>
+                  {contradiction.description ? `: ${contradiction.description}` : ''}
+                </p>
+                <ul>
+                  {contradiction.claims.map((claim, index) => (
+                    <li key={index}>
+                      {JSON.stringify(claim.value)}
+                      {claim.note ? <span className="muted"> {claim.note}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+
+      <section aria-labelledby="neighborhood-title" className="neighborhood">
+        <h2 id="neighborhood-title">Neighborhood</h2>
+        <p className="toolbar">
+          Hops:{' '}
+          {[1, 2, 3].map((value) => (
+            <a
+              key={value}
+              href={href(['component', id], { depth: value === 1 ? undefined : String(value) })}
+              aria-current={depth === value ? 'page' : undefined}
+              className="chip"
+            >
+              {value}
+            </a>
+          ))}
+        </p>
+        <Renderer
+          graph={graph}
+          expandedEdges={expanded}
+          onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
+          onSelectComponent={(target) => navigate(href(['component', target]))}
+          onOpenPair={(source, target) => navigate(href(['pair', source, target]))}
+        />
+      </section>
+    </article>
+  );
+}
+
+function EdgeSection({
+  title,
+  direction,
+  edges,
+  expanded,
+  setExpanded,
+}: {
+  title: string;
+  direction: 'outgoing' | 'incoming';
+  edges: AggregatedEdge[];
+  expanded: ReadonlySet<string>;
+  setExpanded: (next: ReadonlySet<string>) => void;
+}) {
+  const { model } = useModel();
+  const headingId = `${direction}-title`;
+  return (
+    <section className="card" aria-labelledby={headingId}>
+      <h2 id={headingId}>{title}</h2>
+      {edges.length === 0 ? (
+        <p className="empty">Nothing recorded within the current filters.</p>
+      ) : (
+        <ul className="edge-list">
+          {edges.map((edge) => {
+            const other = direction === 'outgoing' ? edge.targetId : edge.sourceId;
+            const open = expanded.has(edge.key);
+            return (
+              <li key={edge.key} className="edge">
+                <button
+                  type="button"
+                  className="toggle"
+                  aria-expanded={open}
+                  aria-label={`${open ? 'Collapse' : 'Expand'} interactions`}
+                  onClick={() => setExpanded(toggle(expanded, edge.key))}
+                >
+                  {open ? '▾' : '▸'}
+                </button>
+                <ComponentLink id={other} />
+                <span className="edge-summary">{summarizeCounts(edge.protocols)}</span>
+                <PairLink first={edge.sourceId} second={edge.targetId}>
+                  details
+                </PairLink>
+                {open && (
+                  <ul className="interaction-list">
+                    {edge.interactionIds.map((interactionId) => {
+                      const interaction = model.interactions.get(interactionId);
+                      return interaction ? (
+                        <li key={interactionId}>
+                          <span className="interaction-name">
+                            {interaction.name ?? interactionId}
+                          </span>
+                          <span className="pattern">{interaction.pattern}</span>
+                          {interaction.environmentIds?.length ? (
+                            <span className="environments">
+                              only in {interaction.environmentIds.join(', ')}
+                            </span>
+                          ) : null}
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Fact({
+  label,
+  values,
+  code = false,
+}: {
+  label: string;
+  values: readonly string[] | undefined;
+  code?: boolean;
+}) {
+  if (!values?.length) return null;
+  return (
+    <>
+      <dt>{label}</dt>
+      <dd>
+        {values.map((value) => (
+          <span key={value} className="item">
+            {code ? <code>{value}</code> : value}
+          </span>
+        ))}
+      </dd>
+    </>
+  );
+}
+
+function resourcePath(model: ReturnType<typeof useModel>['model'], resourceId: string): string {
+  const names: string[] = [];
+  let current: string | undefined = resourceId;
+  while (current !== undefined && names.length < 20) {
+    const resource = model.deploymentResources.get(current);
+    if (!resource) break;
+    names.unshift(resource.provider ? `${resource.name}` : resource.name);
+    current = resource.parentId;
+  }
+  const root = model.deploymentResources.get(resourceId);
+  const provider = (() => {
+    let item = root;
+    while (item?.parentId) item = model.deploymentResources.get(item.parentId);
+    return item?.provider;
+  })();
+  return `${names.join(' / ')}${provider ? ` (${provider})` : ''}`;
+}
+
+function clampDepth(value: string | null): number {
+  const depth = Number(value ?? 1);
+  return Number.isInteger(depth) && depth >= 1 && depth <= 3 ? depth : 1;
+}
