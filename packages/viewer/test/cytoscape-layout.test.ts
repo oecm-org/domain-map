@@ -7,7 +7,7 @@ import { generateDataset } from '../../generator/src/generate.ts';
 import { buildGraph } from '../src/graph/graph.ts';
 import {
   centersFromElk,
-  mapCenters,
+  mapLayout,
   modeFor,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -89,7 +89,9 @@ describe('map of a large graph', () => {
       { perspective: 'logical' },
     );
     expect(modeFor(graph)).toBe('map');
-    const centers = [...mapCenters(graph).values()];
+    const { centers: placed, boxes } = mapLayout(graph);
+    const centers = [...placed.values()];
+    expect(boxes.size).toBeGreaterThan(0);
     expect(centers).toHaveLength(graph.nodes.length);
     const taken = new Set(centers.map((center) => `${center.x},${center.y}`));
     expect(taken.size).toBe(centers.length);

@@ -117,11 +117,28 @@ export function centersFromElk(result: ElkNode): Map<string, Point> {
   return centers;
 }
 
+export interface GroupBox {
+  /** Top left corner, in diagram coordinates. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Nesting depth, 0 for top-level groups. */
+  depth: number;
+}
+
+export interface MapLayout {
+  centers: Map<string, Point>;
+  boxes: Map<string, GroupBox>;
+}
+
 /**
- * Centers for a map of a large graph: each group packs its components in a grid and its
- * subgroups below them; groups are packed in rows. Boxes are drawn around the members.
+ * A map of a large graph: each group packs its components in a grid and its subgroups
+ * below them; groups are packed in rows. The boxes of the groups are computed here, so
+ * that they can be drawn as plain shapes rather than compound nodes, which are slow to
+ * create in large numbers.
  */
-export function mapCenters(graph: GraphData): Map<string, Point> {
+export function mapLayout(graph: GraphData): MapLayout {
   const groups = mapGroups(graph);
   const groupOf = mapGroupOf(graph);
   const known = new Set(groups.map((group) => group.id));
@@ -137,6 +154,7 @@ export function mapCenters(graph: GraphData): Map<string, Point> {
   }
 
   const centers = new Map<string, Point>();
+  const boxes = new Map<string, GroupBox>();
   interface Block {
     width: number;
     height: number;
@@ -184,24 +202,27 @@ export function mapCenters(graph: GraphData): Map<string, Point> {
         }),
     };
   };
-  const blockOf = (group: GraphGroup): Block => {
+  const blockOf = (group: GraphGroup, depth: number): Block => {
     const own = grid(members.get(group.id) ?? []);
     const nested = shelves(
-      (children.get(group.id) ?? []).map(blockOf),
+      (children.get(group.id) ?? []).map((child) => blockOf(child, depth + 1)),
       Math.max(own.width, 3 * NODE_WIDTH),
     );
     const gap = own.height > 0 && nested.height > 0 ? GROUP_PADDING * 3 : 0;
+    const width = Math.max(own.width, nested.width) + GROUP_PADDING * 2;
+    const height = own.height + gap + nested.height + GROUP_PADDING * 3;
     return {
-      width: Math.max(own.width, nested.width) + GROUP_PADDING * 2,
-      height: own.height + gap + nested.height + GROUP_PADDING * 3,
+      width,
+      height,
       place: (x, y) => {
+        boxes.set(group.id, { x, y, width, height, depth });
         own.place(x + GROUP_PADDING, y + GROUP_PADDING * 2);
         nested.place(x + GROUP_PADDING, y + GROUP_PADDING * 2 + own.height + gap);
       },
     };
   };
   const blocks = [
-    ...(children.get(undefined) ?? []).map(blockOf),
+    ...(children.get(undefined) ?? []).map((group) => blockOf(group, 0)),
     grid(members.get(undefined) ?? []),
   ].filter((block) => block.width > 0);
   const area = blocks.reduce((sum, block) => sum + block.width * block.height, 0);
@@ -209,7 +230,7 @@ export function mapCenters(graph: GraphData): Map<string, Point> {
     0,
     0,
   );
-  return centers;
+  return { centers, boxes };
 }
 
 /** The boxes of a map: the graph's groups, or for a large neighborhood its distances. */

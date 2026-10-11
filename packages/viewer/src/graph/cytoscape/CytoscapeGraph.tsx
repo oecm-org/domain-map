@@ -10,7 +10,7 @@ import {
   centersFromElk,
   drawnGroups,
   edgeSummary,
-  mapCenters,
+  mapLayout,
   mapGroupOf,
   mapGroups,
   modeFor,
@@ -20,6 +20,7 @@ import {
   segmentsFor,
   toElk,
   type DiagramMode,
+  type GroupBox,
   type Point,
 } from './layout.ts';
 import { DIAGRAM_CLASS, registerDiagram } from './registry.ts';
@@ -55,6 +56,7 @@ type LayoutState =
       mode: DiagramMode;
       centers: Map<string, Point>;
       routes: Map<string, Point[]>;
+      boxes: Map<string, GroupBox>;
     }
   | { status: 'failed'; message: string };
 
@@ -81,7 +83,8 @@ export default function CytoscapeGraph(props: GraphRendererProps) {
   // Positions: ELK in a worker for a full layout, a packed map for large graphs.
   useEffect(() => {
     if (mode === 'map') {
-      setState({ status: 'ready', graph, mode, centers: mapCenters(graph), routes: new Map() });
+      const map = mapLayout(graph);
+      setState({ status: 'ready', graph, mode, ...map, routes: new Map() });
       return undefined;
     }
     let current = true;
@@ -95,6 +98,7 @@ export default function CytoscapeGraph(props: GraphRendererProps) {
             mode,
             centers: centersFromElk(result),
             routes: routesFromElk(result),
+            boxes: new Map(),
           });
         }
       },
@@ -115,7 +119,7 @@ export default function CytoscapeGraph(props: GraphRendererProps) {
     preventStyleElement();
     const instance = cytoscape({
       container,
-      elements: elementsFor(state.graph, state.mode, state.centers, state.routes, nameOf),
+      elements: elementsFor(state, nameOf),
       style: stylesheet(state.mode),
       layout: { name: 'preset' },
       minZoom: 0.02,
@@ -127,6 +131,8 @@ export default function CytoscapeGraph(props: GraphRendererProps) {
       userZoomingEnabled: state.graph.focusId === undefined,
       hideEdgesOnViewport: state.mode === 'map',
       textureOnViewport: state.mode === 'map',
+      // Large maps draw with Cytoscape's WebGL renderer (experimental in Cytoscape 3.3x).
+      webgl: state.mode === 'map',
     });
     initialView(instance, state.mode, container);
 
@@ -442,26 +448,41 @@ function shorten(text: string, length: number): string {
 }
 
 function elementsFor(
-  graph: GraphData,
-  mode: DiagramMode,
-  centers: ReadonlyMap<string, Point>,
-  routes: ReadonlyMap<string, Point[]>,
+  state: Extract<LayoutState, { status: 'ready' }>,
   nameOf: (id: string) => string,
 ): ElementDefinition[] {
+  const { graph, mode, centers, routes, boxes } = state;
   const groups = mode === 'full' ? drawnGroups(graph) : mapGroups(graph);
   const ids = new Set(groups.map((group) => group.id));
   const groupOf = mode === 'full' ? (node: GraphNode) => node.groupId : mapGroupOf(graph);
+  // Compound nodes in a full layout; on a map, plain boxes, which are much faster to create.
   const inGroup = (id: string | undefined) =>
-    id !== undefined && ids.has(id) ? { parent: `group:${id}` } : {};
+    mode === 'full' && id !== undefined && ids.has(id) ? { parent: `group:${id}` } : {};
   const elements: ElementDefinition[] = [];
   for (const group of groups) {
+    const label = group.detail ? `${group.name} · ${group.detail}` : group.name;
+    const box = boxes.get(group.id);
+    if (mode === 'map') {
+      if (!box) continue;
+      elements.push({
+        group: 'nodes',
+        data: {
+          id: `group:${group.id}`,
+          label,
+          width: box.width,
+          height: box.height,
+          depth: box.depth,
+        },
+        position: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+        classes: `group group-box group-${group.kind} depth-${Math.min(box.depth, 4)}`,
+        selectable: false,
+        grabbable: false,
+      });
+      continue;
+    }
     elements.push({
       group: 'nodes',
-      data: {
-        id: `group:${group.id}`,
-        label: group.detail ? `${group.name} · ${group.detail}` : group.name,
-        ...inGroup(group.parentId),
-      },
+      data: { id: `group:${group.id}`, label, ...inGroup(group.parentId) },
       classes: `group group-${group.kind}`,
       selectable: false,
       grabbable: false,
@@ -537,6 +558,7 @@ function stylesheet(mode: DiagramMode): cytoscape.StylesheetJson {
         'font-family': FONT,
         'font-size': 13,
         'line-height': 1.35,
+        'min-zoomed-font-size': 7,
         color: COLOR.text,
       },
     },
@@ -566,9 +588,29 @@ function stylesheet(mode: DiagramMode): cytoscape.StylesheetJson {
         'font-family': FONT,
         'font-size': 13,
         'font-weight': 'bold',
+        'min-zoomed-font-size': 7,
         color: COLOR.text,
         padding: '22px',
       },
+    },
+    {
+      // Boxes of a map: drawn behind the components and transparent to the pointer.
+      selector: 'node.group-box',
+      style: {
+        width: 'data(width)',
+        height: 'data(height)',
+        'z-index-compare': 'manual',
+        events: 'no',
+      },
+    },
+    // Nested boxes above their parents.
+    ...[0, 1, 2, 3, 4].map((depth) => ({
+      selector: `node.group-box.depth-${depth}`,
+      style: { 'z-index': depth },
+    })),
+    {
+      selector: 'node.component',
+      style: { 'z-index': 100, 'z-index-compare': 'manual' },
     },
     {
       selector: 'node.group.group-none',
@@ -594,6 +636,7 @@ function stylesheet(mode: DiagramMode): cytoscape.StylesheetJson {
         'text-border-color': COLOR.border,
         'text-border-opacity': 1,
         'text-events': 'yes',
+        'min-zoomed-font-size': 7,
         display: map ? 'none' : 'element',
       },
     },
