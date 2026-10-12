@@ -1,0 +1,166 @@
+<title>DomainMap Flow Charts</title>
+<style>
+  {{style}}
+</style>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">Iteration B · flow chart</p>
+    <h1>Four ways to follow a flow</h1>
+    <p class="lead">
+      Every prototype shows the same five flows of the demo wallet, such as adding money from a card
+      or sending money with currency conversion, with the same step details on the right. They
+      differ in how a flow is drawn and how you go through it step by step. The component charts you
+      kept from the last round will sit next to whichever of these you keep.
+    </p>
+  </header>
+
+  <div class="variants">
+    <article class="variant">
+      <img
+        src="{{thumb:sequence}}"
+        alt="The sequence diagram of adding money from a card, with its fragments"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Sequence diagram</h2>
+          <span class="paradigm">time runs down the page</span>
+        </div>
+        <p>
+          The components taking part stand across the top in their domain colors, and every message
+          is numbered in order. A choice is an alt box with its conditions, parallel branches are a
+          par box, a retry is a loop and a failure path is a break. A flow run inside another is a
+          ref box you can open.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Go through the steps with Next or the arrow keys.</li>
+            <li>Double-click the ref box “Book a journal entry” to open that flow.</li>
+            <li>Pick “Reconcile the settlement file” in the flow list.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:sequence}}" target="_blank" rel="noreferrer"
+          >Open the sequence diagram</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:swimlane}}"
+        alt="The swimlane flowchart with one lane per domain and the steps between them"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Swimlane flowchart</h2>
+          <span class="paradigm">who does what, left to right</span>
+        </div>
+        <p>
+          One lane per component, or per domain, and every step in the lane of whoever handles it.
+          Decisions and parallel splits are diamonds, a wait is a timer, and a failure path leaves a
+          step from its red marker. A box with a plus runs another flow.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Switch between Lane per component and Lane per domain.</li>
+            <li>Follow the red dashed path out of Charge card.</li>
+            <li>Double-click a box with a plus to open the flow it runs.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:swimlane}}" target="_blank" rel="noreferrer"
+          >Open the swimlane flowchart</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:route}}"
+        alt="A flow played on the zoom map: numbered messages between the component cards"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Route on the map</h2>
+          <span class="paradigm">the flow played on the zoom map</span>
+        </div>
+        <p>
+          The flow's messages are drawn on the zoom map from the last round, numbered in order. A
+          dot travels along each message while the view follows it. At a decision you choose the
+          branch, and the panel lists every way through the flow.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Press Play, or step with the arrow keys.</li>
+            <li>At step 5, choose “Rejected by risk rules”.</li>
+            <li>Pick “No callback arrives in time” under Ways through this flow.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:route}}" target="_blank" rel="noreferrer"
+          >Open the route on the map</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:likec4-flows}}"
+        alt="LikeC4's dynamic view of adding money from a card, with numbered steps"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>LikeC4 dynamic views</h2>
+          <span class="paradigm">LikeC4's own flow view</span>
+        </div>
+        <p>
+          Each way through each flow, fifteen in all, is exported as a LikeC4 dynamic view. LikeC4
+          numbers the steps, can show the same view as a sequence diagram, and Start walks through
+          the steps one by one. A choice cannot branch inside one view, so every way gets its own
+          view.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Press Start, then move through the steps.</li>
+            <li>Switch from Diagram to Sequence at the top.</li>
+            <li>Find “Rejected by risk rules” with Ctrl+K.</li>
+          </ul>
+        </div>
+        <p class="note">
+          Share and Export in its toolbar need LikeC4's online service or a file download, and do
+          nothing here.
+        </p>
+        <a class="open" href="{{url:likec4-flows}}" target="_blank" rel="noreferrer"
+          >Open the LikeC4 flows</a
+        >
+      </div>
+    </article>
+  </div>
+
+  <div class="columns">
+    <section>
+      <h2>The same three questions in each</h2>
+      <p>They take a minute per prototype and show how each one gets you to an answer.</p>
+      <ol class="tasks">
+        <li>What happens when the payment provider's callback never arrives?</li>
+        <li>Which steps run at the same time after a successful top-up?</li>
+        <li>Which operation does the transfer service call to charge the card?</li>
+      </ol>
+    </section>
+    <section>
+      <h2>How to answer</h2>
+      <p>
+        Say which ones to keep and what to change, in the chat or as a comment on this page. After
+        this round, the component charts and the flow views you keep go into the DomainMap viewer,
+        switchable, with the full quality checks.
+      </p>
+    </section>
+  </div>
+
+  <footer>
+    All names, numbers and accounts in the demo are made up. Each prototype is a single page that
+    runs without loading anything from elsewhere.
+  </footer>
+</main>

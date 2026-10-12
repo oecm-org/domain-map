@@ -1,0 +1,215 @@
+/* Shared by the data prototypes: read and write colors, field marks and the field table. */
+:root {
+  --read: #1f63c6;
+  --read-soft: #dde9fb;
+  --write: #b85100;
+  --write-soft: #fbe7d4;
+  --key: #9a6a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --read: #82b1ff;
+    --read-soft: #1b2b48;
+    --write: #f3a462;
+    --write-soft: #3d2614;
+    --key: #e8c15a;
+  }
+}
+
+:root[data-theme='dark'] {
+  --read: #82b1ff;
+  --read-soft: #1b2b48;
+  --write: #f3a462;
+  --write-soft: #3d2614;
+  --key: #e8c15a;
+}
+
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+}
+
+.mode-chip.is-read {
+  color: var(--read);
+  background: var(--read-soft);
+}
+
+.mode-chip.is-write {
+  color: var(--write);
+  background: var(--write-soft);
+}
+
+.mode-chip.is-read-write {
+  color: var(--fg);
+  background: linear-gradient(90deg, var(--write-soft) 50%, var(--read-soft) 50%);
+}
+
+.field-mark {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
+
+.field-mark.is-key {
+  color: var(--key);
+}
+
+.field-mark.is-ref {
+  color: var(--muted);
+}
+
+.field-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.field-table td {
+  padding: 5px 4px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.field-table tr:first-child td {
+  border-top: none;
+}
+
+.field-mark-cell {
+  width: 16px;
+}
+
+.field-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.field-type {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.field-type code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field-table tr.is-missing .field-name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+.details-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.entity-title {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 650;
+  word-break: break-word;
+}
+
+.details-meta .details-link {
+  font-weight: 500;
+}
+
+/* A pannable drawing with zoom buttons and a legend, for the drawn data prototypes. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.canvas > svg:active {
+  cursor: grabbing;
+}
+
+.zoom-buttons {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.zoom-buttons button {
+  width: 32px;
+  height: 30px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.zoom-buttons button:last-child {
+  border-bottom: none;
+}
+
+.legend svg {
+  flex: none;
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.topbar-group {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.glyph {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph-key {
+  stroke: var(--key);
+}
+
+.glyph-ref {
+  stroke: var(--muted);
+}
