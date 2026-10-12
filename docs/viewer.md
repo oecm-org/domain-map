@@ -21,6 +21,10 @@ changes in a way that keeps old links working, or with a major version.
 | `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
 | `#/diagnostics`                          | The validation report                                    |
 
+A step inside a subflow that a flow view shows inline is addressed through the subflow step,
+with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
+step select the subflow step instead.
+
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
 `pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
 link back to where they were opened.
@@ -38,6 +42,7 @@ These parameters work on every view and are kept when moving between views:
 | `evidence`  | Only objects with this evidence status, for example `outdated` |
 | `graph`     | The graph renderer to use, when the build has more than one    |
 | `contracts` | The contract renderer to use, when the build has more than one |
+| `flows`     | The flow renderer to use, when the build has more than one     |
 
 The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
 renderer that is not the default is written into the address, so links and saved views open

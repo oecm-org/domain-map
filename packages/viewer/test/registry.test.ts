@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../../e2e/renderers.ts';
 import { GLOBAL_PARAMS } from '../src/app/router.ts';
+import { FLOW_RENDERERS } from '../src/flows/active.ts';
+import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
 import { GRAPH_RENDERERS } from '../src/graph/active.ts';
 import { GRAPH_RENDERER_API_VERSION } from '../src/graph/renderer.ts';
 
@@ -43,7 +45,16 @@ describe('the graph renderers', () => {
 
 describe('the flow renderers', () => {
   it('are all run by the journeys', () => {
-    expect(FLOW_RENDERERS_UNDER_TEST).toEqual([]);
+    expect(FLOW_RENDERERS.map((renderer) => renderer.id)).toEqual(FLOW_RENDERERS_UNDER_TEST);
+  });
+
+  it('have distinct IDs that fit into addresses, on the current interface version', () => {
+    expect(new Set(FLOW_RENDERERS.map((renderer) => renderer.id)).size).toBe(FLOW_RENDERERS.length);
+    for (const renderer of FLOW_RENDERERS) {
+      expect(renderer.id).toMatch(ID);
+      expect(renderer.apiVersion, renderer.id).toBe(FLOW_RENDERER_API_VERSION);
+      for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
   });
 });
 
