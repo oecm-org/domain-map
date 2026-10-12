@@ -11,7 +11,7 @@ const examples = join(import.meta.dirname, '..', 'examples');
  */
 function open(page: Page, address: string) {
   const separator = address.includes('?') ? '&' : '?';
-  return page.goto(`${address}${separator}graph=list&contracts=raw`);
+  return page.goto(`${address}${separator}graph=list&contracts=raw&flows=list`);
 }
 
 test.describe('@shared journeys', () => {

@@ -129,19 +129,23 @@ pictures of them.
 ### Acceptance suite
 
 The Playwright journeys in `e2e/` are tagged `@shared` (lists, panels, search, filters,
-flows, contracts, data, saved views, offline behavior), `@graph` and `@contract`. The
-`@shared` journeys always run with the fallback renderers (`graph=list&contracts=raw`),
-which every build keeps; candidates must also pass the journeys of their area with their
-own renderer. Every graph view publishes a test API (`window.__domainMapTest`) that reports the
-screen position, label and state of drawn components and edges and can bring one into
-view. The tests read positions from it but still click and type with real input events,
-so canvas-based candidates receive the same interactions as DOM-based ones. DOM renderers
-get the API from `data-*` attributes; canvas renderers implement `createTestApi`.
+flows, contracts, data, saved views, offline behavior), `@graph`, `@flow` and `@contract`. The
+`@shared` journeys always run with the fallback renderers
+(`graph=list&contracts=raw&flows=list`), which every build keeps; renderers must also pass the
+journeys of their area. Every graph view publishes a test API (`window.__domainMapTest`) that
+reports the screen position, label and state of drawn components and edges and can bring one
+into view; flow views publish `window.__domainMapFlowTest` for their steps. The tests read
+positions from them but still click and type with real input events, so canvas-based
+renderers receive the same interactions as DOM-based ones. DOM renderers get the APIs from
+`data-*` attributes; others implement `createTestApi`. Only drawn elements count.
 
-A candidate registers its renderer in `packages/viewer/src/graph/active.ts` or
-`packages/viewer/src/contracts/active.ts` and becomes the default there; the list and
-plain-text renderers stay selectable with `graph=list` and `contracts=raw`. Run the graph
-journeys against a specific renderer with `DOMAINMAP_GRAPH=<id> npx playwright test graph`.
+Renderers are registered in `packages/viewer/src/graph/active.ts`,
+`packages/viewer/src/flows/active.ts` or `packages/viewer/src/contracts/active.ts`; the first
+one is the default. The graph and flow journeys run once for every renderer listed in
+`e2e/renderers.ts`, which a unit test keeps equal to the registries, and each journey checks
+that the named renderer drew the page. The journeys gate fails when a renderer has no passing
+journeys. Narrow a run with `DOMAINMAP_GRAPH=<id>[,<id>] npx playwright test graph` or
+`DOMAINMAP_FLOWS=<id> npx playwright test flow`.
 
 The `@contract` journeys open operations, messages and a protobuf contract directly and
 check that the renderer shows what a reader needs without further clicks: the fields of a
