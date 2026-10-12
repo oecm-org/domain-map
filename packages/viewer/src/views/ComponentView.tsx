@@ -18,7 +18,8 @@ import { navigate, useRoute } from '../app/router.ts';
 import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { buildGraph } from '../graph/graph.ts';
-import { GraphPanel } from '../graph/GraphPanel.tsx';
+import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
+import type { GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
 
@@ -28,7 +29,10 @@ export function ComponentView({ id }: { id: string }) {
   const route = useRoute();
   const href = useHref();
   const component = model.components.get(id);
-  const depth = clampDepth(route.params.get('depth'));
+  const { renderer } = useGraphRenderer(GRAPH_TARGET);
+  const defaultDepth = renderer.defaultDepth ?? 1;
+  const depth = clampDepth(route.params.get('depth'), defaultDepth);
+  const scope = renderer.focusScope ?? 'neighborhood';
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
   const graph = useMemo(
@@ -38,8 +42,9 @@ export function ComponentView({ id }: { id: string }) {
         focusId: id,
         upstream: depth,
         downstream: depth,
+        scope,
       }),
-    [context, id, depth],
+    [context, id, depth, scope],
   );
 
   if (!component) return <NotFound what={`component '${id}'`} />;
@@ -69,6 +74,36 @@ export function ComponentView({ id }: { id: string }) {
   }));
   const domain = component.domainId ? model.domains.get(component.domainId) : undefined;
 
+  const neighborhood = (
+    <section aria-labelledby="neighborhood-title" className="neighborhood">
+      <h2 id="neighborhood-title">Neighborhood</h2>
+      <p className="toolbar">
+        Hops:{' '}
+        {[1, 2, 3].map((value) => (
+          <a
+            key={value}
+            href={href(['component', id], {
+              depth: value === defaultDepth ? undefined : String(value),
+            })}
+            aria-current={depth === value ? 'page' : undefined}
+            className="chip"
+          >
+            {value}
+          </a>
+        ))}
+      </p>
+      <GraphPanel
+        target={GRAPH_TARGET}
+        graph={graph}
+        context={context}
+        expandedEdges={expanded}
+        onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
+        onSelectComponent={(target) => navigate(href(['component', target]))}
+        onOpenPair={(source, target) => navigate(href(['pair', source, target]))}
+      />
+    </section>
+  );
+
   return (
     <article aria-labelledby="component-title">
       <nav className="breadcrumbs" aria-label="Breadcrumbs">
@@ -94,6 +129,9 @@ export function ComponentView({ id }: { id: string }) {
           </p>
         )}
       </header>
+
+      {/* A diagram goes first, where it can be seen; the list stays after the facts. */}
+      {renderer.stage && neighborhood}
 
       <div className="detail-grid">
         {(component.description || component.responsibilities?.length) && (
@@ -326,29 +364,7 @@ export function ComponentView({ id }: { id: string }) {
         )}
       </div>
 
-      <section aria-labelledby="neighborhood-title" className="neighborhood">
-        <h2 id="neighborhood-title">Neighborhood</h2>
-        <p className="toolbar">
-          Hops:{' '}
-          {[1, 2, 3].map((value) => (
-            <a
-              key={value}
-              href={href(['component', id], { depth: value === 1 ? undefined : String(value) })}
-              aria-current={depth === value ? 'page' : undefined}
-              className="chip"
-            >
-              {value}
-            </a>
-          ))}
-        </p>
-        <GraphPanel
-          graph={graph}
-          expandedEdges={expanded}
-          onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
-          onSelectComponent={(target) => navigate(href(['component', target]))}
-          onOpenPair={(source, target) => navigate(href(['pair', source, target]))}
-        />
-      </section>
+      {!renderer.stage && neighborhood}
     </article>
   );
 }
@@ -465,7 +481,9 @@ function resourcePath(model: ReturnType<typeof useModel>['model'], resourceId: s
   return `${names.join(' / ')}${provider ? ` (${provider})` : ''}`;
 }
 
-function clampDepth(value: string | null): number {
-  const depth = Number(value ?? 1);
-  return Number.isInteger(depth) && depth >= 1 && depth <= 3 ? depth : 1;
+const GRAPH_TARGET: GraphTarget = { page: 'component', perspective: 'logical' };
+
+function clampDepth(value: string | null, fallback: number): number {
+  const depth = Number(value ?? fallback);
+  return Number.isInteger(depth) && depth >= 1 && depth <= 3 ? depth : fallback;
 }

@@ -20,6 +20,8 @@ export interface GraphNode {
   kind: string;
   technology: string;
   groupId?: string;
+  /** The component's domain, also in the deployment perspective. */
+  domainId?: string;
   /** In focus graphs: negative upstream, positive downstream, 0 for the focus. */
   distance?: number;
   flags: readonly EvidenceFlag[];
@@ -32,6 +34,8 @@ export interface GraphGroup {
   /** For nested deployment resources. */
   parentId?: string;
   detail?: string;
+  /** What the domain is about. */
+  description?: string;
 }
 
 /** All interactions in one direction between two components, collapsed into one edge. */
@@ -68,6 +72,11 @@ export interface GraphOptions {
   focusId?: string;
   upstream?: number;
   downstream?: number;
+  /**
+   * With a focus: only its neighborhood (the default), or everything the filter keeps plus the
+   * neighborhood, for renderers that draw one stable picture. Distances mark the neighborhood.
+   */
+  scope?: 'neighborhood' | 'whole';
 }
 
 /**
@@ -84,6 +93,18 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
   let nodeIds: string[];
   let interactions;
   let distances: ReadonlyMap<string, number> | undefined;
+  const overview = () => {
+    const matching = [...model.interactions.values()].filter((item) =>
+      interactionMatches(item, context),
+    );
+    const componentContext = { ...context, filter: { ...filter, evidence: undefined } };
+    const touched = new Set(matching.flatMap((item) => [item.sourceId, item.targetId]));
+    const ids = [...model.components.values()]
+      .filter((component) => componentMatches(component, componentContext))
+      .filter((component) => !interactionFiltered || touched.has(component.id))
+      .map((component) => component.id);
+    return { ids, matching };
+  };
   if (options.focusId !== undefined) {
     const result = neighborhood(context, options.focusId, {
       upstream: options.upstream ?? 1,
@@ -92,16 +113,15 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     distances = result.distances;
     nodeIds = [...result.distances.keys()];
     interactions = result.interactions;
+    if (options.scope === 'whole') {
+      const { ids, matching } = overview();
+      nodeIds = [...new Set([...ids, ...nodeIds])];
+      interactions = [...new Set([...matching, ...interactions])];
+    }
   } else {
-    interactions = [...model.interactions.values()].filter((item) =>
-      interactionMatches(item, context),
-    );
-    const componentContext = { ...context, filter: { ...filter, evidence: undefined } };
-    const touched = new Set(interactions.flatMap((item) => [item.sourceId, item.targetId]));
-    nodeIds = [...model.components.values()]
-      .filter((component) => componentMatches(component, componentContext))
-      .filter((component) => !interactionFiltered || touched.has(component.id))
-      .map((component) => component.id);
+    const { ids, matching } = overview();
+    nodeIds = ids;
+    interactions = matching;
   }
 
   const groupOf = groupAssignment(context, options.perspective);
@@ -110,6 +130,8 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     const node: GraphNode = { id, ...label, flags: evidenceStatus(model, id, context.now).flags };
     const groupId = groupOf(id);
     if (groupId !== undefined) node.groupId = groupId;
+    const domainId = model.components.get(id)?.domainId;
+    if (domainId !== undefined) node.domainId = domainId;
     const distance = distances?.get(id);
     if (distance !== undefined) node.distance = distance;
     return node;
@@ -185,7 +207,11 @@ function groupsFor(
   if (perspective === 'logical') {
     const groups: GraphGroup[] = [...model.domains.values()]
       .filter((domain) => used.has(domain.id))
-      .map((domain) => ({ id: domain.id, name: domain.name, kind: 'domain' }));
+      .map((domain) => {
+        const group: GraphGroup = { id: domain.id, name: domain.name, kind: 'domain' };
+        if (domain.description !== undefined) group.description = domain.description;
+        return group;
+      });
     if (used.has(NO_DOMAIN)) groups.push({ id: NO_DOMAIN, name: 'No domain', kind: 'none' });
     return groups;
   }

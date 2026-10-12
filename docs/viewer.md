@@ -39,6 +39,20 @@ These parameters work on every view and are kept when moving between views:
 | `graph`     | The graph renderer to use, when the build has more than one    |
 | `contracts` | The contract renderer to use, when the build has more than one |
 
+The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
+renderer that is not the default is written into the address, so links and saved views open
+in it; an unknown value falls back to the default. When the chosen renderer cannot draw a
+page, the default draws it with a note, and the address keeps the choice for the pages the
+chosen renderer can draw.
+
+### Renderer parameters
+
+A renderer may keep its own state in the address, such as a level of detail or a chosen way
+through a flow. Such parameters are named `<renderer>.<name>`, so they never clash with the
+parameters above, none of which contains a dot. They are kept while the renderer stays on
+the same view and dropped when moving to another view or switching renderers. Unknown or
+unreadable values fall back to the renderer's defaults.
+
 ## Saved views
 
 **Saved views** in the top bar stores the current address under a name. Saved views are

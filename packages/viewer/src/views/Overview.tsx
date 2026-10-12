@@ -56,7 +56,9 @@ export function Overview() {
         </button>
       </div>
       <GraphPanel
+        target={{ page: 'overview', perspective }}
         graph={graph}
+        context={context}
         expandedEdges={expanded}
         onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
         onSelectComponent={(id) => navigate(href(['component', id]))}
