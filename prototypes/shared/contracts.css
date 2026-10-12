@@ -1,0 +1,394 @@
+/* Shared pieces of the contract prototypes: operation badges, field trees and the panel. */
+:root {
+  --op-get: var(--good);
+  --op-post: var(--accent);
+  --op-put: var(--warn);
+  --op-delete: var(--danger);
+  --op-rpc: var(--d2);
+  --op-event: var(--d1);
+  --op-file: var(--d3);
+}
+
+.op-badge {
+  --op: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+  color: var(--op);
+  background: color-mix(in srgb, var(--op) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--op) 30%, transparent);
+  white-space: nowrap;
+}
+
+.op-get {
+  --op: var(--op-get);
+}
+.op-post {
+  --op: var(--op-post);
+}
+.op-put,
+.op-patch {
+  --op: var(--op-put);
+}
+.op-delete {
+  --op: var(--op-delete);
+}
+.op-rpc {
+  --op: var(--op-rpc);
+}
+.op-send,
+.op-receive {
+  --op: var(--op-event);
+}
+.op-file {
+  --op: var(--op-file);
+}
+.op-none {
+  --op: var(--danger);
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--danger);
+  line-height: 16px;
+}
+
+.format-badge {
+  display: inline-flex;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.status {
+  display: inline-flex;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+.status-2 {
+  color: var(--good);
+  background: var(--good-soft);
+}
+.status-4,
+.status-5 {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* The panel */
+.contract-panel {
+  width: 360px;
+}
+
+.op-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.op-place {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.op-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.details-link.inline {
+  font-weight: 600;
+}
+
+.contract-panel .details-meta code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.party.details-link {
+  font-weight: 600;
+}
+
+.step-refs .details-sub {
+  overflow-wrap: anywhere;
+}
+
+.payload-type {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.payload-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.field-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.field-list code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.field-required {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.gap-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--danger);
+  background: var(--danger-soft);
+  color: var(--fg);
+}
+
+.op-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.op-row:hover,
+.op-row:focus-visible {
+  background: var(--accent-soft);
+}
+
+.op-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.op-row-text code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Field trees */
+.ft {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft .ft {
+  margin: 4px 0 2px 7px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.ft-field {
+  padding: 3px 0;
+}
+
+.ft-field > details > summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+.ft-field > details > summary::marker {
+  color: var(--muted);
+}
+
+.ft-field:not(:has(> details)) {
+  padding-left: 14px;
+}
+
+.ft-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.ft-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ft-type {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ft-type.ft-named {
+  color: var(--d2);
+}
+
+button.ft-definition {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ft-location {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.ft-required {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--danger);
+}
+
+.ft-limit {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ft-limit::before {
+  content: '· ';
+}
+
+.ft-description {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ft-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+
+.ft-values code,
+.value-chip {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface-2);
+}
+
+.ct-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.ct-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ct-table th,
+.ct-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ct-table th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+/* Code samples: a dark panel in both themes, as API references usually have. */
+.sample-code {
+  --code-bg: #111a27;
+  --code-fg: #dbe4f0;
+  --code-muted: #8d9bb0;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  white-space: pre;
+}
+
+:root[data-theme='dark'] .sample-code {
+  --code-bg: #0a0f17;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .sample-code {
+    --code-bg: #0a0f17;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+
+.sample-head {
+  color: #f3c57a;
+  font-weight: 600;
+}
+
+.tok-key {
+  color: #8fc4ff;
+}
+
+.tok-string {
+  color: #a6e3a1;
+}
+
+.tok-number {
+  color: #f5a97f;
+}
+
+.tok-literal {
+  color: #d3a6ff;
+}
