@@ -1,0 +1,39 @@
+// The renderers the journeys run against. Every registered renderer is listed here, and a unit
+// test (packages/viewer/test/registry.test.ts) checks that the lists match the registries, so
+// that a renderer cannot be added without journeys. This file has no imports, so the evaluation
+// tools can read it too.
+
+export type GraphPage = 'overview' | 'component';
+
+export interface GraphRendererUnderTest {
+  id: string;
+  /** The pages the renderer draws; on the others, the default renderer draws instead. */
+  pages: readonly GraphPage[];
+}
+
+export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
+  { id: 'list', pages: ['overview', 'component'] },
+];
+
+export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = [];
+
+/** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
+export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {
+  const wanted = narrowedTo('DOMAINMAP_GRAPH');
+  return wanted
+    ? GRAPH_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
+    : GRAPH_RENDERERS_UNDER_TEST;
+}
+
+/** DOMAINMAP_FLOWS="swimlane" narrows the flow journeys to some renderers. */
+export function flowRenderersUnderTest(): readonly string[] {
+  const wanted = narrowedTo('DOMAINMAP_FLOWS');
+  return wanted
+    ? FLOW_RENDERERS_UNDER_TEST.filter((id) => wanted.includes(id))
+    : FLOW_RENDERERS_UNDER_TEST;
+}
+
+function narrowedTo(name: string): string[] | undefined {
+  const value = process.env[name];
+  return value ? value.split(',').map((item) => item.trim()) : undefined;
+}

@@ -59,6 +59,8 @@ export interface EvaluationResult {
     flaky: number;
     skipped: number;
     byFile: Record<string, { passed: number; failed: number; skipped: number }>;
+    /** Journeys per renderer, from the "[<renderer>]" in their titles. */
+    byRenderer?: Record<string, { passed: number; failed: number; skipped: number }>;
     failures: { title: string; message: string }[];
   };
   scale?: {

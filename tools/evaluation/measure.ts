@@ -10,6 +10,7 @@ import { cpus, release, totalmem, type as osType } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
 import { freePort, identify, loadConfig, npm, npmOutput, output, run } from './common.ts';
 import { judgeLicense, parseLicenseList } from './licenses.ts';
 import { RESULT_VERSION, type EvaluationResult, type Gate, type Measurement } from './result.ts';
@@ -212,17 +213,23 @@ async function runJourneys() {
     result.gates.offline = fail('the end-to-end tests did not report results');
     return;
   }
-  const byFile: Record<string, { passed: number; failed: number; skipped: number }> = {};
+  type Counts = { passed: number; failed: number; skipped: number };
+  const byFile: Record<string, Counts> = {};
+  const byRenderer: Record<string, Counts> = {};
   const failures: { title: string; message: string }[] = [];
   let flaky = 0;
   for (const test of tests) {
-    const counts = (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 });
-    if (test.status === 'skipped') counts.skipped++;
+    const renderer = /@(?:graph|flow) journeys \[([a-z0-9-]+)\]/.exec(test.title)?.[1];
+    const counted = [
+      (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 }),
+      ...(renderer ? [(byRenderer[renderer] ??= { passed: 0, failed: 0, skipped: 0 })] : []),
+    ];
+    if (test.status === 'skipped') counted.forEach((counts) => counts.skipped++);
     else if (test.status === 'unexpected') {
-      counts.failed++;
+      counted.forEach((counts) => counts.failed++);
       failures.push({ title: test.title, message: test.message.slice(0, 2000) });
     } else {
-      counts.passed++;
+      counted.forEach((counts) => counts.passed++);
       if (test.status === 'flaky') flaky++;
     }
   }
@@ -234,13 +241,27 @@ async function runJourneys() {
     flaky,
     skipped: sum('skipped'),
     byFile,
+    byRenderer,
     failures,
   };
 
+  // Every renderer must pass its own journeys, so that only the default being tested cannot
+  // hide a broken renderer.
+  const renderers = [
+    ...GRAPH_RENDERERS_UNDER_TEST.map((item) => item.id),
+    ...FLOW_RENDERERS_UNDER_TEST,
+  ];
+  const untested = [...new Set(renderers)].filter(
+    (id) => (byRenderer[id]?.passed ?? 0) === 0 || (byRenderer[id]?.failed ?? 0) > 0,
+  );
   result.gates.journeys =
-    sum('failed') === 0 && sum('passed') > 0
-      ? pass(`${sum('passed')} passed, ${sum('skipped')} skipped`)
-      : fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`);
+    sum('failed') > 0 || sum('passed') === 0
+      ? fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`)
+      : untested.length > 0
+        ? fail(`no passing journeys for: ${untested.join(', ')}`)
+        : pass(
+            `${sum('passed')} passed, ${sum('skipped')} skipped, renderers: ${renderers.join(', ')}`,
+          );
 
   // A failed test can report several errors: its own, then the guard's. Each error opens
   // with the assertion that failed; the code excerpt after it names both guard checks.
@@ -325,6 +346,7 @@ async function playwright(
   };
   if (!env['DOMAINMAP_SCALE']) delete environment['DOMAINMAP_SCALE'];
   delete environment['DOMAINMAP_GRAPH'];
+  delete environment['DOMAINMAP_FLOWS'];
   delete environment['DOMAINMAP_CONTRACTS'];
   const cli = join(root, 'node_modules', '@playwright', 'test', 'cli.js');
   run(process.execPath, [cli, 'test', ...args, '--reporter=dot,json'], {

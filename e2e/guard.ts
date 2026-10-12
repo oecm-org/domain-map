@@ -5,6 +5,8 @@ export interface TrafficRecord {
   external: string[];
   /** Content Security Policy violations reported by the page. */
   violations: string[];
+  /** Errors the page did not catch, such as a renderer that crashed. */
+  errors: string[];
 }
 
 /**
@@ -12,7 +14,8 @@ export interface TrafficRecord {
  * including WebSockets, and collects Content Security Policy violations.
  */
 export async function installGuard(context: BrowserContext, page: Page, origin: string) {
-  const record: TrafficRecord = { external: [], violations: [] };
+  const record: TrafficRecord = { external: [], violations: [], errors: [] };
+  page.on('pageerror', (error) => record.errors.push(String(error)));
   await context.route('**/*', (route) => {
     const url = route.request().url();
     const local = url.startsWith('blob:') || url.startsWith('data:');
@@ -35,7 +38,10 @@ export async function installGuard(context: BrowserContext, page: Page, origin: 
   return record;
 }
 
-/** Every end-to-end test runs behind the guard and fails on any outbound traffic. */
+/**
+ * Every end-to-end test runs behind the guard and fails on any outbound traffic, policy
+ * violation or uncaught error.
+ */
 export const test = base.extend<{ traffic: TrafficRecord }>({
   traffic: [
     async ({ context, page, baseURL }, use) => {
@@ -43,6 +49,7 @@ export const test = base.extend<{ traffic: TrafficRecord }>({
       await use(record);
       expect(record.external, 'requests outside the viewer').toEqual([]);
       expect(record.violations, 'Content Security Policy violations').toEqual([]);
+      expect(record.errors, 'uncaught errors in the page').toEqual([]);
     },
     { auto: true },
   ],
