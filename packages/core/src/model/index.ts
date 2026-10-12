@@ -1,12 +1,20 @@
 export {
   aggregateInteractions,
   edgeKey,
+  interactionStyle,
   summarizeCounts,
   type AggregatedEdge,
   type Count,
+  type InteractionStyle,
 } from './aggregate.ts';
 export { channelConnections, type ChannelConnection } from './connections.ts';
-export { locateTarget, referenceClosure, type LocatedTarget } from './contracts.ts';
+export {
+  hasLocator,
+  locateTarget,
+  referenceClosure,
+  targetLabel,
+  type LocatedTarget,
+} from './contracts.ts';
 export {
   compareStructures,
   entityStructures,
@@ -45,3 +53,20 @@ export {
   type SearchResult,
   type SearchResultType,
 } from './search.ts';
+export {
+  findStep,
+  picksTo,
+  scenarios,
+  stepFacts,
+  stepKey,
+  walk,
+  type Decision,
+  type FoundStep,
+  type Picks,
+  type Scenario,
+  type ScenarioOptions,
+  type StepFacts,
+  type StepKey,
+  type Walk,
+  type WalkEntry,
+} from './walks.ts';
