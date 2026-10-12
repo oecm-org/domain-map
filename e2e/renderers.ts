@@ -13,6 +13,7 @@ export interface GraphRendererUnderTest {
 
 export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
   { id: 'list', pages: ['overview', 'component'] },
+  { id: 'c4', pages: ['overview', 'component'] },
 ];
 
 export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['list'];
