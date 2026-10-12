@@ -1,0 +1,159 @@
+<title>DomainMap Navigation</title>
+<style>
+  {{style}}
+</style>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">Iteration F · navigation</p>
+    <h1>Four ways to move between the views</h1>
+    <p class="lead">
+      Every prototype has the same pages, for components, domains, flows, data stores and tables,
+      contracts and deployment resources, and the same links between them. The component charts and
+      flow views of rounds A and B are embedded as they are and open on the page you are on. Data,
+      contracts and deployment show a plain stand-in until their own rounds choose a view. What
+      differs is the frame: how you find a page, see where you are and go on from there.
+    </p>
+  </header>
+
+  <div class="variants">
+    <article class="variant">
+      <img
+        src="{{thumb:hub}}"
+        alt="The hub: the landscape of domains and components in the middle, with flows, data, contracts and deployment around it"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Hub</h2>
+          <span class="paradigm">everything starts at the map</span>
+        </div>
+        <p>
+          The home page is one big landscape: the domains with their components in the middle, and a
+          gate on each side to flows, data, contracts and deployment. Point at anything and lines
+          show where it leads. A page is a room with its view and a column of exits, and a small map
+          that takes you back.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Point at Transfer service, then at the flow “Refund a top-up”.</li>
+            <li>Open Ledger service and leave through its exits to where it runs.</li>
+            <li>Select another box in the chart and use “Go there”.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:hub}}" target="_blank" rel="noreferrer">Open the hub</a>
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:sidebar}}"
+        alt="The documentation layout: a page tree on the left, a breadcrumb and a page with an embedded chart"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Sidebar</h2>
+          <span class="paradigm">a documentation site</span>
+        </div>
+        <p>
+          All pages sit in one tree on the left, and a breadcrumb says where you are. A page reads
+          from top to bottom: what it is, its view with tabs for the other views, where it leads,
+          then the previous and next page in the tree. On this page lists the sections.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Open Data, Wallet database, balances in the tree.</li>
+            <li>Read on with Next to the following tables.</li>
+            <li>Switch a component page from C4 diagram to Radial focus.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:sidebar}}" target="_blank" rel="noreferrer">Open the sidebar</a>
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:search}}"
+        alt="The search page: a large search box with results grouped by family and a preview of the highlighted one"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Search first</h2>
+          <span class="paradigm">type, preview, jump</span>
+        </div>
+        <p>
+          The home page is a search box that finds names, aliases, codenames, messages and IDs,
+          grouped by family, with a preview of where each result leads. Ctrl+K opens the same search
+          on every page; empty, it lists the pages related to the one you are on. Commands start
+          with “>”.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Search for “purse” or “kafka” and look at the preview.</li>
+            <li>On a flow, press Ctrl+K and pick a contract it uses.</li>
+            <li>Type “>show” to switch the view without the mouse.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:search}}" target="_blank" rel="noreferrer">Open search first</a>
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:workbench}}"
+        alt="The workbench: an explorer tree, tabs with a view switch, a details panel and a references list"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Workbench</h2>
+          <span class="paradigm">an IDE for the architecture</span>
+        </div>
+        <p>
+          The explorer tree is on the left, every page you open is a tab, and each tab switches
+          between its views. Details stand on the right and follow what you select in the chart; the
+          references below list everything the page points to. One click previews a page, a
+          double-click keeps its tab.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Select a box in the chart, then “Open … in a tab”.</li>
+            <li>Keep two flows open and switch between their tabs.</li>
+            <li>Press Ctrl+P and go to “ledger postings”.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:workbench}}" target="_blank" rel="noreferrer"
+          >Open the workbench</a
+        >
+      </div>
+    </article>
+  </div>
+
+  <div class="columns">
+    <section>
+      <h2>The same three questions in each</h2>
+      <p>They take a minute per prototype and show how each frame gets you from page to page.</p>
+      <ol class="tasks">
+        <li>Which flows use the payment provider, and which contract does each call?</li>
+        <li>Which tables does the transfer service write, and in which database are they?</li>
+        <li>Where does the ledger service run in production?</li>
+      </ol>
+    </section>
+    <section>
+      <h2>How to answer</h2>
+      <p>
+        Say which frame to keep, or which parts of several, in the chat or as a comment on this
+        page. The chosen navigation then frames the views you keep from the other rounds in the
+        DomainMap viewer.
+      </p>
+    </section>
+  </div>
+
+  <footer>
+    All names, numbers and accounts in the demo are made up. Each prototype is a single page that
+    runs without loading anything from elsewhere; LikeC4 and the round C candidates open as their
+    own pages.
+  </footer>
+</main>
