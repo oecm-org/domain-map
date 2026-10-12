@@ -17,18 +17,21 @@ export type Route =
   | { name: 'diagnostics'; params: URLSearchParams }
   | { name: 'not-found'; params: URLSearchParams };
 
-/** Parameters that stay in place when moving between views. */
-export const GLOBAL_PARAMS = [
-  'dataset',
+/** Parameters that narrow down what every view shows. */
+export const FILTER_PARAMS: readonly string[] = [
   'env',
   'domain',
   'kind',
   'tech',
   'protocol',
   'evidence',
-  'graph',
-  'contracts',
 ];
+
+/** Parameters that choose how views are drawn. They are not filters. */
+export const RENDERER_PARAMS: readonly string[] = ['graph', 'contracts'];
+
+/** Parameters that stay in place when moving between views. */
+export const GLOBAL_PARAMS: readonly string[] = ['dataset', ...FILTER_PARAMS, ...RENDERER_PARAMS];
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '') || '/';
@@ -84,13 +87,57 @@ export function buildHash(
   return `#${path}${query ? `?${query}` : ''}`;
 }
 
+/** The path segments of a route, so that a link can point at the same view. */
+export function routeSegments(route: Route): string[] {
+  switch (route.name) {
+    case 'overview':
+    case 'not-found':
+      return [];
+    case 'component':
+      return ['component', route.id];
+    case 'pair':
+      return ['pair', route.first, route.second];
+    case 'flow':
+      return route.stepId === undefined
+        ? ['flow', route.id]
+        : ['flow', route.id, 'step', route.stepId];
+    case 'contract':
+      return ['contract', route.documentId];
+    case 'data':
+      return ['data', route.storeId, route.entityId].filter((item) => item !== undefined);
+    default:
+      return [route.name];
+  }
+}
+
+/**
+ * The address of the same view with some parameters changed. Unlike buildHash, it keeps every
+ * parameter of the view, not only the global ones.
+ */
+export function routeHash(route: Route, changes: Record<string, string | undefined>): string {
+  const params = new URLSearchParams(route.params);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === undefined || value === '') params.delete(key);
+    else params.set(key, value);
+  }
+  const path = `/${routeSegments(route).map(encodeURIComponent).join('/')}`;
+  const query = params.toString();
+  return `#${path}${query ? `?${query}` : ''}`;
+}
+
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
   return parseHash(hash);
 }
 
-export function navigate(hash: string): void {
-  if (window.location.hash !== hash) window.location.hash = hash;
+/**
+ * Opens an address. With `replace`, the current history entry is replaced, so that changes
+ * such as an animation stepping through a flow do not fill the back button.
+ */
+export function navigate(hash: string, options: { replace?: boolean } = {}): void {
+  if (window.location.hash === hash) return;
+  if (options.replace) window.location.replace(hash);
+  else window.location.hash = hash;
 }
 
 function subscribe(onChange: () => void): () => void {
