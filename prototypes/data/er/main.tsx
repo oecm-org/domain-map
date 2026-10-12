@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { StrictMode, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { model, slotOf } from '../../shared/data.ts';
 import {
@@ -35,6 +35,7 @@ import {
   accessKey,
   layoutEr,
   PILL,
+  shownRows,
   TABLE,
   type ErLayout,
   type PlacedFrame,
@@ -117,18 +118,38 @@ function App() {
     };
   }, [keysOnly, showUsers]);
 
-  // A new layout after a toggle is shown whole again.
+  const fitTable = (layout: ErLayout, entityId: string) => {
+    const table = layout.tables.get(entityId);
+    if (table) {
+      view.fit({
+        x: table.x - 160,
+        y: table.y - 60,
+        width: table.width + 320,
+        height: table.height + 120,
+      });
+    }
+  };
+
+  // A new layout after a toggle is shown whole again, or zoomed to the table that asked for it.
   const [layouts, setLayouts] = useState(0);
+  const tableAfterLayout = useRef<string>(undefined);
   useEffect(() => {
     if (!laid) return;
     setLayouts((count) => count + 1);
-    if (layouts > 0) view.fit(laid.bounds);
+    const pending = tableAfterLayout.current;
+    tableAfterLayout.current = undefined;
+    if (pending) fitTable(laid, pending);
+    else if (layouts > 0) view.fit(laid.bounds);
     // Only a new layout should refit.
   }, [laid]);
 
+  const clear = () => {
+    setSelection(undefined);
+    setFlash(undefined);
+  };
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setSelection(undefined);
+      if (event.key === 'Escape') clear();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -142,15 +163,13 @@ function App() {
   const showTable = (entityId: string, field?: string) => {
     setSelection({ type: 'entity', id: entityId });
     setFlash(field ? { entityId, field } : undefined);
-    const table = laid?.tables.get(entityId);
-    if (table) {
-      view.fit({
-        x: table.x - 160,
-        y: table.y - 60,
-        width: table.width + 320,
-        height: table.height + 120,
-      });
+    // A field that "Keys only" hides needs all fields; the zoom waits for that layout.
+    if (field && keysOnly && !shownRows(entityId, true).some((row) => row.name === field)) {
+      tableAfterLayout.current = entityId;
+      setKeysOnly(false);
+      return;
     }
+    if (laid) fitTable(laid, entityId);
   };
   const selectedStore =
     selection?.type === 'entity'
@@ -194,7 +213,11 @@ function App() {
               ref={view.svg}
               aria-label="Entity-relationship diagram of the data stores"
               onClick={(event) => {
-                if (event.target === event.currentTarget) setSelection(undefined);
+                // Empty space is the bare canvas or the background of a database frame.
+                const target = event.target as Element;
+                if (target === event.currentTarget || target.classList.contains('store-box')) {
+                  clear();
+                }
               }}
             >
               <Markers />
@@ -277,23 +300,23 @@ function Diagram({
   onSelect(selection: DataSelection): void;
 }) {
   const [hovered, setHovered] = useState<{ entityId: string; field: string }>();
-  const hoveredLink = useMemo(() => {
-    if (!hovered) return undefined;
-    return links.find(
+  // Every link from or to the hovered field, and the rows at both ends of each.
+  const hoveredLinks = useMemo(() => {
+    if (!hovered) return [];
+    return links.filter(
       (link) =>
         (link.fromEntityId === hovered.entityId && link.fromFields.includes(hovered.field)) ||
-        (link.toEntityId === hovered.entityId &&
-          link.toFields.includes(hovered.field) &&
-          link.fromEntityId !== hovered.entityId),
+        (link.toEntityId === hovered.entityId && link.toFields.includes(hovered.field)),
     );
   }, [hovered]);
   const linkedRows = useMemo(() => {
     const rows = new Set<string>();
-    if (!hoveredLink) return rows;
-    hoveredLink.fromFields.forEach((field) => rows.add(`${hoveredLink.fromEntityId}.${field}`));
-    hoveredLink.toFields.forEach((field) => rows.add(`${hoveredLink.toEntityId}.${field}`));
+    for (const link of hoveredLinks) {
+      link.fromFields.forEach((field) => rows.add(`${link.fromEntityId}.${field}`));
+      link.toFields.forEach((field) => rows.add(`${link.toEntityId}.${field}`));
+    }
     return rows;
-  }, [hoveredLink]);
+  }, [hoveredLinks]);
 
   return (
     <>
@@ -336,7 +359,7 @@ function Diagram({
               link.in.includes(chosen[storeId] ?? '') ||
               !entity(link.fromEntityId)?.describedIn.includes(chosen[storeId] ?? '')
             }
-            state={hoveredLink?.id === link.id ? 'selected' : stateOf(focus, 'links', link.id)}
+            state={hoveredLinks.includes(link) ? 'selected' : stateOf(focus, 'links', link.id)}
           />
         );
       })}
@@ -560,7 +583,7 @@ function TableView({
           className="table-diff"
           transform={`translate(${table.width - 12 - (users.some((item) => reads(item.mode)) && users.some((item) => writes(item.mode)) ? 52 : 26) - 34},14)`}
         >
-          <title>{`${snapshot?.label ?? 'This snapshot'} differs from the ${facts.snapshots.find((item) => item.id === reference)?.label ?? 'first snapshot'}:\n${difference.items.join('\n')}`}</title>
+          <title>{`What the ${snapshot?.label ?? 'snapshot'} says differently:\n${difference.items.join('\n')}`}</title>
           <rect width={30} height={16} rx={4} />
           <text x={15} y={12}>
             ≠{difference.items.length}
@@ -569,7 +592,7 @@ function TableView({
       )}
       {table.rows.map((field, index) => {
         const here = field.in[snapshotId];
-        const missing = described && !here;
+        const missing = described && facts.fieldsListedIn.includes(snapshotId) && !here;
         const changed =
           described &&
           here &&
@@ -579,6 +602,9 @@ function TableView({
         const nullable = here ? (here.nullable ?? true) : field.nullable;
         const y = head + index * TABLE.row;
         const lit = linkedRows.has(`${table.id}.${field.name}`);
+        // A snapshot that describes the table but not the link has no such key or relation.
+        const target = field.pointsTo;
+        const pointsHere = target !== undefined && (!described || target.in.includes(snapshotId));
         return (
           <g
             key={field.name}
@@ -591,8 +617,10 @@ function TableView({
               {[
                 `${field.name}: ${shownType}${nullable ? ', can be null' : ', not null'}`,
                 field.description,
-                field.pointsTo
-                  ? `Points to ${entityName(field.pointsTo.entityId)}.${field.pointsTo.field}${field.pointsTo.enforced ? '' : ' (not enforced)'}`
+                target
+                  ? pointsHere
+                    ? `Points to ${entityName(target.entityId)}.${target.field}${target.enforced ? '' : ' (not enforced)'}`
+                    : `No key or relation to ${entityName(target.entityId)}.${target.field} in the ${snapshot?.label ?? 'snapshot'}`
                   : undefined,
                 missing ? `Not in the ${snapshot?.label ?? 'snapshot'}` : undefined,
               ]
@@ -600,13 +628,7 @@ function TableView({
                 .join('\n')}
             </title>
             <rect x={1} width={table.width - 2} height={TABLE.row} className="row-hit" />
-            <FieldGlyph
-              primary={field.primary}
-              pointsTo={field.pointsTo !== undefined}
-              x={12}
-              y={5}
-              size={13}
-            />
+            <FieldGlyph primary={field.primary} pointsTo={pointsHere} x={12} y={5} size={13} />
             <text x={32} y={16} className="row-name">
               {field.name}
             </text>

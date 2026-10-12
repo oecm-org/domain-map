@@ -12,6 +12,8 @@ import {
   type EntityStructure,
   type Field,
   type Flow,
+  type Index,
+  type Key,
 } from '@domain-map/core';
 
 export type Mode = 'read' | 'write' | 'read-write';
@@ -41,8 +43,11 @@ export interface FieldFacts {
   unique: boolean;
   /** Covered by an index or a key. */
   indexed: boolean;
-  /** The entity and field this field points to, by a foreign key or a relation. */
-  pointsTo?: { entityId: string; field: string; enforced: boolean };
+  /**
+   * The entity and field this field points to, by a foreign key or a relation, with the
+   * snapshots that describe that link.
+   */
+  pointsTo?: { entityId: string; field: string; enforced: boolean; in: string[] };
   /** How each snapshot of the store describes the field; missing when it lacks it. */
   in: Record<string, Field | undefined>;
   /** Snapshots that lack the field or describe it differently, in plain words. */
@@ -112,6 +117,8 @@ export interface EntityFacts {
   snapshots: SnapshotInfo[];
   /** Snapshots of the store that describe this entity. */
   describedIn: string[];
+  /** Snapshots that list the entity's fields; the others leave its fields unknown. */
+  fieldsListedIn: string[];
   fields: FieldFacts[];
   keys: KeyFacts[];
   indexes: IndexFacts[];
@@ -181,7 +188,10 @@ export function qualifiedName(model: DatasetModel, id: string): string {
   return entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name;
 }
 
-/** Flows that use an interaction, directly or inside a subflow, with the subflow named. */
+/**
+ * Flows that use an interaction, directly or inside a subflow at any depth, with the
+ * outermost subflow on the way named.
+ */
 export function flowsUsing(
   model: DatasetModel,
   interactionId: string,
@@ -192,17 +202,23 @@ export function flowsUsing(
     );
   const subflows = (flow: Flow) =>
     flattenSteps(flow.steps).flatMap(({ step }) => (step.type === 'subflow' ? [step.flowId] : []));
+  // Core rejects cycles of subflows; the visited set keeps a broken dataset from looping.
+  const reaches = (id: string, seen: Set<string>): boolean => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const inner = model.flows.get(id);
+    return (
+      inner !== undefined && (direct(inner) || subflows(inner).some((next) => reaches(next, seen)))
+    );
+  };
   const found: { id: string; name: string; via?: string }[] = [];
   for (const flow of model.flows.values()) {
     if (direct(flow)) {
       found.push({ id: flow.id, name: flow.name });
       continue;
     }
-    // One level of subflows is enough for the demo; deeper nesting reads the same way.
-    const via = subflows(flow).find((id) => {
-      const inner = model.flows.get(id);
-      return inner !== undefined && direct(inner);
-    });
+    const seen = new Set([flow.id]);
+    const via = subflows(flow).find((id) => reaches(id, seen));
     if (via) found.push({ id: flow.id, name: flow.name, via: model.flows.get(via)?.name ?? via });
   }
   return found;
@@ -339,8 +355,18 @@ export function flowAccess(
   return [...cells.values()];
 }
 
-function keySignature(key: { kind: string; fields: readonly string[]; references?: unknown }) {
-  return JSON.stringify([key.kind, key.fields, key.references ?? null]);
+/** Keys are the same when kind, fields and target agree, whatever else the dataset adds. */
+function keySignature(key: Key): string {
+  return JSON.stringify([
+    key.kind,
+    key.fields,
+    key.references?.entityId ?? null,
+    key.references?.fields ?? null,
+  ]);
+}
+
+function indexSignature(index: Index): string {
+  return JSON.stringify([index.name, index.fields, index.unique ?? false]);
 }
 
 function sameFields(a: readonly string[], b: readonly string[]): boolean {
@@ -372,7 +398,8 @@ function linksOf(model: DatasetModel, entityId: string): LinkFacts[] {
         toEntityId: key.references.entityId,
         toFields: [...key.references.fields],
         enforced: true,
-        cardinality: unique.some((set) => sameFields(set, key.fields))
+        // One row per target when a unique set lies within the key's fields, in any order.
+        cardinality: unique.some((set) => set.every((name) => key.fields.includes(name)))
           ? 'one-to-one'
           : 'many-to-one',
         basis: ORIGIN_BASIS[snapshot.origin],
@@ -458,9 +485,12 @@ export function describeEntity(model: DatasetModel, entityId: string): EntityFac
       facts.in[snapshot.id] = field;
     }
   }
-  const first = structures[0]?.snapshot.id;
+  // A structure without a list of fields leaves them unknown, so only listing snapshots count.
+  const listing = structures.filter(({ structure }) => structure.fields);
+  const first = listing[0]?.snapshot.id;
   for (const field of fields) {
-    for (const snapshotId of describedIn) {
+    for (const { snapshot } of listing) {
+      const snapshotId = snapshot.id;
       const here = field.in[snapshotId];
       if (!here) {
         field.differences.push({ snapshotId, text: 'missing here' });
@@ -494,8 +524,10 @@ export function describeEntity(model: DatasetModel, entityId: string): EntityFac
       if (key.description) facts.description = key.description;
       keys.set(signature, facts);
     }
+    // An index that keeps its name but changes its definition shows once per definition.
     for (const index of structure.indexes ?? []) {
-      const known = indexes.get(index.name);
+      const signature = indexSignature(index);
+      const known = indexes.get(signature);
       if (known) {
         known.in.push(snapshot.id);
         continue;
@@ -508,7 +540,7 @@ export function describeEntity(model: DatasetModel, entityId: string): EntityFac
       };
       if (index.method) facts.method = index.method;
       if (index.description) facts.description = index.description;
-      indexes.set(index.name, facts);
+      indexes.set(signature, facts);
     }
   }
 
@@ -532,29 +564,51 @@ export function describeEntity(model: DatasetModel, entityId: string): EntityFac
       links.find((item) => item.fromFields.includes(field.name));
     if (link) {
       const position = link.fromFields.indexOf(field.name);
+      const target = link.toFields[position] ?? link.toFields[0] ?? '';
+      // A key in one snapshot and a relation in another still point the same way.
+      const same = links.filter(
+        (item) =>
+          item.toEntityId === link.toEntityId &&
+          item.fromFields.includes(field.name) &&
+          item.toFields[item.fromFields.indexOf(field.name)] === target,
+      );
       field.pointsTo = {
         entityId: link.toEntityId,
-        field: link.toFields[position] ?? link.toFields[0] ?? '',
+        field: target,
         enforced: link.enforced,
+        in: [...new Set(same.flatMap((item) => item.in))],
       };
     }
   }
 
   const differences: EntityFacts['differences'] = [];
   const firstStructure = structures[0];
+  const firstListing = listing[0];
   for (const other of structures.slice(1)) {
     if (!firstStructure) break;
     const difference = compareStructures(firstStructure.structure, other.structure);
+    // Fields are compared with the first snapshot that lists them, and only where listed.
+    const fieldDifference =
+      firstListing && firstListing !== other && other.structure.fields
+        ? compareStructures(firstListing.structure, other.structure)
+        : undefined;
+    const changedIndexes = (other.structure.indexes ?? []).flatMap((index) => {
+      const before = firstStructure.structure.indexes?.find((item) => item.name === index.name);
+      if (!before || indexSignature(before) === indexSignature(index)) return [];
+      const unique = index.unique ? ', unique' : before.unique ? ', not unique' : '';
+      return [`Index ${index.name} is on (${index.fields.join(', ')})${unique}`];
+    });
     const items = [
-      ...difference.fieldsOnlyInFirst.map((name) => `No field ${name}`),
-      ...difference.fieldsOnlyInSecond.map((name) => `Extra field ${name}`),
-      ...difference.changedFields.map(
+      ...(fieldDifference?.fieldsOnlyInFirst ?? []).map((name) => `No field ${name}`),
+      ...(fieldDifference?.fieldsOnlyInSecond ?? []).map((name) => `Extra field ${name}`),
+      ...(fieldDifference?.changedFields ?? []).map(
         (change) => `${change.name} is ${fieldText(change.second)}, not ${fieldText(change.first)}`,
       ),
       ...difference.keysOnlyInFirst.map((key) => `No ${readableKey(model, key)}`),
       ...difference.keysOnlyInSecond.map((key) => `Extra ${readableKey(model, key)}`),
       ...difference.indexesOnlyInFirst.map((name) => `No index ${name}`),
       ...difference.indexesOnlyInSecond.map((name) => `Extra index ${name}`),
+      ...changedIndexes,
     ];
     differences.push({ snapshotId: other.snapshot.id, items });
   }
@@ -570,6 +624,7 @@ export function describeEntity(model: DatasetModel, entityId: string): EntityFac
     engine: `${store.engine}${store.engineVersion ? ` ${store.engineVersion}` : ''}`,
     snapshots,
     describedIn,
+    fieldsListedIn: listing.map(({ snapshot }) => snapshot.id),
     fields,
     keys: [...keys.values()],
     indexes: [...indexes.values()],
@@ -591,7 +646,12 @@ function readableKey(model: DatasetModel, signature: string): string {
   if (kind === 'foreign' && target) {
     return `foreign key ${fields} → ${entityName(model, target)}.${targetFields}`;
   }
-  return `${kind === 'primary' ? 'primary key' : 'unique key'} (${fields})`;
+  const kinds: Record<string, string> = {
+    primary: 'primary key',
+    unique: 'unique key',
+    foreign: 'foreign key',
+  };
+  return `${kinds[kind ?? ''] ?? `${kind} key`} (${fields})`;
 }
 
 export interface StoreFacts {

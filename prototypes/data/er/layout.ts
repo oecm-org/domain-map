@@ -62,7 +62,9 @@ export const accessKey = (componentId: string, entityId: string) => `${component
  * Tables inside their store, readers and writers to the left, and every link inside a store
  * from the referenced table to the referencing one, so tables that others point to come
  * first. Links leave and enter at the rows of their fields. Links across stores are routed
- * afterwards, around the right side, so the stores can sit below each other.
+ * afterwards, so the stores can sit below each other: through the gap between the two stores
+ * when both tables have a free side on that row and the stores are apart, and around the
+ * right of everything otherwise.
  */
 export async function layoutEr(options: {
   keysOnly: boolean;

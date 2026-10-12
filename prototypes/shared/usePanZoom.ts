@@ -29,8 +29,11 @@ export function usePanZoom(
   const behavior = useRef<ZoomBehavior<SVGSVGElement, unknown>>(undefined);
   const latest = useRef({ bounds, options });
   latest.current = { bounds, options };
+  // The running animated fit, which a new fit, a zoom button or a drag or wheel stops.
+  const frame = useRef(0);
 
   const apply = useCallback((target: ZoomTransform, animate: boolean) => {
+    cancelAnimationFrame(frame.current);
     const element = svg.current;
     const zoomer = behavior.current;
     if (!element || !zoomer) return;
@@ -48,9 +51,9 @@ export function usePanZoom(
       const x = begin.x + (target.x - begin.x) * e;
       const y = begin.y + (target.y - begin.y) * e;
       zoomer.transform(select(element), zoomIdentity.translate(x, y).scale(k));
-      if (t < 1) requestAnimationFrame(step);
+      if (t < 1) frame.current = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    frame.current = requestAnimationFrame(step);
   }, []);
 
   const fit = useCallback(
@@ -74,6 +77,7 @@ export function usePanZoom(
   );
 
   const zoomBy = useCallback((factor: number) => {
+    cancelAnimationFrame(frame.current);
     if (svg.current && behavior.current) behavior.current.scaleBy(select(svg.current), factor);
   }, []);
 
@@ -82,6 +86,10 @@ export function usePanZoom(
     if (!element) return;
     const zoomer = zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.15, 3])
+      .on('start', (event: { sourceEvent: unknown }) => {
+        // Only a gesture has a source event; the fit's own steps have none.
+        if (event.sourceEvent) cancelAnimationFrame(frame.current);
+      })
       .on('zoom', (event: { transform: ZoomTransform }) => {
         layer.current?.setAttribute('transform', event.transform.toString());
         latest.current.options.onZoom?.(event.transform.k);
@@ -89,6 +97,7 @@ export function usePanZoom(
     behavior.current = zoomer;
     select(element).call(zoomer).on('dblclick.zoom', null);
     return () => {
+      cancelAnimationFrame(frame.current);
       select(element).on('.zoom', null);
     };
   }, []);

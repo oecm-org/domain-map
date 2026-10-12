@@ -411,9 +411,10 @@ function MapView({
     return result;
   }, [laid, focus, others, replaced]);
 
-  // A table picked elsewhere is brought into view when it is not on the screen.
+  // A table picked elsewhere is brought into view when it is not on the screen. A search
+  // pick (the one that flashes) is left alone: the search already zooms to its fields.
   useEffect(() => {
-    if (selection?.type !== 'entity') return;
+    if (selection?.type !== 'entity' || flash?.entityId === selection.id) return;
     const rect = tableRect(laid, selection.id);
     if (!rect) return;
     const { x, y, zoom } = flow.getViewport();
@@ -427,7 +428,7 @@ function MapView({
         duration: 500,
       });
     }
-  }, [selection, laid, flow]);
+  }, [selection, flash, laid, flow]);
 
   return (
     <div ref={wrapper} className={`map datamap level-${level}`}>

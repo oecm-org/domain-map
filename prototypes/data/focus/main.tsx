@@ -53,14 +53,24 @@ function App() {
   const focusId = trail.at(-1) ?? START;
   const [origin, setOrigin] = useState<string>();
   const [selection, setSelection] = useState<DataSelection>({ type: 'entity', id: START });
-  const [flash, setFlash] = useState<string>();
+  const [flash, setFlash] = useState<{ entityId: string; field: string }>();
   const layout = useMemo(() => layoutFocus(focusId), [focusId]);
   const view = usePanZoom(layout?.bounds, { maxScale: 1.1, margin: 28 });
 
   const refocus = (id: string, field?: string) => {
     setSelection({ type: 'entity', id });
-    setFlash(field);
-    if (id === focusId) return;
+    setFlash(field ? { entityId: id, field } : undefined);
+    if (id === focusId) {
+      // No new layout follows, so the head of the table takes the focus the search had.
+      requestAnimationFrame(() => {
+        if (!document.activeElement || document.activeElement === document.body) {
+          view.svg.current
+            ?.querySelector<SVGElement>('.center [role="button"]')
+            ?.focus({ preventScroll: true });
+        }
+      });
+      return;
+    }
     setOrigin(`table:${id}`);
     const index = trail.indexOf(id);
     setTrail(index >= 0 ? trail.slice(0, index + 1) : [...trail, id]);
@@ -74,6 +84,13 @@ function App() {
     }
     if (layout) view.fit(layout.bounds);
     // A new focus is shown whole.
+    // The card or button that asked for it may be gone, which drops keyboard focus to the
+    // page; it goes to the head of the new table instead.
+    if (!document.activeElement || document.activeElement === document.body) {
+      view.svg.current
+        ?.querySelector<SVGElement>('.center [role="button"]')
+        ?.focus({ preventScroll: true });
+    }
   }, [layout]);
 
   return (
@@ -90,6 +107,7 @@ function App() {
               setOrigin(`table:${previous}`);
               setTrail(trail.slice(0, -1));
               setSelection({ type: 'entity', id: previous });
+              setFlash(undefined);
             }
           }}
         >
@@ -199,6 +217,27 @@ function App() {
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+/** Every box at time t on its way from `from` to its target; newcomers grow out of the origin. */
+function between(
+  from: Map<string, Spot>,
+  targets: Map<string, Spot>,
+  origin: string | undefined,
+  t: number,
+): Map<string, Spot> {
+  const seed = (origin ? from.get(origin) : undefined) ?? { x: 0, y: 0, opacity: 0 };
+  const e = ease(t);
+  const next = new Map<string, Spot>();
+  for (const [key, target] of targets) {
+    const source = from.get(key) ?? { x: seed.x, y: seed.y, opacity: 0 };
+    next.set(key, {
+      x: source.x + (target.x - source.x) * e,
+      y: source.y + (target.y - source.y) * e,
+      opacity: source.opacity + (1 - source.opacity) * e,
+    });
+  }
+  return next;
+}
+
 /** Moves every box from where it was to where it belongs; newcomers grow out of the origin. */
 function useTween(layout: FocusLayout, origin: string | undefined) {
   const targets = useMemo(() => {
@@ -209,34 +248,29 @@ function useTween(layout: FocusLayout, origin: string | undefined) {
     }
     return map;
   }, [layout]);
-  const [frame, setFrame] = useState({ spots: targets, progress: 1 });
+  const [frame, setFrame] = useState({ targets, spots: targets, progress: 1 });
   const current = useRef(frame.spots);
   useEffect(() => {
     const from = current.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = reduced ? 0 : 650;
-    const seed = (origin ? from.get(origin) : undefined) ?? { x: 0, y: 0, opacity: 0 };
     const start = performance.now();
     let handle = 0;
     const tick = (now: number) => {
       const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
-      const e = ease(t);
-      const next = new Map<string, Spot>();
-      for (const [key, target] of targets) {
-        const source = from.get(key) ?? { x: seed.x, y: seed.y, opacity: 0 };
-        next.set(key, {
-          x: source.x + (target.x - source.x) * e,
-          y: source.y + (target.y - source.y) * e,
-          opacity: source.opacity + (1 - source.opacity) * e,
-        });
-      }
+      const next = between(from, targets, origin, t);
       current.current = next;
-      setFrame({ spots: next, progress: t });
+      setFrame({ targets, spots: next, progress: t });
       if (t < 1) handle = requestAnimationFrame(tick);
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
   }, [targets, origin]);
+  // Until the first tick, a new layout is drawn as its move starts: every box where it was
+  // and no lines, rather than the last frame of the old layout.
+  if (frame.targets !== targets) {
+    return { spots: between(current.current, targets, origin, 0), progress: 0 };
+  }
   return frame;
 }
 
@@ -259,7 +293,7 @@ function Anatomy({
 }: {
   layout: FocusLayout;
   origin: string | undefined;
-  flash: string | undefined;
+  flash: { entityId: string; field: string } | undefined;
   selection: DataSelection;
   onFocus(id: string, field?: string): void;
   onSelect(selection: DataSelection): void;
@@ -358,7 +392,7 @@ function Anatomy({
         facts={facts}
         layout={layout}
         spot={spots.get(layout.center.key)}
-        flash={flash}
+        flash={flash?.entityId === facts.id ? flash.field : undefined}
         hovered={hovered}
         top={top}
         onHover={setHovered}
@@ -475,13 +509,14 @@ function CenterTable({
                 here &&
                 snapshot.id !== reference &&
                 field.differences.some((item) => item.snapshotId === snapshot.id);
-              const state = !described
-                ? 'absent'
-                : !here
-                  ? 'missing'
-                  : changed
-                    ? 'changed'
-                    : 'present';
+              const state =
+                !described || !facts.fieldsListedIn.includes(snapshot.id)
+                  ? 'absent'
+                  : !here
+                    ? 'missing'
+                    : changed
+                      ? 'changed'
+                      : 'present';
               return (
                 <g
                   key={snapshot.id}
@@ -490,7 +525,9 @@ function CenterTable({
                 >
                   <title>
                     {state === 'absent'
-                      ? `The ${snapshot.label} does not describe this table`
+                      ? described
+                        ? `The ${snapshot.label} does not list this table's fields`
+                        : `The ${snapshot.label} does not describe this table`
                       : state === 'missing'
                         ? `Missing in the ${snapshot.label}`
                         : state === 'changed'

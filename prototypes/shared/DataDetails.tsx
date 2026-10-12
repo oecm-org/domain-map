@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { domainOf, model, VIEWER_URL } from './data.ts';
 import './data.css';
 import { Details, type Selection } from './Details.tsx';
@@ -43,6 +43,10 @@ export function DataDetails({
   /** The snapshot the drawing shows, so the panel can say what differs from it. */
   snapshotId?: string;
 }) {
+  // The store selection whose panel shows the store as a component. The prototypes map a
+  // selected data-store component back to its store, so the panel keeps this itself; it ends
+  // when the selection changes.
+  const [asComponent, setAsComponent] = useState<DataSelection>();
   if (selection === undefined) {
     return (
       <aside className="details" aria-label="Details">
@@ -66,9 +70,25 @@ export function DataDetails({
     );
   }
   if (selection.type === 'store') {
+    const facts = storeFacts(selection.id);
+    if (facts && asComponent === selection) {
+      return (
+        <Details
+          selection={{ type: 'component', id: facts.componentId }}
+          onSelect={onSelect}
+          actions={[{ label: 'Back to its tables', run: () => setAsComponent(undefined) }]}
+          onSelectEntity={(id) => onSelect({ type: 'entity', id })}
+        />
+      );
+    }
     return (
       <aside className="details" aria-label="Details">
-        <StoreDetails id={selection.id} onSelect={onSelect} actions={actions} />
+        <StoreDetails
+          id={selection.id}
+          onSelect={onSelect}
+          actions={actions}
+          onShowComponent={() => setAsComponent(selection)}
+        />
       </aside>
     );
   }
@@ -243,8 +263,14 @@ function EntityDetails({
         <table className="field-table">
           <tbody>
             {facts.fields.map((field) => {
+              const shown = snapshotId && facts.describedIn.includes(snapshotId);
               const shownMissing =
-                snapshotId && facts.describedIn.includes(snapshotId) && !field.in[snapshotId];
+                shown && facts.fieldsListedIn.includes(snapshotId) && !field.in[snapshotId];
+              // A link merged from other snapshots that the shown one does not describe.
+              const linkMissingIn =
+                shown && field.pointsTo && !field.pointsTo.in.includes(snapshotId)
+                  ? snapshotLabel(facts, snapshotId)
+                  : undefined;
               return (
                 <tr key={field.name} className={shownMissing ? 'is-missing' : undefined}>
                   <td className="field-mark-cell">
@@ -259,7 +285,7 @@ function EntityDetails({
                       </span>
                     ))}
                     {field.pointsTo && (
-                      <span className="details-sub">
+                      <span className={`details-sub${linkMissingIn ? ' warn-text' : ''}`}>
                         →{' '}
                         <button
                           type="button"
@@ -269,6 +295,7 @@ function EntityDetails({
                           {entityName(field.pointsTo.entityId)}.{field.pointsTo.field}
                         </button>
                         {!field.pointsTo.enforced && ' (not enforced)'}
+                        {linkMissingIn && ` (not in ${linkMissingIn})`}
                       </span>
                     )}
                   </td>
@@ -304,7 +331,7 @@ function EntityDetails({
                 </li>
               ))}
             {facts.indexes.map((index) => (
-              <li key={index.name}>
+              <li key={`${index.name}-${index.fields.join()}-${index.unique}`}>
                 <span className="muted">{index.unique ? 'Unique index' : 'Index'}</span>{' '}
                 <code>{index.name}</code> on <code>{index.fields.join(', ')}</code>
                 {index.in.length < facts.describedIn.length && (
@@ -457,10 +484,12 @@ function StoreDetails({
   id,
   onSelect,
   actions,
+  onShowComponent,
 }: {
   id: string;
   onSelect(selection: DataSelection): void;
   actions: Action[] | undefined;
+  onShowComponent(): void;
 }) {
   const facts = storeFacts(id);
   if (!facts) return <p className="details-empty">Unknown data store.</p>;
@@ -541,11 +570,7 @@ function StoreDetails({
         </ul>
       </section>
       <p>
-        <button
-          type="button"
-          className="details-link"
-          onClick={() => onSelect({ type: 'component', id: facts.componentId })}
-        >
+        <button type="button" className="details-link" onClick={onShowComponent}>
           The {facts.name} as a component
         </button>
       </p>

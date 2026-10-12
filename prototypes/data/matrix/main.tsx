@@ -67,17 +67,21 @@ function App() {
   const pickEntity = (entityId: string, field?: string) => {
     setSelection({ type: 'entity', id: entityId });
     setFlash(field ? { entityId, field } : { entityId });
+    // A table or field that does not differ has no row while only differences are shown.
+    setOnlyDifferences(false);
     if (field) setTab('fields');
   };
 
-  // Brings the picked row into view once it is drawn.
+  // Brings the picked row into view once it is drawn, and ends the flash with its animation.
   useEffect(() => {
     if (!flash) return;
     const selector = flash.field
       ? `[data-row="${flash.entityId}.${flash.field}"]`
       : `[data-row="${flash.entityId}"]`;
     document.querySelector(selector)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [flash, tab]);
+    const timer = window.setTimeout(() => setFlash(undefined), 1600);
+    return () => window.clearTimeout(timer);
+  }, [flash]);
 
   return (
     <div className="app">
@@ -119,7 +123,7 @@ function App() {
                   checked={reach}
                   onChange={(event) => setReach(event.target.checked)}
                 />
-                Also who reaches it through them
+                Also who may reach it through them
               </label>
             )}
           </>
@@ -399,7 +403,7 @@ function StoreRows({
               const label = cell.mode
                 ? `${columns === 'flows' ? column.name : componentName(column.id)} ${modeText(cell.mode)} ${facts.name}`
                 : cell.through
-                  ? `${componentName(column.id)} reaches ${facts.name} through ${cell.through.join(', ')}`
+                  ? `${componentName(column.id)} may reach ${facts.name} through ${cell.through.join(', ')} (derived from its calls)`
                   : `${columns === 'flows' ? column.name : componentName(column.id)} does not touch ${facts.name}`;
               return (
                 <td
@@ -543,8 +547,8 @@ function EntityFieldRows({
         in: key.in,
       })),
     ...facts.indexes.map((index) => ({
-      id: `index:${index.name}`,
-      label: `index ${index.name}`,
+      id: `index:${index.name}:${index.fields.join(',')}:${index.unique}`,
+      label: `${index.unique ? 'unique index' : 'index'} ${index.name} (${index.fields.join(', ')})`,
       in: index.in,
     })),
   ].filter((item) => !onlyDifferences || item.in.length < facts.describedIn.length);
@@ -598,6 +602,12 @@ function EntityFieldRows({
           {snapshots.map((snapshot) => {
             if (!facts.describedIn.includes(snapshot.id))
               return <td key={snapshot.id} className="presence is-absent" />;
+            if (!facts.fieldsListedIn.includes(snapshot.id))
+              return (
+                <td key={snapshot.id} className="presence is-absent">
+                  fields not listed
+                </td>
+              );
             const here = field.in[snapshot.id];
             const changed =
               here &&
