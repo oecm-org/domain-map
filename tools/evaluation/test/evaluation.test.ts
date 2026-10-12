@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EvaluationSession } from '../../../packages/viewer/src/evaluation/session.ts';
-import { judgeLicense, parseLicenseList } from '../licenses.ts';
+import { thirdPartyNotices } from '../../../packages/viewer/notices.ts';
+import { judgeLicense, missingNotices, parseLicenseList } from '../licenses.ts';
 import { rotate, shuffle, todaySeed } from '../order.ts';
 import { summarizeSessions, viewerOf } from '../sessions.ts';
 
@@ -38,6 +39,44 @@ describe('license allowlist', () => {
       { name: 'elkjs', version: '0.11.0', license: 'EPL-2.0' },
       { name: '@scope/name', version: '1.0.0-beta.1', license: 'MIT OR Apache-2.0' },
     ]);
+  });
+});
+
+describe('third-party notices', () => {
+  const list = [
+    '# Licenses',
+    '',
+    '## react - 19.3.0 (MIT)',
+    '',
+    'MIT License',
+    '',
+    '## elkjs - 0.12.0 (EPL-2.0 OR GPL-3.0-or-later)',
+    '',
+    '# Eclipse Public License - v 2.0',
+  ].join('\n');
+  const judged = parseLicenseList(list).map((item) => ({
+    ...item,
+    verdict: judgeLicense(item.license),
+  }));
+
+  it('requires shipped notices for weak copyleft licenses', () => {
+    expect(missingNotices(judged, '')).toEqual(['elkjs@0.12.0']);
+    expect(missingNotices(judged, list)).toEqual(['elkjs@0.12.0']);
+  });
+
+  it('accepts notices with the license, the source and the license text', () => {
+    const notices = thirdPartyNotices(list);
+    expect(notices).toContain('License: EPL-2.0 (chosen from "EPL-2.0 OR GPL-3.0-or-later")');
+    expect(notices).toContain('Source: https://github.com/kieler/elkjs (version 0.12.0)');
+    expect(missingNotices(judged, notices)).toEqual([]);
+  });
+
+  it('ignores permissive packages', () => {
+    expect(missingNotices(judged.slice(0, 1), '')).toEqual([]);
+  });
+
+  it('refuses a weak copyleft dependency without a known source', () => {
+    expect(() => thirdPartyNotices('## other - 1.0.0 (MPL-2.0)\n')).toThrow(/No source location/);
   });
 });
 

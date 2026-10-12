@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
 import { freePort, identify, loadConfig, npm, npmOutput, output, run } from './common.ts';
-import { judgeLicense, parseLicenseList } from './licenses.ts';
+import { judgeLicense, missingNotices, parseLicenseList } from './licenses.ts';
 import { RESULT_VERSION, type EvaluationResult, type Gate, type Measurement } from './result.ts';
 
 const { values } = parseArgs({
@@ -154,15 +154,40 @@ function checkBuild() {
     `${item.name}@${item.version} (${item.license})`;
   const blocked = licenses.filter((item) => item.verdict === 'not-allowed');
   const copyleft = licenses.filter((item) => item.verdict === 'weak-copyleft');
+  // File-level copyleft is acceptable only unmodified and with its notices shipped.
+  const noticesFile = join(dist, 'THIRD-PARTY-NOTICES.txt');
+  const unnoticed = missingNotices(
+    licenses,
+    existsSync(noticesFile) ? readFileSync(noticesFile, 'utf8') : '',
+  );
+  const patched = copyleft.filter((item) => isModified(item.name));
   result.gates.licenses =
     blocked.length > 0
       ? fail(`not on the allowlist: ${blocked.map(label).join(', ')}`)
-      : pass(
-          `${licenses.length} bundled packages` +
-            (copyleft.length > 0
-              ? `; weak copyleft, notices required: ${copyleft.map(label).join(', ')}`
-              : ''),
-        );
+      : unnoticed.length > 0
+        ? fail(`weak copyleft without shipped notices: ${unnoticed.join(', ')}`)
+        : patched.length > 0
+          ? fail(`weak copyleft must stay unmodified: ${patched.map(label).join(', ')}`)
+          : pass(
+              `${licenses.length} bundled packages` +
+                (copyleft.length > 0
+                  ? `; weak copyleft, unmodified, notices shipped: ${copyleft.map(label).join(', ')}`
+                  : ''),
+            );
+}
+
+/** Whether a dependency is changed by an override or a patch in this checkout. */
+function isModified(name: string): boolean {
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    overrides?: Record<string, unknown>;
+  };
+  const patches = join(root, 'patches');
+  return (
+    Object.keys(manifest.overrides ?? {}).some(
+      (key) => key === name || key.startsWith(`${name}@`),
+    ) ||
+    (existsSync(patches) && readdirSync(patches).some((file) => file.startsWith(`${name}+`)))
+  );
 }
 
 /** One React: one installed copy of react and react-dom, and one bundled version of each. */
@@ -219,7 +244,8 @@ async function runJourneys() {
   const failures: { title: string; message: string }[] = [];
   let flaky = 0;
   for (const test of tests) {
-    const renderer = /@(?:graph|flow) journeys \[([a-z0-9-]+)\]/.exec(test.title)?.[1];
+    const match = /@(graph|flow) journeys \[([a-z0-9-]+)\]/.exec(test.title);
+    const renderer = match ? `${match[1]}:${match[2]}` : undefined;
     const counted = [
       (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 }),
       ...(renderer ? [(byRenderer[renderer] ??= { passed: 0, failed: 0, skipped: 0 })] : []),
@@ -248,20 +274,18 @@ async function runJourneys() {
   // Every renderer must pass its own journeys, so that only the default being tested cannot
   // hide a broken renderer.
   const renderers = [
-    ...GRAPH_RENDERERS_UNDER_TEST.map((item) => item.id),
-    ...FLOW_RENDERERS_UNDER_TEST,
+    ...GRAPH_RENDERERS_UNDER_TEST.map((item) => `graph:${item.id}`),
+    ...FLOW_RENDERERS_UNDER_TEST.map((id) => `flow:${id}`),
   ];
-  const untested = [...new Set(renderers)].filter(
-    (id) => (byRenderer[id]?.passed ?? 0) === 0 || (byRenderer[id]?.failed ?? 0) > 0,
+  const untested = renderers.filter(
+    (key) => (byRenderer[key]?.passed ?? 0) === 0 || (byRenderer[key]?.failed ?? 0) > 0,
   );
   result.gates.journeys =
     sum('failed') > 0 || sum('passed') === 0
       ? fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`)
       : untested.length > 0
         ? fail(`no passing journeys for: ${untested.join(', ')}`)
-        : pass(
-            `${sum('passed')} passed, ${sum('skipped')} skipped, renderers: ${renderers.join(', ')}`,
-          );
+        : pass(`${sum('passed')} passed, ${sum('skipped')} skipped, for ${renderers.join(', ')}`);
 
   // A failed test can report several errors: its own, then the guard's. Each error opens
   // with the assertion that failed; the code excerpt after it names both guard checks.
