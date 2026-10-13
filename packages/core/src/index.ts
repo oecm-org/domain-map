@@ -12,6 +12,18 @@ export {
   type Severity,
 } from './diagnostics.ts';
 export { inspectDocument, type InspectedDocument, type TargetIndex } from './documents.ts';
+export {
+  exportLikeC4,
+  LIKEC4_MANIFEST_VERSION,
+  likec4Name,
+  likec4ViewHref,
+  parseLikeC4Manifest,
+  ViewerUrlError,
+  type LikeC4Export,
+  type LikeC4ExportOptions,
+  type LikeC4Manifest,
+  type LikeC4Views,
+} from './export/likec4.ts';
 export { extensionsOf } from './extensions.ts';
 export * from './model/index.ts';
 export { parseText, type ParsedText, type ParseResult } from './parse.ts';
