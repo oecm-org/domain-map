@@ -53,20 +53,17 @@ export {
   type SearchResult,
   type SearchResultType,
 } from './search.ts';
+export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
 export {
-  findStep,
   picksTo,
   scenarios,
   stepFacts,
-  stepKey,
   walk,
   type Decision,
-  type FoundStep,
   type Picks,
   type Scenario,
   type ScenarioOptions,
   type StepFacts,
-  type StepKey,
   type Walk,
   type WalkEntry,
 } from './walks.ts';
