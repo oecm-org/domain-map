@@ -1,0 +1,362 @@
+import type { Count } from '@domain-map/core';
+import type { GraphData, GraphEdge } from '../../graph/graph.ts';
+import type { ElkExtendedEdge, ElkLayout, ElkNode } from '../elk.ts';
+import { boundsOf, type Box, type Point } from '../paths.ts';
+
+/** The size of a component card. */
+export const CARD = { width: 240, height: 164 };
+/** Room for the region name above its cards. */
+export const REGION_PADDING = { top: 92, side: 48, bottom: 48 };
+/** Space between cards, and between regions. */
+const GAP = 40;
+/** The group that buildGraph puts components without a domain in. */
+export const NO_DOMAIN = 'no-domain';
+/**
+ * Up to this many components, each region lays out its cards in layers along the
+ * interactions between them. Larger maps pack the cards of a region in a grid.
+ */
+export const LAYERED_LIMIT = 400;
+
+/** One domain, or the components without a domain. */
+export interface MapRegion extends Box {
+  id: string;
+  name: string;
+  description?: string;
+  /** Whether the region is a domain, not the place of components without one. */
+  domain: boolean;
+  /** Its components, in dataset order. */
+  members: readonly string[];
+}
+
+/** Where a component stands. */
+export interface MapCard extends Box {
+  id: string;
+  regionId: string;
+}
+
+/** One picture for every zoom level and every page; filters only hide cards. */
+export interface MapLayout {
+  mode: 'layered' | 'grid';
+  regions: ReadonlyMap<string, MapRegion>;
+  cards: ReadonlyMap<string, MapCard>;
+  bounds: Box;
+}
+
+/**
+ * Lays out the map of a graph, which should hold every component of the dataset: one region
+ * per domain, plus one for components without a domain, packed together like countries. Inside
+ * a region the cards stand in layers along the interactions between them, top down, or in a
+ * grid when the map is large. Packing stretches regions to fill their row; their cards move to
+ * the middle of the space.
+ */
+export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLayout> {
+  const mode: MapLayout['mode'] = graph.nodes.length <= LAYERED_LIMIT ? 'layered' : 'grid';
+  const members = new Map<string, string[]>();
+  for (const node of graph.nodes) {
+    const regionId = node.groupId ?? NO_DOMAIN;
+    const list = members.get(regionId);
+    if (list) list.push(node.id);
+    else members.set(regionId, [node.id]);
+  }
+  const places = graph.groups
+    .filter((group) => members.has(group.id))
+    .map((group) => ({
+      id: group.id,
+      name: group.name,
+      domain: group.kind === 'domain',
+      ...(group.description !== undefined ? { description: group.description } : {}),
+      members: members.get(group.id) ?? [],
+    }));
+
+  // In a grid, cards stand at fixed places inside their region before packing.
+  const grids = new Map<string, Map<string, Point>>();
+  const children: ElkNode[] = places.map((place) => {
+    if (mode === 'grid') {
+      const grid = gridOf(place.members);
+      grids.set(place.id, grid.places);
+      return {
+        id: `region:${place.id}`,
+        width: grid.width + REGION_PADDING.side * 2,
+        height: grid.height + REGION_PADDING.top + REGION_PADDING.bottom,
+      };
+    }
+    const inside = new Set(place.members);
+    const edges: ElkExtendedEdge[] = graph.edges
+      .filter(
+        (edge) =>
+          edge.sourceId !== edge.targetId && inside.has(edge.sourceId) && inside.has(edge.targetId),
+      )
+      .map((edge) => ({
+        id: `edge:${edge.key}`,
+        sources: [`card:${edge.sourceId}`],
+        targets: [`card:${edge.targetId}`],
+      }));
+    return {
+      id: `region:${place.id}`,
+      layoutOptions: {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'DOWN',
+        'elk.padding': `[top=${REGION_PADDING.top},left=${REGION_PADDING.side},bottom=${REGION_PADDING.bottom},right=${REGION_PADDING.side}]`,
+        'elk.spacing.nodeNode': String(GAP),
+        'elk.layered.spacing.nodeNodeBetweenLayers': '64',
+        'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
+        'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+        'elk.randomSeed': '3',
+      },
+      children: place.members.map((id) => ({ id: `card:${id}`, ...CARD })),
+      edges,
+    };
+  });
+
+  const result = await elk({
+    id: 'root',
+    layoutOptions: {
+      'elk.algorithm': 'rectpacking',
+      'elk.aspectRatio': '1.7',
+      'elk.spacing.nodeNode': String(GAP),
+      'elk.expandNodes': 'true',
+      'elk.padding': '[top=0,left=0,bottom=0,right=0]',
+    },
+    children,
+  });
+
+  const regions = new Map<string, MapRegion>();
+  const cards = new Map<string, MapCard>();
+  const byId = new Map(places.map((place) => [`region:${place.id}`, place]));
+  for (const child of result.children ?? []) {
+    const place = byId.get(child.id);
+    if (!place) continue;
+    const region: MapRegion = {
+      ...place,
+      x: child.x ?? 0,
+      y: child.y ?? 0,
+      width: child.width ?? 0,
+      height: child.height ?? 0,
+    };
+    regions.set(place.id, region);
+    const grid = grids.get(place.id);
+    const inner: MapCard[] = grid
+      ? place.members.map((id) => {
+          const at = grid.get(id) ?? { x: 0, y: 0 };
+          return { id, regionId: place.id, ...CARD, x: at.x, y: at.y };
+        })
+      : (child.children ?? []).map((card) => ({
+          id: card.id.slice('card:'.length),
+          regionId: place.id,
+          x: card.x ?? 0,
+          y: card.y ?? 0,
+          width: card.width ?? CARD.width,
+          height: card.height ?? CARD.height,
+        }));
+    const extent = boundsOf(inner);
+    const shiftX = (region.width - extent.width) / 2 - extent.x;
+    const room = region.height - REGION_PADDING.top - REGION_PADDING.bottom;
+    const shiftY = REGION_PADDING.top + Math.max(0, (room - extent.height) / 2) - extent.y;
+    for (const card of inner) {
+      cards.set(card.id, { ...card, x: region.x + card.x + shiftX, y: region.y + card.y + shiftY });
+    }
+  }
+  return { mode, regions, cards, bounds: boundsOf(regions.values()) };
+}
+
+/** A grid of cards, about as wide as it is high, relative to its top left corner. */
+function gridOf(ids: readonly string[]) {
+  const columns = Math.max(1, Math.ceil(Math.sqrt(ids.length * 0.9)));
+  const rows = Math.ceil(ids.length / columns);
+  const places = new Map<string, Point>();
+  ids.forEach((id, index) => {
+    places.set(id, {
+      x: (index % columns) * (CARD.width + GAP),
+      y: Math.floor(index / columns) * (CARD.height + GAP),
+    });
+  });
+  return {
+    places,
+    width: Math.min(ids.length, columns) * (CARD.width + GAP) - GAP,
+    height: rows * (CARD.height + GAP) - GAP,
+  };
+}
+
+/** What a graph shows of the map: its cards, and the regions that keep any of them. */
+export interface PlacedGraph {
+  cards: MapCard[];
+  regions: MapRegion[];
+}
+
+/** Takes the cards of a graph's components from the map; nothing moves, filtered cards go. */
+export function placeGraph(layout: MapLayout, graph: Pick<GraphData, 'nodes'>): PlacedGraph {
+  const cards: MapCard[] = [];
+  const used = new Set<string>();
+  for (const node of graph.nodes) {
+    const card = layout.cards.get(node.id);
+    if (!card) continue;
+    cards.push(card);
+    used.add(card.regionId);
+  }
+  return {
+    cards,
+    regions: [...layout.regions.values()].filter((region) => used.has(region.id)),
+  };
+}
+
+/** The traffic between two regions, drawn as a band when the map is zoomed out. */
+export interface MapBand {
+  /** "region:<source>→<target>" */
+  key: string;
+  sourceId: string;
+  targetId: string;
+  /** How many interactions it stands for. */
+  count: number;
+  protocols: Count[];
+  /** The edges between components behind it, which it expands into. */
+  members: GraphEdge[];
+}
+
+/** Groups the edges between components of different regions by the pair of regions. */
+export function regionTraffic(
+  edges: readonly GraphEdge[],
+  regionOf: (componentId: string) => string | undefined,
+): MapBand[] {
+  const bands = new Map<string, MapBand & { totals: Map<string, number> }>();
+  for (const edge of edges) {
+    const sourceId = regionOf(edge.sourceId);
+    const targetId = regionOf(edge.targetId);
+    if (sourceId === undefined || targetId === undefined || sourceId === targetId) continue;
+    const key = `region:${sourceId}→${targetId}`;
+    let band = bands.get(key);
+    if (!band) {
+      band = { key, sourceId, targetId, count: 0, protocols: [], members: [], totals: new Map() };
+      bands.set(key, band);
+    }
+    band.members.push(edge);
+    band.count += edge.interactionIds.length;
+    for (const item of edge.protocols)
+      band.totals.set(item.value, (band.totals.get(item.value) ?? 0) + item.count);
+  }
+  return [...bands.values()].map(({ totals, ...band }) => ({
+    ...band,
+    protocols: [...totals]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
+  }));
+}
+
+export interface Arc {
+  path: string;
+  /** The middle of the curve, for its label. */
+  middle: Point;
+  end: Point;
+  /** Direction at the end, in degrees, for the arrowhead. */
+  angle: number;
+}
+
+/**
+ * A gentle curve between the borders of two boxes. The bend always turns the same way relative
+ * to the direction, so the two directions between one pair never overlap.
+ */
+export function arc(from: Box, to: Box, bend = 0.16): Arc {
+  const a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const normal = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length };
+  const control = {
+    x: (a.x + b.x) / 2 + normal.x * length * bend,
+    y: (a.y + b.y) / 2 + normal.y * length * bend,
+  };
+  const start = borderPoint(from, control);
+  const end = borderPoint(to, control, 6);
+  const middle = {
+    x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x,
+    y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y,
+  };
+  const angle = (Math.atan2(end.y - control.y, end.x - control.x) * 180) / Math.PI;
+  return {
+    path: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`,
+    middle,
+    end,
+    angle,
+  };
+}
+
+/** Where the line from the box's center towards a point leaves the box, kept a gap away. */
+function borderPoint(box: Box, towards: Point, gap = 2): Point {
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const dx = towards.x - center.x;
+  const dy = towards.y - center.y;
+  const scale = Math.min(
+    dx === 0 ? Infinity : (box.width / 2 + gap) / Math.abs(dx),
+    dy === 0 ? Infinity : (box.height / 2 + gap) / Math.abs(dy),
+  );
+  if (!Number.isFinite(scale)) return center;
+  return { x: center.x + dx * scale, y: center.y + dy * scale };
+}
+
+/** Where the camera looks: a point of the map in the middle of the stage, and the zoom. */
+export interface Camera {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+const MARGIN = 32;
+
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/**
+ * Shows an area whole when it fits within the zoom limits. Otherwise it starts at the lowest
+ * zoom allowed, at the top left of the area along each side that does not fit.
+ */
+export function fitCamera(area: Box, pane: Size, limits: { min: number; max: number }): Camera {
+  const fit = Math.min(
+    (pane.width - MARGIN * 2) / Math.max(1, area.width),
+    (pane.height - MARGIN * 2) / Math.max(1, area.height),
+  );
+  const zoom = clamp(fit, limits.min, limits.max);
+  const axis = (low: number, size: number, room: number) =>
+    size * zoom <= room - MARGIN * 2 ? low + size / 2 : low + (room / 2 - MARGIN) / zoom;
+  return {
+    x: axis(area.x, area.width, pane.width),
+    y: axis(area.y, area.height, pane.height),
+    zoom,
+  };
+}
+
+/**
+ * Centers one box and zooms so that the boxes around it fit, within the zoom limits.
+ */
+export function focusCamera(
+  focus: Box,
+  around: Iterable<Box>,
+  pane: Size,
+  limits: { min: number; max: number },
+): Camera {
+  const x = focus.x + focus.width / 2;
+  const y = focus.y + focus.height / 2;
+  let reachX = focus.width / 2;
+  let reachY = focus.height / 2;
+  for (const box of around) {
+    reachX = Math.max(reachX, Math.abs(box.x - x), Math.abs(box.x + box.width - x));
+    reachY = Math.max(reachY, Math.abs(box.y - y), Math.abs(box.y + box.height - y));
+  }
+  const fit = Math.min(
+    (pane.width / 2 - MARGIN) / Math.max(1, reachX),
+    (pane.height / 2 - MARGIN) / Math.max(1, reachY),
+  );
+  return { x, y, zoom: clamp(fit, limits.min, limits.max) };
+}
+
+/** The part of the map a camera shows on a stage. */
+export function cameraView(camera: Camera, pane: Size): Box {
+  const width = pane.width / camera.zoom;
+  const height = pane.height / camera.zoom;
+  return { x: camera.x - width / 2, y: camera.y - height / 2, width, height };
+}
+
+export function overlaps(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
