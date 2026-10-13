@@ -41,6 +41,8 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 /** Where the LikeC4 page is served, next to the viewer (ADR 0005). */
 export const LIKEC4_PATH = '/likec4/';
+/** The view index of that page, which the viewer reads to offer its links. */
+const LIKEC4_INDEX = `${LIKEC4_PATH}views.json`;
 
 /** What changes for the LikeC4 page: only its policy. */
 const LIKEC4_PAGE_HEADERS: Record<string, string> = {
@@ -93,6 +95,13 @@ async function handle(
     return send(response, 400, 'Bad request');
   }
   if (pathname.includes('\0')) return send(response, 400, 'Bad request');
+
+  // Without a LikeC4 page, the viewer's question for its index gets an empty answer instead of
+  // an error, which browsers would log on every page load.
+  if (likec4Root === undefined && pathname === LIKEC4_INDEX) {
+    response.writeHead(204, SECURITY_HEADERS);
+    return response.end();
+  }
 
   // The URL parser has removed dot segments, so a path under /likec4/ stays under it.
   const page = likec4Root !== undefined && pathname.startsWith(LIKEC4_PATH);

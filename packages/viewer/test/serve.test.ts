@@ -34,16 +34,17 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function get(path: string, options: { host?: string; method?: string } = {}) {
+function get(path: string, options: { host?: string; method?: string; port?: number } = {}) {
+  const target = options.port ?? port;
   return new Promise<{ status: number; headers: Record<string, unknown>; body: string }>(
     (resolve, reject) => {
       const req = request(
         {
           host: HOST,
-          port,
+          port: target,
           path,
           method: options.method ?? 'GET',
-          headers: { host: options.host ?? `${HOST}:${port}` },
+          headers: { host: options.host ?? `${HOST}:${target}` },
         },
         (res) => {
           let body = '';
@@ -106,5 +107,22 @@ describe('loopback server', () => {
   it('never serves files outside the LikeC4 directory', async () => {
     expect((await get('/likec4/%2e%2e/secret.txt')).status).toBe(404);
     expect((await get('/likec4/../secret.txt')).status).toBe(404);
+  });
+});
+
+describe('loopback server without a LikeC4 page', () => {
+  it('answers a question for the LikeC4 index with no content', async () => {
+    const server = await startServer({ port: 0, root: join(root, 'site') });
+    try {
+      const other = (server.address() as AddressInfo).port;
+      const index = await get('/likec4/views.json', { port: other });
+      expect([index.status, index.body]).toEqual([204, '']);
+      expect(index.headers['content-security-policy']).toBe(
+        `${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`,
+      );
+      expect((await get('/likec4/', { port: other })).status).toBe(404);
+    } finally {
+      server.close();
+    }
   });
 });

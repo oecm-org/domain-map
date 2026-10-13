@@ -23,7 +23,7 @@ test.describe('without a LikeC4 page', () => {
     const index = page.waitForResponse((response) => response.url().endsWith('/likec4/views.json'));
     await page.goto('/#/component/wallet-service?dataset=demo');
     await expect(page.getByRole('heading', { level: 1, name: 'Wallet service' })).toBeVisible();
-    expect((await index).status()).toBe(404);
+    expect((await index).status()).toBe(204);
     await expect(page.getByRole('link', { name: 'Open in LikeC4' })).toHaveCount(0);
   });
 });
