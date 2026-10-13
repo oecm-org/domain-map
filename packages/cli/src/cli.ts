@@ -1,13 +1,16 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, extname, relative, resolve, sep } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  buildModel,
   bundleSource,
+  exportLikeC4,
   locateDiagnostics,
   parseText,
   summarize,
   validateDataset,
   validateText,
+  ViewerUrlError,
   type Dataset,
   type Diagnostic,
 } from '@domain-map/core';
@@ -25,14 +28,20 @@ export const EXIT = { ok: 0, problems: 1, usage: 2 } as const;
 const USAGE = `Usage:
   domain-map validate <dataset> [--previous <dataset>] [--format text|json] [--strict]
   domain-map bundle <source> --output <dataset> [--format text|json] [--strict]
+  domain-map export likec4 <dataset> --output <directory> [--viewer-url <url>]
 
 Commands:
-  validate   Check a dataset (JSON or YAML) against the format and its semantic rules.
-  bundle     Build a self-contained dataset from a source whose documents use contentFile.
+  validate        Check a dataset (JSON or YAML) against the format and its semantic rules.
+  bundle          Build a self-contained dataset from a source whose documents use contentFile.
+  export likec4   Write a valid dataset as a LikeC4 model (<dataset id>.c4) with an index of
+                  its views (views.json), from which LikeC4 builds a page of its own.
 
 Options:
   --previous <file>   Previous revision of the dataset; warns about IDs that disappeared.
-  --output <file>     Where bundle writes the dataset (.yaml, .yml or .json).
+  --output <path>     bundle: the dataset to write (.yaml, .yml or .json).
+                      export: the directory to write the model and the view index to.
+  --viewer-url <url>  export: where the DomainMap viewer runs, as an http(s) URL or a relative
+                      path; LikeC4 elements then link to their viewer pages.
   --format <format>   How to print diagnostics: text (default) or json.
   --strict            Treat warnings as errors.
   --help              Show this help.
@@ -50,12 +59,13 @@ export function run(argv: string[], io: Io): number {
       options: {
         previous: { type: 'string' },
         output: { type: 'string' },
+        'viewer-url': { type: 'string' },
         format: { type: 'string', default: 'text' },
         strict: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },
     });
-    const [command, file, ...extra] = positionals;
+    const [command, ...rest] = positionals;
     if (values.help || command === undefined) {
       io.stdout(USAGE);
       return values.help ? EXIT.ok : EXIT.usage;
@@ -63,9 +73,28 @@ export function run(argv: string[], io: Io): number {
     if (values.format !== 'text' && values.format !== 'json') {
       throw new UsageError(`unknown format '${values.format}' (use text or json)`);
     }
+    const options = { format: values.format as OutputFormat, strict: values.strict };
+    if (command === 'export') {
+      const [target, file, ...extra] = rest;
+      if (target !== 'likec4') {
+        throw new UsageError(
+          target === undefined
+            ? 'export needs a format (likec4)'
+            : `unknown export format '${target}' (use likec4)`,
+        );
+      }
+      if (file === undefined) throw new UsageError('export likec4 needs a dataset');
+      if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
+      if (values.output === undefined) throw new UsageError('export likec4 needs --output <dir>');
+      return exportCommand(io, file, {
+        ...options,
+        output: values.output,
+        viewerUrl: values['viewer-url'],
+      });
+    }
+    const [file, ...extra] = rest;
     if (file === undefined) throw new UsageError(`${command} needs a file`);
     if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
-    const options = { format: values.format as OutputFormat, strict: values.strict };
 
     switch (command) {
       case 'validate':
@@ -149,6 +178,47 @@ function bundleCommand(
   writeFileSync(options.output, serialize(bundled.value, source, options.output));
   if (options.format === 'text') io.stdout(`Wrote ${options.output}\n`);
   return EXIT.ok;
+}
+
+function exportCommand(
+  io: Io,
+  file: string,
+  options: CommonOptions & { output: string; viewerUrl: string | undefined },
+): number {
+  const result = validateText(readText(file));
+  io.stdout(formatDiagnostics(file, result.diagnostics, options.format));
+  const code = exitCode(result.diagnostics, options.strict);
+  if (code !== EXIT.ok || !result.dataset) return code === EXIT.ok ? EXIT.problems : code;
+
+  let exported;
+  try {
+    exported = exportLikeC4(
+      buildModel(result.dataset),
+      options.viewerUrl === undefined ? {} : { viewerUrl: options.viewerUrl },
+    );
+  } catch (error) {
+    if (error instanceof ViewerUrlError) throw new UsageError(`--viewer-url: ${error.message}`);
+    throw error;
+  }
+  const model = join(options.output, `${exported.manifest.datasetId}.c4`);
+  const views = join(options.output, 'views.json');
+  writeText(model, exported.source);
+  writeText(views, `${JSON.stringify(exported.manifest, null, 2)}\n`);
+  if (options.format === 'text') {
+    io.stdout(`Wrote ${model} and ${views}\n`);
+    for (const note of exported.notes) io.stdout(`Note: ${note}\n`);
+  }
+  return EXIT.ok;
+}
+
+function writeText(file: string, content: string): void {
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  } catch (error) {
+    const reason = (error as NodeJS.ErrnoException).code ?? 'unwritable';
+    throw new FileError(`cannot write ${file} (${reason})`);
+  }
 }
 
 function serialize(value: unknown, source: string, output: string): string {
