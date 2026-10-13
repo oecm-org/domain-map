@@ -50,6 +50,15 @@ export function typeSummary(root: unknown, schema: unknown, depth = 0): string {
   if (schema === true) return 'any value';
   if (!isRecord(schema)) return 'unknown';
 
+  const declared = Array.isArray(schema['type'])
+    ? schema['type'].filter((item): item is string => typeof item === 'string')
+    : typeof schema['type'] === 'string'
+      ? [schema['type']]
+      : [];
+  // OpenAPI 3.0 marks a nullable value with nullable: true, JSON Schema with type null.
+  const nullable = schema['nullable'] === true || declared.includes('null');
+  const orNull = (summary: string) => (nullable ? `${summary} or null` : summary);
+
   for (const [keyword, joiner] of [
     ['oneOf', ' or '],
     ['anyOf', ' or '],
@@ -57,21 +66,19 @@ export function typeSummary(root: unknown, schema: unknown, depth = 0): string {
   ] as const) {
     const options = schema[keyword];
     if (Array.isArray(options) && options.length > 0) {
-      return options.map((option) => typeSummary(root, option, depth + 1)).join(joiner);
+      return orNull(options.map((option) => typeSummary(root, option, depth + 1)).join(joiner));
     }
   }
 
-  const declared = Array.isArray(schema['type'])
-    ? schema['type'].filter((item): item is string => typeof item === 'string')
-    : typeof schema['type'] === 'string'
-      ? [schema['type']]
-      : [];
-  const nullable = schema['nullable'] === true || declared.includes('null');
   const types = declared.filter((type) => type !== 'null');
   const format = text(schema['format']);
 
   let summary: string;
-  if (types.includes('array') || (types.length === 0 && 'items' in schema)) {
+  if (declared.length > 0 && types.length === 0) {
+    return 'null';
+  } else if ('const' in schema) {
+    summary = `exactly ${JSON.stringify(schema['const'])}`;
+  } else if (types.includes('array') || (types.length === 0 && 'items' in schema)) {
     summary = `array of ${typeSummary(root, schema['items'], depth + 1)}`;
   } else if (
     (types.includes('object') || types.length === 0) &&
@@ -90,7 +97,7 @@ export function typeSummary(root: unknown, schema: unknown, depth = 0): string {
   } else {
     summary = 'any value';
   }
-  return nullable ? `${summary} or null` : summary;
+  return orNull(summary);
 }
 
 /** Limits a schema sets, in words. Allowed values (enum) are kept apart. */
@@ -139,15 +146,24 @@ export interface Field {
 /** The fields of an object schema, or of the items of an array schema, references followed. */
 export function schemaFields(root: unknown, schema: unknown, seen: string[] = []): Field[] {
   const { value, refs } = resolve(root, schema);
-  if (!isRecord(value)) return [];
+  // A definition that contains itself, for example through allOf, stops here.
+  if (!isRecord(value) || refs.some((ref) => seen.includes(ref))) return [];
   const trail = [...seen, ...refs];
   if (isRecord(value['items']) || internalRef(value['items']) !== undefined)
     return schemaFields(root, value['items'], trail);
   const fields: Field[] = [];
   for (const part of ['allOf', 'oneOf', 'anyOf']) {
     const options = value[part];
-    if (Array.isArray(options))
-      for (const option of options) fields.push(...schemaFields(root, option, trail));
+    if (!Array.isArray(options)) continue;
+    for (const option of options) {
+      const found = schemaFields(root, option, trail);
+      // Only one of several alternatives is sent, so none of their fields is required as such.
+      fields.push(
+        ...(part === 'allOf'
+          ? found
+          : found.map((field) => (field.required ? { ...field, required: false } : field))),
+      );
+    }
   }
   const properties = isRecord(value['properties']) ? value['properties'] : {};
   const required = Array.isArray(value['required']) ? value['required'] : [];
@@ -177,7 +193,8 @@ export function schemaField(
     type: typeSummary(root, schema),
     ...(required === undefined ? {} : { required }),
     constraints: constraints(item),
-    children: recursive ? [] : schemaFields(root, value, seen),
+    // The definitions followed to get here go along, so one that contains itself stops.
+    children: recursive ? [] : schemaFields(root, value, [...seen, ...refs]),
   };
   if (description) field.description = description;
   if (Array.isArray(enumSource['enum'])) field.values = enumSource['enum'].map(String);

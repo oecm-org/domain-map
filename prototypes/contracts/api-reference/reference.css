@@ -74,6 +74,18 @@
   font-weight: 550;
 }
 
+.ref-nav-none {
+  margin: 10px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ref-nav-kind {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
 .ref-format {
   flex: none;
   font-size: 10.5px;
@@ -285,7 +297,8 @@
 /* One operation: the text on the left, the shape of its payloads on the right */
 .ref-op {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  /* The text keeps room for its field tables; the shape beside it gives way first. */
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 400px);
   gap: 28px;
   padding: 30px 0;
   border-bottom: 1px solid var(--line);
@@ -682,18 +695,21 @@
 
 @media (max-width: 1080px) {
   .ref-workspace {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .ref-nav {
-    display: none;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
   }
 }
 
+/* On a phone the contents sit above the page, the details below it. */
 @media (max-width: 720px) {
   .ref-workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .ref-nav {
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
 
   .ref-article {

@@ -35,11 +35,17 @@ type Page =
   | { page: 'uncovered' }
   | { page: 'document'; id: string; operation?: string };
 
+/** A part of the address, decoded; a broken escape is kept as it is. */
+function decode(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
 function readHash(): Page {
-  const [kind, id, operation] = location.hash
-    .replace(/^#\/?/, '')
-    .split('/')
-    .map(decodeURIComponent);
+  const [kind, id, operation] = location.hash.replace(/^#\/?/, '').split('/').map(decode);
   if (kind === 'doc' && id && contractDocument(id))
     return { page: 'document', id, ...(operation ? { operation } : {}) };
   if (kind === 'uncovered') return { page: 'uncovered' };
@@ -84,7 +90,15 @@ function App() {
   }, [pageKey, page]);
 
   const go = (next: Page) => {
-    location.hash = hashOf(next);
+    const hash = hashOf(next);
+    if (location.hash !== hash) {
+      location.hash = hash;
+      return;
+    }
+    // The address stays the same, so no hashchange follows: go there directly.
+    setPage({ ...next });
+    const selected = selectionFor(next);
+    if (selected) setSelection(selected);
   };
 
   // Links in the panel lead to the matching place in the reference.
@@ -153,6 +167,18 @@ function Navigation({ page, onGo }: { page: Page; onGo(page: Page): void }) {
       .toLowerCase()
       .includes(wanted);
   const current = page.page === 'document' ? page.id : undefined;
+  // While filtering, only the documents and groups with a matching operation stay.
+  const groups = documentsByProvider
+    .map((group) => ({
+      ...group,
+      documents: group.documents
+        .map((document) => ({
+          document,
+          items: document.operations.flatMap((key) => findOperation(key) ?? []).filter(matches),
+        }))
+        .filter((entry) => !wanted || entry.items.length > 0),
+    }))
+    .filter((group) => group.documents.length > 0);
   return (
     <nav className="ref-nav" aria-label="Contracts">
       <input
@@ -165,74 +191,72 @@ function Navigation({ page, onGo }: { page: Page; onGo(page: Page): void }) {
       />
       <ul className="ref-nav-top">
         <li>
-          <a
-            href="#/overview"
-            aria-current={page.page === 'overview' ? 'page' : undefined}
+          <NavLink
+            to={{ page: 'overview' }}
+            onGo={onGo}
+            current={page.page === 'overview'}
             className="ref-nav-item"
           >
             Overview
-          </a>
+          </NavLink>
         </li>
         <li>
-          <a
-            href="#/uncovered"
-            aria-current={page.page === 'uncovered' ? 'page' : undefined}
+          <NavLink
+            to={{ page: 'uncovered' }}
+            onGo={onGo}
+            current={page.page === 'uncovered'}
             className="ref-nav-item"
           >
             Calls without a contract
             <span className="ref-count danger">{catalog.uncovered.length}</span>
-          </a>
+          </NavLink>
         </li>
       </ul>
-      {documentsByProvider.map((group) => (
+      {groups.length === 0 && (
+        <p className="ref-nav-none">No operation matches “{filter.trim()}”.</p>
+      )}
+      {groups.map((group) => (
         <section key={group.providerId} className="ref-nav-group">
-          <h2>{componentName(group.providerId)}</h2>
+          <h2>
+            {componentName(group.providerId)}
+            {isChannel(group.providerId) && <span className="ref-nav-kind"> · channel</span>}
+          </h2>
           <ul>
-            {group.documents.map((document) => {
-              const items = document.operations
-                .flatMap((key) => findOperation(key) ?? [])
-                .filter(matches);
-              if (wanted && items.length === 0) return null;
+            {group.documents.map(({ document, items }) => {
               const open = wanted !== '' || document.id === current;
               return (
                 <li key={document.id}>
-                  <a
-                    href={hashOf({ page: 'document', id: document.id })}
-                    className="ref-nav-item ref-nav-document"
-                    aria-current={
+                  <NavLink
+                    to={{ page: 'document', id: document.id }}
+                    onGo={onGo}
+                    current={
                       document.id === current && !(page.page === 'document' && page.operation)
-                        ? 'page'
-                        : undefined
                     }
+                    className="ref-nav-item ref-nav-document"
                   >
                     {document.name}
                     <span className="ref-format">{shortFormat(document)}</span>
-                  </a>
+                  </NavLink>
                   {open && (
                     <ul className="ref-nav-operations">
                       {items.map((item) => (
                         <li key={item.key}>
-                          <a
-                            href={hashOf({
-                              page: 'document',
-                              id: document.id,
-                              operation: item.name,
-                            })}
-                            className="ref-nav-item ref-nav-operation"
-                            aria-current={
+                          <NavLink
+                            to={{ page: 'document', id: document.id, operation: item.name }}
+                            onGo={onGo}
+                            current={
                               page.page === 'document' &&
                               page.id === document.id &&
                               page.operation === item.name
-                                ? 'page'
-                                : undefined
                             }
+                            className="ref-nav-item ref-nav-operation"
                           >
                             <span className={verbClass(item)}>{item.verb}</span>
                             <span className="ref-nav-name">{item.name}</span>
                             {item.uses.length === 0 && (
                               <span className="ref-unused-dot" title="Nobody uses it" />
                             )}
-                          </a>
+                          </NavLink>
                         </li>
                       ))}
                     </ul>
@@ -245,6 +269,40 @@ function Navigation({ page, onGo }: { page: Page; onGo(page: Page): void }) {
       ))}
     </nav>
   );
+}
+
+/** A link within the reference; following it again scrolls back to its place. */
+function NavLink({
+  to,
+  onGo,
+  current,
+  className,
+  children,
+}: {
+  to: Page;
+  onGo(page: Page): void;
+  current: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={hashOf(to)}
+      className={className}
+      aria-current={current ? 'page' : undefined}
+      onClick={(event) => {
+        event.preventDefault();
+        onGo(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function isChannel(id: string): boolean {
+  const kind = model.components.get(id)?.kind;
+  return kind === 'channel' || kind === 'broker';
 }
 
 function shortFormat(document: ContractDocument): string {
@@ -304,7 +362,10 @@ function Overview({
                     {document.version && ` · ${document.version}`}
                   </span>
                 </td>
-                <td>{document.providers.map(componentName).join(', ')}</td>
+                <td>
+                  {document.format === 'asyncapi' && <span className="ref-sub">Channel</span>}
+                  {document.providers.map(componentName).join(', ')}
+                </td>
                 <td>
                   <span className="ref-ops">
                     {items.map((item) => (

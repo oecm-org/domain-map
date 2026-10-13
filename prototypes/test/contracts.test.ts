@@ -14,9 +14,9 @@ describe('the contract catalog of the demo', () => {
     expect(catalog.documents).toHaveLength(10);
     expect(contractDocument('public-api-openapi')?.operations).toHaveLength(7);
     expect(contractDocument('wallet-funds-grpc')?.operations).toEqual([
-      'wallet-funds-grpc/ReserveFunds',
-      'wallet-funds-grpc/ApplyBalanceChange',
-      'wallet-funds-grpc/ReleaseFunds',
+      'wallet-funds-grpc/WalletFunds.ReserveFunds',
+      'wallet-funds-grpc/WalletFunds.ApplyBalanceChange',
+      'wallet-funds-grpc/WalletFunds.ReleaseFunds',
     ]);
     expect(contractDocument('transfer-events-asyncapi')?.operations).toHaveLength(2);
     expect(operation('settlement-file/file')?.address).toBe('settlement-YYYY-MM-DD.csv');
@@ -30,7 +30,9 @@ describe('the contract catalog of the demo', () => {
     ]);
     expect(charge?.providers).toEqual(['payment-provider', 'payment-sandbox']);
     expect(charge?.flows).toEqual(['top-up']);
-    expect(operation('wallet-funds-grpc/ReserveFunds')?.uses[0]?.user).toBe('transfer-service');
+    expect(operation('wallet-funds-grpc/WalletFunds.ReserveFunds')?.uses[0]?.user).toBe(
+      'transfer-service',
+    );
   });
 
   test('a message sent to a channel uses its send operation, a receiver its receive operation', () => {

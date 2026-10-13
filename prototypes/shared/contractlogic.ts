@@ -3,6 +3,7 @@
 import {
   flattenSteps,
   inspectDocument,
+  referenceClosure,
   type DatasetModel,
   type DocTarget,
   type Document,
@@ -37,6 +38,8 @@ export interface Payload {
   /** What the payload is, such as "TopUpRequest" or "array of Wallet"; empty without a body. */
   type: string;
   fields: Field[];
+  /** Names of the definitions the payload uses, directly or inside another definition. */
+  reaches: string[];
   /** Examples given in the document, as data. */
   examples?: { name?: string; summary?: string; value: unknown }[];
 }
@@ -146,6 +149,11 @@ export interface Catalog {
   fields: Map<string, FieldOccurrence[]>;
 }
 
+/** Where the fields of a payload start: inside the items when the payload is a list. */
+export function payloadRoot(payload: Pick<Payload, 'type'>): string[] {
+  return payload.type.startsWith('array of') ? ['[]'] : [];
+}
+
 /** Field names compared without case, underscores or dashes. */
 export function fieldKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -197,24 +205,29 @@ export function buildCatalog(model: DatasetModel): Catalog {
 
   const uncovered: UncoveredCall[] = [];
   const dataAccess: string[] = [];
+  const stores = new Set([...model.dataStores.values()].map((store) => store.componentId));
   for (const interaction of model.interactions.values()) {
     const flows = flowsOf.get(interaction.id) ?? [];
+    const uncover = (reason: string) =>
+      uncovered.push({
+        interactionId: interaction.id,
+        name: interaction.name ?? interaction.id,
+        from: interaction.sourceId,
+        to: interaction.targetId,
+        protocol: interaction.protocol,
+        flows,
+        reason,
+      });
     if (!interaction.targets || interaction.targets.length === 0) {
-      if (model.components.get(interaction.targetId)?.kind === 'data-store') {
-        dataAccess.push(interaction.id);
-      } else {
-        uncovered.push({
-          interactionId: interaction.id,
-          name: interaction.name ?? interaction.id,
-          from: interaction.sourceId,
-          to: interaction.targetId,
-          protocol: interaction.protocol,
-          flows,
-          reason: uncoveredReason(model, interaction),
-        });
-      }
+      const dataAccessOnly =
+        (interaction.dataAccess?.length ?? 0) > 0 ||
+        stores.has(interaction.targetId) ||
+        model.components.get(interaction.targetId)?.kind === 'data-store';
+      if (dataAccessOnly) dataAccess.push(interaction.id);
+      else uncover(uncoveredReason(model, interaction));
       continue;
     }
+    let matchedAny = false;
     for (const target of interaction.targets) {
       const document = documents.find((item) => item.id === target.documentId);
       if (!document) continue;
@@ -222,10 +235,24 @@ export function buildCatalog(model: DatasetModel): Catalog {
         document.operations.flatMap((key) => operations.get(key) ?? []),
         document.format,
         target,
+        fromChannel(model, interaction, document.id) ? 'receive' : 'send',
       );
       for (const operation of matched) {
         operation.uses.push(useOf(interaction, operation.kind, flows));
       }
+      if (matched.length > 0) matchedAny = true;
+    }
+    // Targets that name no operation leave the call without a contract, and say so.
+    if (!matchedAny) {
+      const names = [
+        ...new Set(
+          interaction.targets.map(
+            (target) =>
+              documents.find((item) => item.id === target.documentId)?.name ?? target.documentId,
+          ),
+        ),
+      ];
+      uncover(`It points at ${names.join(' and ')}, but at none of its operations.`);
     }
   }
 
@@ -260,13 +287,17 @@ export function buildCatalog(model: DatasetModel): Catalog {
   const fields = new Map<string, FieldOccurrence[]>();
   for (const operation of operations.values()) {
     operation.payloads.forEach((payload, payloadIndex) =>
-      walkFields(payload.fields, (field, path) => {
-        const key = fieldKey(field.name);
-        if (!key) return;
-        const list = fields.get(key) ?? [];
-        list.push({ operationKey: operation.key, payloadIndex, path, field });
-        fields.set(key, list);
-      }),
+      walkFields(
+        payload.fields,
+        (field, path) => {
+          const key = fieldKey(field.name);
+          if (!key) return;
+          const list = fields.get(key) ?? [];
+          list.push({ operationKey: operation.key, payloadIndex, path, field });
+          fields.set(key, list);
+        },
+        payloadRoot(payload),
+      ),
     );
   }
 
@@ -297,11 +328,32 @@ function useOf(interaction: Interaction, kind: OperationKind, flows: string[]): 
   }
 }
 
+const CHANNEL_KINDS = new Set(['channel', 'broker']);
+
+/**
+ * Whether the interaction delivers messages from a channel to a consumer: its source is a
+ * channel, or documents the document as one.
+ */
+function fromChannel(model: DatasetModel, interaction: Interaction, documentId?: string): boolean {
+  const source = model.components.get(interaction.sourceId);
+  if (!source) return false;
+  if (CHANNEL_KINDS.has(source.kind)) return true;
+  return (
+    source.documentation?.some(
+      (target) =>
+        target.channel !== undefined &&
+        (documentId === undefined || target.documentId === documentId),
+    ) ?? false
+  );
+}
+
 function uncoveredReason(model: DatasetModel, interaction: Interaction): string {
-  const target = model.components.get(interaction.targetId);
-  const name = target?.name ?? interaction.targetId;
-  if (target?.kind === 'unknown') return `Nobody has identified ${name} yet.`;
-  if (!target?.documentation || target.documentation.length === 0)
+  // A message delivered by a channel falls under the channel's contract, not the consumer's.
+  const id = fromChannel(model, interaction) ? interaction.sourceId : interaction.targetId;
+  const subject = model.components.get(id);
+  const name = subject?.name ?? id;
+  if (subject?.kind === 'unknown') return `Nobody has identified ${name} yet.`;
+  if (!subject?.documentation || subject.documentation.length === 0)
     return `${name} has no documented contract.`;
   return `${name} has contracts, but this call does not point at one of their operations.`;
 }
@@ -311,6 +363,8 @@ export function matchTarget(
   operations: readonly Operation[],
   format: Document['format'],
   target: DocTarget,
+  /** For a channel: whether the interaction sends to it or receives from it. */
+  prefer: 'send' | 'receive' = 'send',
 ): Operation[] {
   if (target.operationId !== undefined)
     return operations.filter((operation) => operation.match.operationId === target.operationId);
@@ -325,9 +379,9 @@ export function matchTarget(
         operation.match.channel === target.channel &&
         (target.message === undefined || operation.match.messages?.includes(target.message)),
     );
-    // A message sent to a channel is the channel's send operation.
-    const sending = onChannel.filter((operation) => operation.kind === 'send');
-    return sending.length > 0 ? sending : onChannel;
+    // A message sent to a channel uses its send operation; one taken from it, its receive one.
+    const preferred = onChannel.filter((operation) => operation.kind === prefer);
+    return preferred.length > 0 ? preferred : onChannel;
   }
   if (target.pointer !== undefined)
     return operations.filter(
@@ -338,9 +392,13 @@ export function matchTarget(
     );
   if (format === 'protobuf' && target.label !== undefined)
     return operations.filter(
-      (operation) => operation.name === target.label || operation.match.procedure === target.label,
+      (operation) =>
+        operation.name === target.label ||
+        operation.match.procedure === target.label ||
+        operation.address === target.label,
     );
-  return operations.filter((operation) => operation.kind === 'file');
+  if (format === 'markdown') return operations.filter((operation) => operation.kind === 'file');
+  return [];
 }
 
 /** The flows each interaction takes part in, in dataset order. */
@@ -368,15 +426,22 @@ function sourceText(model: DatasetModel, sourceId: string | undefined): string |
 }
 
 function usesDefinition(operation: Operation | undefined, name: string): boolean {
-  if (!operation) return false;
-  let found = false;
-  for (const payload of operation.payloads) {
-    if (payload.type === name || payload.type === `array of ${name}`) return true;
-    walkFields(payload.fields, (field) => {
-      if (field.definition === name) found = true;
-    });
-  }
-  return found;
+  return operation?.payloads.some((payload) => payload.reaches.includes(name)) ?? false;
+}
+
+const DEFINITION_POINTER = /^\/components\/(schemas|messages)\/[^/]+$/;
+
+/** The named definitions a schema reaches through references, by name. */
+function reachedDefinitions(root: unknown, schema: unknown): string[] {
+  if (schema === undefined) return [];
+  return [
+    ...new Set(
+      referenceClosure(root, schema)
+        .map((reference) => reference.pointer)
+        .filter((pointer) => DEFINITION_POINTER.test(pointer))
+        .map(definitionName),
+    ),
+  ];
 }
 
 interface ReadDocument {
@@ -442,85 +507,112 @@ function withText(operation: Operation, value: Record<string, unknown>) {
 
 function readOpenApi(document: Document, root: Record<string, unknown>): ReadDocument {
   const operations: Operation[] = [];
-  const paths = isRecord(root['paths']) ? root['paths'] : {};
-  for (const [path, rawItem] of Object.entries(paths)) {
-    const item = resolve(root, rawItem).value;
-    if (!isRecord(item)) continue;
-    for (const method of HTTP_METHODS) {
-      const value = item[method];
-      if (!isRecord(value)) continue;
-      const operationId = str(value['operationId']);
-      const operation = operationBase(
-        document,
-        operationId ?? `${method} ${path}`,
-        'http',
-        method.toUpperCase(),
-        path,
-      );
-      withText(operation, value);
-      operation.pointer = `/paths/${path.replaceAll('~', '~0').replaceAll('/', '~1')}/${method}`;
-      operation.match = { method, path, ...(operationId ? { operationId } : {}) };
-
-      const parameters = [
-        ...(Array.isArray(item['parameters']) ? item['parameters'] : []),
-        ...(Array.isArray(value['parameters']) ? value['parameters'] : []),
-      ].flatMap((raw) => {
-        const parameter = resolve(root, raw).value;
-        if (!isRecord(parameter) || typeof parameter['name'] !== 'string') return [];
-        const location = str(parameter['in']) ?? 'query';
-        const field = schemaField(
-          root,
-          parameter['name'],
-          parameter['schema'],
-          parameter['required'] === true || location === 'path',
-        );
-        field.location = location;
-        const description = str(parameter['description']);
-        if (description) field.description = description;
-        return [field];
-      });
-      if (parameters.length > 0)
-        operation.payloads.push({
-          label: 'Parameters',
-          role: 'parameters',
-          type: '',
-          fields: parameters,
-        });
-
-      const body = resolve(root, value['requestBody']).value;
-      if (isRecord(body)) {
-        const media = firstMedia(body['content']);
-        operation.payloads.push({
-          label: 'Request body',
-          role: 'request',
-          type: media ? typeSummary(root, media.schema) : '',
-          fields: media ? schemaFields(root, media.schema) : [],
-          ...(media ? { mediaType: media.type } : {}),
-          ...(str(body['description']) ? { description: str(body['description']) } : {}),
-        });
+  // Paths and, in OpenAPI 3.1, webhooks hold operations the same way.
+  for (const section of ['paths', 'webhooks'] as const) {
+    const items = isRecord(root[section]) ? root[section] : {};
+    for (const [place, rawItem] of Object.entries(items)) {
+      const item = resolve(root, rawItem).value;
+      if (!isRecord(item)) continue;
+      for (const method of HTTP_METHODS) {
+        const value = item[method];
+        if (isRecord(value))
+          operations.push(openApiOperation(document, root, section, place, method, item, value));
       }
-
-      const responses = isRecord(value['responses']) ? value['responses'] : {};
-      for (const [status, raw] of Object.entries(responses)) {
-        const response = resolve(root, raw).value;
-        if (!isRecord(response)) continue;
-        const media = firstMedia(response['content']);
-        operation.payloads.push({
-          label: `Response ${status}`,
-          role: 'response',
-          status,
-          type: media ? typeSummary(root, media.schema) : '',
-          fields: media ? schemaFields(root, media.schema) : [],
-          ...(media ? { mediaType: media.type } : {}),
-          ...(str(response['description']) ? { description: str(response['description']) } : {}),
-        });
-      }
-      operations.push(operation);
     }
   }
   const definitions = schemaDefinitions(root);
   const description = infoDescription(root);
   return { operations, definitions, ...(description ? { description } : {}) };
+}
+
+function openApiOperation(
+  document: Document,
+  root: Record<string, unknown>,
+  section: 'paths' | 'webhooks',
+  place: string,
+  method: string,
+  item: Record<string, unknown>,
+  value: Record<string, unknown>,
+): Operation {
+  const operationId = str(value['operationId']);
+  const operation = operationBase(
+    document,
+    operationId ?? `${method} ${place}`,
+    'http',
+    method.toUpperCase(),
+    section === 'paths' ? place : `webhook ${place}`,
+  );
+  withText(operation, value);
+  operation.pointer = `/${section}/${place.replaceAll('~', '~0').replaceAll('/', '~1')}/${method}`;
+  // Webhooks have no path a target could name; only their operationId.
+  operation.match = {
+    ...(section === 'paths' ? { method, path: place } : {}),
+    ...(operationId ? { operationId } : {}),
+  };
+
+  // An operation's parameter replaces the path's parameter of the same name and place.
+  const byPlace = new Map<string, { field: Field; schema: unknown }>();
+  for (const raw of [
+    ...(Array.isArray(item['parameters']) ? item['parameters'] : []),
+    ...(Array.isArray(value['parameters']) ? value['parameters'] : []),
+  ]) {
+    const parameter = resolve(root, raw).value;
+    if (!isRecord(parameter) || typeof parameter['name'] !== 'string') continue;
+    const location = str(parameter['in']) ?? 'query';
+    const field = schemaField(
+      root,
+      parameter['name'],
+      parameter['schema'],
+      parameter['required'] === true || location === 'path',
+    );
+    field.location = location;
+    const description = str(parameter['description']);
+    if (description) field.description = description;
+    byPlace.set(`${location}:${parameter['name']}`, { field, schema: parameter['schema'] });
+  }
+  if (byPlace.size > 0)
+    operation.payloads.push({
+      label: 'Parameters',
+      role: 'parameters',
+      type: '',
+      fields: [...byPlace.values()].map((entry) => entry.field),
+      reaches: reachedDefinitions(
+        root,
+        [...byPlace.values()].map((entry) => entry.schema),
+      ),
+    });
+
+  const body = resolve(root, value['requestBody']).value;
+  if (isRecord(body)) {
+    const media = firstMedia(body['content']);
+    operation.payloads.push({
+      label: 'Request body',
+      role: 'request',
+      type: media ? typeSummary(root, media.schema) : '',
+      fields: media ? schemaFields(root, media.schema) : [],
+      reaches: media ? reachedDefinitions(root, media.schema) : [],
+      ...(media ? { mediaType: media.type } : {}),
+      ...(str(body['description']) ? { description: str(body['description']) } : {}),
+    });
+  }
+
+  const responses = isRecord(value['responses']) ? value['responses'] : {};
+  for (const [status, raw] of Object.entries(responses)) {
+    const response = resolve(root, raw).value;
+    if (!isRecord(response)) continue;
+    const media = firstMedia(response['content']);
+    operation.payloads.push({
+      label: `Response ${status}`,
+      role: 'response',
+      status,
+      type: media ? typeSummary(root, media.schema) : '',
+      fields: media ? schemaFields(root, media.schema) : [],
+      reaches: media ? reachedDefinitions(root, media.schema) : [],
+      ...(media ? { mediaType: media.type } : {}),
+      ...(str(response['description']) ? { description: str(response['description']) } : {}),
+    });
+  }
+  return operation;
 }
 
 function firstMedia(content: unknown): { type: string; schema: unknown } | undefined {
@@ -553,67 +645,9 @@ function schemaDefinitions(root: Record<string, unknown>): Definition[] {
 }
 
 function readAsyncApi(document: Document, root: Record<string, unknown>): ReadDocument {
-  const operations: Operation[] = [];
-  const entries = isRecord(root['operations']) ? Object.entries(root['operations']) : [];
-  for (const [key, raw] of entries) {
-    const value = resolve(root, raw).value;
-    if (!isRecord(value)) continue;
-    const action = value['action'] === 'receive' ? 'receive' : 'send';
-    const channelRef = resolve(root, value['channel']);
-    const channel = isRecord(channelRef.value) ? channelRef.value : {};
-    const channelKey = channelRef.refs[0]?.split('/')[2];
-    const address = str(channel['address']) ?? channelKey ?? key;
-    const operation = operationBase(document, key, action, action.toUpperCase(), address);
-    withText(operation, value);
-    operation.pointer = `/operations/${key}`;
-
-    const messages = (Array.isArray(value['messages']) ? value['messages'] : []).map((item) =>
-      resolve(root, item),
-    );
-    operation.match = {
-      operationId: key,
-      ...(channelKey ? { channel: channelKey } : {}),
-      messages: messages.flatMap((message) => {
-        const name = message.refs[0] ? definitionName(message.refs[0]) : undefined;
-        return name ? [name] : [];
-      }),
-    };
-    for (const message of messages) {
-      if (!isRecord(message.value)) continue;
-      const name = message.refs.at(-1) ? definitionName(message.refs.at(-1) ?? '') : 'Message';
-      if (!operation.summary && str(message.value['summary']))
-        operation.summary = str(message.value['summary']);
-      const examples = Array.isArray(message.value['examples'])
-        ? message.value['examples'].flatMap((example) =>
-            isRecord(example) && 'payload' in example
-              ? [
-                  {
-                    value: example['payload'],
-                    ...(str(example['name']) ? { name: str(example['name']) } : {}),
-                    ...(str(example['summary']) ? { summary: str(example['summary']) } : {}),
-                  },
-                ]
-              : [],
-          )
-        : [];
-      operation.payloads.push({
-        label: 'Message',
-        role: 'message',
-        type: name,
-        fields: schemaFields(root, message.value['payload']),
-        ...(examples.length > 0 ? { examples } : {}),
-      });
-      if (message.value['headers'] !== undefined)
-        operation.payloads.push({
-          label: 'Headers',
-          role: 'headers',
-          type: typeSummary(root, message.value['headers']),
-          fields: schemaFields(root, message.value['headers']),
-        });
-    }
-    operations.push(operation);
-  }
-
+  const operations = String(root['asyncapi'] ?? '').startsWith('2.')
+    ? asyncApi2Operations(document, root)
+    : asyncApi3Operations(document, root);
   const components = isRecord(root['components']) ? root['components'] : {};
   const messageDefinitions: Definition[] = Object.entries(
     isRecord(components['messages']) ? components['messages'] : {},
@@ -639,6 +673,138 @@ function readAsyncApi(document: Document, root: Record<string, unknown>): ReadDo
   };
 }
 
+function asyncApi3Operations(document: Document, root: Record<string, unknown>): Operation[] {
+  const operations: Operation[] = [];
+  const entries = isRecord(root['operations']) ? Object.entries(root['operations']) : [];
+  for (const [key, raw] of entries) {
+    const value = resolve(root, raw).value;
+    if (!isRecord(value)) continue;
+    const action = value['action'] === 'receive' ? 'receive' : 'send';
+    const channelRef = resolve(root, value['channel']);
+    const channel = isRecord(channelRef.value) ? channelRef.value : {};
+    const channelKey = channelRef.refs[0]?.split('/')[2];
+    const address = str(channel['address']) ?? channelKey ?? key;
+    const operation = operationBase(document, key, action, action.toUpperCase(), address);
+    withText(operation, value);
+    operation.pointer = `/operations/${key}`;
+    const messages = (Array.isArray(value['messages']) ? value['messages'] : []).map((item) =>
+      resolve(root, item),
+    );
+    operation.match = {
+      operationId: key,
+      ...(channelKey ? { channel: channelKey } : {}),
+      messages: messages.flatMap((message) => {
+        const name = message.refs[0] ? definitionName(message.refs[0]) : undefined;
+        return name ? [name] : [];
+      }),
+    };
+    for (const message of messages) addMessage(operation, root, message);
+    operations.push(operation);
+  }
+  return operations;
+}
+
+/**
+ * AsyncAPI 2 describes operations from the application's side: on a publish operation others
+ * publish and the application receives; on a subscribe operation the application sends.
+ */
+function asyncApi2Operations(document: Document, root: Record<string, unknown>): Operation[] {
+  const operations: Operation[] = [];
+  const channels = isRecord(root['channels']) ? root['channels'] : {};
+  for (const [channelName, rawChannel] of Object.entries(channels)) {
+    const channel = resolve(root, rawChannel).value;
+    if (!isRecord(channel)) continue;
+    for (const kind of ['publish', 'subscribe'] as const) {
+      const value = channel[kind];
+      if (!isRecord(value)) continue;
+      const action = kind === 'publish' ? 'receive' : 'send';
+      const operationId = str(value['operationId']);
+      const operation = operationBase(
+        document,
+        operationId ?? `${channelName} ${kind}`,
+        action,
+        action.toUpperCase(),
+        channelName,
+      );
+      withText(operation, value);
+      operation.pointer = `/channels/${channelName.replaceAll('~', '~0').replaceAll('/', '~1')}/${kind}`;
+      const rawMessage = value['message'];
+      const list =
+        isRecord(rawMessage) && Array.isArray(rawMessage['oneOf'])
+          ? rawMessage['oneOf']
+          : rawMessage === undefined
+            ? []
+            : [rawMessage];
+      const messages = list.map((item) => resolve(root, item));
+      operation.match = {
+        channel: channelName,
+        ...(operationId ? { operationId } : {}),
+        messages: messages.flatMap((message, index) => {
+          const ref = message.refs[0];
+          const item = isRecord(message.value) ? message.value : {};
+          const name =
+            (ref ? definitionName(ref) : undefined) ??
+            str(item['messageId']) ??
+            str(item['name']) ??
+            str(isRecord(list[index]) ? list[index]['name'] : undefined);
+          return name ? [name] : [];
+        }),
+      };
+      for (const message of messages) addMessage(operation, root, message);
+      operations.push(operation);
+    }
+  }
+  return operations;
+}
+
+/** A message of an AsyncAPI operation as its payload, with its headers and examples. */
+function addMessage(
+  operation: Operation,
+  root: Record<string, unknown>,
+  message: { value: unknown; refs: string[] },
+) {
+  if (!isRecord(message.value)) return;
+  const name = message.refs.at(-1)
+    ? definitionName(message.refs.at(-1) ?? '')
+    : (str(message.value['name']) ?? 'Message');
+  if (!operation.summary && str(message.value['summary']))
+    operation.summary = str(message.value['summary']);
+  const examples = Array.isArray(message.value['examples'])
+    ? message.value['examples'].flatMap((example) =>
+        isRecord(example) && 'payload' in example
+          ? [
+              {
+                value: example['payload'],
+                ...(str(example['name']) ? { name: str(example['name']) } : {}),
+                ...(str(example['summary']) ? { summary: str(example['summary']) } : {}),
+              },
+            ]
+          : [],
+      )
+    : [];
+  operation.payloads.push({
+    label: 'Message',
+    role: 'message',
+    type: name,
+    fields: schemaFields(root, message.value['payload']),
+    reaches: [
+      ...new Set([
+        ...message.refs.filter((ref) => DEFINITION_POINTER.test(ref)).map(definitionName),
+        ...reachedDefinitions(root, message.value['payload']),
+      ]),
+    ],
+    ...(examples.length > 0 ? { examples } : {}),
+  });
+  if (message.value['headers'] !== undefined)
+    operation.payloads.push({
+      label: 'Headers',
+      role: 'headers',
+      type: typeSummary(root, message.value['headers']),
+      fields: schemaFields(root, message.value['headers']),
+      reaches: reachedDefinitions(root, message.value['headers']),
+    });
+}
+
 function readProtobuf(document: Document): ReadDocument {
   const file = parseProto(document.content);
   const operations: Operation[] = [];
@@ -652,6 +818,8 @@ function readProtobuf(document: Document): ReadDocument {
         'RPC',
         `${file.package ? `${file.package}.` : ''}${service.name}/${rpc.name}`,
       );
+      // Two services of a file may both have a procedure of the same name.
+      operation.key = `${document.id}/${procedure}`;
       operation.match = { procedure };
       if (rpc.comment) operation.summary = rpc.comment;
       operation.payloads.push(
@@ -693,11 +861,16 @@ function protoPayload(
 ): Payload {
   const type = findType(file, typeName);
   const fields = type && 'fields' in type ? protoFields(file, type, [type.name]) : [];
+  const reaches = new Set(type ? [type.name] : []);
+  walkFields(fields, (field) => {
+    if (field.definition) reaches.add(field.definition);
+  });
   return {
     label,
     role,
     type: stream ? `stream of ${typeName}` : typeName,
     fields,
+    reaches: [...reaches],
   };
 }
 
@@ -764,6 +937,7 @@ function readMarkdown(document: Document): ReadDocument {
       label: 'Columns',
       role: 'file',
       type: 'one line per record',
+      reaches: [],
       fields: table.rows.map((row) => {
         const field: Field = {
           name: plain(row[0] ?? []),

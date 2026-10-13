@@ -76,6 +76,25 @@ function fieldLines(field: Field, depth: number, lines: ReactNode[], last: boole
     lines.push(<>{key}[</>);
     objectLines(pad(depth + 1), field.children, depth + 1, lines, '');
     lines.push(`${pad(depth)}]${comma}`);
+  } else if (field.type.startsWith('map of')) {
+    // A map holds one such object per key.
+    lines.push(
+      <>
+        {key}
+        {'{'}
+      </>,
+    );
+    objectLines(
+      <>
+        {pad(depth + 1)}
+        <span className="shape-key">"&lt;key&gt;"</span>:{' '}
+      </>,
+      field.children,
+      depth + 1,
+      lines,
+      '',
+    );
+    lines.push(`${pad(depth)}}${comma}`);
   } else {
     objectLines(key, field.children, depth, lines, comma);
   }
@@ -83,8 +102,12 @@ function fieldLines(field: Field, depth: number, lines: ReactNode[], last: boole
 
 function valueText(field: Field): string {
   if (field.recursive) return `${field.type} …`;
-  if (field.values && field.values.length > 0) return field.values.join(' | ');
-  const format = /^string \((.+)\)$/.exec(field.type);
-  if (format) return `<${format[1]}>`;
-  return `<${field.type}>`;
+  // A list of plain values shows one of them in brackets.
+  const list = /^array of (.+)$/.exec(field.type);
+  const one = (type: string) => {
+    if (field.values && field.values.length > 0) return field.values.join(' | ');
+    const format = /^string \((.+)\)$/.exec(type);
+    return format ? `<${format[1]}>` : `<${type}>`;
+  };
+  return list ? `[${one(list[1] ?? '')}]` : one(field.type);
 }
