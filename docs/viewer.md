@@ -83,11 +83,20 @@ Only addresses inside the viewer (starting with `#/`) are accepted. When a datas
 longer contains an object that a saved view refers to, the view is marked instead of
 removed, because stable IDs (and `formerIds`) usually make such links work again.
 
+## LikeC4
+
+A LikeC4 page of the dataset can be built and served next to the viewer, under `/likec4/`; see
+[LikeC4](likec4.md). When the server has one for the open dataset, component pages and the
+overview offer **Open in LikeC4**, which opens the matching LikeC4 view in a new tab: the
+landscape, the domain when one domain is chosen, or the environment in the deployment
+perspective.
+
 ## Privacy and offline use
 
 - The viewer makes no network requests except to the local server it was loaded from:
   no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
-  dataset. External links open only when clicked.
+  dataset. External links open only when clicked. To offer LikeC4 links, the viewer reads
+  `likec4/views.json` from the server it was loaded from, once per page load.
 - A Content Security Policy enforces this in the browser, and the browser tests fail on
   any request outside the viewer.
 - Dataset text is shown as text; no markup or scripts from a dataset are executed.

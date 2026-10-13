@@ -61,6 +61,8 @@ Problems are reported as `file:line:column` with a stable code; the
 machine-readable output, `--strict` also fails on warnings, and `--previous <file>` warns
 about IDs that disappeared since an earlier revision. `domain-map bundle` builds a
 self-contained dataset from a source whose contract documents live in separate files.
+`domain-map export likec4` writes a dataset as a [LikeC4](docs/likec4.md) model, from which an
+offline LikeC4 page can be built and served next to the viewer.
 
 ## Repository layout
 
@@ -73,7 +75,7 @@ self-contained dataset from a source whose contract documents live in separate f
 | `packages/generator` | Seeded generator of large synthetic datasets for scale tests                   |
 | `examples/`          | Synthetic example datasets and one example per diagnostic                      |
 | `e2e/`               | Browser journeys, offline checks and scale measurements                        |
-| `tools/`             | Repository hygiene checks and the candidate evaluation tooling                 |
+| `tools/`             | Hygiene checks, the candidate evaluation tooling and the LikeC4 page build     |
 | `docs/`              | Architecture decision records, evaluation reports and guides                   |
 
 ## Development

@@ -29,6 +29,10 @@ npm run test:e2e        # browser journeys; needs Chromium from `npx playwright 
 npm run format          # Prettier
 ```
 
+The LikeC4 page ([docs/likec4.md](docs/likec4.md)) has its own install in `tools/likec4`:
+`npm run likec4:install` once, then `npm run likec4:check` builds the demo's page and runs its
+browser checks.
+
 On `explore/visuals` also: `npm run proto:build`, `npm run proto:likec4` and
 `npm run proto:smoke`; see `prototypes/README.md`.
 

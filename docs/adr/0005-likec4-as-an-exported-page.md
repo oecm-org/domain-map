@@ -43,8 +43,8 @@ Chosen option: 2, because it keeps the viewer untouched while LikeC4 keeps all i
 - `npm run likec4:build` builds one self-contained page with LikeC4 1.59.4 from `tools/likec4`,
   which has its own lockfile and is not an npm workspace. With an older Node.js it runs LikeC4 on
   Node.js 24 through `npx`. The page carries its own policy: inline scripts allowed by hash, inline
-  styles, images and fonts only from `data:` and `blob:`, no connections, no forms, no base URL;
-  `wasm-unsafe-eval` only if the page's checks need it, `unsafe-eval` never.
+  styles, images and fonts only from `data:` and `blob:`, no connections, no forms, no base URL,
+  no WebAssembly and never `unsafe-eval`.
 - The viewer's server serves the page at `/likec4/` with that policy (`--likec4 <dir>`); every
   other path keeps the viewer's header unchanged. The viewer reads `likec4/views.json` from its own
   origin and shows "Open in LikeC4" only when the index names the open dataset.
@@ -63,6 +63,7 @@ Chosen option: 2, because it keeps the viewer untouched while LikeC4 keeps all i
 - Unit tests of the export cover determinism, escaping, distinct names, link targets and refused
   viewer URLs such as `javascript:`; `serve.test.ts` shows that only `/likec4/` gets the page policy.
 - `npm run likec4:check` builds the demo page and runs its browser checks behind the same guard as
-  every journey: no outside request, no policy violation, links in both directions.
+  every journey: no outside request, links in both directions, and no policy violation except
+  the one probe for `eval` that LikeC4's validation library makes and survives.
 - `npm run eval` still passes every gate with the baseline policy and one React. License reviews of
   LikeC4 upgrades are recorded in `docs/likec4.md`; a wider page policy needs a new ADR.
