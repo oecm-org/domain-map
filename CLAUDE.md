@@ -36,7 +36,8 @@ On `explore/visuals` also: `npm run proto:build`, `npm run proto:likec4` and
 
 Views are chosen in rounds of prototypes; the process and the decisions so far are in
 [visual iterations](docs/evaluation/README.md#visual-iterations) and the reports
-[A](docs/evaluation/iteration-a.md) and [B](docs/evaluation/iteration-b.md). A round:
+[A](docs/evaluation/iteration-a.md), [B](docs/evaluation/iteration-b.md) and
+[C](docs/evaluation/iteration-c.md). A round:
 
 1. On `explore/visuals`, build each approach as a prototype page under `prototypes/` on the
    demo dataset. Reuse `prototypes/shared` (data, details panel, flow logic) so every
