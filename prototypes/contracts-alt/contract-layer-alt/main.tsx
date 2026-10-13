@@ -50,7 +50,7 @@ import {
   type Field,
   type Operation,
   type Use,
-} from '../../shared/contracts.ts';
+} from '../../shared/contracts-alt.ts';
 import { model } from '../../shared/data.ts';
 import { FlowPicker, StepNav, stepKind } from '../../shared/FlowPanel.tsx';
 import { flows, walk, type Walk, type WalkEntry } from '../../shared/flows.ts';

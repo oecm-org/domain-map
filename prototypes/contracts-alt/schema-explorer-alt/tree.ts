@@ -7,7 +7,7 @@ import {
   type Field,
   type Operation,
   type Payload,
-} from '../../shared/contracts.ts';
+} from '../../shared/contracts-alt.ts';
 
 export type Node =
   | { kind: 'document'; document: ContractDocument }

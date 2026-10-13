@@ -6,7 +6,7 @@ import {
   type Operation,
   type Outcome,
   type Payload,
-} from './contractlogic.ts';
+} from './contractlogic-alt.ts';
 
 /** JSON with keys, strings, numbers and literals colored; nothing is interpreted as HTML. */
 export function highlightJson(text: string): ReactNode[] {

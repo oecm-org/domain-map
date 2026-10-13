@@ -14,7 +14,7 @@ import {
   type Field,
   type FieldName,
   type FieldUse,
-} from '../../shared/contracts.ts';
+} from '../../shared/contracts-alt.ts';
 import { model } from '../../shared/data.ts';
 import { FieldHead, FieldTree } from '../../shared/FieldTree.tsx';
 import '../../shared/theme.css';

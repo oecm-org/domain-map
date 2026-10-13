@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { contracts, exampleOf, fieldKey, sourceLines } from '../shared/contracts.ts';
+import { contracts, exampleOf, fieldKey, sourceLines } from '../shared/contracts-alt.ts';
 
 const op = (key: string) => {
   const found = contracts.operations.get(key);

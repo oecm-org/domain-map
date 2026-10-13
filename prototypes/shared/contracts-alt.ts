@@ -1,7 +1,7 @@
 import { model } from './data.ts';
-import { buildContracts, type Operation } from './contractlogic.ts';
+import { buildContracts, type Operation } from './contractlogic-alt.ts';
 
-export * from './contractlogic.ts';
+export * from './contractlogic-alt.ts';
 
 /** The contracts of the demo dataset; every contract prototype shows the same ones. */
 export const contracts = buildContracts(model);

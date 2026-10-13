@@ -8,7 +8,7 @@ import {
   OperationBadge,
   type ContractSelection,
 } from '../../shared/ContractPanel.tsx';
-import { contracts, documentOf, type Operation } from '../../shared/contracts.ts';
+import { contracts, documentOf, type Operation } from '../../shared/contracts-alt.ts';
 import { model, slotOf } from '../../shared/data.ts';
 import { KindIcon, kindInfo } from '../../shared/kinds.tsx';
 import { roundedPath } from '../../shared/paths.ts';

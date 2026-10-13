@@ -1,25 +1,26 @@
-<title>DomainMap Contract Pages</title>
+<title>DomainMap Contract Pages Alt</title>
 <style>
   {{style}}
 </style>
 
 <main class="page">
   <header>
-    <p class="eyebrow">Iteration D · contract pages</p>
+    <p class="eyebrow">Iteration D · contract pages · second set</p>
     <h1>Four ways to read the contracts</h1>
     <p class="lead">
-      Every prototype shows the same ten documents of the demo wallet (OpenAPI, AsyncAPI, protobuf
-      and a Markdown file format) with their 24 operations, and the same panel on the right: who
-      offers an operation, who uses it, in which flows, and what goes in and out. They differ in
-      where they start: a document, the graph of who uses what, a single field, or the map you
-      already know.
+      A second set of four, built at the same time as the first contract gallery and kept next to
+      it. Every prototype shows the same ten documents of the demo wallet (OpenAPI, AsyncAPI,
+      protobuf and a Markdown file format) with their 24 operations, and the same panel on the
+      right: who offers an operation, who uses it, in which flows, and what goes in and out. They
+      differ in where they start: a document, the graph of who uses what, a single field, or the map
+      you already know.
     </p>
   </header>
 
   <div class="variants">
     <article class="variant">
       <img
-        src="{{thumb:api-reference}}"
+        src="{{thumb:api-reference-alt}}"
         alt="An API reference page: the operations on the left, an operation with its request fields in the middle and its example request and response beside it"
       />
       <div class="variant-body">
@@ -42,7 +43,7 @@
             <li>Type <code>merchant</code> in the search box.</li>
           </ul>
         </div>
-        <a class="open" href="{{url:api-reference}}" target="_blank" rel="noreferrer"
+        <a class="open" href="{{url:api-reference-alt}}" target="_blank" rel="noreferrer"
           >Open the reference</a
         >
       </div>
@@ -50,7 +51,7 @@
 
     <article class="variant">
       <img
-        src="{{thumb:contract-graph}}"
+        src="{{thumb:contract-graph-alt}}"
         alt="A graph from the web wallet through the public API and the API gateway to the internal API, with a red dashed line to the identity service"
       />
       <div class="variant-body">
@@ -72,7 +73,7 @@
             <li>Click the minimap where the ledger is.</li>
           </ul>
         </div>
-        <a class="open" href="{{url:contract-graph}}" target="_blank" rel="noreferrer"
+        <a class="open" href="{{url:contract-graph-alt}}" target="_blank" rel="noreferrer"
           >Open the graph</a
         >
       </div>
@@ -80,7 +81,7 @@
 
     <article class="variant">
       <img
-        src="{{thumb:schema-explorer}}"
+        src="{{thumb:schema-explorer-alt}}"
         alt="The payload tree filtered to movementId on the left, and every place the field occurs, grouped by contract, in the middle"
       />
       <div class="variant-body">
@@ -103,7 +104,7 @@
             <li>Switch to By definition and open Money.</li>
           </ul>
         </div>
-        <a class="open" href="{{url:schema-explorer}}" target="_blank" rel="noreferrer"
+        <a class="open" href="{{url:schema-explorer-alt}}" target="_blank" rel="noreferrer"
           >Open the explorer</a
         >
       </div>
@@ -111,7 +112,7 @@
 
     <article class="variant">
       <img
-        src="{{thumb:contract-layer}}"
+        src="{{thumb:contract-layer-alt}}"
         alt="The flow played on the map with an operation card beside the current step, showing the request fields and the response"
       />
       <div class="variant-body">
@@ -133,7 +134,7 @@
             <li>Switch to Map and open the chip between the web wallet and the API gateway.</li>
           </ul>
         </div>
-        <a class="open" href="{{url:contract-layer}}" target="_blank" rel="noreferrer"
+        <a class="open" href="{{url:contract-layer-alt}}" target="_blank" rel="noreferrer"
           >Open the contract layer</a
         >
       </div>
@@ -142,8 +143,11 @@
 
   <div class="columns">
     <section>
-      <h2>The same three questions in each</h2>
-      <p>They take a minute per prototype and show how each one gets you to an answer.</p>
+      <h2>Three questions to try</h2>
+      <p>
+        They take a minute per prototype. Not every prototype answers every one, and which ones it
+        answers is part of the comparison.
+      </p>
       <ol class="tasks">
         <li>Which fields must the request carry when the transfer service charges the card?</li>
         <li>Which interactions have no contract, and which operation does nothing use?</li>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Field } from './contractlogic.ts';
+import type { Field } from './contractlogic-alt.ts';
 
 /** The head of one field: its name, type, whether it is required, and its limits. */
 export function FieldHead({

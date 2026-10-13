@@ -19,7 +19,7 @@ import {
   type Family,
   type Field,
   type Operation,
-} from '../../shared/contracts.ts';
+} from '../../shared/contracts-alt.ts';
 import { requestSample, responseSample, SampleCode } from '../../shared/ContractSamples.tsx';
 import { MarkdownBlocks, MarkdownText } from '../../shared/ContractText.tsx';
 import { model } from '../../shared/data.ts';

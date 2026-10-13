@@ -1,4 +1,9 @@
-import { contracts, type ContractDocument, type Family, type Use } from '../../shared/contracts.ts';
+import {
+  contracts,
+  type ContractDocument,
+  type Family,
+  type Use,
+} from '../../shared/contracts-alt.ts';
 import { layout, type ElkExtendedEdge, type ElkNode } from '../../shared/elk.ts';
 import type { Point } from '../../shared/paths.ts';
 

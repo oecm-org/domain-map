@@ -14,7 +14,7 @@ import {
   type Operation,
   type StepRef,
   type Use,
-} from './contracts.ts';
+} from './contracts-alt.ts';
 import { Details } from './Details.tsx';
 import './details.css';
 import './flows.css';
