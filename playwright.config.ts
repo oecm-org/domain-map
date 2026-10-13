@@ -1,8 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// npm run likec4:check sets DOMAINMAP_LIKEC4: the server then also serves the demo's LikeC4 page
+// under /likec4/ (ADR 0005), on a port of its own, so that a server without it is never reused.
+const LIKEC4 = Boolean(process.env['DOMAINMAP_LIKEC4']);
+
 // npm run eval picks a free port, so that a server left over from another checkout is
 // never tested by mistake.
-const PORT = Number(process.env['DOMAINMAP_E2E_PORT'] ?? 4174);
+const PORT = Number(process.env['DOMAINMAP_E2E_PORT'] ?? (LIKEC4 ? 4175 : 4174));
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,7 +21,7 @@ export default defineConfig({
   },
   // The viewer must be built first: npm run test:e2e does both.
   webServer: {
-    command: `node packages/viewer/serve.ts --port ${PORT}`,
+    command: `node packages/viewer/serve.ts --port ${PORT}${LIKEC4 ? ' --likec4 generated/likec4' : ''}`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env['CI'],
   },

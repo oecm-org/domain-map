@@ -11,11 +11,15 @@ export interface TrafficRecord {
 
 /**
  * Lets requests to the viewer's own origin through and records (and aborts) everything else,
- * including WebSockets, and collects Content Security Policy violations.
+ * including WebSockets, and collects Content Security Policy violations and uncaught errors of
+ * the page and of every tab it opens.
  */
 export async function installGuard(context: BrowserContext, page: Page, origin: string) {
   const record: TrafficRecord = { external: [], violations: [], errors: [] };
-  page.on('pageerror', (error) => record.errors.push(String(error)));
+  const watch = (opened: Page) =>
+    opened.on('pageerror', (error) => record.errors.push(String(error)));
+  watch(page);
+  context.on('page', watch);
   await context.route('**/*', (route) => {
     const url = route.request().url();
     const local = url.startsWith('blob:') || url.startsWith('data:');
@@ -27,8 +31,10 @@ export async function installGuard(context: BrowserContext, page: Page, origin: 
     record.external.push(socket.url());
     void socket.close();
   });
-  await page.exposeFunction('__reportCspViolation', (text: string) => record.violations.push(text));
-  await page.addInitScript(() => {
+  await context.exposeFunction('__reportCspViolation', (text: string) =>
+    record.violations.push(text),
+  );
+  await context.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (event) => {
       const report = (window as unknown as { __reportCspViolation(text: string): void })
         .__reportCspViolation;
