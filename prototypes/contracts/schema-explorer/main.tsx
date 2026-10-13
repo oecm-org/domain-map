@@ -1,4 +1,5 @@
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
+import { payloadRoot } from '../../shared/contractlogic.ts';
 import { createRoot } from 'react-dom/client';
 import { ContractDetails, type ContractSelection } from '../../shared/ContractDetails.tsx';
 import {
@@ -93,7 +94,17 @@ function App() {
       <div className="workspace sx-workspace">
         <PayloadList subject={view.subject} onOpen={open} />
         <main className="sx-main">
-          <TreeCard view={view} onPickField={pickField} onOpen={open} />
+          {/* A new subject gets a new tree, opened fully in its first drawing. */}
+          <TreeCard
+            key={
+              view.subject.type === 'payload'
+                ? `p:${view.subject.operationKey}:${view.subject.index}`
+                : `d:${view.subject.documentId}:${view.subject.name}`
+            }
+            view={view}
+            onPickField={pickField}
+            onOpen={open}
+          />
           <UsageCard
             fieldKeyName={view.field}
             subject={view.subject}
@@ -107,12 +118,7 @@ function App() {
             setPanel(next);
             if (next.type === 'operation') {
               const item = findOperation(next.key);
-              const index = item ? firstBody(item) : 0;
-              if (item)
-                setView((current) => ({
-                  ...current,
-                  subject: { type: 'payload', operationKey: item.key, index },
-                }));
+              if (item) open({ type: 'payload', operationKey: item.key, index: firstBody(item) });
             }
           }}
         />
@@ -242,11 +248,15 @@ function definitionOf(subject: Extract<Subject, { type: 'definition' }>): Defini
 }
 
 /** Every path in a tree that has children, for expanding all of it. */
-function branchPaths(fields: readonly Field[]): string[] {
+function branchPaths(fields: readonly Field[], root: string[]): string[] {
   const result: string[] = [];
-  walkFields(fields, (field, path) => {
-    if (field.children.length > 0) result.push(path.join('/'));
-  });
+  walkFields(
+    fields,
+    (field, path) => {
+      if (field.children.length > 0) result.push(path.join('/'));
+    },
+    root,
+  );
   return result;
 }
 
@@ -267,13 +277,22 @@ function TreeCard({
     item?.documentId ?? (subject.type === 'definition' ? subject.documentId : ''),
   );
   const fields = useMemo(() => payload?.fields ?? definition?.fields ?? [], [payload, definition]);
-  const [open, setOpen] = useState<Set<string>>(() => new Set(branchPaths(fields)));
+  // Paths start like those of the field index: inside the items of a list payload.
+  const root = useMemo(() => (payload ? payloadRoot(payload) : []), [payload]);
+  // A tree opens fully; payloads are small enough to read whole.
+  const [open, setOpen] = useState<Set<string>>(() => new Set(branchPaths(fields, root)));
   const scroller = useRef<HTMLDivElement>(null);
 
-  // A new tree opens fully; payloads are small enough to read whole.
-  useEffect(() => {
-    setOpen(new Set(branchPaths(fields)));
-  }, [fields]);
+  // A place picked in this tree opens the branches above it before it is scrolled to.
+  const [revealed, setRevealed] = useState(view.focus);
+  if (view.focus !== revealed) {
+    setRevealed(view.focus);
+    if (view.focus) {
+      const parts = view.focus.split('/');
+      const above = parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join('/'));
+      setOpen((current) => new Set([...current, ...above]));
+    }
+  }
 
   useEffect(() => {
     if (!view.focus) return;
@@ -314,7 +333,7 @@ function TreeCard({
           <p className="sx-note">{payload?.description ?? definition?.description}</p>
         )}
         <p className="sx-tools">
-          <button type="button" onClick={() => setOpen(new Set(branchPaths(fields)))}>
+          <button type="button" onClick={() => setOpen(new Set(branchPaths(fields, root)))}>
             Expand all
           </button>
           <button type="button" onClick={() => setOpen(new Set())}>
@@ -331,12 +350,12 @@ function TreeCard({
         ) : (
           <FieldNodes
             fields={fields}
-            path={[]}
+            path={root}
             open={open}
             onToggle={toggle}
             selectedKey={view.field}
             focus={view.focus}
-            ownKey={subject.type === 'payload' ? subject.operationKey : undefined}
+            indexed={subject.type === 'payload'}
             onPickField={onPickField}
             onOpenDefinition={(name) => {
               if (document && document.definitions.some((entry) => entry.name === name))
@@ -356,7 +375,7 @@ function FieldNodes({
   onToggle,
   selectedKey,
   focus,
-  ownKey,
+  indexed,
   onPickField,
   onOpenDefinition,
 }: {
@@ -366,7 +385,8 @@ function FieldNodes({
   onToggle(path: string): void;
   selectedKey: string | undefined;
   focus: string | undefined;
-  ownKey: string | undefined;
+  /** The tree is a payload, whose every row is one entry of the field index. */
+  indexed: boolean;
   onPickField(key: string | undefined): void;
   onOpenDefinition(name: string): void;
 }) {
@@ -376,9 +396,9 @@ function FieldNodes({
         const here = [...path, field.name];
         const id = here.join('/');
         const key = fieldKey(field.name);
-        const elsewhere = (catalog.fields.get(key) ?? []).filter(
-          (occurrence) => occurrence.operationKey !== ownKey,
-        ).length;
+        // Every other place with this name, wherever it is, this row itself left out.
+        const all = catalog.fields.get(key)?.length ?? 0;
+        const elsewhere = indexed ? Math.max(0, all - 1) : all;
         const expanded = open.has(id);
         const hasChildren = field.children.length > 0;
         return (
@@ -456,7 +476,7 @@ function FieldNodes({
                 onToggle={onToggle}
                 selectedKey={selectedKey}
                 focus={focus}
-                ownKey={ownKey}
+                indexed={indexed}
                 onPickField={onPickField}
                 onOpenDefinition={onOpenDefinition}
               />

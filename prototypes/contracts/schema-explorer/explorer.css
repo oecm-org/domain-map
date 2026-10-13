@@ -14,7 +14,7 @@
 }
 
 .sx-search .search {
-  width: 340px;
+  width: min(340px, calc(100vw - 32px));
 }
 
 .sx-search .search-results {
@@ -529,22 +529,25 @@
 
 @media (max-width: 1080px) {
   .sx-workspace {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .sx-list {
-    display: none;
+    grid-template-columns: 220px minmax(0, 1fr) auto;
   }
 }
 
+/* On a phone the list sits above the trees, the details below them. */
 @media (max-width: 720px) {
   .sx-workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .sx-list {
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
 
   .sx-main {
-    grid-template-rows: auto auto;
+    grid-template-rows: max-content max-content;
     overflow-y: auto;
   }
 }

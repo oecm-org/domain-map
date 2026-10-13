@@ -168,6 +168,10 @@
   stroke-width: 1.5;
 }
 
+.node.is-uncovered.is-selected .node-box {
+  stroke-width: 3;
+}
+
 .node-strip {
   fill: var(--node-color, var(--d0));
 }

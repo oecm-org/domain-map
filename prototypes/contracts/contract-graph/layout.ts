@@ -47,6 +47,9 @@ export interface GraphLayout {
 
 const portOf = (componentId: string, operationKey: string) => `${componentId}::${operationKey}`;
 const inPort = (componentId: string) => `${componentId}::in`;
+/** Each call without a contract gets its own port, so two calls between a pair stay apart. */
+const callPort = (call: { to: string; interactionId: string }) =>
+  `${call.to}::in::${call.interactionId}`;
 const outPort = (componentId: string) => `${componentId}::out`;
 
 /**
@@ -141,7 +144,7 @@ export async function layoutGraph(): Promise<GraphLayout> {
       to: call.to,
       interactionId: call.interactionId,
     });
-    elkEdges.push({ id, sources: [outPort(call.from)], targets: [inPort(call.to)] });
+    elkEdges.push({ id, sources: [outPort(call.from)], targets: [callPort(call)] });
   }
 
   const graph: ElkNode = {
@@ -182,6 +185,16 @@ export async function layoutGraph(): Promise<GraphLayout> {
           height: 0,
           layoutOptions: { 'elk.port.side': 'EAST' },
         },
+        ...catalog.uncovered
+          .filter((call) => call.to === node.id)
+          .map((call, index, all) => ({
+            id: callPort(call),
+            x: 0,
+            y: HEADER / 2 + (index - (all.length - 1) / 2) * 10,
+            width: 0,
+            height: 0,
+            layoutOptions: { 'elk.port.side': 'WEST' },
+          })),
         ...node.rows.flatMap((row) =>
           row.type === 'operation'
             ? [

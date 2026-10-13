@@ -40,6 +40,11 @@ function App() {
     const id = componentOf(next);
     if (id) setCenterOn({ id, at: Date.now() });
   };
+  // A selection lights its own part of the graph, so a view of the whole drops it.
+  const showAll = (next: Focus) => {
+    setFocus(next);
+    setSelection(undefined);
+  };
   useEffect(() => {
     void layoutGraph().then((result) => {
       setLaid(result);
@@ -60,10 +65,10 @@ function App() {
         <h1>{model.dataset.dataset.name}</h1>
         <span className="graph-crumb">Contract graph</span>
         <nav className="segmented" aria-label="What to show">
-          <button type="button" aria-pressed={focus === 'all'} onClick={() => setFocus('all')}>
+          <button type="button" aria-pressed={focus === 'all'} onClick={() => showAll('all')}>
             Everything
           </button>
-          <button type="button" aria-pressed={focus === 'gaps'} onClick={() => setFocus('gaps')}>
+          <button type="button" aria-pressed={focus === 'gaps'} onClick={() => showAll('gaps')}>
             Only the gaps
           </button>
         </nav>
@@ -72,9 +77,9 @@ function App() {
             type="button"
             className="gap-button gap-uncovered"
             onClick={() => {
-              setFocus('gaps');
+              showAll('gaps');
               const first = catalog.uncovered[0];
-              if (first) show({ type: 'call', id: first.interactionId });
+              if (first) setCenterOn({ id: first.to, at: Date.now() });
             }}
           >
             {catalog.uncovered.length} calls without a contract
@@ -83,15 +88,15 @@ function App() {
             type="button"
             className="gap-button gap-unused"
             onClick={() => {
-              setFocus('gaps');
-              const first = unused[0];
-              if (first) show({ type: 'operation', key: first.key });
+              showAll('gaps');
+              const first = unused[0]?.providers[0];
+              if (first) setCenterOn({ id: first, at: Date.now() });
             }}
           >
             {unused.length} {unused.length === 1 ? 'operation' : 'operations'} nobody uses
           </button>
         </span>
-        <Search onPick={show} />
+        <Search onPick={show} drawn={laid?.nodes} />
       </header>
       <div className="workspace">
         <div className="stage">
@@ -110,7 +115,7 @@ function App() {
           selection={selection}
           onSelect={show}
           actions={
-            selection && componentOf(selection)
+            selection && laid?.nodes.has(componentOf(selection) ?? '')
               ? [
                   {
                     label: 'Show in the graph',
@@ -129,7 +134,16 @@ function App() {
 }
 
 function readHash(): ContractSelection | undefined {
-  const [kind, ...rest] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const [kind, ...rest] = location.hash
+    .replace(/^#\/?/, '')
+    .split('/')
+    .map((part) => {
+      try {
+        return decodeURIComponent(part);
+      } catch {
+        return part;
+      }
+    });
   const id = rest.join('/');
   if (!id) return undefined;
   if (kind === 'op') {
@@ -254,7 +268,9 @@ function Graph({
   useEffect(() => {
     const element = svg.current;
     if (!element) return;
+    // A click that moves the pointer a little is still a click, not a pan.
     const zoomer = zoom<SVGSVGElement, unknown>()
+      .clickDistance(4)
       .scaleExtent([0.25, 2.5])
       .on('zoom', (event: { transform: ZoomTransform }) => {
         layer.current?.setAttribute('transform', event.transform.toString());
@@ -449,6 +465,7 @@ function NodeView({
         onMouseLeave={() => onHover(undefined)}
         onClick={() => onSelect(self)}
       >
+        <title>{component?.name ?? node.id}</title>
         <rect width={node.width} height={HEADER_HEIGHT} className="node-head-hit" rx={10} />
         <foreignObject x={16} y={11} width={22} height={22}>
           <span className="node-icon">
@@ -456,10 +473,10 @@ function NodeView({
           </span>
         </foreignObject>
         <text x={46} y={24} className="node-name">
-          {component?.name ?? node.id}
+          {fit(component?.name ?? node.id, 22)}
         </text>
         <text x={46} y={41} className="node-kind">
-          {node.uncovered ? `${kind.label} · no contract documented` : kind.label}
+          {node.uncovered ? `${kind.label} · no contract` : kind.label}
         </text>
       </g>
       {node.rows.map((row) =>
@@ -562,7 +579,14 @@ function fit(text: string, length: number): string {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;
 }
 
-function Search({ onPick }: { onPick(selection: ContractSelection): void }) {
+function Search({
+  onPick,
+  drawn,
+}: {
+  onPick(selection: ContractSelection): void;
+  /** The components in the graph; only they can be found. */
+  drawn: ReadonlyMap<string, unknown> | undefined;
+}) {
   const [text, setText] = useState('');
   const wanted = text.trim().toLowerCase();
   const found: { label: string; selection: ContractSelection; verb?: string }[] = wanted
@@ -575,7 +599,10 @@ function Search({ onPick }: { onPick(selection: ContractSelection): void }) {
             selection: { type: 'operation', key: item.key } as ContractSelection,
           })),
         ...[...model.components.values()]
-          .filter((component) => component.name.toLowerCase().includes(wanted))
+          .filter(
+            (component) =>
+              drawn?.has(component.id) && component.name.toLowerCase().includes(wanted),
+          )
           .map((component) => ({
             label: component.name,
             selection: { type: 'component', id: component.id } as ContractSelection,
