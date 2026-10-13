@@ -18,7 +18,7 @@ export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
   { id: 'radial', pages: ['component'] },
 ];
 
-export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['list'];
+export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['list', 'swimlane'];
 
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
 export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {

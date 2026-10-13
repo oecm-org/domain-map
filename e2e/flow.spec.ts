@@ -71,6 +71,7 @@ for (const id of flowRenderersUnderTest()) {
         page
           .locator(`[data-flow-renderer="${id}"]`)
           .getByText(/up to 3 attempts/)
+          .filter({ visible: true })
           .first(),
       ).toBeVisible();
     });
@@ -155,6 +156,56 @@ for (const id of flowRenderersUnderTest()) {
       await page.getByRole('link', { name: 'Charging the card' }).click();
       await drawnBy(page, id);
       await expect.poll(() => selected(page)).toBe('charge-card');
+    });
+  });
+}
+
+if (flowRenderersUnderTest().includes('swimlane')) {
+  test.describe('@flow journeys [swimlane] extra', () => {
+    const address = (path: string, extra = '') => `/#${path}?dataset=demo&flows=swimlane${extra}`;
+
+    test('keeps lanes per domain while stepping and after a reload', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/request-top-up'));
+      await drawnBy(page, 'swimlane');
+      await page.getByRole('button', { name: 'Lane per domain' }).click();
+      await expect(page).toHaveURL(/swimlane\.lanes=domain/);
+      await page.getByRole('button', { name: 'Next step' }).click();
+      await expect(page).toHaveURL(/\/step\/check-token/);
+      await expect(page).toHaveURL(/swimlane\.lanes=domain/);
+      await page.reload();
+      await drawnBy(page, 'swimlane');
+      await expect(page.getByRole('button', { name: 'Lane per domain' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect.poll(() => selected(page)).toBe('check-token');
+    });
+
+    test('moves between steps with the arrow keys', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/request-top-up'));
+      await drawnBy(page, 'swimlane');
+      const first = page.locator(
+        '[data-flow-renderer="swimlane"] [data-step-key="request-top-up"]',
+      );
+      await first.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page).toHaveURL(/\/step\/check-token/);
+      await expect(
+        page.locator('[data-flow-renderer="swimlane"] [data-step-key="check-token"]'),
+      ).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      await expect(page).toHaveURL(/\/step\/request-top-up/);
+    });
+
+    test('typing in the search box does not move the walkthrough', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/check-token'));
+      await drawnBy(page, 'swimlane');
+      const search = page.getByRole('combobox', { name: 'Search' });
+      await search.fill('wallet');
+      await search.press('ArrowRight');
+      await search.press('ArrowLeft');
+      await expect.poll(() => selected(page)).toBe('check-token');
+      await expect(page).toHaveURL(/\/step\/check-token/);
     });
   });
 }
