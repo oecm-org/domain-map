@@ -419,6 +419,16 @@ button {
   margin: 0.25rem 0;
 }
 
+/* The link to a LikeC4 page next to the viewer; it opens in a new tab. */
+.likec4-link {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.likec4-link::after {
+  content: ' \2197' / '';
+}
+
 /* List renderer */
 .group {
   background: var(--surface);

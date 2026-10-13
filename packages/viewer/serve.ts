@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Serves the built viewer on the loopback interface only.
 // Usage: node packages/viewer/serve.ts [--port 4173] [--dir <built viewer directory>]
+//          [--likec4 <directory with a LikeC4 page>]
 // Stop it with Ctrl+C.
 import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { LIKEC4_PAGE_CONTENT_SECURITY_POLICY } from './likec4-policy.ts';
 import { CONTENT_SECURITY_POLICY } from './security.ts';
 
 export const HOST = '127.0.0.1';
@@ -37,11 +39,27 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store',
 };
 
-/** Starts the server; port 0 picks a free port. Resolves once it is listening. */
-export function startServer(options: { port: number; root: string }): Promise<Server> {
+/** Where the LikeC4 page is served, next to the viewer (ADR 0005). */
+export const LIKEC4_PATH = '/likec4/';
+
+/** What changes for the LikeC4 page: only its policy. */
+const LIKEC4_PAGE_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': `${LIKEC4_PAGE_CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`,
+};
+
+/**
+ * Starts the server; port 0 picks a free port. Resolves once it is listening. With `likec4`, a
+ * directory holding a LikeC4 page is served under /likec4/ with the page's own policy.
+ */
+export function startServer(options: {
+  port: number;
+  root: string;
+  likec4?: string;
+}): Promise<Server> {
   const root = resolve(options.root);
+  const likec4 = options.likec4 === undefined ? undefined : resolve(options.likec4);
   const server = createServer((request, response) => {
-    handle(request, response, root, (server.address() as AddressInfo).port).catch(() => {
+    handle(request, response, root, likec4, (server.address() as AddressInfo).port).catch(() => {
       send(response, 500, 'Internal error');
     });
   });
@@ -54,7 +72,8 @@ export function startServer(options: { port: number; root: string }): Promise<Se
 async function handle(
   request: IncomingMessage,
   response: ServerResponse,
-  root: string,
+  viewerRoot: string,
+  likec4Root: string | undefined,
   port: number,
 ) {
   // Requests must name this server; this blocks DNS rebinding from other web pages.
@@ -75,13 +94,18 @@ async function handle(
   }
   if (pathname.includes('\0')) return send(response, 400, 'Bad request');
 
-  let file = resolve(join(root, pathname));
+  // The URL parser has removed dot segments, so a path under /likec4/ stays under it.
+  const page = likec4Root !== undefined && pathname.startsWith(LIKEC4_PATH);
+  const root = page ? likec4Root : viewerRoot;
+  const relativePath = page ? pathname.slice(LIKEC4_PATH.length) : pathname;
+  let file = resolve(join(root, relativePath));
   if (file !== root && !file.startsWith(root + sep)) return send(response, 404, 'Not found');
   try {
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
     const body = await readFile(file);
     response.writeHead(200, {
       ...SECURITY_HEADERS,
+      ...(page ? LIKEC4_PAGE_HEADERS : {}),
       'Content-Type': CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
       'Content-Length': body.length,
     });
@@ -102,6 +126,7 @@ if (import.meta.main) {
     options: {
       port: { type: 'string', default: '4173' },
       dir: { type: 'string', default: join(import.meta.dirname, 'dist') },
+      likec4: { type: 'string' },
     },
   });
   try {
@@ -110,12 +135,28 @@ if (import.meta.main) {
     process.stderr.write(`No built viewer in ${values.dir}. Run "npm run viewer:build" first.\n`);
     process.exit(1);
   }
-  startServer({ port: Number(values.port), root: values.dir })
+  if (values.likec4 !== undefined) {
+    try {
+      await stat(join(values.likec4, 'index.html'));
+    } catch {
+      process.stderr.write(
+        `No LikeC4 page in ${values.likec4}. Run "npm run likec4:build" first.\n`,
+      );
+      process.exit(1);
+    }
+  }
+  startServer({
+    port: Number(values.port),
+    root: values.dir,
+    ...(values.likec4 !== undefined ? { likec4: values.likec4 } : {}),
+  })
     .then((server) => {
       const { port } = server.address() as AddressInfo;
       process.stdout.write(
         `DomainMap is running at http://${HOST}:${port}/ (press Ctrl+C to stop)\n`,
       );
+      if (values.likec4 !== undefined)
+        process.stdout.write(`The LikeC4 page is at http://${HOST}:${port}${LIKEC4_PATH}\n`);
       const stop = () => server.close(() => process.exit(0));
       process.on('SIGINT', stop);
       process.on('SIGTERM', stop);

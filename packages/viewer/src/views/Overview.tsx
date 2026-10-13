@@ -5,6 +5,7 @@ import { navigate, useRoute } from '../app/router.ts';
 import { useHref } from '../components/links.tsx';
 import { buildGraph, type Perspective } from '../graph/graph.ts';
 import { GraphPanel } from '../graph/GraphPanel.tsx';
+import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
 
 export function Overview() {
   const { model } = useModel();
@@ -16,6 +17,14 @@ export function Overview() {
   const graph = useMemo(() => buildGraph(context, { perspective }), [context, perspective]);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const info = model.dataset.dataset;
+  const domains = context.filter.domainIds ?? [];
+  const environment = context.filter.environmentId;
+  const likec4: LikeC4Target =
+    perspective === 'deployment' && environment !== undefined
+      ? { kind: 'environment', id: environment }
+      : domains.length === 1 && domains[0] !== undefined
+        ? { kind: 'domain', id: domains[0] }
+        : { kind: 'landscape' };
   const interactionCount = graph.edges.reduce((sum, edge) => sum + edge.interactionIds.length, 0);
 
   return (
@@ -41,7 +50,8 @@ export function Overview() {
           >
             Deployment (where it runs)
           </a>
-        </nav>
+        </nav>{' '}
+        <LikeC4Link target={likec4} />
       </header>
       <div className="toolbar">
         <button

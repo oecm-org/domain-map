@@ -19,6 +19,7 @@ import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { buildGraph } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
+import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
 import type { GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
@@ -121,6 +122,7 @@ export function ComponentView({ id }: { id: string }) {
           <KindBadge kind={label.kind} />
           {label.technology && <span className="technology">{label.technology}</span>}
           <EvidenceBadges status={status} />
+          <LikeC4Link target={{ kind: 'component', id }} />
         </p>
         {label.purpose && <p className="lead">{label.purpose}</p>}
         {component.resolution === 'unresolved' && (
