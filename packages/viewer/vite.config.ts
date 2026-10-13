@@ -21,6 +21,14 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), contentSecurityPolicy(), thirdPartyNoticesPlugin()],
-  build: { target: 'es2022', license: true },
+  build: {
+    target: 'es2022',
+    license: true,
+    // What the first view needs stays in the entry file. Modules that the entry shares with
+    // several lazily loaded diagrams would otherwise go to a common chunk, which compresses worse.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'index', tags: ['$initial'] }] } },
+    },
+  },
   worker: { format: 'es' },
 });
