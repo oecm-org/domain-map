@@ -1,0 +1,53 @@
+name: LikeC4 page
+
+# Builds the demo's LikeC4 page from an export and checks it in the browser with outbound traffic
+# blocked (ADR 0005). It runs only when something the page depends on changes.
+on:
+  pull_request:
+    paths:
+      - packages/core/src/export/**
+      - packages/cli/src/**
+      - packages/viewer/serve.ts
+      - packages/viewer/likec4-policy.ts
+      - packages/viewer/src/likec4/**
+      - tools/likec4/**
+      - e2e/guard.ts
+      - e2e/likec4.spec.ts
+      - examples/demo/**
+      - playwright.config.ts
+      - .github/workflows/likec4.yml
+  push:
+    branches: [main]
+    paths:
+      - packages/core/src/export/**
+      - packages/cli/src/**
+      - packages/viewer/serve.ts
+      - packages/viewer/likec4-policy.ts
+      - packages/viewer/src/likec4/**
+      - tools/likec4/**
+      - e2e/guard.ts
+      - e2e/likec4.spec.ts
+      - examples/demo/**
+      - playwright.config.ts
+      - .github/workflows/likec4.yml
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: Build and check the LikeC4 page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/likec4/package-lock.json
+      - run: npm ci
+      - run: npm run likec4:install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run likec4:check
