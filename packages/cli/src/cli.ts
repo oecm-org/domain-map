@@ -201,7 +201,8 @@ function exportCommand(
     throw error;
   }
   const name = `${exported.manifest.datasetId}.c4`;
-  // LikeC4 reads every model in a folder, so another dataset's model there would break both.
+  // LikeC4 reads every model in a folder and its subfolders, so another model there would be
+  // read together with this one.
   const others = modelsIn(options.output).filter((file) => file !== name);
   if (others.length > 0)
     throw new UsageError(
@@ -218,10 +219,13 @@ function exportCommand(
   return EXIT.ok;
 }
 
-/** The LikeC4 models in a directory, none when it does not exist. */
+/** The LikeC4 models in a directory and its subfolders, none when it does not exist. */
 function modelsIn(directory: string): string[] {
   try {
-    return readdirSync(directory).filter((file) => file.endsWith('.c4'));
+    return readdirSync(directory, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.(c4|likec4|like-c4)$/i.test(file))
+      .map((file) => file.split('\\').join('/'))
+      .sort();
   } catch {
     return [];
   }

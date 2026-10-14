@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -157,6 +157,17 @@ describe('domain-map export likec4', () => {
     );
     expect(other.code).toBe(EXIT.usage);
     expect(other.stderr).toContain('already holds another LikeC4 model (wallet-demo.c4)');
+  });
+
+  it('refuses a directory with a LikeC4 model of any extension, also in a subfolder', () => {
+    for (const file of ['team.likec4', 'team.like-c4', 'source/other.c4']) {
+      const target = join(output, `with-${file.replace(/[^a-z]/g, '-')}`);
+      mkdirSync(join(target, 'source'), { recursive: true });
+      writeFileSync(join(target, file), 'model {}\n');
+      const result = cli('export', 'likec4', demo, '--output', target);
+      expect(result.code, file).toBe(EXIT.usage);
+      expect(result.stderr, file).toContain(`already holds another LikeC4 model (${file})`);
+    }
   });
 
   it('refuses viewer URLs that are not http(s) or relative', () => {

@@ -41,7 +41,8 @@ With `--viewer-url`, components, domains and environments link back to the viewe
 `#/?view=deployment&env=<id>`. The URL is an `http:` or `https:` URL, or a relative path that
 starts with `/`, `./` or `../`, the only relative links LikeC4 reads; parameters after `#/?` are
 kept in every link. Without it, the model has no links. The command refuses an output directory
-that already holds another `.c4` model, because LikeC4 would read both as one workspace.
+that already holds another LikeC4 model (`.c4`, `.likec4` or `.like-c4`, also in a subfolder),
+because LikeC4 would read both as one workspace.
 Flows are not exported yet; LikeC4's dynamic views are later work. Deployments without an
 environment are left out, and the command says so.
 
