@@ -6,15 +6,20 @@ import { expect, test, type TrafficRecord } from './guard.ts';
 const PAGE = Boolean(process.env['DOMAINMAP_LIKEC4']);
 
 /**
- * LikeC4's validation library tries once whether eval works and carries on without it. The page
- * policy refuses it, which is the only violation the page may report.
+ * LikeC4's validation library tries once whether eval works and carries on without it. Both the
+ * header policy and the page's own policy refuse it, so each load of the page reports it twice.
+ * That is the only violation the page may report, and the viewer none.
  */
-const EVAL_PROBE = 'script-src blocked eval';
+const EVAL_PROBE = 'script-src blocked eval in /likec4/';
 
-function allowEvalProbe(traffic: TrafficRecord) {
-  const others = traffic.violations.filter((text) => text !== EVAL_PROBE);
+function allowEvalProbe(traffic: TrafficRecord, loads: number) {
+  let allowed = loads * 2;
+  const others = traffic.violations.filter((text) => !(text === EVAL_PROBE && allowed-- > 0));
   traffic.violations.splice(0, traffic.violations.length, ...others);
 }
+
+/** How many times the current test loaded the LikeC4 page, in any tab. */
+let pageLoads = 0;
 
 test.describe('without a LikeC4 page', () => {
   test.skip(PAGE, 'the LikeC4 page is served');
@@ -30,7 +35,14 @@ test.describe('without a LikeC4 page', () => {
 
 test.describe('with the LikeC4 page', () => {
   test.skip(!PAGE, 'needs the LikeC4 page: npm run likec4:check');
-  test.afterEach(({ traffic }) => allowEvalProbe(traffic));
+  test.beforeEach(({ context }) => {
+    pageLoads = 0;
+    context.on('request', (request) => {
+      if (request.isNavigationRequest() && new URL(request.url()).pathname === '/likec4/')
+        pageLoads += 1;
+    });
+  });
+  test.afterEach(({ traffic }) => allowEvalProbe(traffic, pageLoads));
 
   test('opens offline under its own policy', async ({ page }) => {
     const response = await page.goto('/likec4/');

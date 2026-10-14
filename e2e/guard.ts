@@ -38,7 +38,11 @@ export async function installGuard(context: BrowserContext, page: Page, origin: 
     document.addEventListener('securitypolicyviolation', (event) => {
       const report = (window as unknown as { __reportCspViolation(text: string): void })
         .__reportCspViolation;
-      report(`${event.effectiveDirective} blocked ${event.blockedURI}`);
+      // Where it happened, as a path, so that a check can tell the viewer from another page.
+      const source = event.sourceFile
+        ? ` in ${new URL(event.sourceFile, location.href).pathname}`
+        : '';
+      report(`${event.effectiveDirective} blocked ${event.blockedURI}${source}`);
     });
   });
   return record;
