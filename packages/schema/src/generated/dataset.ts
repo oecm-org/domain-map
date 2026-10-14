@@ -72,29 +72,82 @@ export interface Dataset {
    */
   specVersion: '0.1';
   dataset: DatasetInfo;
+  /**
+   * Business terms with their definitions, linked to the objects they concern.
+   */
   glossary?: GlossaryTerm[];
+  /**
+   * Business domains that group components; nest them with parentId.
+   */
   domains?: Domain[];
+  /**
+   * The environments the system runs in, such as production and staging.
+   */
   environments?: Environment[];
+  /**
+   * Source repositories; one repository can hold several components.
+   */
   repositories?: Repository[];
+  /**
+   * Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems.
+   */
   components?: Component[];
+  /**
+   * Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.
+   */
   deploymentResources?: DeploymentResource[];
+  /**
+   * Which component runs on which resource, in which environment.
+   */
   deployments?: Deployment[];
+  /**
+   * Communication between components, one per operation or message used.
+   */
   interactions?: Interaction[];
+  /**
+   * Relationships that are not communication, such as ownership or replacement.
+   */
   relationships?: Relationship[];
+  /**
+   * Business scenarios told as steps over the interactions.
+   */
   flows?: Flow[];
+  /**
+   * Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.
+   */
   documents?: Document[];
+  /**
+   * The tables or collections of data-store components, and their structure as each source knows it.
+   */
   dataStores?: DataStore[];
+  /**
+   * Where facts come from: repositories and commits, documents, exports and interviews.
+   */
   sources?: Source[];
+  /**
+   * The activities that collected the facts, and what they covered.
+   */
   discoveryRuns?: DiscoveryRun[];
+  /**
+   * Which source supports which fact, how, how confidently and when.
+   */
   evidence?: Evidence[];
+  /**
+   * Attributes that sources disagree about.
+   */
   contradictions?: Contradiction[];
 }
 /**
+ * What the dataset is: its identity, revision and the tool that produced it.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "datasetInfo".
  */
 export interface DatasetInfo {
   id: Id;
+  /**
+   * Human-readable name of the system, or of the part of it the dataset describes.
+   */
   name: string;
   description?: Text;
   /**
@@ -102,8 +155,17 @@ export interface DatasetInfo {
    */
   revision?: string;
   generatedAt?: DateTime;
+  /**
+   * The tool that produced the dataset, if any.
+   */
   generator?: {
+    /**
+     * Name of the tool.
+     */
     name: string;
+    /**
+     * Version of the tool.
+     */
     version?: string;
   };
   /**
@@ -112,11 +174,16 @@ export interface DatasetInfo {
   staleAfterDays?: number;
 }
 /**
+ * A business term, so that readers understand the words used in names and flows.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "glossaryTerm".
  */
 export interface GlossaryTerm {
   id: Id;
+  /**
+   * The term as people use it.
+   */
   term: string;
   definition: Text;
   synonyms?: StringList;
@@ -124,11 +191,16 @@ export interface GlossaryTerm {
   formerIds?: FormerIds;
 }
 /**
+ * A business area that groups components, such as payments or customer accounts.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "domain".
  */
 export interface Domain {
   id: Id;
+  /**
+   * Human-readable name.
+   */
   name: string;
   description?: Text;
   parentId?: Id;
@@ -136,30 +208,48 @@ export interface Domain {
   formerIds?: FormerIds;
 }
 /**
+ * An environment the system runs in.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "environment".
  */
 export interface Environment {
   id: Id;
+  /**
+   * Human-readable name, such as Production.
+   */
   name: string;
+  /**
+   * What the environment is for.
+   */
   kind?: 'production' | 'staging' | 'test' | 'development' | 'other';
   description?: Text;
   formerIds?: FormerIds;
 }
 /**
+ * A source code repository.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "repository".
  */
 export interface Repository {
   id: Id;
+  /**
+   * The name people know it by, for example its path.
+   */
   name: string;
   url?: Url;
+  /**
+   * The branch facts are read from unless a source says otherwise.
+   */
   defaultBranch?: string;
   description?: Text;
   tags?: StringList;
   formerIds?: FormerIds;
 }
 /**
+ * Anything that can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "component".
  */
@@ -194,23 +284,43 @@ export interface Component {
    * What is known about an unresolved component, for example a host pattern.
    */
   resolutionHint?: string;
+  /**
+   * Contract documents, or parts of them, that describe what the component offers.
+   */
   documentation?: DocTarget[];
+  /**
+   * Links to further documentation, opened only when clicked.
+   */
   links?: Link[];
   tags?: StringList;
   formerIds?: FormerIds;
 }
 /**
+ * What a component is built with or runs on. Viewers show the product, or the language with its runtime and framework.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "technology".
  */
 export interface Technology {
+  /**
+   * Programming language, for example Kotlin or Python.
+   */
   language?: string;
+  /**
+   * Runtime, for example JVM 21 or Node.js 22.
+   */
   runtime?: string;
+  /**
+   * Main framework, for example Spring Boot or FastAPI.
+   */
   framework?: string;
   /**
    * A product or managed service, for example a database engine or a broker.
    */
   product?: string;
+  /**
+   * Version of the product, or of the runtime when there is no product.
+   */
   version?: string;
 }
 /**
@@ -251,19 +361,29 @@ export interface DocTarget {
   label?: string;
 }
 /**
+ * A labeled link to further information.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "link".
  */
 export interface Link {
+  /**
+   * What the link opens.
+   */
   label: string;
   url: Url;
 }
 /**
+ * Something components run on or in: an account, a region, a network, a cluster, a namespace, a host or a managed service.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "deploymentResource".
  */
 export interface DeploymentResource {
   id: Id;
+  /**
+   * Human-readable name.
+   */
   name: string;
   /**
    * Known values: cloud-account, region, network, datacenter, cluster, namespace, workload, function, vm, host, managed-database, managed-queue, bucket, other.
@@ -281,6 +401,8 @@ export interface DeploymentResource {
   formerIds?: FormerIds;
 }
 /**
+ * A component running on a resource, in one environment or in all of them.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "deployment".
  */
@@ -310,6 +432,9 @@ export interface Interaction {
    * Application protocol in lowercase, or unknown. Known values: http, grpc, websocket, amqp, kafka, mqtt, sql, smtp, sftp, file, unknown.
    */
   protocol: string;
+  /**
+   * How the communication works: a request with a response, a message without one, a message to a topic or to a queue, a stream, a batch transfer, polling, or a callback.
+   */
   pattern:
     | 'request-response'
     | 'one-way'
@@ -320,6 +445,9 @@ export interface Interaction {
     | 'polling'
     | 'callback'
     | 'unknown';
+  /**
+   * Whether data flows one way or both ways; the arrow always follows the request or message.
+   */
   direction?: 'source-to-target' | 'bidirectional' | 'unknown';
   /**
    * The operations or messages this interaction uses.
@@ -327,16 +455,24 @@ export interface Interaction {
   targets?: DocTarget[];
   environmentIds?: IdList;
   correlatesWith?: Id;
+  /**
+   * The tables or collections it reads or writes, for interactions with a data store.
+   */
   dataAccess?: DataAccess[];
   tags?: StringList;
   formerIds?: FormerIds;
 }
 /**
+ * One table or collection that an interaction reads or writes.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "dataAccess".
  */
 export interface DataAccess {
   entityId: Id;
+  /**
+   * Whether the interaction reads, writes, or both.
+   */
   mode: 'read' | 'write' | 'read-write';
   description?: Text;
 }
@@ -365,6 +501,9 @@ export interface Relationship {
  */
 export interface Flow {
   id: Id;
+  /**
+   * Human-readable name of the scenario.
+   */
   name: string;
   description?: Text;
   /**
@@ -372,6 +511,8 @@ export interface Flow {
    */
   trigger?: string;
   /**
+   * The steps, in order.
+   *
    * @minItems 1
    */
   steps: [Step, ...Step[]];
@@ -401,10 +542,15 @@ export interface InteractionStep {
   onFailure?: FailurePath;
 }
 /**
+ * How a step is tried again after a failure.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "retryPolicy".
  */
 export interface RetryPolicy {
+  /**
+   * How many attempts in total, the first one included.
+   */
   maxAttempts?: number;
   /**
    * For example "exponential, starting at 1 second".
@@ -413,12 +559,16 @@ export interface RetryPolicy {
   description?: Text;
 }
 /**
+ * What happens when a step fails for good: steps of their own, often ending in failure.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "failurePath".
  */
 export interface FailurePath {
   description?: Text;
   /**
+   * The steps of the failure path.
+   *
    * @minItems 1
    */
   steps: [Step, ...Step[]];
@@ -434,6 +584,9 @@ export interface ActionStep {
   id: Id;
   componentId: Id;
   description: Text;
+  /**
+   * Processing continues asynchronously after this step.
+   */
   asyncBoundary?: boolean;
   retry?: RetryPolicy;
   onFailure?: FailurePath;
@@ -449,15 +602,29 @@ export interface ChoiceStep {
   id: Id;
   description?: Text;
   /**
+   * The branches, each with its condition.
+   *
    * @minItems 1
    */
   branches: [
     {
+      /**
+       * When this branch runs.
+       */
       condition: string;
+      /**
+       * The steps of the branch.
+       */
       steps: Step[];
     },
     ...{
+      /**
+       * When this branch runs.
+       */
       condition: string;
+      /**
+       * The steps of the branch.
+       */
       steps: Step[];
     }[]
   ];
@@ -473,26 +640,43 @@ export interface ParallelStep {
   id: Id;
   description?: Text;
   /**
+   * The branches that run at the same time.
+   *
    * @minItems 2
    */
   branches: [
     {
+      /**
+       * A name for the branch.
+       */
       name?: string;
       /**
+       * The steps of the branch.
+       *
        * @minItems 1
        */
       steps: [Step, ...Step[]];
     },
     {
+      /**
+       * A name for the branch.
+       */
       name?: string;
       /**
+       * The steps of the branch.
+       *
        * @minItems 1
        */
       steps: [Step, ...Step[]];
     },
     ...{
+      /**
+       * A name for the branch.
+       */
       name?: string;
       /**
+       * The steps of the branch.
+       *
        * @minItems 1
        */
       steps: [Step, ...Step[]];
@@ -536,16 +720,27 @@ export interface SubflowStep {
 export interface EndStep {
   type: 'end';
   id: Id;
+  /**
+   * How the flow ends.
+   */
   outcome: 'success' | 'failure' | 'cancelled';
   description?: Text;
 }
 /**
+ * A contract document embedded as text, such as an OpenAPI or AsyncAPI document.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "document".
  */
 export interface Document {
   id: Id;
+  /**
+   * Human-readable name.
+   */
   name: string;
+  /**
+   * The format of the content.
+   */
   format:
     'openapi' | 'asyncapi' | 'json-schema' | 'avro' | 'graphql' | 'protobuf' | 'markdown' | 'other';
   /**
@@ -556,6 +751,9 @@ export interface Document {
    * Version of the document itself, for example its info.version.
    */
   documentVersion?: string;
+  /**
+   * How the content is written.
+   */
   mediaType?: 'application/json' | 'application/yaml' | 'text/markdown' | 'text/plain';
   /**
    * The document, unchanged, in its own format. Only internal references (#/...) are resolved; anything else is reported and never fetched.
@@ -566,6 +764,8 @@ export interface Document {
   formerIds?: FormerIds;
 }
 /**
+ * The data of one data-store component: its entities, and their structure as each source knows it.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "dataStore".
  */
@@ -576,18 +776,32 @@ export interface DataStore {
    * For example postgresql, mysql, dynamodb or mongodb.
    */
   engine: string;
+  /**
+   * Version of the engine, for example 16.
+   */
   engineVersion?: string;
   description?: Text;
+  /**
+   * Its tables, collections or other entities.
+   */
   entities: DataEntity[];
+  /**
+   * Its structure as each source knows it; viewers show where they differ.
+   */
   snapshots?: DataSnapshot[];
   formerIds?: FormerIds;
 }
 /**
+ * A table, view, collection or other unit of data in a data store.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "dataEntity".
  */
 export interface DataEntity {
   id: Id;
+  /**
+   * The name the store uses, without the namespace.
+   */
   name: string;
   /**
    * Known values: table, view, collection, key-space, topic, file.
@@ -608,44 +822,88 @@ export interface DataEntity {
  */
 export interface DataSnapshot {
   id: Id;
+  /**
+   * Where the structure comes from: migrations (the expected state), an export (the captured state of an environment), documentation, or inference.
+   */
   origin: 'migrations' | 'export' | 'documentation' | 'inferred';
   environmentId?: Id;
   capturedAt?: DateTime;
   sourceId?: Id;
   description?: Text;
+  /**
+   * The structure of each entity the source describes.
+   */
   structures: EntityStructure[];
 }
 /**
+ * The structure of one data entity in one snapshot. Leave out fields when the source does not list them; viewers then show them as unknown, not as missing.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "entityStructure".
  */
 export interface EntityStructure {
   entityId: Id;
+  /**
+   * Its fields, in the order of the store.
+   */
   fields?: Field[];
+  /**
+   * Its primary, unique and foreign keys.
+   */
   keys?: Key[];
+  /**
+   * Its indexes.
+   */
   indexes?: Index[];
+  /**
+   * Links to other entities that no key enforces.
+   */
   relations?: Relation[];
 }
 /**
+ * A field, column or attribute of a data entity.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "field".
  */
 export interface Field {
+  /**
+   * The name the store uses.
+   */
   name: string;
+  /**
+   * The type as the store states it, for example uuid or numeric(19,4).
+   */
   type: string;
+  /**
+   * Whether the field can be empty. Viewers treat a missing value as "can be empty".
+   */
   nullable?: boolean;
+  /**
+   * The default value, as the store states it.
+   */
   default?: string;
   description?: Text;
   basis?: Basis;
 }
 /**
+ * A primary, unique or foreign key of a data entity.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "key".
  */
 export interface Key {
+  /**
+   * The name of the key or constraint in the store.
+   */
   name?: string;
+  /**
+   * What kind of key.
+   */
   kind: 'primary' | 'unique' | 'foreign';
   /**
+   * The fields of the key, in order.
+   *
    * @minItems 1
    */
   fields: [string, ...string[]];
@@ -653,26 +911,40 @@ export interface Key {
   description?: Text;
 }
 /**
+ * The fields of another data entity that a key or a relation points to.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "entityReference".
  */
 export interface EntityReference {
   entityId: Id;
   /**
+   * Its fields, in the order of the pointing fields.
+   *
    * @minItems 1
    */
   fields: [string, ...string[]];
 }
 /**
+ * An index of a data entity.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "index".
  */
 export interface Index {
+  /**
+   * The name of the index in the store.
+   */
   name: string;
   /**
+   * The indexed fields, in order.
+   *
    * @minItems 1
    */
   fields: [string, ...string[]];
+  /**
+   * Whether the index enforces uniqueness.
+   */
   unique?: boolean;
   /**
    * Index method, for example btree, hash or gin.
@@ -687,12 +959,20 @@ export interface Index {
  * via the `definition` "relation".
  */
 export interface Relation {
+  /**
+   * A name for the relation.
+   */
   name?: string;
   /**
+   * The fields that point.
+   *
    * @minItems 1
    */
   fields: [string, ...string[]];
   references: EntityReference;
+  /**
+   * How many rows on each side.
+   */
   cardinality?: 'one-to-one' | 'one-to-many' | 'many-to-one' | 'many-to-many';
   basis?: Basis;
   description?: Text;
@@ -705,11 +985,23 @@ export interface Relation {
  */
 export interface Source {
   id: Id;
+  /**
+   * What kind of source.
+   */
   kind: 'repository' | 'document' | 'database-export' | 'log-export' | 'interview' | 'other';
   repositoryId?: Id;
+  /**
+   * The commit the facts were read at.
+   */
   commit?: string;
+  /**
+   * A file or folder within the repository or the export.
+   */
   path?: string;
   documentId?: Id;
+  /**
+   * Version of the source, for example of a document.
+   */
   version?: string;
   url?: Url;
   capturedAt?: DateTime;
@@ -723,9 +1015,21 @@ export interface Source {
  */
 export interface DiscoveryRun {
   id: Id;
+  /**
+   * How the facts were collected.
+   */
   method: 'manual' | 'static-analysis' | 'ai-assisted' | 'log-correlation' | 'import' | 'other';
+  /**
+   * The tool used, if any.
+   */
   tool?: {
+    /**
+     * Name of the tool.
+     */
     name: string;
+    /**
+     * Version of the tool.
+     */
     version?: string;
   };
   startedAt?: DateTime;
@@ -735,6 +1039,8 @@ export interface DiscoveryRun {
   notes?: Text;
 }
 /**
+ * Links a fact to where it comes from: the subject, optionally one of its fields, how it is known, how confidently and when.
+ *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "evidence".
  */
@@ -770,6 +1076,8 @@ export interface Contradiction {
   field: string;
   description?: Text;
   /**
+   * What each source says.
+   *
    * @minItems 2
    */
   claims: [
