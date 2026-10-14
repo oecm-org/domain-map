@@ -1,0 +1,444 @@
+/* A CRUD matrix: tables down the side, components or flows across the top, and a grid of
+   every field against the snapshots that describe it. */
+
+.mx-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 16px 20px 32px;
+}
+
+.mx-note {
+  max-width: 46rem;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.mx-chooser ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-chooser a {
+  font-weight: 600;
+}
+
+.mx-matrix {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.mx-matrix th,
+.mx-matrix td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.mx-matrix thead th {
+  position: sticky;
+  z-index: 3;
+  background: var(--surface);
+}
+
+.mx-groups th {
+  top: 0;
+  height: 30px;
+}
+
+.mx-columns th {
+  top: 31px;
+}
+
+.mx-matrix.mx-fields .mx-columns th {
+  top: 41px;
+}
+
+.mx-matrix.mx-fields .mx-store-row th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.mx-corner {
+  left: 0;
+  z-index: 5 !important;
+  min-width: 220px;
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mx-corner-rows,
+.mx-corner-columns {
+  display: block;
+  font-size: 12px;
+}
+
+.mx-corner-columns {
+  text-align: right;
+}
+
+.mx-group {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-top: 4px solid var(--domain-0);
+  color: var(--domain-0);
+}
+.mx-group.mx-slot-1 {
+  border-top-color: var(--domain-1);
+  color: var(--domain-1);
+}
+.mx-group.mx-slot-2 {
+  border-top-color: var(--domain-2);
+  color: var(--domain-2);
+}
+.mx-group.mx-slot-3 {
+  border-top-color: var(--domain-3);
+  color: var(--domain-3);
+}
+.mx-group.mx-slot-4 {
+  border-top-color: var(--domain-4);
+  color: var(--domain-4);
+}
+
+.mx-column {
+  width: 112px;
+  min-width: 112px;
+  padding: 0;
+  vertical-align: bottom;
+}
+
+.mx-column button,
+.mx-column > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mx-column button:disabled {
+  cursor: default;
+  color: inherit;
+}
+
+.mx-column button:not(:disabled):hover span {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.mx-column .dm-kind-icon {
+  color: var(--muted);
+}
+
+.mx-column.mx-is-hot,
+.mx-cell.mx-is-hot {
+  background: var(--accent-soft);
+}
+
+.mx-column.mx-snapshot {
+  width: 200px;
+  min-width: 200px;
+}
+
+.mx-column.mx-snapshot > span {
+  align-items: flex-start;
+  text-align: left;
+  cursor: default;
+}
+
+.mx-column.mx-is-plain {
+  width: 90px;
+  min-width: 90px;
+}
+
+.mx-column.mx-is-plain > span {
+  cursor: default;
+}
+
+.mx-check-head {
+  min-width: 140px;
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mx-store-row th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 650;
+  background: var(--domain-0-soft);
+}
+.mx-store-row th.mx-slot-1 {
+  background: var(--domain-1-soft);
+}
+.mx-store-row th.mx-slot-2 {
+  background: var(--domain-2-soft);
+}
+.mx-store-row th.mx-slot-3 {
+  background: var(--domain-3-soft);
+}
+.mx-store-row th.mx-slot-4 {
+  background: var(--domain-4-soft);
+}
+
+.mx-store-row th[aria-current='true'] {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.mx-store-row button,
+.mx-row-head button,
+.mx-entity-row button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mx-store-row button:hover,
+.mx-row-head button:hover,
+.mx-entity-row button:hover {
+  color: var(--accent);
+}
+
+.mx-row-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  padding: 7px 12px;
+  text-align: left;
+  font-weight: 500;
+  background: var(--surface);
+}
+
+.mx-row-head[aria-current='true'] {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.mx-row-head code,
+.mx-entity-row code {
+  font-size: 13px;
+}
+
+.mx-row-head .dm-kind-icon,
+.mx-entity-row .dm-kind-icon {
+  color: var(--muted);
+}
+
+.mx-row-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+tr.mx-is-hot .mx-row-head,
+tr.mx-is-hot .mx-cell {
+  background: var(--accent-soft);
+}
+
+tr.mx-is-hot .mx-cell.mx-is-hot {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
+tr.mx-is-flash .mx-row-head,
+tr.mx-is-flash .mx-cell,
+tr.mx-is-flash .mx-presence {
+  animation: mx-flash 1.6s ease-out;
+}
+
+@keyframes mx-flash {
+  0%,
+  40% {
+    background: var(--warning-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr.mx-is-flash .mx-row-head,
+  tr.mx-is-flash .mx-cell,
+  tr.mx-is-flash .mx-presence {
+    animation: none;
+    background: var(--warning-soft);
+  }
+}
+
+.mx-cell {
+  height: 44px;
+  padding: 0;
+  text-align: center;
+}
+
+.mx-cell button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.mx-cell .data-mode-chip {
+  min-width: 34px;
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.mx-cell.mx-has-write {
+  background: color-mix(in srgb, var(--write-soft) 55%, transparent);
+}
+
+.mx-cell.mx-has-read {
+  background: color-mix(in srgb, var(--read-soft) 55%, transparent);
+}
+
+.mx-cell.mx-has-read-write {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--write-soft) 55%, transparent) 50%,
+    color-mix(in srgb, var(--read-soft) 55%, transparent) 50%
+  );
+}
+
+.mx-cell-via {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.mx-cell-reach {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.mx-cell.mx-is-reach {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--border) 45%, transparent) 5px 6px
+  );
+}
+
+.mx-check {
+  padding: 4px 10px;
+}
+
+.mx-foot {
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  border-bottom: none !important;
+}
+
+th.mx-foot {
+  text-align: left;
+}
+
+/* Fields in each snapshot */
+.mx-field-grids {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+
+.mx-entity-row th,
+.mx-entity-row td {
+  padding: 10px 12px 6px;
+  background: var(--surface-2);
+  text-align: left;
+}
+
+.mx-entity-row th {
+  position: sticky;
+  left: 0;
+}
+
+.mx-differs {
+  margin-left: 8px;
+}
+
+tbody.mx-is-selected .mx-entity-row th {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.mx-row-head.mx-field {
+  padding-left: 30px;
+}
+
+.mx-key-cell {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.mx-presence {
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.mx-presence code {
+  font-size: 12.5px;
+}
+
+.mx-presence.mx-is-missing {
+  color: var(--warning);
+  font-weight: 650;
+  background: var(--warning-soft);
+}
+
+.mx-presence.mx-is-changed {
+  color: var(--warning);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--warning);
+}
+
+.mx-presence.mx-is-absent {
+  color: var(--muted);
+  font-size: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--border) 60%, transparent) 5px 6px
+  );
+}
+
+.mx-extra-row .mx-row-head {
+  font-size: 12.5px;
+}

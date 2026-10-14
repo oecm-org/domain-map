@@ -14,6 +14,11 @@ const PREFIXES: Record<string, string> = {
   'flows/flows.css': 'flow-',
   'flows/swimlane/swimlane.css': 'swim-',
   'flows/route/route.css': 'route-',
+  'data/data.css': 'data-',
+  'data/matrix/matrix.css': 'mx-',
+  'data/er/er.css': 'er-',
+  'data/focus/focus.css': 'fx-',
+  'data/datamap/datamap.css': 'dmap-',
 };
 
 function styleSheets(directory: string): string[] {
@@ -52,7 +57,9 @@ function selectors(css: string): string[] {
 }
 
 describe('diagram style sheets', () => {
-  const sheets = ['diagram', 'graph', 'flows'].flatMap((part) => styleSheets(join(source, part)));
+  const sheets = ['diagram', 'graph', 'flows', 'data'].flatMap((part) =>
+    styleSheets(join(source, part)),
+  );
 
   it('are all known, with their prefix', () => {
     for (const sheet of sheets)

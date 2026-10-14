@@ -31,6 +31,15 @@
   --domain-4-soft: #fae4eb;
   --domain-4-fill: #a63659;
 
+  /* Data views: reads, writes and keys, and a second surface for grouped rows. */
+  --read: #1f63c6;
+  --read-soft: #dde9fb;
+  --write: #b85100;
+  --write-soft: #fbe7d4;
+  --key: #9a6a00;
+  --surface-2: #f1f3f6;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+
   /* C4-style fills by component kind; text on them is white. */
   --box-container: #2f6fbf;
   --box-store: #22528f;

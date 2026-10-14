@@ -20,9 +20,15 @@ export interface DataRendererProps {
   /** The model, the active filter and the reference time. */
   context: FilterContext;
   selection: DataSelection | undefined;
-  /** The address of a selection, keeping this renderer and its parameters. */
-  selectionHref(selection: DataSelection | undefined): string;
-  onSelect(selection: DataSelection | undefined, options?: NavigateOptions): void;
+  /**
+   * The address of a selection, keeping this renderer and its parameters, or with them replaced
+   * by `state` when given.
+   */
+  selectionHref(selection: DataSelection | undefined, state?: RendererState): string;
+  onSelect(
+    selection: DataSelection | undefined,
+    options?: NavigateOptions & { state?: RendererState },
+  ): void;
   /** The renderer's own address parameters (see `params`). */
   state: RendererState;
   onStateChange(next: RendererState, options?: NavigateOptions): void;

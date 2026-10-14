@@ -7,7 +7,12 @@ import { dataRendererFor } from '../data/active.ts';
 import type { DataSelection } from '../data/renderer.ts';
 import { domDataTestApi, useDataTestApi } from '../data/testApi.ts';
 import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
-import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
+import {
+  rendererChanges,
+  useRendererState,
+  type NavigateOptions,
+  type RendererState,
+} from '../renderers/state.ts';
 import { NotFound } from './NotFound.tsx';
 
 /**
@@ -52,10 +57,15 @@ function DataPage({ selection }: { selection: DataSelection | undefined }) {
   );
   useDataTestApi(api);
 
-  const selectionHref = (next: DataSelection | undefined) =>
-    routeHash(selectionRoute(model, route, next), selectionChanges(next));
-  const select = (next: DataSelection | undefined, options?: NavigateOptions) =>
-    navigate(selectionHref(next), options);
+  const selectionHref = (next: DataSelection | undefined, nextState?: RendererState) =>
+    routeHash(selectionRoute(model, route, next), {
+      ...selectionChanges(next),
+      ...(nextState ? rendererChanges(route.params, renderer.id, nextState) : {}),
+    });
+  const select = (
+    next: DataSelection | undefined,
+    options?: NavigateOptions & { state?: RendererState },
+  ) => navigate(selectionHref(next, options?.state), options);
   const Renderer = renderer.Component;
 
   // The store a selected table or component belongs to, for the breadcrumbs.

@@ -10,6 +10,7 @@ import {
 import { Fragment, type ReactNode } from 'react';
 import { useHref } from '../components/links.tsx';
 import { KindIcon } from '../diagram/kinds.tsx';
+import './data.css';
 import type { DataSelection } from './renderer.ts';
 import { modeLetters, modeText, useDataScope } from './scope.ts';
 
