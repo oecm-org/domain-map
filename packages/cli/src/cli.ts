@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -40,8 +40,8 @@ Options:
   --previous <file>   Previous revision of the dataset; warns about IDs that disappeared.
   --output <path>     bundle: the dataset to write (.yaml, .yml or .json).
                       export: the directory to write the model and the view index to.
-  --viewer-url <url>  export: where the DomainMap viewer runs, as an http(s) URL or a relative
-                      path; LikeC4 elements then link to their viewer pages.
+  --viewer-url <url>  export: where the DomainMap viewer runs, as an http(s) URL or a path
+                      starting with /, ./ or ../; LikeC4 elements then link to their viewer pages.
   --format <format>   How to print diagnostics: text (default) or json.
   --strict            Treat warnings as errors.
   --help              Show this help.
@@ -200,7 +200,14 @@ function exportCommand(
     if (error instanceof ViewerUrlError) throw new UsageError(`--viewer-url: ${error.message}`);
     throw error;
   }
-  const model = join(options.output, `${exported.manifest.datasetId}.c4`);
+  const name = `${exported.manifest.datasetId}.c4`;
+  // LikeC4 reads every model in a folder, so another dataset's model there would break both.
+  const others = modelsIn(options.output).filter((file) => file !== name);
+  if (others.length > 0)
+    throw new UsageError(
+      `--output already holds another LikeC4 model (${others.join(', ')}); use an empty directory`,
+    );
+  const model = join(options.output, name);
   const views = join(options.output, 'views.json');
   writeText(model, exported.source);
   writeText(views, `${JSON.stringify(exported.manifest, null, 2)}\n`);
@@ -209,6 +216,15 @@ function exportCommand(
     for (const note of exported.notes) io.stdout(`Note: ${note}\n`);
   }
   return EXIT.ok;
+}
+
+/** The LikeC4 models in a directory, none when it does not exist. */
+function modelsIn(directory: string): string[] {
+  try {
+    return readdirSync(directory).filter((file) => file.endsWith('.c4'));
+  } catch {
+    return [];
+  }
 }
 
 function writeText(file: string, content: string): void {

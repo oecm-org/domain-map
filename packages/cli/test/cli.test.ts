@@ -144,6 +144,21 @@ describe('domain-map export likec4', () => {
     expect(model).toContain("link ../#/component/ledger-service?dataset=demo 'Open in DomainMap'");
   });
 
+  it('refuses a directory that holds another LikeC4 model, and updates its own', () => {
+    const target = join(output, 'shared');
+    expect(cli('export', 'likec4', demo, '--output', target).code).toBe(EXIT.ok);
+    expect(cli('export', 'likec4', demo, '--output', target).code).toBe(EXIT.ok);
+    const other = cli(
+      'export',
+      'likec4',
+      example('minimal/minimal.dataset.yaml'),
+      '--output',
+      target,
+    );
+    expect(other.code).toBe(EXIT.usage);
+    expect(other.stderr).toContain('already holds another LikeC4 model (wallet-demo.c4)');
+  });
+
   it('refuses viewer URLs that are not http(s) or relative', () => {
     for (const url of [
       'javascript:alert(1)',
