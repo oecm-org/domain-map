@@ -256,8 +256,11 @@ if (flowRenderersUnderTest().includes('route')) {
       const length = await page.evaluate(() => history.length);
       await page.getByRole('button', { name: 'Play' }).click();
       await expect(page).toHaveURL(/\/step\/(?!charge-card)/, { timeout: 10_000 });
-      await expect.poll(() => selected(page), { timeout: 10_000 }).not.toBe('charge-card');
       await page.getByRole('button', { name: 'Pause' }).click();
+      // The map marks the step that playing moved to.
+      const shown = /\/step\/([^?]+)/.exec(page.url())?.[1];
+      expect(shown).toBeDefined();
+      await expect.poll(() => selected(page)).toBe(shown);
       // Playing moves within one history entry.
       expect(await page.evaluate(() => history.length)).toBe(length);
       await expect(page).toHaveURL(/route\.way=charge-card\.1/);

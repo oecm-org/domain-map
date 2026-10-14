@@ -127,8 +127,10 @@ function RouteView({
   };
 
   // Playing moves on by itself, leaving time to read each step, and stops at the end. Steps it
-  // takes replace each other in the history.
+  // takes replace each other in the history; any other move, such as Back or a click on another
+  // step, stops it.
   const starting = useRef(false);
+  const movedTo = useRef<StepKey | undefined>(undefined);
   useEffect(() => {
     if (!playing) return undefined;
     // Playing from the start waits until the first step is shown.
@@ -136,7 +138,7 @@ function RouteView({
       if (position !== 0) return undefined;
       starting.current = false;
     }
-    if (position < 0 || position >= keys.length - 1) {
+    if (keys[position] !== movedTo.current || position >= keys.length - 1) {
       setPlaying(false);
       return undefined;
     }
@@ -144,7 +146,11 @@ function RouteView({
     const words = `${facts?.title ?? ''} ${facts?.description ?? ''}`.split(/\s+/).length;
     const next = keys[position + 1];
     const timer = window.setTimeout(
-      () => next !== undefined && onSelectStep(next, { replace: true }),
+      () => {
+        if (next === undefined) return;
+        movedTo.current = next;
+        onSelectStep(next, { replace: true });
+      },
       1400 + words * 110,
     );
     return () => window.clearTimeout(timer);
@@ -158,7 +164,9 @@ function RouteView({
     }
     const first = keys[0];
     if (first === undefined || keys.length < 2) return;
-    if (position < 0 || position >= keys.length - 1) {
+    const restart = position < 0 || position >= keys.length - 1;
+    movedTo.current = restart ? first : keys[position];
+    if (restart) {
       starting.current = position !== 0;
       if (position !== 0) onSelectStep(first);
     }
@@ -171,13 +179,7 @@ function RouteView({
   return (
     <div className="route-renderer">
       <div className="dm-toolbar route-toolbar">
-        <button
-          type="button"
-          className="secondary"
-          aria-pressed={playing}
-          disabled={keys.length === 0}
-          onClick={play}
-        >
+        <button type="button" className="secondary" disabled={keys.length === 0} onClick={play}>
           {playing ? 'Pause' : 'Play'}
         </button>
         <label className="route-follow">
@@ -336,6 +338,17 @@ function RouteStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // The arrow keys move along the walk; the keyboard focus follows onto the new step's mark,
+  // before the camera moves, so that the camera frames the step rather than only the mark.
+  const focusFollows = useRef(false);
+  useEffect(() => {
+    if (!focusFollows.current) return;
+    focusFollows.current = false;
+    if (!here) return;
+    container.current
+      ?.querySelector<HTMLElement>(`[data-step-key="${CSS.escape(here.key)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [here, container]);
   const started = useRef(false);
   useEffect(() => {
     if (!started.current) {
@@ -370,15 +383,6 @@ function RouteStage({
     });
   }, [container, byKey, layout, flow]);
 
-  // The arrow keys move along the walk; the keyboard focus follows onto the new step's mark.
-  const focusFollows = useRef(false);
-  useEffect(() => {
-    if (!focusFollows.current || !here) return;
-    focusFollows.current = false;
-    container.current
-      ?.querySelector<HTMLElement>(`[data-step-key="${CSS.escape(here.key)}"]`)
-      ?.focus({ preventScroll: true });
-  }, [here, container]);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -669,12 +673,19 @@ function Ways({
   const id = useId();
   const signature = (value: Walk) => value.entries.map((entry) => entry.key).join(' ');
   if (ways.length < 2) return null;
+  // Names come from the options taken and can repeat, such as two failures without a description.
+  const seen = new Map<string, number>();
+  const named = ways.map((way) => {
+    const count = (seen.get(way.name) ?? 0) + 1;
+    seen.set(way.name, count);
+    return { way, name: count > 1 ? `${way.name} (${count})` : way.name };
+  });
   return (
     <section className="route-ways" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Ways through this flow</h2>
       <ul>
-        {ways.map((way) => (
-          <li key={way.name}>
+        {named.map(({ way, name }) => (
+          <li key={signature(way.walk)}>
             <label>
               <input
                 type="radio"
@@ -683,7 +694,7 @@ function Ways({
                 onChange={() => onChoose(way)}
               />
               <span>
-                {signature(way.walk) === signature(usual) ? `${way.name} (usual)` : way.name}
+                {signature(way.walk) === signature(usual) ? `${name} (usual)` : name}
                 <small>
                   {way.walk.entries.length} steps, {ending(way.walk)}
                 </small>
