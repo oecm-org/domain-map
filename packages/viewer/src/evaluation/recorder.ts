@@ -1,7 +1,7 @@
 import { parseHash } from '../app/router.ts';
 import { CONTRACT_RENDERERS } from '../contracts/active.ts';
 import { FLOW_RENDERERS } from '../flows/active.ts';
-import { GRAPH_RENDERERS } from '../graph/active.ts';
+import { GRAPH_RENDERERS, graphRendererFor } from '../graph/active.ts';
 import { isSession, SESSION_VERSION, type EvaluationSession, type TaskResult } from './session.ts';
 
 const STORAGE_KEY = 'domain-map:evaluation-session';
@@ -124,7 +124,8 @@ export function startRecording(taskId: string, panel: () => Element | null): Rec
 
 /**
  * The views that addresses show, as "<parameter>:<renderer>", in the order they first appear. An
- * address without a renderer, or with an unknown one, shows the default.
+ * address without a renderer, or with an unknown one, shows the default, and so does a page
+ * that the named graph renderer cannot draw.
  */
 export function viewsOf(addresses: readonly string[]): string[] {
   const views: string[] = [];
@@ -135,9 +136,17 @@ export function viewsOf(addresses: readonly string[]): string[] {
   };
   for (const address of addresses) {
     const route = parseHash(address);
-    if (route.name === 'overview' || route.name === 'component')
-      add('graph', GRAPH_RENDERERS, route.params.get('graph'));
-    else if (route.name === 'flow') add('flows', FLOW_RENDERERS, route.params.get('flows'));
+    if (route.name === 'overview' || route.name === 'component') {
+      const perspective =
+        route.name === 'overview' && route.params.get('view') === 'deployment'
+          ? 'deployment'
+          : 'logical';
+      const { renderer } = graphRendererFor(route.params.get('graph'), {
+        page: route.name,
+        perspective,
+      });
+      add('graph', GRAPH_RENDERERS, renderer.id);
+    } else if (route.name === 'flow') add('flows', FLOW_RENDERERS, route.params.get('flows'));
     else if (route.name === 'contract')
       add('contracts', CONTRACT_RENDERERS, route.params.get('contracts'));
   }

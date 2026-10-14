@@ -117,4 +117,10 @@ describe('the views of a task', () => {
       ]),
     ).toEqual(['graph:c4', 'graph:radial', 'flows:route', 'flows:swimlane']);
   });
+
+  it('names the view that drew a page the named one cannot draw', () => {
+    expect(viewsOf(['#/?dataset=demo&graph=radial'])).toEqual(['graph:c4']);
+    expect(viewsOf(['#/?dataset=demo&view=deployment&graph=map'])).toEqual(['graph:c4']);
+    expect(viewsOf(['#/?dataset=demo&graph=map'])).toEqual(['graph:map']);
+  });
 });

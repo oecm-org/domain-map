@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useRoute } from '../app/router.ts';
 import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
 import { useRendererState } from '../renderers/state.ts';
-import { GRAPH_RENDERERS } from './active.ts';
+import { graphRendererFor } from './active.ts';
 import type { GraphRenderer, GraphRendererProps, GraphTarget } from './renderer.ts';
 import { domTestApi, useGraphTestApi } from './testApi.ts';
 
@@ -22,13 +22,7 @@ export interface GraphRendererChoice {
  */
 export function useGraphRenderer(target: GraphTarget): GraphRendererChoice {
   const { params } = useRoute();
-  const wanted = params.get('graph');
-  const available = GRAPH_RENDERERS.filter((renderer) => renderer.draws?.(target) ?? true);
-  const fallback = available[0];
-  if (!fallback) throw new Error('No graph renderer can draw this page');
-  const chosen = GRAPH_RENDERERS.find((renderer) => renderer.id === wanted) ?? fallback;
-  const renderer = available.includes(chosen) ? chosen : fallback;
-  return { renderer, chosen, available };
+  return graphRendererFor(params.get('graph'), target);
 }
 
 type GraphPanelProps = Omit<GraphRendererProps, 'state' | 'onStateChange'> & {

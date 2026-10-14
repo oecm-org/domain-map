@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import { GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
 import { latestTasks, type EvaluationTask } from '../../packages/viewer/src/evaluation/tasks.ts';
 import { BASELINE_ID, loadConfig } from './common.ts';
 import { RESULT_VERSION, type EvaluationResult } from './result.ts';
@@ -178,14 +179,15 @@ function views(): string[] {
 
 function measurements(): string[] {
   if (results.length === 0) return [];
-  // Measurements are per view ("graph:c4 overview-drawn"); older results have one view. The
-  // first view measured is the default.
+  // Measurements are per view ("graph:c4 overview-drawn"); older results have one view. This
+  // table shows the default view's.
+  const view = `graph:${GRAPH_RENDERERS_UNDER_TEST[0]?.id ?? 'list'}`;
   const scale = (result: EvaluationResult, name: string) => {
-    const all = Object.entries(result.scale?.measurements ?? {});
-    const measurement =
-      result.scale?.measurements[name] ?? all.find(([key]) => key.endsWith(` ${name}`))?.[1];
+    const measurements = result.scale?.measurements ?? {};
+    const measurement = measurements[name] ?? measurements[`${view} ${name}`];
     return measurement ? `${measurement.value} ${measurement.unit}` : '-';
   };
+  const incomplete = results.filter((result) => result.scale && result.scale.status !== 'passed');
   const untilDrawn = (result: EvaluationResult) => {
     const drawn = result.bundle?.untilDrawn;
     return drawn ? `${drawn.overviewGzipKb} kB, ${drawn.flowGzipKb} kB` : '-';
@@ -199,8 +201,14 @@ function measurements(): string[] {
     '## Measurements',
     '',
     'Bundle sizes are gzip-compressed. Scale figures come from the generated dataset with ' +
-      '2,000 components and 20,000 interactions.',
+      `2,000 components and 20,000 interactions; this table shows the default view, ${view}.`,
     '',
+    ...(incomplete.length > 0
+      ? [
+          `Scale runs not passed: ${incomplete.map((result) => `${result.id} (${result.scale?.status})`).join(', ')}.`,
+          '',
+        ]
+      : []),
     table(
       [
         'Viewer',
