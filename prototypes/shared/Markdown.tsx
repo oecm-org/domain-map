@@ -3,7 +3,7 @@ import { parseMarkdown, safeHref, type Block, type Inline } from './markdown.ts'
 
 /**
  * Markdown from a document as React elements, so no HTML in it is ever interpreted. Adapted
- * from the structured contract view on candidate/contract-custom.
+ * from the structured contract view on archive/candidate/contract-custom.
  */
 export function MarkdownText({ text, className }: { text: string; className?: string }) {
   return (

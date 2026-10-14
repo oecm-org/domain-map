@@ -1,4 +1,4 @@
-// From the structured contract view on candidate/contract-custom, unchanged apart from this line.
+// From the structured contract view on archive/candidate/contract-custom, unchanged apart from this line.
 /** The parts of a protobuf file that matter to a reader: services, messages and enums. */
 export interface ProtoFile {
   package?: string;

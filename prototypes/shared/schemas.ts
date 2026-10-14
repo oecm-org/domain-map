@@ -1,5 +1,5 @@
 // JSON Schema helpers for the contract prototypes. resolve, typeSummary and constraints come
-// from the structured contract view on candidate/contract-custom; the field tree is new.
+// from the structured contract view on archive/candidate/contract-custom; the field tree is new.
 import { resolvePointer } from '@domain-map/core';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

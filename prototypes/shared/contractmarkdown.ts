@@ -1,4 +1,4 @@
-// The Markdown reader of the structured contract view on candidate/contract-custom.
+// The Markdown reader of the structured contract view on archive/candidate/contract-custom.
 /**
  * A small Markdown reader for descriptions and Markdown documents. It produces a structure
  * that is rendered as React elements, so no HTML from a document is ever interpreted.

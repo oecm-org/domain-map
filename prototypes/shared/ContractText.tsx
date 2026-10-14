@@ -7,7 +7,7 @@ import {
   type Inline,
 } from './contractmarkdown.ts';
 
-// Markdown from contracts as React elements, as on candidate/contract-custom: no HTML from a
+// Markdown from contracts as React elements, as on archive/candidate/contract-custom: no HTML from a
 // document is ever interpreted.
 
 export function InlineText({ content }: { content: readonly Inline[] }): ReactNode {

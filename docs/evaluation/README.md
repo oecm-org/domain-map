@@ -38,8 +38,9 @@ recorded in an [architecture decision record](../adr/).
 | Contract | `candidate/contract-swagger-asyncapi` | swagger-ui-react with @asyncapi/react-component                     | Deep linking broken in the React flavor; writes to `location.hash`; install-time analytics dependency; outdated AsyncAPI renderer dependencies; large bundle. "Try it out" and the online validator must be disabled, specs reduced to the target, remote references blocked. |
 
 The kept views of the visual iterations are built into `main` with @xyflow/react and elkjs
-([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), so `candidate/graph-xyflow-elk` is
-no longer served or measured as a candidate. Archiving the branch is the maintainer's call.
+([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), and the contract pages of
+[iteration D](iteration-d.md) replace the structured contract view. Every candidate branch is
+therefore archived as a tag, `archive/candidate/<name>`, and none is served or measured.
 
 ### Not considered for now
 
