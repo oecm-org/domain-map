@@ -1,4 +1,5 @@
 import {
+  componentDataAccess,
   compareStructures,
   entityStructures,
   entityUsage,
@@ -10,12 +11,32 @@ import {
 import { useModel } from '../app/dataset.tsx';
 import { useRoute } from '../app/router.ts';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
-import { NotFound } from './NotFound.tsx';
+import { NotFound } from '../views/NotFound.tsx';
+import {
+  DATA_RENDERER_API_VERSION,
+  type DataRenderer,
+  type DataRendererProps,
+} from './renderer.ts';
 
-export function DataView({ storeId, entityId }: { storeId?: string; entityId?: string }) {
-  if (storeId === undefined) return <DataStores />;
-  if (entityId === undefined) return <DataStore storeId={storeId} />;
-  return <DataEntity storeId={storeId} entityId={entityId} />;
+/**
+ * The data as pages of lists and tables: the stores, a store with its tables, a table with its
+ * fields, keys and indexes in one snapshot at a time, and a component with what it uses. It is
+ * the accessible view and draws every page.
+ */
+export const listDataRenderer: DataRenderer = {
+  id: 'list',
+  label: 'List',
+  apiVersion: DATA_RENDERER_API_VERSION,
+  Component: ListData,
+};
+
+function ListData({ selection }: DataRendererProps) {
+  const { model } = useModel();
+  if (selection === undefined) return <DataStores />;
+  if (selection.type === 'store') return <DataStore storeId={selection.id} />;
+  if (selection.type === 'component') return <DataUser componentId={selection.id} />;
+  const storeId = model.dataEntities.get(selection.id)?.store.id ?? '';
+  return <DataEntity storeId={storeId} entityId={selection.id} />;
 }
 
 function DataStores() {
@@ -23,21 +44,15 @@ function DataStores() {
   const href = useHref();
   const stores = [...model.dataStores.values()];
   return (
-    <section aria-labelledby="data-title">
-      <header className="view-header">
-        <h1 id="data-title">Data</h1>
-        <p className="lead">
-          The documented databases, their tables or collections, and who uses them.
-        </p>
-      </header>
+    <section aria-label="Data stores">
       {stores.length === 0 ? (
         <p className="empty">This dataset describes no data stores.</p>
       ) : (
         <ul className="flow-list">
           {stores.map((store) => (
             <li key={store.id} className="card">
-              <h2>
-                <a href={href(['data', store.id])}>
+              <h2 data-item={`store:${store.id}`}>
+                <a href={href(['data', store.id])} data-item-label data-item-target>
                   {model.components.get(store.componentId)?.name ?? store.id}
                 </a>
               </h2>
@@ -60,12 +75,8 @@ function DataStore({ storeId }: { storeId: string }) {
   const store = model.dataStores.get(storeId);
   if (!store) return <NotFound what={`data store '${storeId}'`} />;
   return (
-    <article aria-labelledby="store-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        <a href={href(['data'])}>Data</a>
-      </nav>
-      <header className="view-header">
-        <h1 id="store-title">{model.components.get(store.componentId)?.name ?? store.id}</h1>
+    <div>
+      <header>
         <p className="label-line">
           <span className="kind">{store.engine}</span>
           {store.engineVersion && <span className="muted">version {store.engineVersion}</span>}
@@ -86,9 +97,9 @@ function DataStore({ storeId }: { storeId: string }) {
           </thead>
           <tbody>
             {store.entities.map((entity) => (
-              <tr key={entity.id}>
+              <tr key={entity.id} data-item={`entity:${entity.id}`}>
                 <td>
-                  <a href={href(['data', store.id, entity.id])}>
+                  <a href={href(['data', store.id, entity.id])} data-item-label data-item-target>
                     <code>
                       {entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name}
                     </code>
@@ -117,7 +128,7 @@ function DataStore({ storeId }: { storeId: string }) {
           <p className="empty">No structure is recorded for this store.</p>
         )}
       </section>
-    </article>
+    </div>
   );
 }
 
@@ -147,19 +158,10 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
     ]),
   );
   const usage = entityUsage(model, entityId);
-  const title = entity.namespace ? `${entity.namespace}.${entity.name}` : entity.name;
 
   return (
-    <article aria-labelledby="entity-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        <a href={href(['data'])}>Data</a>
-        {' / '}
-        <a href={href(['data', store.id])}>
-          {model.components.get(store.componentId)?.name ?? store.id}
-        </a>
-      </nav>
-      <header className="view-header">
-        <h1 id="entity-title">{title}</h1>
+    <div>
+      <header>
         <p className="label-line">
           {entity.kind && <span className="kind">{entity.kind}</span>}
           <span className="muted">
@@ -341,7 +343,39 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
           )}
         </section>
       )}
-    </article>
+    </div>
+  );
+}
+
+/** What one component reads and writes. */
+function DataUser({ componentId }: { componentId: string }) {
+  const { model } = useModel();
+  const component = model.components.get(componentId);
+  if (!component) return <NotFound what={`component '${componentId}'`} />;
+  const used = componentDataAccess(model, componentId);
+  return (
+    <div>
+      <p className="label-line">
+        <span className="kind">{component.kind}</span>
+        <ComponentLink id={componentId}>component details</ComponentLink>
+      </p>
+      {component.purpose && <p className="lead">{component.purpose}</p>}
+      <section className="card" aria-labelledby="user-title">
+        <h2 id="user-title">Reads and writes</h2>
+        {used.length === 0 ? (
+          <p className="empty">No recorded interaction reads or writes data.</p>
+        ) : (
+          <ul>
+            {used.map((item) => (
+              <li key={item.entityId}>
+                {capitalize(modeText(item.mode))} <EntityLink id={item.entityId} />:{' '}
+                {item.interactions.map((interaction) => interaction.name).join(', ')}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -434,4 +468,8 @@ function originText(snapshot: DataSnapshot): string {
 
 function modeText(mode: string): string {
   return mode === 'read-write' ? 'reads and writes' : mode === 'read' ? 'reads' : 'writes';
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

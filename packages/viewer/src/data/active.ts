@@ -1,0 +1,23 @@
+import { listDataRenderer } from './ListDataRenderer.tsx';
+import type { DataRenderer, DataSelection } from './renderer.ts';
+
+/**
+ * The data renderers built into this viewer; the first one is the default. The list stays
+ * available as the accessible view.
+ */
+export const DATA_RENDERERS: readonly DataRenderer[] = [listDataRenderer];
+
+/**
+ * The renderer that draws a page: the one named in the address when it can, otherwise the first
+ * that can. `available` lists every renderer that can draw the page.
+ */
+export function dataRendererFor(
+  wanted: string | null,
+  selection: DataSelection | undefined,
+): { renderer: DataRenderer; chosen: DataRenderer; available: DataRenderer[] } {
+  const available = DATA_RENDERERS.filter((renderer) => renderer.draws?.(selection) ?? true);
+  const fallback = available[0];
+  if (!fallback) throw new Error('No data renderer can draw this page');
+  const chosen = DATA_RENDERERS.find((renderer) => renderer.id === wanted) ?? fallback;
+  return { renderer: available.includes(chosen) ? chosen : fallback, chosen, available };
+}

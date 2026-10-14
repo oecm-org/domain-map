@@ -1,0 +1,149 @@
+import { useMemo, useRef } from 'react';
+import { useModel } from '../app/dataset.tsx';
+import { useFilterContext } from '../app/filters.ts';
+import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
+import { useHref } from '../components/links.tsx';
+import { dataRendererFor } from '../data/active.ts';
+import type { DataSelection } from '../data/renderer.ts';
+import { domDataTestApi, useDataTestApi } from '../data/testApi.ts';
+import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
+import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
+import { NotFound } from './NotFound.tsx';
+
+/**
+ * The data stores, their tables and who uses them, drawn by the data renderer named by the
+ * "data" parameter. The path names the store or the table the page is about, the "component"
+ * parameter a component that reads or writes them.
+ */
+export function DataView({ storeId, entityId }: { storeId?: string; entityId?: string }) {
+  const { model } = useModel();
+  const route = useRoute();
+  const componentId = route.params.get('component') ?? undefined;
+  if (storeId !== undefined && !model.dataStores.has(storeId))
+    return <NotFound what={`data store '${storeId}'`} />;
+  if (entityId !== undefined && model.dataEntities.get(entityId)?.store.id !== storeId)
+    return <NotFound what={`table or collection '${entityId}'`} />;
+  if (componentId !== undefined && !model.components.has(componentId))
+    return <NotFound what={`component '${componentId}'`} />;
+  const selection: DataSelection | undefined =
+    componentId !== undefined
+      ? { type: 'component', id: componentId }
+      : entityId !== undefined
+        ? { type: 'entity', id: entityId }
+        : storeId !== undefined
+          ? { type: 'store', id: storeId }
+          : undefined;
+  return <DataPage selection={selection} />;
+}
+
+function DataPage({ selection }: { selection: DataSelection | undefined }) {
+  const { model } = useModel();
+  const context = useFilterContext();
+  const route = useRoute();
+  const href = useHref();
+  const { renderer, chosen, available } = dataRendererFor(route.params.get('data'), selection);
+  const { state, setState } = useRendererState(renderer);
+  const root = useRef<HTMLDivElement>(null);
+  const api = useMemo(
+    () =>
+      renderer.createTestApi?.(() => root.current) ??
+      domDataTestApi(() => root.current, renderer.id),
+    [renderer],
+  );
+  useDataTestApi(api);
+
+  const selectionHref = (next: DataSelection | undefined) =>
+    routeHash(selectionRoute(model, route, next), selectionChanges(next));
+  const select = (next: DataSelection | undefined, options?: NavigateOptions) =>
+    navigate(selectionHref(next), options);
+  const Renderer = renderer.Component;
+
+  // The store a selected table or component belongs to, for the breadcrumbs.
+  const entry = selection?.type === 'entity' ? model.dataEntities.get(selection.id) : undefined;
+  const store = selection?.type === 'store' ? model.dataStores.get(selection.id) : entry?.store;
+  const storeName = store ? (model.components.get(store.componentId)?.name ?? store.id) : undefined;
+  const title =
+    selection === undefined
+      ? 'Data'
+      : selection.type === 'store'
+        ? storeName
+        : selection.type === 'entity' && entry
+          ? entry.entity.namespace
+            ? `${entry.entity.namespace}.${entry.entity.name}`
+            : entry.entity.name
+          : (model.components.get(selection.id)?.name ?? selection.id);
+
+  return (
+    <article aria-labelledby="data-title" className="data-page">
+      {selection !== undefined && (
+        <nav className="breadcrumbs" aria-label="Breadcrumbs">
+          <a href={href(['data'])}>Data</a>
+          {selection.type === 'entity' && store && (
+            <>
+              {' / '}
+              <a href={href(['data', store.id])}>{storeName}</a>
+            </>
+          )}
+        </nav>
+      )}
+      <header className="view-header">
+        <h1 id="data-title">{title}</h1>
+        {selection === undefined && (
+          <p className="lead">
+            The documented databases, their tables or collections, and who uses them.
+          </p>
+        )}
+        {selection?.type === 'component' && (
+          <p className="muted">What this component reads and writes.</p>
+        )}
+        <RendererSwitch renderers={available} current={renderer.id} param="data" label="Show as" />
+      </header>
+      {chosen !== renderer && (
+        <p className="notice" role="status">
+          {chosen.label}: {chosen.unavailable ?? 'not available here'}. Showing {renderer.label}{' '}
+          instead.
+        </p>
+      )}
+      <div ref={root} data-data-renderer={renderer.id}>
+        <Renderer
+          context={context}
+          selection={selection}
+          selectionHref={selectionHref}
+          onSelect={select}
+          state={state}
+          onStateChange={setState}
+        />
+      </div>
+    </article>
+  );
+}
+
+/** The data page about a selection, keeping the parameters of the current one. */
+function selectionRoute(
+  model: ReturnType<typeof useModel>['model'],
+  route: Route,
+  selection: DataSelection | undefined,
+): Route {
+  const params = route.params;
+  if (selection === undefined) return { name: 'data', params };
+  if (selection.type === 'store') return { name: 'data', storeId: selection.id, params };
+  if (selection.type === 'entity') {
+    const storeId = model.dataEntities.get(selection.id)?.store.id;
+    return storeId === undefined
+      ? { name: 'data', params }
+      : { name: 'data', storeId, entityId: selection.id, params };
+  }
+  // A component keeps the store or table the page is about.
+  return route.name === 'data' ? route : { name: 'data', params };
+}
+
+/** A component goes into its parameter; a store or a table replaces it. */
+function selectionChanges(
+  selection: DataSelection | undefined,
+): Record<string, string | undefined> {
+  return {
+    component: selection?.type === 'component' ? selection.id : undefined,
+    // A snapshot belongs to one table's page in the list.
+    ...(selection?.type === 'component' ? {} : { snapshot: undefined }),
+  };
+}
