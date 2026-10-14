@@ -37,6 +37,10 @@ recorded in an [architecture decision record](../adr/).
 | Contract | `candidate/contract-custom`           | Own focused operation, message and schema panel with `$ref` closure | Effort to cover OpenAPI 3.0-3.2 and AsyncAPI 2.6/3.0                                                                                                                                                                                                                          |
 | Contract | `candidate/contract-swagger-asyncapi` | swagger-ui-react with @asyncapi/react-component                     | Deep linking broken in the React flavor; writes to `location.hash`; install-time analytics dependency; outdated AsyncAPI renderer dependencies; large bundle. "Try it out" and the online validator must be disabled, specs reduced to the target, remote references blocked. |
 
+The kept views of the visual iterations are built into `main` with @xyflow/react and elkjs
+([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), so `candidate/graph-xyflow-elk` is
+no longer served or measured as a candidate. Archiving the branch is the maintainer's call.
+
 ### Not considered for now
 
 These can be revisited if all candidates in an area fail.
@@ -108,13 +112,16 @@ pictures of them.
   search, focus, pair view, flow steps, contracts, back and forward, deep links and
   keyboard use.
 - Each iteration has a fixed task list in `docs/evaluation/tasks-<n>.md`, with the
-  answers in a separate file. Graph tasks are done in the baseline and every graph
-  candidate, contract tasks in the baseline and every contract candidate. The launcher
+  answers in a separate file. Each task names its area (`Area: graph`, `contracts` or
+  `flows`). Graph tasks are done in the baseline and every graph candidate, contract tasks
+  in the baseline and every contract candidate, and flow tasks likewise. The launcher
   rotates the order of the viewers from task to task to reduce learning effects.
 - Evaluation builds (`npm run eval:build`) contain an **Evaluation** panel. The tester
   picks a task and starts it, which opens the starting point of the task; the panel then
   counts address changes, back navigations, pointer and key presses (not which keys) until
-  the task is done or given up, and asks for a 1-5 rating and a comment. Each viewer ends
+  the task is done or given up, records the views the task was done in (such as
+  `graph:map` or `flows:route`, from the addresses), and asks for a 1-5 rating and a
+  comment. Each viewer ends
   with the System Usability Scale questionnaire. The session stays in the browser until it
   is exported as JSON; nothing is ever sent anywhere, and release builds do not contain
   the panel.
@@ -186,15 +193,20 @@ with `DOMAINMAP_CONTRACTS=<id> npx playwright test contract`.
 
 What `npm run eval` measures besides the gates:
 
-- **bundle size:** gzip size of all code, styles, fonts and WebAssembly in the build, and
-  of what loads before the first view, compared to the baseline;
-- **scale:** on the generated dataset with 2,000 components and 20,000 interactions, the
-  time until the overview and a component's neighborhood are drawn, the frame rate while
-  scrolling or zooming over the graph, and the JavaScript heap;
-- **integration cost:** lines in the adapter folder, lines changed elsewhere compared to
-  `main` (lockfile, documentation and unit tests excluded; changes to the end-to-end suite
-  count), comments marked `workaround:` in the
-  adapter, dependency overrides and patches;
+- **bundle size:** gzip size of all code, styles, fonts and WebAssembly in the build, of
+  what loads before the first view, compared to the baseline, and of the scripts and style
+  sheets loaded until the default views have drawn the demo's overview and then a flow;
+- **scale:** on the generated dataset with 2,000 components and 20,000 interactions, every
+  view on its own and one after the other (`--workers=1`): for each graph view the time
+  until the overview (where it draws one) and a component's neighborhood are drawn, the
+  frame rate while scrolling or zooming over it, and the JavaScript heap; for each flow
+  view the time until a flow is drawn. Each view must draw the overview within 15 seconds
+  and a component or a flow within 5;
+- **integration cost:** lines in the adapter folders (one per renderer under `graph`,
+  `contracts` and `flows`, and the diagram code they share), lines changed elsewhere
+  compared to `main` (lockfile, documentation and unit tests excluded; changes to the
+  end-to-end suite count), comments marked `workaround:` in the adapters, dependency
+  overrides and patches;
 - **maintenance facts** about added dependencies from the npm registry: latest version and
   its date, license, number of maintainers, deprecation.
 

@@ -1,4 +1,6 @@
+import { parseHash } from '../app/router.ts';
 import { CONTRACT_RENDERERS } from '../contracts/active.ts';
+import { FLOW_RENDERERS } from '../flows/active.ts';
 import { GRAPH_RENDERERS } from '../graph/active.ts';
 import { isSession, SESSION_VERSION, type EvaluationSession, type TaskResult } from './session.ts';
 
@@ -12,6 +14,7 @@ export function newSession(): EvaluationSession {
       origin: window.location.origin,
       graphRenderer: GRAPH_RENDERERS[0]?.id ?? 'none',
       contractRenderer: CONTRACT_RENDERERS[0]?.id ?? 'none',
+      flowRenderer: FLOW_RENDERERS[0]?.id ?? 'none',
       userAgent: navigator.userAgent,
     },
     startedAt: new Date().toISOString(),
@@ -111,11 +114,34 @@ export function startRecording(taskId: string, panel: () => Element | null): Rec
         addresses,
         clicks,
         keyPresses,
+        views: viewsOf(addresses),
       };
       if (navigation) observation.backNavigations = backNavigations;
       return observation;
     },
   };
+}
+
+/**
+ * The views that addresses show, as "<parameter>:<renderer>", in the order they first appear. An
+ * address without a renderer, or with an unknown one, shows the default.
+ */
+export function viewsOf(addresses: readonly string[]): string[] {
+  const views: string[] = [];
+  const add = (param: string, renderers: readonly { id: string }[], wanted: string | null) => {
+    const id = renderers.find((renderer) => renderer.id === wanted)?.id ?? renderers[0]?.id;
+    const view = `${param}:${id ?? 'none'}`;
+    if (!views.includes(view)) views.push(view);
+  };
+  for (const address of addresses) {
+    const route = parseHash(address);
+    if (route.name === 'overview' || route.name === 'component')
+      add('graph', GRAPH_RENDERERS, route.params.get('graph'));
+    else if (route.name === 'flow') add('flows', FLOW_RENDERERS, route.params.get('flows'));
+    else if (route.name === 'contract')
+      add('contracts', CONTRACT_RENDERERS, route.params.get('contracts'));
+  }
+  return views;
 }
 
 export function downloadSession(session: EvaluationSession): void {

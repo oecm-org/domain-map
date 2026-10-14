@@ -21,14 +21,21 @@ export interface TaskResult {
   /** Mouse, touch or pen presses. */
   clicks: number;
   keyPresses: number;
+  /**
+   * The views the task was done in, from its addresses, in the order they were first used:
+   * "graph:c4", "flows:route" or "contracts:raw".
+   */
+  views?: string[];
 }
 
 export interface EvaluationSession {
   sessionVersion: typeof SESSION_VERSION;
   viewer: {
     origin: string;
+    /** The default views of the build. */
     graphRenderer: string;
     contractRenderer: string;
+    flowRenderer?: string;
     userAgent: string;
   };
   startedAt: string;

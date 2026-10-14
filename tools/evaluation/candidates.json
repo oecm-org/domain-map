@@ -4,12 +4,6 @@
   "baselinePort": 4109,
   "candidates": [
     {
-      "id": "graph-xyflow-elk",
-      "branch": "candidate/graph-xyflow-elk",
-      "area": "graph",
-      "port": 4101
-    },
-    {
       "id": "contract-custom",
       "branch": "candidate/contract-custom",
       "area": "contracts",
