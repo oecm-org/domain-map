@@ -102,8 +102,9 @@ Each criterion is scored from 1 to 5 and weighted:
 Usability is the main goal, so it is judged by using the candidates, not by looking at
 pictures of them.
 
-- `npm run eval:serve` starts the baseline (the list and plain-text renderers of `main`)
-  and every candidate on its own loopback port. A launcher page at
+- `npm run eval:serve` starts the baseline (the evaluation build of `main`, which opens the
+  C4 chart and the swimlane and offers the other views and the lists a click away) and every
+  candidate on its own loopback port. A launcher page at
   `http://127.0.0.1:4100` links to them; with `--blind` the candidates appear as A, B, C
   until the scores are in. Candidates label their renderer neutrally (for example
   "Diagram") so that the viewer itself does not give the name away, although a library
@@ -137,7 +138,7 @@ pictures of them.
 
 The Playwright journeys in `e2e/` are tagged `@shared` (lists, panels, search, filters,
 flows, contracts, data, saved views, offline behavior), `@graph`, `@flow` and `@contract`. The
-`@shared` journeys always run with the fallback renderers
+`@shared` journeys always run with the list and raw renderers
 (`graph=list&contracts=raw&flows=list`), which every build keeps; renderers must also pass the
 journeys of their area. Every graph view publishes a test API (`window.__domainMapTest`) that
 reports the screen position, label and state of drawn components and edges and can bring one
@@ -199,11 +200,12 @@ What `npm run eval` measures besides the gates:
 - **scale:** on the generated dataset with 2,000 components and 20,000 interactions, every
   view on its own and one after the other (`--workers=1`): for each graph view the time
   until the overview (where it draws one) and a component's neighborhood are drawn, the
-  frame rate while scrolling or zooming over it, and the JavaScript heap; for each flow
+  frame rate while scrolling or zooming over the overview, and the JavaScript heap; for each flow
   view the time until a flow is drawn. Each view must draw the overview within 15 seconds
   and a component or a flow within 5;
-- **integration cost:** lines in the adapter folders (one per renderer under `graph`,
-  `contracts` and `flows`, and the diagram code they share), lines changed elsewhere
+- **integration cost:** lines in the adapter folders (each renderer folder under `graph`,
+  `contracts` and `flows`, and the diagram code they share; the list and raw renderers are
+  files of `main` and not counted), lines changed elsewhere
   compared to `main` (lockfile, documentation and unit tests excluded; changes to the
   end-to-end suite count), comments marked `workaround:` in the adapters, dependency
   overrides and patches;
@@ -248,3 +250,6 @@ The chosen approach is then built into the viewer or the generator properly, and
 then has to pass the [hard gates](#hard-gates), the journeys and the measurements. Timed
 sessions with the evaluation panel and the questionnaire remain available when two
 approaches are hard to tell apart.
+
+The views kept in iterations A and B are built in; their gates and measurements are in
+[built-in views](built-in-views.md).

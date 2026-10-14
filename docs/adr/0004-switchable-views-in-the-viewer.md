@@ -24,7 +24,7 @@ views become part of the viewer while every hard gate still holds?
   Security Policy (no `unsafe-eval`, no inline styles, no WebAssembly), the license allowlist, one
   React and the journeys.
 - Addresses are a public interface; existing links keep their meaning.
-- The list stays available everywhere, as the accessible view and as the fallback.
+- The lists stay available everywhere, as the accessible views that draw every page.
 - What loads before the first view stays near the baseline, and the views work on 2,000
   components and 20,000 interactions.
 - Every view shows the same facts; only the drawing and the navigation differ.
@@ -97,4 +97,5 @@ every flow view telling the same story.
   weak-copyleft package lacks its text in the notices.
 - What loads before the first view is at most the baseline plus 5 kB (gzip), and the code and
   styles transferred until the default views are drawn are measured. On the large dataset every
-  view draws the overview within 15 s and a component or flow within 5 s.
+  view draws the overview within 15 s and a component or flow within 5 s. The results are in
+  [built-in views](../evaluation/built-in-views.md).
