@@ -210,6 +210,101 @@ if (flowRenderersUnderTest().includes('swimlane')) {
   });
 }
 
+if (flowRenderersUnderTest().includes('route')) {
+  test.describe('@flow journeys [route] extra', () => {
+    const address = (path: string, extra = '') => `/#${path}?dataset=demo&flows=route${extra}`;
+    const way = (page: Page, name: string | RegExp) =>
+      page.getByRole('region', { name: 'Ways through this flow' }).getByRole('radio', { name });
+
+    test('keeps the chosen way while stepping and after a reload', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/charge-card'));
+      await drawnBy(page, 'route');
+      await way(page, /Payment declined/).click();
+      await expect(way(page, /Payment declined/)).toBeChecked();
+      await expect(page).toHaveURL(/route\.way=duplicate-check\.1/);
+      await expect(page).toHaveURL(/\/step\/charge-card/);
+      await page.getByRole('button', { name: 'Next step' }).click();
+      await expect(page).toHaveURL(/\/step\/confirm-pending/);
+      await expect(page).toHaveURL(/route\.way=duplicate-check\.1/);
+      await page.reload();
+      await drawnBy(page, 'route');
+      await expect(way(page, /Payment declined/)).toBeChecked();
+      await expect.poll(() => selected(page)).toBe('confirm-pending');
+    });
+
+    test('goes the way to a step that an old link names', async ({ page }) => {
+      await page.goto(address('/flow/top-up'));
+      await drawnBy(page, 'route');
+      const before = await page.evaluate(() => history.length);
+      await page.goto(address('/flow/top-up/step/top-up-declined'));
+      await expect(page).toHaveURL(/route\.way=duplicate-check\.1/);
+      await expect.poll(() => selected(page)).toBe('top-up-declined');
+      await expect(way(page, /Payment declined/)).toBeChecked();
+      // The way is written in place of the old address, not as another history entry.
+      expect(await page.evaluate(() => history.length)).toBe(before + 1);
+    });
+
+    test('takes another way at a decision and plays the route', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/charge-card'));
+      await drawnBy(page, 'route');
+      await page
+        .getByRole('group', { name: 'Which way' })
+        .getByRole('button', { name: 'The provider stays unreachable' })
+        .click();
+      await expect(page).toHaveURL(/route\.way=charge-card\.1/);
+      await expect(page.getByText('Step 7 of 9')).toBeVisible();
+      const length = await page.evaluate(() => history.length);
+      await page.getByRole('button', { name: 'Play' }).click();
+      await expect(page).toHaveURL(/\/step\/(?!charge-card)/, { timeout: 10_000 });
+      await expect.poll(() => selected(page), { timeout: 10_000 }).not.toBe('charge-card');
+      await page.getByRole('button', { name: 'Pause' }).click();
+      // Playing moves within one history entry.
+      expect(await page.evaluate(() => history.length)).toBe(length);
+      await expect(page).toHaveURL(/route\.way=charge-card\.1/);
+    });
+
+    test('leaves the view where it is when it does not follow the steps', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/request-top-up'));
+      await drawnBy(page, 'route');
+      const viewport = page.locator('[data-flow-renderer="route"] .react-flow__viewport');
+      await page.getByRole('checkbox', { name: 'Follow the steps' }).uncheck();
+      const before = await viewport.getAttribute('style');
+      await page.getByRole('button', { name: 'Next step' }).click();
+      await page.getByRole('button', { name: 'Next step' }).click();
+      await expect.poll(() => selected(page)).toBe('route-top-up');
+      expect(await viewport.getAttribute('style')).toBe(before);
+      await page.getByRole('checkbox', { name: 'Follow the steps' }).check();
+      await expect.poll(() => viewport.getAttribute('style')).not.toBe(before);
+    });
+
+    test('moves between steps with the arrow keys', async ({ page }) => {
+      await page.goto(address('/flow/top-up/step/request-top-up'));
+      await drawnBy(page, 'route');
+      const mark = (key: string) =>
+        page.locator(`[data-flow-renderer="route"] [data-step-key="${key}"]`);
+      await mark('request-top-up').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page).toHaveURL(/\/step\/check-token/);
+      await expect(mark('check-token')).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(page).toHaveURL(/\/step\/top-up-completed/);
+      await page.keyboard.press('Home');
+      await expect(page).toHaveURL(/\/step\/request-top-up/);
+    });
+
+    test('shows the current step without motion when motion is reduced', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(address('/flow/top-up/step/charge-card'));
+      await drawnBy(page, 'route');
+      const route = page.locator('[data-flow-renderer="route"]');
+      await expect(route.locator('.route-traveller')).toHaveCount(1);
+      await expect(route.locator('animateMotion')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Next step' }).click();
+      await expect.poll(() => selected(page)).toBe('confirm-pending');
+    });
+  });
+}
+
 test.describe('@flow journeys', () => {
   test('falls back to the default flow style for an unknown one', async ({ page }) => {
     await page.goto('/#/flow/top-up?dataset=demo&flows=no-such-style');

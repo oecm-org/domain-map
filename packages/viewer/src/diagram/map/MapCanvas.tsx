@@ -93,6 +93,10 @@ export interface MapCanvasProps {
   onMoveEnd?(viewport: Viewport): void;
   /** Whether the wheel zooms; otherwise it scrolls the page and zooms with Ctrl held. */
   zoomOnScroll?: boolean;
+  /** Whether the overview of the whole map is drawn in a corner. */
+  minimap?: boolean;
+  /** More content on the map, such as marks placed with a ViewportPortal. */
+  children?: ReactNode;
 }
 
 type ArcEdge = Edge<
@@ -165,6 +169,8 @@ export function MapCanvas({
   onInit,
   onMoveEnd,
   zoomOnScroll = true,
+  minimap = true,
+  children,
 }: MapCanvasProps) {
   const { model } = useModel();
   const flow = useReactFlow();
@@ -401,23 +407,26 @@ export function MapCanvas({
           proOptions={{ hideAttribution: true }}
         >
           <Controls showInteractive={false} position="bottom-left" />
-          <MiniMap
-            pannable
-            zoomable
-            position="bottom-right"
-            ariaLabel="Where you are on the map"
-            nodeColor={(node) =>
-              node.type === 'map-region'
-                ? `var(--domain-${(node as RegionNode).data.slot}-soft)`
-                : `var(--domain-${(node as CardNode).data.slot})`
-            }
-            nodeStrokeColor={(node) =>
-              node.type === 'map-region'
-                ? `var(--domain-${(node as RegionNode).data.slot})`
-                : 'transparent'
-            }
-            nodeStrokeWidth={6}
-          />
+          {children}
+          {minimap && (
+            <MiniMap
+              pannable
+              zoomable
+              position="bottom-right"
+              ariaLabel="Where you are on the map"
+              nodeColor={(node) =>
+                node.type === 'map-region'
+                  ? `var(--domain-${(node as RegionNode).data.slot}-soft)`
+                  : `var(--domain-${(node as CardNode).data.slot})`
+              }
+              nodeStrokeColor={(node) =>
+                node.type === 'map-region'
+                  ? `var(--domain-${(node as RegionNode).data.slot})`
+                  : 'transparent'
+              }
+              nodeStrokeWidth={6}
+            />
+          )}
         </ReactFlow>
       </div>
     </MapActionsContext.Provider>
