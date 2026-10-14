@@ -28,11 +28,11 @@ dark theme.
 
 ## Notes for building it in
 
-- The prototypes share their data logic in `prototypes/shared/datalogic.ts` on
-  `explore/visuals`: a table's fields merged across the snapshots of its store with what
-  differs in each, its keys, indexes and links (foreign keys and documented or inferred
-  relations, with cardinality and whether they cross stores), and who reads and writes it, in
-  which flows, directly or through a subflow. It is tested in `prototypes/test/data.test.ts` and
+- The prototypes share their data logic in `prototypes/shared/datalogic.ts`: a table's
+  fields merged across the snapshots of its store with what differs in each, its keys,
+  indexes and links (foreign keys and documented or inferred relations, with cardinality and
+  whether they cross stores), and who reads and writes it, in which flows, directly or through
+  a subflow. It is tested in `prototypes/test/data.test.ts` and
   builds on `entityStructures`, `entityUsage` and `compareStructures`; it is a candidate for
   `@domain-map/core`.
 - All four show the same details panel for tables and stores

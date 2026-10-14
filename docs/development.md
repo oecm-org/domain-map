@@ -47,5 +47,7 @@ once:
 ## Prototypes
 
 Visual approaches are tried out as prototypes before they are built into the viewer; see
-[visual iterations](evaluation/README.md#visual-iterations). Prototypes live on the
-`explore/visuals` branch under `prototypes/` and use the commit scope `proto`.
+[visual iterations](evaluation/README.md#visual-iterations). Prototypes live under
+`prototypes/`, a private workspace that is never released, and use the commit scope `proto`.
+Rounds A to C were built on the `explore/visuals` branch, which is archived as the tag
+`archive/explore/visuals`.

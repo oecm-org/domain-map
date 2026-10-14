@@ -15,9 +15,9 @@ flows, contracts and data structures. Start with the [README](README.md),
 - **Conventional Commits** with the scopes in `commitlint.config.mjs`; releases follow SemVer
   through release-please. `npm run hooks:install` sets up the hooks that check messages,
   formatting and the hygiene rules.
-- **Branches.** Changes to the product reach `main` through branches. Visual prototypes live
-  on `explore/visuals` under `prototypes/` and use the scope `proto`; they are never merged
-  into `main` as such.
+- **Branches.** Every change reaches `main` through a branch and a pull request. Visual
+  prototypes live under `prototypes/`, a private workspace that is never released, and use the
+  scope `proto`. Each round of prototypes works on its own branch.
 
 ## Commands
 
@@ -33,8 +33,8 @@ The LikeC4 page ([docs/likec4.md](docs/likec4.md)) has its own install in `tools
 `npm run likec4:install` once, then `npm run likec4:check` builds the demo's page and runs its
 browser checks.
 
-On `explore/visuals` also: `npm run proto:build`, `npm run proto:likec4` and
-`npm run proto:smoke`; see `prototypes/README.md`.
+For the prototypes: `npm run proto:build`, `npm run proto:likec4` and `npm run proto:smoke`;
+see `prototypes/README.md`.
 
 ## Visual iterations
 
@@ -43,7 +43,7 @@ Views are chosen in rounds of prototypes; the process and the decisions so far a
 [A](docs/evaluation/iteration-a.md), [B](docs/evaluation/iteration-b.md) and
 [C](docs/evaluation/iteration-c.md). A round:
 
-1. On `explore/visuals`, build each approach as a prototype page under `prototypes/` on the
+1. On a branch of its own, build each approach as a prototype page under `prototypes/` on the
    demo dataset. Reuse `prototypes/shared` (data, details panel, flow logic) so every
    approach shows the same facts and only the drawing and the navigation differ.
 2. Build, run the smoke checks (no console errors, no outside requests, light and dark) and
@@ -54,7 +54,7 @@ Views are chosen in rounds of prototypes; the process and the decisions so far a
    add the round's gallery template under `prototypes/gallery/`, run `npm run gallery` and
    publish the gallery.
 4. The maintainer tries them and picks. Record the decision in
-   `docs/evaluation/iteration-<letter>.md` on `main`.
+   `docs/evaluation/iteration-<letter>.md`.
 
 ## Cloud sessions
 
