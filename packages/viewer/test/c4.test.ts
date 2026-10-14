@@ -100,6 +100,22 @@ describe('the c4 layouts', () => {
     }
   });
 
+  it('lays out the neighborhood of every component at every depth', async () => {
+    for (const focusId of model.components.keys()) {
+      for (const depth of [1, 2, 3]) {
+        const graph = buildGraph(context(), {
+          perspective: 'logical',
+          focusId,
+          upstream: depth,
+          downstream: depth,
+        });
+        const view = buildC4View(graph, context(), 'all');
+        const laid = await layoutC4(view, layout);
+        expect(laid.nodes.size, `${focusId} at ${depth}`).toBe(view.nodes.length);
+      }
+    }
+  });
+
   it('nests deployment boundaries in their parents', async () => {
     const graph = buildGraph(context(), { perspective: 'deployment' });
     const view = buildC4View(graph, context(), 'all');

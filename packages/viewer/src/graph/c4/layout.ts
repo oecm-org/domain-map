@@ -153,7 +153,12 @@ async function layoutLayered(view: C4View, elk: ElkLayout): Promise<Laid> {
     };
   });
 
-  const result = await elk(root);
+  // ELK cannot always keep the layers by distance, for example when a boundary holds members of
+  // several of them; the chart is then laid out without them rather than not at all.
+  const result = await elk(root).catch((error: unknown) => {
+    if (!focus) throw error;
+    return elk(withoutPartitions(root));
+  });
   const laid: Laid = { mode: 'full', groups: new Map(), nodes: new Map(), edges: new Map() };
   const place = (parent: ElkNode, origin: Point, parentId: string | undefined, depth: number) => {
     for (const child of parent.children ?? []) {
@@ -458,4 +463,16 @@ export function gridLayout(view: C4View): Laid {
     block.place(position.x, position.y, undefined, { x: 0, y: 0 }, 0);
   });
   return laid;
+}
+
+/** The same graph without layers by distance. */
+function withoutPartitions(node: ElkNode): ElkNode {
+  const { layoutOptions, children, ...rest } = node;
+  return {
+    ...rest,
+    layoutOptions: Object.fromEntries(
+      Object.entries(layoutOptions ?? {}).filter(([key]) => !key.startsWith('elk.partitioning')),
+    ),
+    ...(children ? { children: children.map(withoutPartitions) } : {}),
+  };
 }
