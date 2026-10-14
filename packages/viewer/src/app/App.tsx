@@ -5,7 +5,6 @@ import { SavedViews } from '../saved/SavedViews.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
 import { ContractView } from '../views/ContractView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
-import { DataView } from '../views/DataView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
 import { GlossaryView } from '../views/GlossaryView.tsx';
@@ -19,6 +18,10 @@ import { buildHash, navigate, useRoute } from './router.ts';
 // A flow page and its renderers load when a flow is opened, as the first view does not need them.
 const FlowView = lazy(() =>
   import('../views/FlowView.tsx').then((module) => ({ default: module.FlowView })),
+);
+// The same holds for the data pages and their facts.
+const DataView = lazy(() =>
+  import('../views/DataView.tsx').then((module) => ({ default: module.DataView })),
 );
 
 export function App() {
@@ -141,7 +144,11 @@ function Shell() {
           </Suspense>
         )}
         {route.name === 'contract' && <ContractView documentId={route.documentId} />}
-        {route.name === 'data' && <DataView storeId={route.storeId} entityId={route.entityId} />}
+        {route.name === 'data' && (
+          <Suspense fallback={<p className="empty">Loading the data...</p>}>
+            <DataView storeId={route.storeId} entityId={route.entityId} />
+          </Suspense>
+        )}
         {route.name === 'coverage' && <CoverageView />}
         {route.name === 'glossary' && <GlossaryView />}
         {route.name === 'diagnostics' && (

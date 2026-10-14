@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 
 /**
- * The scripts and style sheets the page requested beyond the entry, the dataset worker and the
+ * The scripts and style sheets the page requested beyond the entry, the dataset worker, the
  * flow page, which loads when a flow is opened: its own chunk and the flow logic it shares with
- * the flow diagrams.
+ * the flow diagrams, and the data page, which loads when the data is opened.
  */
 async function lazyFiles(page: Page, requested: readonly string[]): Promise<string[]> {
   const html = await (await page.request.get('/')).text();
@@ -12,7 +12,7 @@ async function lazyFiles(page: Page, requested: readonly string[]): Promise<stri
     [...html.matchAll(/(?:src|href)="\.\/assets\/([^"]+\.(?:js|css))"/g)].map((match) => match[1]),
   );
   return requested.filter(
-    (name) => !initial.has(name) && !/^(worker|FlowView|walks)-[\w-]+\.js$/.test(name),
+    (name) => !initial.has(name) && !/^(worker|FlowView|walks|DataView)-[\w-]+\.js$/.test(name),
   );
 }
 

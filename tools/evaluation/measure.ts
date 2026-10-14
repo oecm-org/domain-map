@@ -10,7 +10,11 @@ import { cpus, release, totalmem, type as osType } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
-import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
+import {
+  DATA_RENDERERS_UNDER_TEST,
+  FLOW_RENDERERS_UNDER_TEST,
+  GRAPH_RENDERERS_UNDER_TEST,
+} from '../../e2e/renderers.ts';
 import { freePort, identify, loadConfig, npm, npmOutput, output, run } from './common.ts';
 import { judgeLicense, missingNotices, parseLicenseList } from './licenses.ts';
 import { RESULT_VERSION, type EvaluationResult, type Gate, type Measurement } from './result.ts';
@@ -244,7 +248,7 @@ async function runJourneys() {
   const failures: { title: string; message: string }[] = [];
   let flaky = 0;
   for (const test of tests) {
-    const match = /@(graph|flow) journeys \[([a-z0-9-]+)\]/.exec(test.title);
+    const match = /@(graph|flow|data) journeys \[([a-z0-9-]+)\]/.exec(test.title);
     const renderer = match ? `${match[1]}:${match[2]}` : undefined;
     const counted = [
       (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 }),
@@ -276,6 +280,7 @@ async function runJourneys() {
   const renderers = [
     ...GRAPH_RENDERERS_UNDER_TEST.map((item) => `graph:${item.id}`),
     ...FLOW_RENDERERS_UNDER_TEST.map((id) => `flow:${id}`),
+    ...DATA_RENDERERS_UNDER_TEST.map((item) => `data:${item.id}`),
   ];
   const untested = renderers.filter(
     (key) => (byRenderer[key]?.passed ?? 0) === 0 || (byRenderer[key]?.failed ?? 0) > 0,
