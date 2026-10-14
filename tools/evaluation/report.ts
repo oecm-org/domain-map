@@ -140,11 +140,55 @@ function gates(): string[] {
   ];
 }
 
+/** The scale figures of every view that a result measured on its own. */
+function views(): string[] {
+  const rows: string[][] = [];
+  for (const result of results) {
+    const byView = new Map<string, Record<string, string>>();
+    for (const [key, measurement] of Object.entries(result.scale?.measurements ?? {})) {
+      const [view, name] = key.includes(' ') ? key.split(' ', 2) : [undefined, key];
+      if (view === undefined || name === undefined) continue;
+      const figures = byView.get(view) ?? {};
+      figures[name] = `${measurement.value} ${measurement.unit}`;
+      byView.set(view, figures);
+    }
+    for (const [view, figures] of byView)
+      rows.push([
+        result.id,
+        view,
+        figures['overview-drawn'] ?? '-',
+        figures['component-drawn'] ?? '-',
+        figures['flow-drawn'] ?? '-',
+        figures['overview-frame-rate'] ?? '-',
+        figures['heap-after-overview'] ??
+          figures['heap-after-component'] ??
+          figures['heap-after-flow'] ??
+          '-',
+      ]);
+  }
+  if (rows.length === 0) return [];
+  return [
+    table(
+      ['Viewer', 'View', 'Overview drawn', 'Component drawn', 'Flow drawn', 'Frame rate', 'Heap'],
+      rows,
+    ),
+    '',
+  ];
+}
+
 function measurements(): string[] {
   if (results.length === 0) return [];
+  // Measurements are per view ("graph:c4 overview-drawn"); older results have one view. The
+  // first view measured is the default.
   const scale = (result: EvaluationResult, name: string) => {
-    const measurement = result.scale?.measurements[name];
+    const all = Object.entries(result.scale?.measurements ?? {});
+    const measurement =
+      result.scale?.measurements[name] ?? all.find(([key]) => key.endsWith(` ${name}`))?.[1];
     return measurement ? `${measurement.value} ${measurement.unit}` : '-';
+  };
+  const untilDrawn = (result: EvaluationResult) => {
+    const drawn = result.bundle?.untilDrawn;
+    return drawn ? `${drawn.overviewGzipKb} kB, ${drawn.flowGzipKb} kB` : '-';
   };
   const delta = (result: EvaluationResult) => {
     if (!result.bundle || !baseline?.bundle || result === baseline) return '-';
@@ -163,6 +207,7 @@ function measurements(): string[] {
         'Bundle',
         'Over baseline',
         'Before first view',
+        'Until drawn (overview, with a flow)',
         'Overview drawn',
         'Component drawn',
         'Frame rate',
@@ -173,6 +218,7 @@ function measurements(): string[] {
         result.bundle ? `${result.bundle.totalGzipKb} kB` : '-',
         delta(result),
         result.bundle ? `${result.bundle.initialGzipKb} kB` : '-',
+        untilDrawn(result),
         scale(result, 'overview-drawn'),
         scale(result, 'component-drawn'),
         scale(result, 'overview-frame-rate'),
@@ -180,6 +226,7 @@ function measurements(): string[] {
       ]),
     ),
     '',
+    ...views(),
     table(
       ['Viewer', 'Adapter lines', 'Lines changed elsewhere', 'Workarounds', 'Added dependencies'],
       results.map((result) => [

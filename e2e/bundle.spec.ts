@@ -38,3 +38,39 @@ test('loads no diagram code while the lists are shown', async ({ page }) => {
   await expect(page.locator('[data-graph-renderer="c4"] .dm-diagram')).toBeVisible();
   expect((await lazyFiles(page, requested)).length).toBeGreaterThan(0);
 });
+
+/** How many components or steps the shown graph and flow renderers report as drawn. */
+function drawn(page: Page): Promise<{ nodes: number; steps: number }> {
+  return page.evaluate(() => {
+    const view = window as unknown as {
+      __domainMapTest?: { nodes(): unknown[] };
+      __domainMapFlowTest?: { steps(): unknown[] };
+    };
+    return {
+      nodes: view.__domainMapTest?.nodes().length ?? 0,
+      steps: view.__domainMapFlowTest?.steps().length ?? 0,
+    };
+  });
+}
+
+// What a reader waits for: the scripts and style sheets loaded until the default views have
+// drawn the overview, and then a flow. npm run eval reads the annotation and adds up their size.
+test('measures what the default views load until they are drawn', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    const name = path.slice(path.lastIndexOf('/') + 1);
+    if (/\.(js|css)$/.test(name) && !requested.includes(name)) requested.push(name);
+  });
+  await page.goto('/#/?dataset=demo');
+  await expect.poll(async () => (await drawn(page)).nodes).toBeGreaterThan(0);
+  const overview = [...requested];
+  await page.goto('/#/flow/top-up?dataset=demo');
+  await expect.poll(async () => (await drawn(page)).steps).toBeGreaterThan(0);
+  const flow = [...requested];
+  expect(overview.length).toBeGreaterThan(0);
+  test.info().annotations.push({
+    type: 'loaded-until-drawn',
+    description: JSON.stringify({ overview, flow }),
+  });
+});

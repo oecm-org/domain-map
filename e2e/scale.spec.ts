@@ -1,58 +1,123 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
+import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from './renderers.ts';
 
-// Opt-in: run "npm run generate:large" first, then DOMAINMAP_SCALE=1 npx playwright test scale.
-// The measurements are attached to the test as annotations, where npm run eval reads them.
+// Opt-in: run "npm run generate:large" first, then
+// DOMAINMAP_SCALE=1 npx playwright test scale --workers=1
+// Every view is measured in a test of its own, one after the other, so that no two share the
+// machine. The measurements are attached to the tests as annotations named "<view> <name>"
+// ("graph:c4 overview-drawn"), where npm run eval reads them (ADR 0004).
 const dataset = join(import.meta.dirname, '..', 'generated', 'large.dataset.json');
 test.skip(!process.env['DOMAINMAP_SCALE'] || !existsSync(dataset), 'scale test not requested');
 
-test('@scale opens and navigates a dataset with 2,000 components and 20,000 interactions', async ({
-  page,
-  browser,
-}) => {
-  test.setTimeout(240_000);
-  const measure = (name: string, value: number, unit: string) => {
-    const description = JSON.stringify({ name, value: Math.round(value), unit });
-    test.info().annotations.push({ type: 'measurement', description });
-    console.log(`${name}: ${Math.round(value)} ${unit}`);
-  };
-  test.info().annotations.push({ type: 'browser', description: browser.version() });
+/** Every view draws the overview within this time, and a component or a flow within that. */
+const OVERVIEW_LIMIT = 15_000;
+const PAGE_LIMIT = 5_000;
 
-  await page.goto('/');
+function firstFlowId(): string {
+  if (!existsSync(dataset)) return '';
+  const content = JSON.parse(readFileSync(dataset, 'utf8')) as { flows?: { id: string }[] };
+  return content.flows?.[0]?.id ?? '';
+}
+
+function measurer(view: string) {
+  return (name: string, value: number, unit: string) => {
+    const description = JSON.stringify({ name: `${view} ${name}`, value: Math.round(value), unit });
+    test.info().annotations.push({ type: 'measurement', description });
+    console.log(`${view} ${name}: ${Math.round(value)} ${unit}`);
+  };
+}
+
+/** Opens the large dataset from the start screen and returns when its overview is ready. */
+async function openLarge(page: Page, address: string): Promise<number> {
+  await page.goto(address);
   const started = Date.now();
   await page.locator('input[type=file]').setInputFiles(dataset);
   await expect(page.getByText(/known interactions/)).toBeVisible({ timeout: 60_000 });
-  const overview = Date.now() - started;
-  measure('overview-ready', overview, 'ms');
-  await expect.poll(() => drawnNodes(page), { timeout: 120_000 }).toBeGreaterThan(0);
-  measure('overview-drawn', Date.now() - started, 'ms');
-  measure('overview-frame-rate', await frameRate(page), 'fps');
-  measure('heap-after-overview', await heap(page), 'MB');
+  return started;
+}
 
-  // The overview has a level-one heading too: wait until the component's heading replaces it.
-  const overviewTitle = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
-  const searchStarted = Date.now();
-  await page.getByRole('combobox', { name: 'Search' }).fill('service 0042');
-  await page.getByRole('option').first().click();
-  await expect(page).toHaveURL(/#\/component\//);
-  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(overviewTitle);
-  const component = Date.now() - searchStarted;
-  measure('component-ready', component, 'ms');
-  await expect.poll(() => drawnNodes(page), { timeout: 60_000 }).toBeGreaterThan(0);
-  measure('component-drawn', Date.now() - searchStarted, 'ms');
+for (const renderer of GRAPH_RENDERERS_UNDER_TEST) {
+  const view = `graph:${renderer.id}`;
+  test(`@scale [${view}] draws a dataset with 2,000 components and 20,000 interactions`, async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    test.info().annotations.push({ type: 'browser', description: browser.version() });
 
-  expect(overview).toBeLessThan(15_000);
-  expect(component).toBeLessThan(5_000);
-});
+    const started = await openLarge(page, `/#/?graph=${renderer.id}`);
+    measure('overview-ready', Date.now() - started, 'ms');
+    let overview: number | undefined;
+    if (renderer.pages.includes('overview')) {
+      await expect
+        .poll(() => drawnNodes(page, renderer.id), { timeout: 120_000 })
+        .toBeGreaterThan(0);
+      overview = Date.now() - started;
+      measure('overview-drawn', overview, 'ms');
+      measure('overview-frame-rate', await frameRate(page), 'fps');
+      measure('heap-after-overview', await heap(page), 'MB');
+    }
 
-/** How many components the graph renderer reports as drawn. */
-function drawnNodes(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const api = (window as unknown as { __domainMapTest?: { nodes(): unknown[] } }).__domainMapTest;
-    return api?.nodes().length ?? 0;
+    // The overview has a level-one heading too: wait until the component's heading replaces it.
+    const overviewTitle = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
+    const searchStarted = Date.now();
+    await page.getByRole('combobox', { name: 'Search' }).fill('service 0042');
+    await page.getByRole('option').first().click();
+    await expect(page).toHaveURL(/#\/component\//);
+    await expect(page).toHaveURL(new RegExp(`graph=${renderer.id}`));
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(overviewTitle);
+    measure('component-ready', Date.now() - searchStarted, 'ms');
+    await expect.poll(() => drawnNodes(page, renderer.id), { timeout: 60_000 }).toBeGreaterThan(0);
+    const component = Date.now() - searchStarted;
+    measure('component-drawn', component, 'ms');
+    measure('heap-after-component', await heap(page), 'MB');
+
+    if (overview !== undefined) expect(overview).toBeLessThan(OVERVIEW_LIMIT);
+    expect(component).toBeLessThan(PAGE_LIMIT);
   });
+}
+
+for (const id of FLOW_RENDERERS_UNDER_TEST) {
+  const view = `flow:${id}`;
+  test(`@scale [${view}] draws a flow of a dataset with 2,000 components`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    const flowId = firstFlowId();
+    await openLarge(page, '/');
+    const started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/flow/${flowId}?flows=${id}`);
+    await expect.poll(() => drawnSteps(page, id), { timeout: 60_000 }).toBeGreaterThan(0);
+    const flow = Date.now() - started;
+    measure('flow-drawn', flow, 'ms');
+    measure('heap-after-flow', await heap(page), 'MB');
+    expect(flow).toBeLessThan(PAGE_LIMIT);
+  });
+}
+
+/** How many components the given graph renderer reports as drawn; none while another draws. */
+function drawnNodes(page: Page, renderer: string): Promise<number> {
+  return page.evaluate((id) => {
+    const api = (
+      window as unknown as { __domainMapTest?: { renderer: string; nodes(): unknown[] } }
+    ).__domainMapTest;
+    return api?.renderer === id ? api.nodes().length : 0;
+  }, renderer);
+}
+
+/** How many steps the given flow renderer reports as drawn. */
+function drawnSteps(page: Page, renderer: string): Promise<number> {
+  return page.evaluate((id) => {
+    const api = (
+      window as unknown as { __domainMapFlowTest?: { renderer: string; steps(): unknown[] } }
+    ).__domainMapFlowTest;
+    return api?.renderer === id ? api.steps().length : 0;
+  }, renderer);
 }
 
 /** Frames per second while the mouse wheel scrolls or zooms over the graph for two seconds. */

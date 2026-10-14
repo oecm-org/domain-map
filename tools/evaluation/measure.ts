@@ -301,6 +301,8 @@ async function runJourneys() {
         error.includes('blocked eval'),
     ),
   );
+  measureDefaultViews(tests);
+
   const offline = byFile['offline.spec.ts'];
   if (traffic.length > 0) {
     result.gates.offline = fail(`outside traffic in: ${traffic.map((f) => f.title).join('; ')}`);
@@ -316,6 +318,31 @@ async function runJourneys() {
   }
 }
 
+/**
+ * What loads until the default views have drawn the overview and then a flow, as the bundle
+ * journey recorded it, compressed as in the bundle sizes.
+ */
+function measureDefaultViews(tests: readonly ReportedTest[]) {
+  const annotation = tests
+    .flatMap((test) => test.annotations)
+    .find((item) => item.type === 'loaded-until-drawn' && item.description);
+  if (!annotation?.description || !result.bundle) return;
+  const loaded = JSON.parse(annotation.description) as { overview: string[]; flow: string[] };
+  const size = (names: readonly string[]) => {
+    let bytes = 0;
+    for (const name of names) {
+      const file = join(dist, 'assets', name);
+      if (existsSync(file)) bytes += gzipSync(readFileSync(file), { level: 9 }).length;
+    }
+    return Math.round(bytes / 102.4) / 10;
+  };
+  result.bundle.untilDrawn = {
+    overviewGzipKb: size(loaded.overview),
+    flowGzipKb: size(loaded.flow),
+    files: loaded.flow.length,
+  };
+}
+
 async function runScale() {
   const dataset = join(root, 'generated', 'large.dataset.json');
   if (!existsSync(dataset) && npm(['run', 'generate:large'], root) !== 0) {
@@ -323,10 +350,11 @@ async function runScale() {
     return;
   }
   const report = join(work, `${who.id}-scale.json`);
-  const tests = await playwright(['scale'], report, { DOMAINMAP_SCALE: '1' });
-  const test = tests?.find((item) => item.file === 'scale.spec.ts');
+  // One view at a time, so that the measurements do not share the machine.
+  const tests = await playwright(['scale', '--workers=1'], report, { DOMAINMAP_SCALE: '1' });
+  const measured = tests?.filter((item) => item.file === 'scale.spec.ts') ?? [];
   const measurements: Record<string, Measurement> = {};
-  for (const annotation of test?.annotations ?? []) {
+  for (const annotation of measured.flatMap((test) => test.annotations)) {
     if (annotation.type !== 'measurement' || !annotation.description) continue;
     const { name, value, unit } = JSON.parse(annotation.description) as Measurement & {
       name: string;
@@ -334,13 +362,11 @@ async function runScale() {
     measurements[name] = { value, unit };
   }
   const status =
-    test === undefined
+    measured.length === 0 || measured.some((test) => test.status === 'unexpected')
       ? 'failed'
-      : test.status === 'skipped'
+      : measured.every((test) => test.status === 'skipped')
         ? 'skipped'
-        : test.status === 'unexpected'
-          ? 'failed'
-          : 'passed';
+        : 'passed';
   result.scale = { status, measurements };
 }
 
@@ -431,14 +457,20 @@ function collectTests(report: JsonReport): ReportedTest[] {
   return tests;
 }
 
-/** The adapter folders of this checkout and what it changes elsewhere, compared to main. */
+/**
+ * The adapter folders of this checkout and what it changes elsewhere, compared to main: a
+ * folder per renderer, and the diagram code that renderers share.
+ */
 function integration(): EvaluationResult['integration'] {
-  const adapters = ['graph', 'contracts'].flatMap((area) => {
+  const adapters = ['graph', 'contracts', 'flows'].flatMap((area) => {
     const folder = join(viewer, 'src', area);
+    if (!existsSync(folder)) return [];
     return readdirSync(folder, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => join(folder, entry.name));
   });
+  const shared = join(viewer, 'src', 'diagram');
+  if (existsSync(shared)) adapters.push(shared);
   let lines = 0;
   let workarounds = 0;
   for (const file of adapters
@@ -534,6 +566,12 @@ function summarize() {
       `  bundle: ${result.bundle.totalGzipKb} kB gzip in total, ` +
         `${result.bundle.initialGzipKb} kB before the first view`,
     );
+    const drawn = result.bundle.untilDrawn;
+    if (drawn)
+      console.log(
+        `  until the default views are drawn: ${drawn.overviewGzipKb} kB for the overview, ` +
+          `${drawn.flowGzipKb} kB with a flow`,
+      );
   }
   for (const [name, measurement] of Object.entries(result.scale?.measurements ?? {})) {
     console.log(`  ${name}: ${measurement.value} ${measurement.unit}`);
