@@ -86,6 +86,22 @@ describe('walk', () => {
     });
   });
 
+  it('names the option each decision takes when nobody chose', () => {
+    const usual = walk(model, topUp);
+    for (const decision of usual.decisions)
+      expect(decision.chosen, decision.key).toBe(decision.usual);
+    const picked = walk(model, topUp, { 'risk-decision': 0 });
+    expect(picked.decisions.find((item) => item.key === 'risk-decision')).toMatchObject({
+      chosen: 0,
+      usual: 1,
+    });
+    // Picking the usual options changes nothing.
+    const same = Object.fromEntries(usual.decisions.map((item) => [item.key, item.usual]));
+    expect(walk(model, topUp, same).entries.map((entry) => entry.key)).toEqual(
+      usual.entries.map((entry) => entry.key),
+    );
+  });
+
   it('ignores picks that are not a whole number of an option', () => {
     const usual = walk(model, topUp).entries.map((entry) => entry.key);
     for (const pick of [-1, 0.5, Number.NaN]) {

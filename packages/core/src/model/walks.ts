@@ -159,6 +159,8 @@ export interface Decision {
   title: string;
   options: string[];
   chosen: number;
+  /** The option a walk takes when nobody chose. */
+  usual: number;
 }
 
 /** One step on a walk through a flow. */
@@ -229,7 +231,8 @@ export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
     for (const step of steps) {
       if (step.type === 'choice') {
         const { key, facts } = add(step, context);
-        const chosen = Math.min(pick(key) ?? bestBranch(step), step.branches.length - 1);
+        const usual = bestBranch(step);
+        const chosen = Math.min(pick(key) ?? usual, step.branches.length - 1);
         decisions.push({
           key,
           stepId: step.id,
@@ -237,6 +240,7 @@ export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
           title: facts.title,
           options: step.branches.map((branch) => branch.condition),
           chosen,
+          usual,
         });
         const branch = step.branches[chosen];
         if (branch && go(branch.steps, { ...context, path: [...context.path, branch.condition] }))
@@ -272,6 +276,7 @@ export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
           title: facts.title,
           options: [step.type === 'wait' ? 'It arrives in time' : 'It succeeds', failure],
           chosen,
+          usual: 0,
         });
         if (
           chosen === 1 &&
