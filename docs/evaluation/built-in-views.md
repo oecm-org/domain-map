@@ -1,10 +1,11 @@
 # Built-in views: gates and measurements
 
-The views kept in [visual iterations](README.md#visual-iterations) A and B are built into the
-viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), and
-LikeC4 is offered as a page next to it ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)).
-This page records how they meet the hard gates and what `npm run eval` measured before the
-change was merged, on 2026-10-14.
+The views kept in [visual iterations](README.md#visual-iterations) A, B and C are built into
+the viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
+[ADR 0006](../adr/0006-switchable-data-views.md)), and LikeC4 is offered as a page next to it
+([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
+hard gates and what was measured before each change was merged: A and B on 2026-10-14, below,
+and C on 2026-10-15, under [data views](#data-views).
 
 Setup: Node.js 22.22.0, Playwright 1.64.0 with Chromium 156, Linux, an Intel Xeon at 2.8 GHz
 with 4 threads and 16 GB of memory.
@@ -80,6 +81,29 @@ no frame rate there.
 | Comments marked `workaround:`              | 1 (the ELK worker loader)                      |
 | Added dependencies                         | @xyflow/react, elkjs, d3-zoom and d3-selection |
 
+## Data views
+
+The four data views kept in [iteration C](iteration-c.md) joined the viewer next to the lists
+([ADR 0006](../adr/0006-switchable-data-views.md)), measured on 2026-10-15 on a different
+machine: Windows 11, Node.js 22.19, Playwright 1.64.0 with Chromium.
+
+| View          | Journeys passed | Data page drawn | Table drawn | Heap  |
+| ------------- | --------------- | --------------- | ----------- | ----- |
+| `data:er`     | 6               | 0.5 s           | 0.2 s       | 19 MB |
+| `data:matrix` | 6               | 1.0 s           | 0.1 s       | 20 MB |
+| `data:focus`  | 5               |                 | 0.4 s       | 19 MB |
+| `data:map`    | 6               | 1.2 s           | 0.5 s       | 39 MB |
+| `data:list`   | 6               | 0.7 s           | 0.1 s       | 18 MB |
+
+Times run from the address change on the generated dataset with 2,000 components, 200 data
+stores and about 700 tables, each view on its own. On that dataset the diagram and the matrix
+offer the list of stores on the data page and draw the store a table belongs to. The focus view
+draws table pages only, so it has no data page time.
+
+The data pages now load on first use, like the flow page: what loads before the first view is
+2.6 kB (gzip) smaller than before. The drawn data views add 4 to 8 kB each (gzip), loaded when
+shown; the data map shares the map with the component and route views.
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
@@ -87,3 +111,5 @@ no frame rate there.
   its own.
 - The map does not draw the deployment perspective yet; the C4 chart draws it instead.
 - A dark theme, the sequence diagram and LikeC4's dynamic flow views are later work.
+- The data views do not apply the filters yet: they show every store, table and reader.
+- The data views have no dark theme yet; the prototypes had one.

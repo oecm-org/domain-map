@@ -225,7 +225,8 @@ What `npm run eval` measures besides the gates:
   the route on the map are built in; the sequence diagram and LikeC4's dynamic views follow as
   further options.
 - **Visual iteration C, data structures:** done; see the [report](iteration-c.md). All four
-  approaches are kept as switchable views.
+  approaches are kept as switchable views, and are built in
+  ([ADR 0006](../adr/0006-switchable-data-views.md)); see [built-in views](built-in-views.md).
 - **Visual iteration D, contract pages:** done; see the [report](iteration-d.md). The API
   reference, the contract graph and two designs of the schema explorer are kept as switchable
   views; the contract layer joins the route and the map.
