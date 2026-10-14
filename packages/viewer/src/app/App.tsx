@@ -163,7 +163,7 @@ function Shell() {
         )}
         {route.name === 'contract' && (
           <Suspense fallback={<p className="empty">Loading the contract...</p>}>
-            <ContractView key={route.documentId} documentId={route.documentId} />
+            <ContractView documentId={route.documentId} />
           </Suspense>
         )}
         {route.name === 'data' && (

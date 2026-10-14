@@ -22,6 +22,7 @@ const PREFIXES: Record<string, string> = {
   'contracts/contracts.css': 'ct-',
   'contracts/reference/reference.css': 'cref-',
   'contracts/graph/graph.css': 'cgr-',
+  'contracts/payloads/payloads.css': 'sx-',
 };
 
 function styleSheets(directory: string): string[] {
