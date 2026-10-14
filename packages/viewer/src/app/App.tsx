@@ -3,7 +3,6 @@ import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
-import { ContractView } from '../views/ContractView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
@@ -19,7 +18,13 @@ import { buildHash, navigate, useRoute } from './router.ts';
 const FlowView = lazy(() =>
   import('../views/FlowView.tsx').then((module) => ({ default: module.FlowView })),
 );
-// The same holds for the data pages and their facts.
+// The same holds for the contract pages and the data pages, with their facts.
+const ContractView = lazy(() =>
+  import('../views/ContractView.tsx').then((module) => ({ default: module.ContractView })),
+);
+const ContractsView = lazy(() =>
+  import('../views/ContractView.tsx').then((module) => ({ default: module.ContractsView })),
+);
 const DataView = lazy(() =>
   import('../views/DataView.tsx').then((module) => ({ default: module.DataView })),
 );
@@ -99,6 +104,14 @@ function Shell() {
             Flows
           </a>
           <a
+            href={buildHash(['contracts'], route.params)}
+            aria-current={
+              route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined
+            }
+          >
+            Contracts
+          </a>
+          <a
             href={buildHash(['data'], route.params)}
             aria-current={route.name === 'data' ? 'page' : undefined}
           >
@@ -143,7 +156,16 @@ function Shell() {
             <FlowView key={route.id} id={route.id} stepId={route.stepId} />
           </Suspense>
         )}
-        {route.name === 'contract' && <ContractView documentId={route.documentId} />}
+        {route.name === 'contracts' && (
+          <Suspense fallback={<p className="empty">Loading the contracts...</p>}>
+            <ContractsView />
+          </Suspense>
+        )}
+        {route.name === 'contract' && (
+          <Suspense fallback={<p className="empty">Loading the contract...</p>}>
+            <ContractView key={route.documentId} documentId={route.documentId} />
+          </Suspense>
+        )}
         {route.name === 'data' && (
           <Suspense fallback={<p className="empty">Loading the data...</p>}>
             <DataView storeId={route.storeId} entityId={route.entityId} />

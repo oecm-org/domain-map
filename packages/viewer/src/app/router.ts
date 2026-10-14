@@ -10,6 +10,7 @@ export type Route =
   | { name: 'pair'; first: string; second: string; params: URLSearchParams }
   | { name: 'flows'; params: URLSearchParams }
   | { name: 'flow'; id: string; stepId?: string; params: URLSearchParams }
+  | { name: 'contracts'; params: URLSearchParams }
   | { name: 'contract'; documentId: string; params: URLSearchParams }
   | { name: 'data'; storeId?: string; entityId?: string; params: URLSearchParams }
   | { name: 'coverage'; params: URLSearchParams }
@@ -53,6 +54,7 @@ export function parseHash(hash: string): Route {
       return { name: 'flow', id: second, stepId: fourth, params };
     }
   }
+  if (first === 'contracts' && second === undefined) return { name: 'contracts', params };
   if (first === 'contract' && second !== undefined && third === undefined) {
     return { name: 'contract', documentId: second, params };
   }

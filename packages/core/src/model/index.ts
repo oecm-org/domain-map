@@ -10,7 +10,9 @@ export {
 export { channelConnections, type ChannelConnection } from './connections.ts';
 export {
   contractFieldKey,
+  contractOperationFor,
   contractPayloads,
+  contractTargetOf,
   describeContracts,
   operationSourceLines,
   type ContractDefinition,

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildModel,
   contractFieldKey,
+  contractOperationFor,
+  contractTargetOf,
   describeContracts,
   operationSourceLines,
   validateDataset,
@@ -561,5 +563,15 @@ describe('the contract facts of other datasets', () => {
     expect(facts.fields.find((item) => item.key === 'walletid')?.uses[0]?.path).toEqual([
       'walletId',
     ]);
+  });
+});
+
+describe('targets of contract operations', () => {
+  it('name every operation of the demo so that it is found again', () => {
+    const model = buildModel(demo);
+    for (const operation of describeContracts(model).operations.values()) {
+      const target = contractTargetOf(model, operation);
+      expect(contractOperationFor(model, target)?.key, operation.key).toBe(operation.key);
+    }
   });
 });

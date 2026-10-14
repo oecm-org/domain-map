@@ -390,12 +390,71 @@ function gapReason(model: DatasetModel, interaction: Interaction): string {
   return `${name} has contracts, but this call does not point at one of their operations.`;
 }
 
+/**
+ * The operation a documentation target points at, if any. For a channel, the interaction says
+ * whether its send or its receive operation is meant.
+ */
+export function contractOperationFor(
+  model: DatasetModel,
+  target: DocTarget,
+  interaction?: Interaction,
+): ContractOperation | undefined {
+  const document = describeContracts(model).documents.find((item) => item.id === target.documentId);
+  return document ? matchOperation(model, document, target, interaction) : undefined;
+}
+
+/** A documentation target that names an operation the way the dataset would. */
+export function contractTargetOf(model: DatasetModel, operation: ContractOperation): DocTarget {
+  const target: DocTarget = { documentId: operation.documentId };
+  switch (operation.kind) {
+    case 'http':
+      if (
+        !operation.webhook &&
+        operation.method !== undefined &&
+        operation.path !== undefined &&
+        operation.name === `${operation.method.toUpperCase()} ${operation.path}`
+      ) {
+        target.method = operation.method as NonNullable<DocTarget['method']>;
+        target.path = operation.path;
+      } else target.operationId = operation.name;
+      return target;
+    case 'send':
+    case 'receive':
+      if (operation.pointer?.startsWith('/channels/') && operation.channel !== undefined) {
+        // An AsyncAPI 2 operation without an operationId is known by its channel.
+        if (
+          operation.name === `${operation.channel} publish` ||
+          operation.name === `${operation.channel} subscribe`
+        ) {
+          target.channel = operation.channel;
+          if (operation.message) target.message = operation.message;
+          return target;
+        }
+      }
+      target.operationId = operation.name;
+      return target;
+    case 'rpc': {
+      const document = describeContracts(model).documents.find(
+        (item) => item.id === operation.documentId,
+      );
+      const twins = document?.operations.filter((item) => item.name === operation.name) ?? [];
+      target.label =
+        twins.length > 1 && operation.service
+          ? `${operation.service}.${operation.name}`
+          : operation.name;
+      return target;
+    }
+    case 'file':
+      return target;
+  }
+}
+
 /** The operation a documentation target points at. */
 function matchOperation(
   model: DatasetModel,
   document: ContractDocumentFacts,
   target: DocTarget,
-  interaction: Interaction,
+  interaction: Interaction | undefined,
 ): ContractOperation | undefined {
   const ops = document.operations;
   if (target.operationId !== undefined) return ops.find((op) => op.name === target.operationId);
@@ -408,7 +467,7 @@ function matchOperation(
         (target.message === undefined || op.messages.includes(target.message)),
     );
     // A producer sends to the channel; a consumer receives from it.
-    const prefer = fromChannel(model, interaction) ? 'receive' : 'send';
+    const prefer = interaction && fromChannel(model, interaction) ? 'receive' : 'send';
     return onChannel.find((op) => op.kind === prefer) ?? onChannel[0];
   }
   if (target.pointer !== undefined) {
