@@ -2,7 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
-import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from './renderers.ts';
+import {
+  DATA_RENDERERS_UNDER_TEST,
+  FLOW_RENDERERS_UNDER_TEST,
+  GRAPH_RENDERERS_UNDER_TEST,
+} from './renderers.ts';
 
 // Opt-in: run "npm run generate:large" first, then
 // DOMAINMAP_SCALE=1 npx playwright test scale --workers=1
@@ -20,6 +24,15 @@ function firstFlowId(): string {
   if (!existsSync(dataset)) return '';
   const content = JSON.parse(readFileSync(dataset, 'utf8')) as { flows?: { id: string }[] };
   return content.flows?.[0]?.id ?? '';
+}
+
+function firstTable(): { storeId: string; entityId: string } {
+  if (!existsSync(dataset)) return { storeId: '', entityId: '' };
+  const content = JSON.parse(readFileSync(dataset, 'utf8')) as {
+    dataStores?: { id: string; entities: { id: string }[] }[];
+  };
+  const store = content.dataStores?.[0];
+  return { storeId: store?.id ?? '', entityId: store?.entities[0]?.id ?? '' };
 }
 
 function measurer(view: string) {
@@ -98,6 +111,58 @@ for (const id of FLOW_RENDERERS_UNDER_TEST) {
     measure('heap-after-flow', await heap(page), 'MB');
     expect(flow).toBeLessThan(PAGE_LIMIT);
   });
+}
+
+for (const renderer of DATA_RENDERERS_UNDER_TEST) {
+  const view = `data:${renderer.id}`;
+  test(`@scale [${view}] draws the data of a dataset with 2,000 components`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    const { storeId, entityId } = firstTable();
+    await openLarge(page, '/');
+    if (renderer.pages.includes('home')) {
+      const started = Date.now();
+      await page.evaluate((hash) => {
+        window.location.hash = hash;
+      }, `#/data?data=${renderer.id}`);
+      await expect
+        .poll(() => drawnItems(page, renderer.id), { timeout: 60_000 })
+        .toBeGreaterThan(0);
+      const home = Date.now() - started;
+      measure('data-drawn', home, 'ms');
+      expect(home).toBeLessThan(OVERVIEW_LIMIT);
+    }
+    const started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/data/${storeId}/${entityId}?data=${renderer.id}`);
+    await expect
+      .poll(() => drawnItems(page, renderer.id, entityId), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const table = Date.now() - started;
+    measure('table-drawn', table, 'ms');
+    measure('heap-after-table', await heap(page), 'MB');
+    expect(table).toBeLessThan(PAGE_LIMIT);
+  });
+}
+
+/** How many items the given data renderer reports as drawn, or whether it drew one table. */
+function drawnItems(page: Page, renderer: string, entityId?: string): Promise<number> {
+  return page.evaluate(
+    ([id, entity]) => {
+      const api = (
+        window as unknown as {
+          __domainMapDataTest?: { renderer: string; items(): { type: string; id: string }[] };
+        }
+      ).__domainMapDataTest;
+      if (api?.renderer !== id) return 0;
+      const items = api.items();
+      return entity === undefined
+        ? items.length
+        : items.filter((item) => item.type === 'entity' && item.id === entity).length;
+    },
+    [renderer, entityId] as const,
+  );
 }
 
 /** How many components the given graph renderer reports as drawn; none while another draws. */

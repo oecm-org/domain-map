@@ -161,7 +161,7 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
 
   return (
     <div>
-      <header>
+      <header data-item={`entity:${entity.id}`} aria-current="true">
         <p className="label-line">
           {entity.kind && <span className="kind">{entity.kind}</span>}
           <span className="muted">
