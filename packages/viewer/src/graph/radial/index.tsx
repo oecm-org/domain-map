@@ -6,6 +6,9 @@ import {
   type GraphRendererProps,
 } from '../renderer.ts';
 
+/** How many hops the graph shows when the address does not say. */
+export const RADIAL_DEPTH = 2 as const;
+
 // The graph and its libraries load only when it is shown.
 const Graph = lazy(() => import('./RadialGraph.tsx'));
 
@@ -31,5 +34,5 @@ export const radialRenderer: GraphRenderer = {
   draws: ({ page }) => page === 'component',
   unavailable: 'it needs a component in the middle; open a component to see it',
   stage: true,
-  defaultDepth: 2,
+  defaultDepth: RADIAL_DEPTH,
 };

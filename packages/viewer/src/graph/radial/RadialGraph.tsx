@@ -24,10 +24,10 @@ import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import '../../diagram/diagram.css';
 import type { GraphEdge } from '../graph.ts';
 import type { GraphRendererProps } from '../renderer.ts';
+import { RADIAL_DEPTH } from './index.tsx';
 import {
   layoutRadial,
   linkGeometry,
-  OUTER_LIMIT,
   SPOT_RADIUS,
   wrap,
   type Link,
@@ -59,6 +59,8 @@ const MEMORY = {
   view: 'radial:view',
   /** The components visited in this graph (string[]). */
   trail: 'radial:trail',
+  /** Set when the keyboard opened the component, so that the focus comes back to it. */
+  refocus: 'radial:refocus',
 } as const;
 
 const TRAIL_LIMIT = 12;
@@ -89,6 +91,8 @@ export default function RadialGraph({
     [graph, model],
   );
 
+  const outerCount = [...layout.spots.values()].filter((spot) => spot.ring === 2).length;
+
   if (graph.nodes.length === 0)
     return <p className="empty">Nothing matches the current filters.</p>;
   if (layout.spots.size === 0)
@@ -102,9 +106,17 @@ export default function RadialGraph({
       </div>
       {layout.hidden.length > 0 && (
         <p className="dm-note">
-          The outer ring shows {OUTER_LIMIT} of the components further out.{' '}
-          <a href={routeHash(route, { graph: 'list' })}>+{layout.hidden.length} more</a> in the
-          list.
+          The outer ring shows {outerCount} of {outerCount + layout.hidden.length} components
+          further out.{' '}
+          <a
+            href={routeHash(route, {
+              graph: 'list',
+              depth: route.params.get('depth') ?? String(RADIAL_DEPTH),
+            })}
+          >
+            +{layout.hidden.length} more
+          </a>{' '}
+          in the list.
         </p>
       )}
       <Stage
@@ -337,6 +349,8 @@ function Stage({
     if (!element) return undefined;
     const reset = (event: Event) => {
       const target = event.target as HTMLElement;
+      // Interaction panels scroll their own lists.
+      if (target.closest('.rd-panel')) return;
       if (target.scrollTop !== 0 || target.scrollLeft !== 0) target.scrollTo(0, 0);
     };
     element.addEventListener('scroll', reset, true);
@@ -385,6 +399,35 @@ function Stage({
     event.preventDefault();
   };
 
+  // The keyboard keeps its place: opening a component focuses it on its page, and expanding a
+  // badge moves into the list of its interactions.
+  const selectByKey = (id: string) => {
+    if (id !== layout.focusId) remember(model, MEMORY.refocus, true);
+    onSelectComponent(id);
+  };
+  const panelFocus = useRef<string>(undefined);
+  const toggleByKey = (key: string) => {
+    panelFocus.current = expandedEdges.has(key) ? undefined : key;
+    onToggleEdge(key);
+  };
+  useEffect(() => {
+    if (!recall<boolean>(model, MEMORY.refocus)) return;
+    remember(model, MEMORY.refocus, false);
+    container.current
+      ?.querySelector<SVGElement>(`[data-component-id="${CSS.escape(layout.focusId)}"]`)
+      ?.focus({ preventScroll: true });
+    // Only when the graph is drawn for a component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const key = panelFocus.current;
+    if (key === undefined || !expandedEdges.has(key)) return;
+    panelFocus.current = undefined;
+    container.current
+      ?.querySelector<HTMLElement>(`#${CSS.escape(panelIds.get(key) ?? '')} button`)
+      ?.focus();
+  });
+
   const lit = useMemo(() => {
     if (hovered === undefined) return undefined;
     return new Set(
@@ -409,9 +452,10 @@ function Stage({
     );
     return [{ link, geometry, opacity, state: stateOf(link) }];
   });
-  // The focus is drawn last, on top; spots that are fading out first.
+  // Spots that are fading out first, behind; then the reading order, which is also the order of
+  // the Tab key: the middle, the first ring, the outer ring.
   const spots = [...frame.entries()].sort(
-    ([, a], [, b]) => Number(b.leaving) - Number(a.leaving) || b.ring - a.ring,
+    ([, a], [, b]) => Number(b.leaving) - Number(a.leaving) || a.ring - b.ring,
   );
   const { inner, outer } = layout.radii;
 
@@ -473,6 +517,7 @@ function Stage({
                 focusName={focusName}
                 label={labels(id)}
                 onSelect={onSelectComponent}
+                onSelectByKey={selectByKey}
                 onHover={setHovered}
                 onFocusSpot={showFocused}
               />
@@ -490,6 +535,7 @@ function Stage({
                 panelId={panelIds.get(link.key) ?? prefix}
                 between={`from ${labels(link.edge.sourceId).name} to ${labels(link.edge.targetId).name}`}
                 onToggle={onToggleEdge}
+                onToggleByKey={toggleByKey}
                 onFocusBadge={showFocused}
               />
             ))}
@@ -555,7 +601,9 @@ function geometryOf(link: Link, frame: Frame) {
     y: shown.y,
     radius: SPOT_RADIUS[shown.ring] * shown.scale,
   });
-  return linkGeometry(circle(from), circle(to), link.bend);
+  // A link between the rings has its badge towards the outer end, clear of the inner names.
+  const at = link.side !== 'outer' || from.ring === to.ring ? 0.5 : to.ring > from.ring ? 0.8 : 0.2;
+  return linkGeometry(circle(from), circle(to), link.bend, at);
 }
 
 const LINE_HEIGHT: Readonly<Record<Ring, number>> = { 0: 22, 1: 18, 2: 15 };
@@ -570,6 +618,7 @@ function SpotView({
   focusName,
   label,
   onSelect,
+  onSelectByKey,
   onHover,
   onFocusSpot,
 }: {
@@ -581,6 +630,7 @@ function SpotView({
   focusName: string;
   label: Label;
   onSelect(id: string): void;
+  onSelectByKey(id: string): void;
   onHover(id: string | undefined): void;
   onFocusSpot(id: string, element: Element): void;
 }) {
@@ -673,7 +723,7 @@ function SpotView({
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onSelect(id);
+          onSelectByKey(id);
         }
       }}
       onMouseEnter={() => onHover(id)}
@@ -700,6 +750,7 @@ function Badge({
   panelId,
   between,
   onToggle,
+  onToggleByKey,
   onFocusBadge,
 }: {
   link: Link;
@@ -710,6 +761,7 @@ function Badge({
   panelId: string;
   between: string;
   onToggle(key: string): void;
+  onToggleByKey(key: string): void;
   onFocusBadge(key: string, element: Element): void;
 }) {
   const { edge } = link;
@@ -738,7 +790,7 @@ function Badge({
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            onToggle(link.key);
+            onToggleByKey(link.key);
           }
         }}
         onFocus={(event) => onFocusBadge(link.key, event.currentTarget)}

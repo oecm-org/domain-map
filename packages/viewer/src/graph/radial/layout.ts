@@ -125,38 +125,58 @@ export function layoutRadial(
   const rank = new Map<string, number>([...right, ...left].map((node, index) => [node.id, index]));
   const parentOf = new Map<string, string>();
   const children = new Map<string, GraphNode[]>();
-  for (const step of [2, 3]) {
-    const level = graph.nodes.filter((node) => Math.abs(distance(node)) === step).sort(order);
-    for (const node of level) {
-      const closer = Math.sign(distance(node)) * (step - 1);
-      let best: string | undefined;
-      for (const edge of graph.edges) {
-        const other =
-          distance(node) > 0
-            ? edge.targetId === node.id
-              ? edge.sourceId
-              : undefined
-            : edge.sourceId === node.id
-              ? edge.targetId
-              : undefined;
-        const candidate = other === undefined ? undefined : nodes.get(other);
-        if (!candidate || distance(candidate) !== closer || !rank.has(candidate.id)) continue;
-        if (best === undefined || (rank.get(candidate.id) ?? 0) < (rank.get(best) ?? 0))
-          best = candidate.id;
-      }
-      if (best === undefined) continue;
-      parentOf.set(node.id, best);
-      const list = children.get(best) ?? [];
-      list.push(node);
-      children.set(best, list);
+  /**
+   * The drawn neighbor a component hangs from: one that reaches it in the walk's direction (an
+   * edge from it downstream, an edge to it upstream), preferably one step closer on the same
+   * side, else the nearest; a component that the other side reached first has only those.
+   */
+  const parentFor = (node: GraphNode): string | undefined => {
+    const closer = Math.sign(distance(node)) * (Math.abs(distance(node)) - 1);
+    const preference = (candidate: GraphNode) =>
+      (distance(candidate) === closer ? 0 : 1000) +
+      Math.abs(distance(candidate)) * 100 +
+      (rank.get(candidate.id) ?? 0) / (rank.size + 1);
+    let best: GraphNode | undefined;
+    for (const edge of graph.edges) {
+      const other =
+        distance(node) > 0
+          ? edge.targetId === node.id
+            ? edge.sourceId
+            : undefined
+          : edge.sourceId === node.id
+            ? edge.targetId
+            : undefined;
+      const candidate = other === undefined ? undefined : nodes.get(other);
+      if (!candidate || candidate.id === node.id || !rank.has(candidate.id)) continue;
+      if (!best || preference(candidate) < preference(best)) best = candidate;
     }
-    // The next step ranks by the reading order of this one, so that it stays near its parent.
-    const placed = level.filter((node) => parentOf.has(node.id));
+    return best?.id;
+  };
+  const hang = (list: readonly GraphNode[]) => {
+    const placed: GraphNode[] = [];
+    for (const node of list) {
+      const parent = parentFor(node);
+      if (parent === undefined) continue;
+      parentOf.set(node.id, parent);
+      children.set(parent, [...(children.get(parent) ?? []), node]);
+      placed.push(node);
+    }
+    // What hangs further out ranks by the reading order of its parent, to stay near it.
     const parentRank = (node: GraphNode) => rank.get(parentOf.get(node.id) ?? '') ?? 0;
     placed.sort((a, b) => parentRank(a) - parentRank(b) || order(a, b));
-    let next = rank.size;
-    for (const node of placed) rank.set(node.id, next++);
-  }
+    for (const node of placed) rank.set(node.id, rank.size);
+    return placed.length;
+  };
+  for (const step of [2, 3])
+    hang(graph.nodes.filter((node) => Math.abs(distance(node)) === step).sort(order));
+  // Components reached only through others of their own ring come last.
+  while (
+    hang(
+      graph.nodes
+        .filter((node) => Math.abs(distance(node)) >= 2 && !parentOf.has(node.id))
+        .sort(order),
+    ) > 0
+  );
 
   // Groups in reading order: each first-ring spot with what hangs from it, depth first.
   interface Member {
@@ -213,7 +233,21 @@ export function layoutRadial(
       .reduce((total, group) => total + group.members.length, 0);
   const span = Math.PI - 2 * OUTER_GAP;
   const needed = Math.max(count('right'), count('left')) * OUTER_SPACING;
-  const outer = kept.size === 0 ? inner : Math.max(inner + 180, needed / span);
+  // The names of first-ring spots stand between the rings, so the gap fits the longest of them.
+  const labelWidth = Math.max(
+    0,
+    ...shown
+      .filter((group) => group.members.length > 0)
+      .map((group) => Math.max(...wrap(group.anchor.name, 18).map((line) => line.length)) * 9.5),
+  );
+  const outer =
+    kept.size === 0
+      ? inner
+      : Math.max(
+          inner + 180,
+          inner + SPOT_RADIUS[1] + 10 + labelWidth + 60 + SPOT_RADIUS[2],
+          needed / span,
+        );
   const separation = OUTER_SPACING / outer;
   for (const side of ['right', 'left'] as const) {
     // Each group would like to be centered on its anchor; crowded groups make room.
@@ -221,9 +255,11 @@ export function layoutRadial(
       .filter((group) => group.side === side)
       .flatMap((group) => {
         const around = positionOf(side, spots.get(group.anchor.id)?.angle ?? 0);
+        // An odd group moves half a step aside, so that no member hides behind the anchor's name.
+        const aside = group.members.length % 2 === 1 ? 0.5 : 0;
         return group.members.map((member, index) => ({
           member,
-          position: around + (index - (group.members.length - 1) / 2) * separation,
+          position: around + (index - (group.members.length - 1) / 2 + aside) * separation,
         }));
       });
     const positions = spread(
@@ -317,12 +353,20 @@ export interface Circle extends Point {
 export interface LinkGeometry {
   /** A quadratic curve from the edge of one spot to the edge of the other. */
   path: string;
-  /** The middle of the curve, where its badge goes. */
+  /** Where its badge goes: the middle of the curve unless asked otherwise. */
   middle: Point;
 }
 
-/** A gentle curve between two spots, bent to the left of its direction; none when they touch. */
-export function linkGeometry(from: Circle, to: Circle, bend: number): LinkGeometry | undefined {
+/**
+ * A gentle curve between two spots, bent to the left of its direction; none when they touch.
+ * `at` is where along the curve its badge goes, from 0 at the start to 1 at the end.
+ */
+export function linkGeometry(
+  from: Circle,
+  to: Circle,
+  bend: number,
+  at = 0.5,
+): LinkGeometry | undefined {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
@@ -338,8 +382,8 @@ export function linkGeometry(from: Circle, to: Circle, bend: number): LinkGeomet
   const start = trim(from, 3);
   const end = trim(to, 5);
   const middle = {
-    x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x,
-    y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y,
+    x: (1 - at) ** 2 * start.x + 2 * at * (1 - at) * control.x + at ** 2 * end.x,
+    y: (1 - at) ** 2 * start.y + 2 * at * (1 - at) * control.y + at ** 2 * end.y,
   };
   const round = (value: number) => Math.round(value * 10) / 10;
   return {

@@ -51,6 +51,8 @@ describe('the radial layout', () => {
     }
   });
 
+  // A component that the other side reaches first hangs from the side that reaches it, such as
+  // the reconciliation job, which calls the payment provider.
   it('hangs what is further out next to the neighbor that reaches it', () => {
     const layout = radial('transfer-service', 3);
     const outer = [...layout.spots.values()].filter((spot) => spot.ring === 2);
@@ -58,7 +60,6 @@ describe('the radial layout', () => {
     for (const spot of outer) {
       const anchor = layout.spots.get(spot.anchorId ?? '');
       expect(anchor?.ring, spot.id).toBe(1);
-      expect(Math.sign(anchor?.distance ?? 0), spot.id).toBe(Math.sign(spot.distance));
       expect(apart(spot.angle, anchor?.angle ?? 0), spot.id).toBeLessThan(Math.PI / 2);
       expect(Math.hypot(spot.x, spot.y)).toBeCloseTo(layout.radii.outer);
     }
@@ -81,6 +82,24 @@ describe('the radial layout', () => {
         expect(layout.spots.has(link.edge.sourceId)).toBe(true);
         expect(layout.spots.has(link.edge.targetId)).toBe(true);
       }
+    }
+  });
+
+  it('leaves nothing out while the outer ring has room', () => {
+    for (const focus of model.components.keys()) {
+      for (const depth of [1, 2, 3]) {
+        const layout = radial(focus, depth);
+        const outer = [...layout.spots.values()].filter((spot) => spot.ring === 2);
+        if (outer.length < OUTER_LIMIT) expect(layout.hidden, `${focus} at ${depth}`).toEqual([]);
+      }
+    }
+  });
+
+  it('keeps the names of the first ring clear of the outer ring', () => {
+    for (const focus of model.components.keys()) {
+      const layout = radial(focus, 3);
+      if (layout.radii.outer === layout.radii.inner) continue;
+      expect(layout.radii.outer - layout.radii.inner, focus).toBeGreaterThanOrEqual(180);
     }
   });
 
