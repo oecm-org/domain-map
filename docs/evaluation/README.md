@@ -231,9 +231,11 @@ What `npm run eval` measures besides the gates:
   views; the contract layer joins the route and the map.
 - **Visual iteration F, navigation:** done; see the [report](iteration-f.md). The hub as the
   home page, the sidebar's tree around every other page and the search palette everywhere.
-- **Next:** visual iteration E, deployment, runs as a round of prototypes. The kept views of C
-  and D are built into the viewer, switchable, with the hard gates, the journeys and the
-  measurements, and then the navigation frame of F around all of them.
+- **Visual iteration E, deployment:** done; see the [report](iteration-e.md). All four
+  approaches are kept as switchable views of the deployment.
+- **Next:** the kept views of C, D and E are built into the viewer, switchable, with the hard
+  gates, the journeys and the measurements, and then the navigation frame of F around all of
+  them.
 
 ## Visual iterations
 
@@ -248,7 +250,9 @@ visual approaches to it, instead of different libraries behind the same approach
   with its surroundings, and a data layer on the architecture map.
 - **D, contract pages:** an API reference, a contract graph, a schema explorer and a contract
   layer on the map and the flows, each built twice by sessions running at the same time.
-- **E, deployment:** still to run.
+- **E, deployment:** the resources as boxes inside boxes, every component against every
+  environment, the cloud, the data center and the outside side by side with the calls that
+  cross, and the zoom map colored by hosting.
 - **F, navigation:** a hub board as the home page, a documentation sidebar, search first, and
   an IDE-like workbench.
 
