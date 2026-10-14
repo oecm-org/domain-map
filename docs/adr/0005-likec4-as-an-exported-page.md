@@ -39,7 +39,8 @@ Chosen option: 2, because it keeps the viewer untouched while LikeC4 keeps all i
   from IDs never collide. It writes the landscape, all components, a view per domain and per
   component, and a deployment view per environment; dynamic flow views follow later.
 - Components link to `#/component/<id>`, domains to `#/?domain=<id>` and environments to
-  `#/?view=deployment&env=<id>`. `--viewer-url` accepts only http(s) URLs and relative paths.
+  `#/?view=deployment&env=<id>`. `--viewer-url` accepts only http(s) URLs and paths starting
+  with `/`, `./` or `../`.
 - `npm run likec4:build` builds one self-contained page with LikeC4 1.59.4 from `tools/likec4`,
   which has its own lockfile and is not an npm workspace. With an older Node.js it runs LikeC4 on
   Node.js 24 through `npx`. The page carries its own policy: inline scripts allowed by hash, inline

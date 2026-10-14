@@ -116,7 +116,7 @@ describe('exportLikeC4', () => {
     );
   });
 
-  it('refuses javascript:, data:, file: and protocol-relative viewer URLs', () => {
+  it('refuses viewer URLs that are not http(s) or paths LikeC4 can read', () => {
     const model = buildModel(demo);
     for (const viewerUrl of [
       'javascript:alert(1)',
@@ -126,8 +126,37 @@ describe('exportLikeC4', () => {
       '//example.com/',
       "../'x",
       '../#/component/x',
+      // LikeC4 cannot read these as links.
+      'index.html#/?dataset=demo',
+      'viewer/',
+      '..',
+      '#/?dataset=demo',
+      'http:example.com/',
     ])
       expect(() => exportLikeC4(model, { viewerUrl }), viewerUrl).toThrow(ViewerUrlError);
+  });
+
+  it('treats kinds named like built-in object members as unknown kinds', () => {
+    const odd: Dataset = {
+      ...demo,
+      components: (demo.components ?? []).map((component, index) =>
+        index < 3
+          ? { ...component, kind: ['constructor', 'toString', '__proto__'][index] ?? '' }
+          : component,
+      ),
+    };
+    odd.deploymentResources = (demo.deploymentResources ?? []).map((resource, index) =>
+      index === 0 ? { ...resource, kind: 'constructor' } : resource,
+    );
+    const { source } = exportLikeC4(buildModel(odd));
+    expect(source).not.toContain('native code');
+    expect(source).not.toContain('other_0');
+    expect(source).toMatch(/element other_1 \{/);
+  });
+
+  it('suffixes every keyword of the LikeC4 grammar', () => {
+    for (const word of ['order', 'notes', 'size', 'line', 'rank', 'from', 'head', 'tail', 'icons'])
+      expect(likec4Name(word)).toBe(`${word}_`);
   });
 
   it('writes no links without a viewer URL', () => {
