@@ -31,14 +31,17 @@ The model has these views:
 | `deployment_<env>`      | Where each component runs in one environment             |
 
 View and element names come from IDs: hyphens become underscores (`wallet-service` becomes
-`wallet_service`), and no two IDs share a name. The export is deterministic, so the same dataset
+`wallet_service`), an ID that is a word of the LikeC4 language gets `_` behind (`model` becomes
+`model_`), and no two IDs share a name. The export is deterministic, so the same dataset
 always gives the same files. Dataset text is written as plain, single-line, escaped text; it
 never becomes LikeC4 markup or a link.
 
 With `--viewer-url`, components, domains and environments link back to the viewer: components to
 `#/component/<id>`, domains to `#/?domain=<id>` and environments to
-`#/?view=deployment&env=<id>`. The URL is an `http:` or `https:` URL or a
-relative path; parameters after `#/?` are kept in every link. Without it, the model has no links.
+`#/?view=deployment&env=<id>`. The URL is an `http:` or `https:` URL, or a relative path that
+starts with `/`, `./` or `../`, the only relative links LikeC4 reads; parameters after `#/?` are
+kept in every link. Without it, the model has no links. The command refuses an output directory
+that already holds another `.c4` model, because LikeC4 would read both as one workspace.
 Flows are not exported yet; LikeC4's dynamic views are later work. Deployments without an
 environment are left out, and the command says so.
 
@@ -46,7 +49,8 @@ environment are left out, and the command says so.
 
 LikeC4 is installed in `tools/likec4`, with its own lockfile and outside the npm workspaces, so
 that it never reaches the viewer's bundle or its single React. It needs Node.js 22.22.3 or
-newer; with an older Node.js the build runs it on Node.js 24 fetched by `npx`.
+newer; with an older Node.js the build runs it on Node.js 24.21.0 fetched by `npx`, a version
+pinned in `tools/likec4/build.ts`.
 
 ```sh
 npm run likec4:install   # once, and after LikeC4 is upgraded; needs the network
@@ -88,13 +92,17 @@ The server sends a header policy for `/likec4/` that allows inline scripts in ge
 page's own policy narrows that to the hashes; a browser enforces both. Every other path keeps
 the viewer's policy byte for byte, which `packages/viewer/test/serve.test.ts` checks.
 
-LikeC4's validation library tries once whether `eval` works and carries on without it. The policy
-refuses that probe, and it is the one violation that the page's browser checks allow.
+LikeC4's validation library tries once whether `eval` works and carries on without it. Both
+policies refuse that probe, so each load of the page reports it twice. It is the one violation
+that the page's browser checks allow, at most twice per load of `/likec4/`, and never in the
+viewer.
 
-`npm run likec4:check` builds the viewer and the demo's page and runs `e2e/likec4.spec.ts` behind
-the same guard as every journey: no outside request, no other policy violation, no uncaught
-error, links in both directions. The CI runs it when the export, the page tooling or the links
-change.
+`npm run likec4:check` first compares the keywords of the installed LikeC4 grammar with the names
+the export writes and fails when an ID could become a keyword. Then it builds the viewer and the
+demo's page and runs `e2e/likec4.spec.ts` behind the same guard as every journey: no outside
+request, no other policy violation, no uncaught error, links in both directions. The CI runs it
+when the schema, the core, the command line, the viewer, the page tooling, the demo or the
+installed packages change.
 
 ## Licenses
 
