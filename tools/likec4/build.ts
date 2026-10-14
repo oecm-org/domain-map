@@ -8,11 +8,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { run as cli } from '../../packages/cli/src/cli.ts';
 import { validateText } from '../../packages/core/src/index.ts';
-import { hardenPage } from './page.ts';
+import { hardenPage, machinePaths, withModelFolder } from './page.ts';
 
 const root = resolve(import.meta.dirname, '..', '..');
 /** What the page names the folder of the model, instead of the build's temporary folder. */
@@ -66,11 +65,10 @@ try {
   const title = `${name} in LikeC4`;
   // LikeC4 records where each relative link points from the model's folder, which is a random
   // temporary one; a fixed name keeps that path out of the page and the page the same per build.
-  const built = readFileSync(join(site, 'index.html'), 'utf8')
-    .split(pathToFileURL(work).href)
-    .join(MODEL_FOLDER);
-  if (built.includes(work) || built.includes(pathToFileURL(tmpdir()).href))
-    throw new Error('The LikeC4 page still names a folder of this machine');
+  const built = withModelFolder(readFileSync(join(site, 'index.html'), 'utf8'), MODEL_FOLDER);
+  const leaks = machinePaths(built, MODEL_FOLDER);
+  if (built.includes(work) || leaks.length > 0)
+    throw new Error(`The LikeC4 page still names a folder of this machine: ${leaks[0] ?? work}`);
   writeFileSync(join(output, 'index.html'), hardenPage(built, { title }));
   writeFileSync(join(output, 'views.json'), readFileSync(join(source, 'views.json')));
   writeFileSync(

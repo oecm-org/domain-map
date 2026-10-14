@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { hardenPage, inlineScripts, pagePolicy } from '../page.ts';
+import { hardenPage, inlineScripts, machinePaths, pagePolicy, withModelFolder } from '../page.ts';
 
 const page = [
   '<!DOCTYPE html><html><head>',
@@ -47,5 +47,37 @@ describe('the LikeC4 page', () => {
     expect(hardened).not.toContain('rel="icon"');
     expect(hardened).not.toContain('�');
     expect(hardened).toContain('\\uFFFD');
+  });
+});
+
+describe('the folder of the model in the page', () => {
+  const folder = 'file:///likec4';
+
+  it('replaces the build folder in every encoding and depth, keeping the last segment', () => {
+    const built = [
+      'relative:`file:///tmp/domain-map-likec4-ab12/#/component/x`',
+      "relative:'file:///c%3A/Users/someone/AppData/Local/Temp/domain-map-likec4-ab12/#/?a=1'",
+      'relative:"file:///tmp/#/?dataset=demo"',
+      'relative:"file:///tmp/domain-map-likec4-ab12/index.html#/"',
+      'relative:"file:///likec4/#/already"',
+    ].join(',');
+    const page = withModelFolder(built, folder);
+    expect(page).toBe(
+      [
+        'relative:`file:///likec4/#/component/x`',
+        "relative:'file:///likec4/#/?a=1'",
+        'relative:"file:///likec4/#/?dataset=demo"',
+        'relative:"file:///likec4/index.html#/"',
+        'relative:"file:///likec4/#/already"',
+      ].join(','),
+    );
+    expect(machinePaths(page, folder)).toEqual([]);
+    expect(withModelFolder(page, folder)).toBe(page);
+  });
+
+  it('finds file URLs outside the folder', () => {
+    expect(
+      machinePaths('a "file://server/share/x" b "file:///likec4/#/" c file:null', folder),
+    ).toEqual(['file://server/share/x']);
   });
 });

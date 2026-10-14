@@ -82,3 +82,23 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/** A file URL up to its fragment or query, as LikeC4 writes them into the page. */
+const FILE_URL = /file:\/\/\/[^"'`\s#?]*/g;
+
+/**
+ * LikeC4 records where each relative link points from the model's folder, as a file URL of the
+ * machine that built the page, in its own encoding. Each one keeps only its last segment, in the
+ * given folder, so that no path of the machine reaches the page and every build of a model
+ * gives the same page. The links themselves stay relative.
+ */
+export function withModelFolder(html: string, folder: string): string {
+  return html.replace(FILE_URL, (url) => `${folder}/${url.slice(url.lastIndexOf('/') + 1)}`);
+}
+
+/** File URLs in the page outside the given folder, which would name a folder of this machine. */
+export function machinePaths(html: string, folder: string): string[] {
+  return [...html.matchAll(/file:\/\/[^"'`\s]*/g)]
+    .map((match) => match[0])
+    .filter((url) => !url.startsWith(`${folder}/`));
+}
