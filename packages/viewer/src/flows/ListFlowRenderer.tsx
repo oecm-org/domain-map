@@ -10,8 +10,8 @@ import {
 } from './renderer.ts';
 
 /**
- * Draws a flow as nested lists, branches and failure paths included. It is the fallback when no
- * flow renderer is selected, and the accessible equivalent of every flow view.
+ * Draws a flow as nested lists, branches and failure paths included. It is the accessible
+ * equivalent of every flow view.
  */
 function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
   const { model } = useModel();

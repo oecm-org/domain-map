@@ -61,9 +61,10 @@ unreadable values fall back to the renderer's defaults.
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow
-pages draw a flow with the one named by `flows` (ADR 0004). **Show as** above the diagram and
-**Show flow as** on a flow page switch between them. Every renderer shows the same facts; only
-the drawing and the way around it differ.
+pages draw a flow with the one named by `flows` (ADR 0004). The row of view names above a
+diagram switches between them: C4 chart, Map, Radial and List, and on a flow page Swimlane,
+Route and List. Every renderer shows the same facts; only the drawing and the way around it
+differ.
 
 Components (`graph`):
 
@@ -86,8 +87,9 @@ Flows (`flows`):
   choice at each decision. `route.way` names the choices that differ from the usual way, as
   `<step>.<option>` joined by `_`, for example `duplicate-check.1`. A link to a step that the
   way does not reach gets the way that leads there, in place of the old address. **Play**
-  moves through the steps by itself without adding to the browser history, and **Follow the
-  steps** keeps the current step in view.
+  moves through the steps by itself within one history entry: started from no step or from
+  the last one, it adds the first step once, and the steps after it replace each other. Any
+  other move stops it. **Follow the steps** keeps the current step in view.
 - `list`: the steps as nested lists.
 
 The lists draw every page and stay available as the accessible views. The map does not draw
