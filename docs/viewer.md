@@ -58,6 +58,42 @@ parameters above, none of which contains a dot. They are kept while the renderer
 the same view and dropped when moving to another view or switching renderers. Unknown or
 unreadable values fall back to the renderer's defaults.
 
+## How components and flows are drawn
+
+The overview and component pages draw components with the renderer named by `graph`; flow
+pages draw a flow with the one named by `flows` (ADR 0004). **Show as** above the diagram and
+**Show flow as** on a flow page switch between them. Every renderer shows the same facts; only
+the drawing and the way around it differ.
+
+Components (`graph`):
+
+- `c4`, the default: C4-style boxes inside their domains, or where they run in the
+  deployment perspective. A component page shows its context: callers above, what it calls
+  below, data and channels to the right, outside systems to the left. `c4.level=landscape`
+  shows each domain as one box.
+- `map`: one stable map by domain with semantic zoom: the domains and the traffic between
+  them, then the components, then what each offers and the data it uses. A component page
+  draws the same map around the component, with its neighborhood lit.
+- `radial`: rings around one component, its callers on the left and what it calls on the
+  right; on component pages only.
+- `list`: nested lists with every edge as an entry that expands into its interactions.
+
+Flows (`flows`):
+
+- `swimlane`, the default: a flowchart from left to right with a lane per component, or per
+  domain with `swimlane.lanes=domain`.
+- `route`: one way through the flow played on the component map, subflows inline, with a
+  choice at each decision. `route.way` names the choices that differ from the usual way, as
+  `<step>.<option>` joined by `_`, for example `duplicate-check.1`. A link to a step that the
+  way does not reach gets the way that leads there, in place of the old address. **Play**
+  moves through the steps by itself without adding to the browser history, and **Follow the
+  steps** keeps the current step in view.
+- `list`: the steps as nested lists.
+
+The lists draw every page and stay available as the accessible views. The map does not draw
+the deployment perspective yet, and the radial graph needs a component; on those pages the
+C4 chart draws instead and says so. Diagram code loads only when a diagram is shown.
+
 ## Saved views
 
 **Saved views** in the top bar stores the current address under a name. Saved views are

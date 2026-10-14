@@ -12,13 +12,13 @@ export interface GraphRendererUnderTest {
 }
 
 export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
-  { id: 'list', pages: ['overview', 'component'] },
   { id: 'c4', pages: ['overview', 'component'] },
   { id: 'map', pages: ['overview', 'component'] },
   { id: 'radial', pages: ['component'] },
+  { id: 'list', pages: ['overview', 'component'] },
 ];
 
-export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['list', 'swimlane', 'route'];
+export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['swimlane', 'route', 'list'];
 
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
 export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {

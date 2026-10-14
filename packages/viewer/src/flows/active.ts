@@ -8,7 +8,7 @@ import { swimlaneRenderer } from './swimlane/index.tsx';
  * available as the accessible view.
  */
 export const FLOW_RENDERERS: readonly FlowRenderer[] = [
-  listFlowRenderer,
   swimlaneRenderer,
   routeRenderer,
+  listFlowRenderer,
 ];

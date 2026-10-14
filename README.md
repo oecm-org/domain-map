@@ -43,9 +43,12 @@ npm run viewer           # start: open http://127.0.0.1:4173/
 
 Stop the server with `Ctrl+C`. Use `npm run viewer -- --port 8080` for another port.
 
-In the viewer, open a dataset file (JSON or YAML) or choose **Explore the demo**. Every
-view has its own address, so links can be bookmarked and shared together with the dataset.
-The [viewer guide](docs/viewer.md) lists the addresses and describes saved views.
+In the viewer, open a dataset file (JSON or YAML) or choose **Explore the demo**. Components
+are drawn as a C4 chart, and also as a map with semantic zoom, as rings around one component
+or as lists; a flow as a swimlane flowchart, as a route played on the map or as a list of
+steps. Every view has its own address, so links can be bookmarked and shared together with the
+dataset. The [viewer guide](docs/viewer.md) lists the addresses and the views, and describes
+saved views.
 
 ## Writing and checking a dataset
 

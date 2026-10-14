@@ -81,7 +81,8 @@ every flow view telling the same story.
   chosen view is part of the address.
 - Good, because the list keeps every page usable with a keyboard and a screen reader.
 - Good, because the flow logic is tested once and is ready for further flow views and exports.
-- Bad, because the build grows by about half a megabyte (gzip), loaded on demand.
+- Bad, because the build grows by about half a megabyte (gzip), mostly the ELK layout
+  worker, which the default C4 chart loads to draw the overview.
 - Bad, because the journeys run once per view, and five drawn views are maintained side by side.
 - Bad, because elkjs's license obliges the project to ship its license text and source location.
 - Neutral: old links and saved views without `graph=` or `flows=` open in the new defaults.
