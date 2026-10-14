@@ -1,3 +1,4 @@
+import { graphContractRenderer } from './graph/index.tsx';
 import { rawContractRenderer } from './RawContractRenderer.tsx';
 import { referenceRenderer } from './reference/index.tsx';
 import type { ContractRenderer } from './renderer.ts';
@@ -8,6 +9,7 @@ import type { ContractRenderer } from './renderer.ts';
  */
 export const CONTRACT_RENDERERS: readonly ContractRenderer[] = [
   referenceRenderer,
+  graphContractRenderer,
   rawContractRenderer,
 ];
 

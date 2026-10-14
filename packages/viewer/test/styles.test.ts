@@ -21,6 +21,7 @@ const PREFIXES: Record<string, string> = {
   'data/datamap/datamap.css': 'dmap-',
   'contracts/contracts.css': 'ct-',
   'contracts/reference/reference.css': 'cref-',
+  'contracts/graph/graph.css': 'cgr-',
 };
 
 function styleSheets(directory: string): string[] {

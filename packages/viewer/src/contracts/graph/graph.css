@@ -1,0 +1,435 @@
+/* A graph of contracts: components on both sides, each document a box of operation rows. */
+.cgr-view .workspace {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.cgr-view .graph-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0
+      0 / 22px 22px,
+    var(--bg);
+}
+
+.cgr-view .graph-stage:active {
+  cursor: grabbing;
+}
+
+.cgr-view .graph-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.cgr-view .graph-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cgr-view .edge {
+  fill: none;
+  transition: opacity 0.15s;
+}
+
+.cgr-view .edge-use {
+  stroke: color-mix(in srgb, var(--muted) 75%, transparent);
+  stroke-width: 1.5;
+}
+
+.cgr-view .edge-offer {
+  stroke: color-mix(in srgb, var(--muted) 30%, transparent);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.cgr-view .edge-gap {
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.cgr-view .edge.is-lit.edge-use {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.cgr-view .edge.is-lit.edge-offer {
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.cgr-view .edge.is-lit.edge-gap {
+  stroke-width: 3;
+}
+
+.cgr-view .edge.is-dim,
+.cgr-view .is-dim {
+  opacity: 0.26;
+}
+
+.cgr-view .arrow path {
+  fill: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+.cgr-view .arrow-lit path {
+  fill: var(--accent);
+}
+
+.cgr-view .arrow-gap path {
+  fill: var(--danger);
+}
+
+.cgr-view .edge-label {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.cgr-view .offer-label {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.cgr-view .gap-label {
+  display: grid;
+  gap: 2px;
+  padding: 4px 8px 6px;
+  border: 1px dashed var(--danger);
+  border-radius: 8px;
+  background: var(--danger-soft);
+  font-size: 12px;
+}
+
+.cgr-view .gap-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--danger);
+}
+
+.cgr-view .gap-label button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cgr-view .gap-label button:hover,
+.cgr-view .gap-label button[aria-pressed='true'] {
+  text-decoration: underline;
+}
+
+/* Components */
+.cgr-view .graph-component {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--slot);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cgr-view .graph-component .kind-icon {
+  flex: none;
+  color: var(--slot);
+}
+
+.cgr-view .graph-component-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.cgr-view .graph-component-text strong {
+  font-size: 13.5px;
+}
+
+.cgr-view .graph-component-text small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.cgr-view .graph-component[aria-pressed='true'],
+.cgr-view .graph-document-head[aria-pressed='true'],
+.cgr-view .graph-row[aria-pressed='true'] {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cgr-view .graph-component.is-lit {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Documents */
+.cgr-view .graph-document {
+  --family: var(--op-post);
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--family) 45%, var(--line));
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+  overflow: hidden;
+  transition: opacity 0.15s;
+}
+
+.cgr-view .family-grpc {
+  --family: var(--op-rpc);
+}
+.cgr-view .family-events {
+  --family: var(--op-event);
+}
+.cgr-view .family-file-format {
+  --family: var(--op-file);
+}
+
+.cgr-view .graph-document-head {
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  padding: 6px 12px;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--family) 30%, var(--line));
+  background: color-mix(in srgb, var(--family) 12%, var(--surface));
+  text-align: left;
+  cursor: pointer;
+}
+
+.cgr-view .graph-document-head strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cgr-view .graph-document-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cgr-view .graph-document ul {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.cgr-view .graph-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cgr-view .graph-row:hover {
+  background: var(--surface-2);
+}
+
+.cgr-view .graph-row .op-badge {
+  min-width: 56px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.cgr-view .graph-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cgr-view .graph-row.is-unused {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--warn-soft) 0 6px,
+    color-mix(in srgb, var(--warn-soft) 55%, var(--surface)) 6px 12px
+  );
+}
+
+.cgr-view .graph-row.is-lit {
+  background: var(--accent-soft);
+}
+
+.cgr-view .graph-unused,
+.cgr-view .legend-unused {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--surface);
+  border: 1px solid var(--warn);
+}
+
+/* The top bar */
+.cgr-view .graph-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cgr-view .stat {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cgr-view .stat-gap {
+  border: 1px dashed var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.cgr-view .stat-unused {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cgr-view .graph-toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+/* Zoom buttons and legend */
+.cgr-view .graph-tools {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.cgr-view .graph-tools button {
+  min-width: 34px;
+  padding: 5px 10px;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+}
+
+.cgr-view .graph-tools button:first-child {
+  border-left: none;
+}
+
+.cgr-view .graph-legend {
+  bottom: 12px;
+  max-width: 300px;
+}
+
+.cgr-view .graph-legend summary {
+  cursor: pointer;
+}
+
+.cgr-view .graph-legend p {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.cgr-view .graph-minimap {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.cgr-view .mini-component {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+
+.cgr-view .mini-document {
+  fill: color-mix(in srgb, var(--accent) 35%, var(--surface));
+}
+
+.cgr-view .mini-unused {
+  fill: var(--warn);
+}
+
+.cgr-view .mini-gap {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 10;
+}
+
+.cgr-view .mini-view {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 12;
+}
+
+/* The controls above the graph */
+.cgr-view .graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.cgr-view .graph-bar .segmented {
+  margin-top: 0;
+}
+
+.cgr-view .graph-stats a {
+  text-decoration: none;
+}
