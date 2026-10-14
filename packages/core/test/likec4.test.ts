@@ -148,8 +148,14 @@ describe('exportLikeC4', () => {
     odd.deploymentResources = (demo.deploymentResources ?? []).map((resource, index) =>
       index === 0 ? { ...resource, kind: 'constructor' } : resource,
     );
+    // An environment without deployments has no view, whatever its ID.
+    odd.environments = [
+      ...(demo.environments ?? []),
+      { id: 'constructor', name: 'Constructor', kind: 'other' },
+    ];
     const { source } = exportLikeC4(buildModel(odd));
     expect(source).not.toContain('native code');
+    expect(source).not.toContain('include constructor.**');
     expect(source).not.toContain('other_0');
     expect(source).toMatch(/element other_1 \{/);
   });

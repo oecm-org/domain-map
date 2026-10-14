@@ -519,7 +519,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     write(1, '}');
   }
   for (const environment of environments) {
-    const name = environmentViews[environment.id];
+    const name = known(environmentViews, environment.id);
     if (name === undefined) continue;
     write(1, `deployment view ${name} {`);
     write(2, `title ${text(`${environment.name} deployment`)}`);
