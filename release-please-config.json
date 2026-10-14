@@ -8,7 +8,9 @@
   "packages": {
     ".": {
       "package-name": "domain-map",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": ["prototypes"]
     }
   }
 }

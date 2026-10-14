@@ -241,8 +241,8 @@ visual approaches to it, instead of different libraries behind the same approach
 - **Later:** contract pages, deployment, and the navigation between views, one round each, in
   an order the maintainer picks.
 
-Each approach starts as a **prototype**: a standalone page on the demo dataset, built on the
-`explore/visuals` branch under `prototypes/`. Prototypes share the information they show
+Each approach starts as a **prototype**: a standalone page on the demo dataset under
+`prototypes/`, built on a branch of its own. Prototypes share the information they show
 (a details panel with name, kind, technology, purpose and evidence, and links to the
 matching viewer pages), and must render without errors and without any outside request.
 They skip the full gates, the journeys and the scale measurements, which keeps a round

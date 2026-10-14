@@ -28,10 +28,10 @@ dark theme.
 
 ## Notes for building it in
 
-- The prototypes share their flow logic in `prototypes/shared/flowlogic.ts` on
-  `explore/visuals`: what each step means in plain terms, a walk along one way through a
-  flow with its subflows inline, and every distinct way through it. It is tested in
-  `prototypes/test/flows.test.ts` and is a candidate for `@domain-map/core`.
+- The prototypes share their flow logic in `prototypes/shared/flowlogic.ts`: what each step
+  means in plain terms, a walk along one way through a flow with its subflows inline, and
+  every distinct way through it. It is tested in `prototypes/test/flows.test.ts` and is a
+  candidate for `@domain-map/core`.
 - A request sits in the lane of the component that receives it, and a wait belongs to the
   component that sent the last request.
 - Without a choice by the reader, a walk takes the branch that ends well and does the most,
