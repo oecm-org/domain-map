@@ -19,6 +19,11 @@
   visibility: hidden !important;
 }
 
+/* At the level of domains the cards are hidden, and so are the lines between them. */
+.layer-map.level-0 .react-flow__edges {
+  visibility: hidden;
+}
+
 .layer-flow .card.is-dimmed {
   opacity: 0.3;
 }
@@ -473,12 +478,12 @@
 
 .step-right .step-card {
   top: 0;
-  left: 26px;
+  left: 0;
   transform: translateY(-50%);
 }
 
 .step-below .step-card {
-  top: 26px;
+  top: 0;
   left: 0;
   transform: translateX(-50%);
 }

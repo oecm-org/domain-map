@@ -74,6 +74,8 @@ type StepCardNode = Node<
   },
   'stepcard'
 >;
+/** The number of the current step, on its line. */
+type StepDotNode = Node<{ number: number }, 'stepdot'>;
 type LayerEdge = Edge<
   {
     arc: Arc;
@@ -84,7 +86,13 @@ type LayerEdge = Edge<
   'layer'
 >;
 
-const nodeTypes = { region: RegionView, card: CardView, pin: PinView, stepcard: StepCardView };
+const nodeTypes = {
+  region: RegionView,
+  card: CardView,
+  pin: PinView,
+  stepcard: StepCardView,
+  stepdot: StepDotView,
+};
 const edgeTypes = { layer: LayerEdgeView };
 
 /** Pairs of components with their operations, in dataset order; database access left out. */
@@ -120,7 +128,9 @@ function App() {
   const [laid, setLaid] = useState<MapLayout>();
   const [mode, setMode] = useState<Mode>(() => (location.hash.includes('flow') ? 'flow' : 'map'));
   const [selection, setSelection] = useState<ContractSelection>();
-  const [open, setOpen] = useState<string>();
+  const [open, setOpen] = useState<string | undefined>(
+    () => new URLSearchParams(location.hash.replace(/^#/, '')).get('pin') ?? undefined,
+  );
   const [flowId, setFlowId] = useState(() => {
     const wanted = new URLSearchParams(location.hash.replace(/^#/, '')).get('flow');
     return wanted && model.flows.has(wanted) ? wanted : (flows[0]?.id ?? '');
@@ -161,15 +171,19 @@ function App() {
   // In a flow, the details follow the step until the reader picks something else.
   useEffect(() => {
     if (mode !== 'flow' || !entry) return;
-    setSelection(selectionOfEntry(entry));
+    // A decision or an end has nothing of its own to show; the previous step's stays.
+    const next = selectionOfEntry(entry);
+    if (next) setSelection(next);
   }, [mode, entry]);
 
   useEffect(() => {
     if (mode !== 'flow') return;
     const onKey = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).closest('select, input')) return;
-      if (event.key === 'ArrowRight') setIndex((value) => Math.min(count - 1, value + 1));
-      else if (event.key === 'ArrowLeft') setIndex((value) => Math.max(0, value - 1));
+      // The index from an address may lie past the end; steps count from the one shown.
+      const shown = (value: number) => Math.max(0, Math.min(value, count - 1));
+      if (event.key === 'ArrowRight') setIndex((value) => Math.min(count - 1, shown(value) + 1));
+      else if (event.key === 'ArrowLeft') setIndex((value) => Math.max(0, shown(value) - 1));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -354,6 +368,21 @@ function LayerMap({
     return ids;
   }, [route]);
 
+  // Every tag gets its place once per layout, clear of the cards and of the other tags.
+  const pinPoints = useMemo(() => {
+    const placed: { x: number; y: number }[] = [];
+    const points = new Map<string, { x: number; y: number }>();
+    for (const pair of pairs) {
+      const a = laid.cards.get(pair.source);
+      const b = laid.cards.get(pair.target);
+      if (!a || !b) continue;
+      const point = pinPoint(laid, arc(a, b), placed);
+      placed.push(point);
+      points.set(pair.id, point);
+    }
+    return points;
+  }, [laid]);
+
   const nodes = useMemo(() => {
     const result: Node[] = [];
     for (const region of laid.regions.values()) {
@@ -392,20 +421,20 @@ function LayerMap({
     }
     if (mode === 'map') {
       for (const pair of pairs) {
-        const a = laid.cards.get(pair.source);
-        const b = laid.cards.get(pair.target);
-        if (!a || !b) continue;
+        const position = pinPoints.get(pair.id);
+        if (!position) continue;
         result.push({
           id: `pin:${pair.id}`,
           type: 'pin',
-          position: pinPoint(laid, arc(a, b)),
+          position,
           width: 1,
           height: 1,
           data: {
             pair,
             open: open === pair.id,
             lit: lit?.pairIds.has(pair.id) ?? false,
-            dim: lit !== undefined && !lit.pairIds.has(pair.id),
+            // An open stack stays readable whatever else is selected.
+            dim: open !== pair.id && lit !== undefined && !lit.pairIds.has(pair.id),
           },
           zIndex: open === pair.id ? 20 : 10,
           selectable: false,
@@ -424,7 +453,7 @@ function LayerMap({
             unusedOf: id,
             open: open === `unused:${id}`,
             lit: false,
-            dim: lit !== undefined && !lit.ids.has(id),
+            dim: open !== `unused:${id}` && lit !== undefined && !lit.ids.has(id),
           },
           zIndex: open === `unused:${id}` ? 20 : 11,
           selectable: false,
@@ -432,12 +461,24 @@ function LayerMap({
       }
     }
     if (mode === 'flow' && entry && route) {
-      const anchor = anchorOf(laid, entry);
+      const anchor = anchorAt(laid, route, step);
+      if (anchor?.own) {
+        result.push({
+          id: 'stepdot',
+          type: 'stepdot',
+          position: anchor.dot,
+          width: 1,
+          height: 1,
+          data: { number: step + 1 },
+          zIndex: 31,
+          selectable: false,
+        } satisfies StepDotNode);
+      }
       if (anchor) {
         result.push({
           id: `stepcard:${entry.key}`,
           type: 'stepcard',
-          position: anchor.point,
+          position: anchor.card,
           width: 1,
           height: 1,
           data: {
@@ -455,7 +496,21 @@ function LayerMap({
       }
     }
     return result;
-  }, [laid, mode, selection, lit, open, entry, involved, route, step, decision, onPick, onSelect]);
+  }, [
+    laid,
+    mode,
+    selection,
+    lit,
+    open,
+    entry,
+    involved,
+    route,
+    step,
+    decision,
+    onPick,
+    onSelect,
+    pinPoints,
+  ]);
 
   const edges = useMemo(() => {
     const result: LayerEdge[] = [];
@@ -540,16 +595,19 @@ function LayerMap({
 
   // In a flow, the view follows the step and its card.
   useEffect(() => {
-    if (mode !== 'flow' || !entry) return;
-    const anchor = anchorOf(laid, entry);
+    if (mode !== 'flow' || !entry || !route) return;
+    const anchor = anchorAt(laid, route, step);
     const pane = wrapper.current?.getBoundingClientRect();
     if (!anchor || !pane) return;
     const zoom = Math.max(0.62, flow.getZoom());
-    // The card hangs right of or below its anchor; keep both in sight.
-    const x = anchor.point.x + (anchor.side === 'right' ? 170 / zoom : 0);
-    const y = anchor.point.y + (anchor.side === 'below' ? 140 / zoom : 0);
-    void flow.setCenter(x, y, { zoom, duration: REDUCED ? 0 : 600 });
-  }, [flow, laid, mode, entry]);
+    // The card hangs right of or below its point; keep it and the step's line in sight.
+    const cardX = anchor.card.x + (anchor.side === 'right' ? 170 / zoom : 0);
+    const cardY = anchor.card.y + (anchor.side === 'below' ? 140 / zoom : 0);
+    void flow.setCenter((cardX + anchor.dot.x) / 2, (cardY + anchor.dot.y) / 2, {
+      zoom,
+      duration: REDUCED ? 0 : 600,
+    });
+  }, [flow, laid, mode, entry, route, step]);
 
   // An opened tag brings its cards into view; they hang below it.
   useEffect(() => {
@@ -561,8 +619,8 @@ function LayerMap({
       ? laid.cards.get(open.slice('unused:'.length))
       : undefined;
     const point =
-      a && b
-        ? pinPoint(laid, arc(a, b))
+      a && b && pair
+        ? pinPoints.get(pair.id)
         : unusedCard
           ? { x: unusedCard.x + unusedCard.width, y: unusedCard.y }
           : undefined;
@@ -573,7 +631,7 @@ function LayerMap({
       zoom,
       duration: REDUCED ? 0 : 500,
     });
-  }, [flow, laid, mode, open]);
+  }, [flow, laid, mode, open, pinPoints]);
 
   return (
     <div ref={wrapper} className={`map layer layer-${mode} level-${level}`}>
@@ -598,15 +656,18 @@ function LayerMap({
           if (node.type === 'card') {
             onSelect({ type: 'component', id: (node as CardNode).data.componentId });
           } else if (node.type === 'pin') {
-            const target = (event.target as HTMLElement).closest<HTMLElement>('[data-operation]');
+            const clicked = event.target as HTMLElement;
+            const target = clicked.closest<HTMLElement>('[data-operation], [data-call]');
             const data = (node as PinNode).data;
             const pinId = data.pair?.id ?? `unused:${data.unusedOf ?? ''}`;
             if (target?.dataset['operation']) {
               onSelect({ type: 'operation', key: target.dataset['operation'] });
             } else if (target?.dataset['call']) {
               onSelect({ type: 'call', id: target.dataset['call'] });
-            } else if ((event.target as HTMLElement).closest('[data-close]')) {
+            } else if (clicked.closest('[data-close]')) {
               onOpen(undefined);
+            } else if (clicked.closest('.pin-stack')) {
+              // A click inside an open stack, off its cards, changes nothing.
             } else {
               onOpen(open === pinId ? undefined : pinId);
               const first =
@@ -631,7 +692,11 @@ function LayerMap({
  * Where a line's tag sits: the middle of the line, or the nearest point along it that is
  * clear of the component cards, which the lines of the map sometimes cross.
  */
-function pinPoint(laid: MapLayout, curve: Arc): { x: number; y: number } {
+function pinPoint(
+  laid: MapLayout,
+  curve: Arc,
+  placed: readonly { x: number; y: number }[] = [],
+): { x: number; y: number } {
   const numbers = curve.path.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
   const [x0 = 0, y0 = 0, cx = 0, cy = 0, x1 = 0, y1 = 0] = numbers;
   const at = (t: number) => ({
@@ -646,29 +711,72 @@ function pinPoint(laid: MapLayout, curve: Arc): { x: number; y: number } {
         point.y < card.y - 16 ||
         point.y > card.y + card.height + 16,
     );
-  for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
-    const point = at(t);
-    if (clear(point)) return point;
-  }
-  return curve.middle;
+  const apart = (point: { x: number; y: number }) =>
+    placed.every((other) => Math.hypot(other.x - point.x, other.y - point.y) >= 40);
+  const steps = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82];
+  return (
+    steps.map(at).find((point) => clear(point) && apart(point)) ??
+    steps.map(at).find(clear) ??
+    curve.middle
+  );
 }
 
-/** Where a step's card hangs: beside the middle of its message, or beside the component. */
-function anchorOf(
-  laid: MapLayout,
-  entry: WalkEntry,
-): { point: { x: number; y: number }; side: 'right' | 'below' } | undefined {
+interface Anchor {
+  /** The step's own place: the middle of its line, or the side of its component. */
+  dot: { x: number; y: number };
+  /** Where its card hangs, beside the components of the step rather than over them. */
+  card: { x: number; y: number };
+  side: 'right' | 'below';
+  /** False when the step has no place of its own and borrows a neighbour's. */
+  own: boolean;
+}
+
+/** Where a step of the walk shows; a decision or an end uses the nearest step that has one. */
+function anchorAt(laid: MapLayout, route: Walk, step: number): Anchor | undefined {
+  const own = anchorOf(laid, route, step);
+  if (own) return own;
+  for (const position of [
+    ...Array.from({ length: step }, (_, index) => step - 1 - index),
+    ...Array.from({ length: route.entries.length - step - 1 }, (_, index) => step + 1 + index),
+  ]) {
+    const near = anchorOf(laid, route, position);
+    if (near) return { ...near, own: false };
+  }
+  return undefined;
+}
+
+function anchorOf(laid: MapLayout, route: Walk, step: number): Anchor | undefined {
+  const entry = route.entries[step];
+  if (!entry) return undefined;
   const { from, to, actor } = entry.facts;
   const a = from ? laid.cards.get(from) : undefined;
   const b = to ? laid.cards.get(to) : undefined;
   if (a && b) {
-    const curve = arc(a, b, 0.2);
+    // The same bend as the step's line, which bends further for each repeat of a pair.
+    const repeat = route.entries
+      .slice(0, step)
+      .filter((item) => item.facts.from === from && item.facts.to === to).length;
+    const curve = arc(a, b, 0.2 + repeat * 0.12);
     const vertical = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
-    return { point: curve.middle, side: vertical ? 'right' : 'below' };
+    return vertical
+      ? {
+          dot: curve.middle,
+          card: { x: Math.max(a.x + a.width, b.x + b.width) + 24, y: curve.middle.y },
+          side: 'right',
+          own: true,
+        }
+      : {
+          dot: curve.middle,
+          card: { x: curve.middle.x, y: Math.max(a.y + a.height, b.y + b.height) + 24 },
+          side: 'below',
+          own: true,
+        };
   }
   const card = actor ? laid.cards.get(actor) : undefined;
-  if (card)
-    return { point: { x: card.x + card.width + 8, y: card.y + card.height / 2 }, side: 'right' };
+  if (card) {
+    const side = { x: card.x + card.width + 8, y: card.y + card.height / 2 };
+    return { dot: side, card: { x: side.x + 24, y: side.y }, side: 'right', own: true };
+  }
   return undefined;
 }
 
@@ -842,6 +950,16 @@ function PayloadLine({ payload, compact = false }: { payload: Payload; compact?:
   );
 }
 
+function StepDotView({ data }: NodeProps<StepDotNode>) {
+  return (
+    <div className="step-anchor">
+      <span className="step-dot" aria-hidden="true">
+        {data.number}
+      </span>
+    </div>
+  );
+}
+
 function StepCardView({ data }: NodeProps<StepCardNode>) {
   const { entry, number, count, side, decision, onPick, onSelect } = data;
   const { facts } = entry;
@@ -852,9 +970,6 @@ function StepCardView({ data }: NodeProps<StepCardNode>) {
     : undefined;
   return (
     <div className={`step-anchor step-${side}`}>
-      <span className="step-dot" aria-hidden="true">
-        {number}
-      </span>
       <div className="step-card nowheel" aria-live="polite">
         <p className="step-card-head">
           <span className="step-card-count">
