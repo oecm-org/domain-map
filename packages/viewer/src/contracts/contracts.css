@@ -33,6 +33,147 @@
   --op-file: var(--d3);
 }
 
+/* The views are denser than the rest of the viewer, and sit in a frame of fixed height. */
+.ct-view {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ct-view .workspace {
+  height: clamp(520px, 78vh, 1000px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Shared tokens of the prototypes: cool neutrals, one accent, four domain hues. */
+
+.ct-view button {
+  font: inherit;
+  color: inherit;
+}
+
+.ct-view :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-view *,
+  .ct-view *::before,
+  .ct-view *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Layout shared by the prototypes: a top bar, the drawing, and a details panel. */
+.ct-view .app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.ct-view .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.ct-view .topbar h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.ct-view .topbar .hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ct-view .workspace {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.ct-view .stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ct-view .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ct-view .chip.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ct-view .chip.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ct-view .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.ct-view .crumbs button {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.ct-view .crumbs button[aria-current='page'] {
+  color: var(--fg);
+  font-weight: 600;
+  cursor: default;
+}
+
+.ct-view .search {
+  min-width: 0;
+  width: min(260px, 100%);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+@media (max-width: 720px) {
+  .ct-view .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+}
+
 .ct-view .details {
   width: 340px;
   max-width: 100%;

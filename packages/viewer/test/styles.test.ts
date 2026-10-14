@@ -19,6 +19,8 @@ const PREFIXES: Record<string, string> = {
   'data/er/er.css': 'er-',
   'data/focus/focus.css': 'fx-',
   'data/datamap/datamap.css': 'dmap-',
+  'contracts/contracts.css': 'ct-',
+  'contracts/reference/reference.css': 'cref-',
 };
 
 function styleSheets(directory: string): string[] {
@@ -57,7 +59,7 @@ function selectors(css: string): string[] {
 }
 
 describe('diagram style sheets', () => {
-  const sheets = ['diagram', 'graph', 'flows', 'data'].flatMap((part) =>
+  const sheets = ['diagram', 'graph', 'flows', 'data', 'contracts'].flatMap((part) =>
     styleSheets(join(source, part)),
   );
 

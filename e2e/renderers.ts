@@ -36,6 +36,25 @@ export const DATA_RENDERERS_UNDER_TEST: readonly DataRendererUnderTest[] = [
   { id: 'list', pages: ['home', 'store', 'entity', 'component'] },
 ];
 
+export type ContractPage = 'home' | 'document';
+
+export interface ContractRendererUnderTest {
+  id: string;
+  /** The pages the renderer draws; on the others, the default renderer draws instead. */
+  pages: readonly ContractPage[];
+  /** Whether it marks the operations of a document so that one can be clicked. */
+  operations: boolean;
+  /** Whether it shows the shared details panel. */
+  panel: boolean;
+  /** Whether it shows an operation's fields and answers without further clicks. */
+  payloads: boolean;
+}
+
+export const CONTRACT_RENDERERS_UNDER_TEST: readonly ContractRendererUnderTest[] = [
+  { id: 'reference', pages: ['home', 'document'], operations: true, panel: true, payloads: true },
+  { id: 'raw', pages: ['home', 'document'], operations: false, panel: false, payloads: true },
+];
+
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
 export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {
   const wanted = narrowedTo('DOMAINMAP_GRAPH');
@@ -58,6 +77,14 @@ export function dataRenderersUnderTest(): readonly DataRendererUnderTest[] {
   return wanted
     ? DATA_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
     : DATA_RENDERERS_UNDER_TEST;
+}
+
+/** DOMAINMAP_CONTRACTS="reference" narrows the contract journeys to some renderers. */
+export function contractRenderersUnderTest(): readonly ContractRendererUnderTest[] {
+  const wanted = narrowedTo('DOMAINMAP_CONTRACTS');
+  return wanted
+    ? CONTRACT_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
+    : CONTRACT_RENDERERS_UNDER_TEST;
 }
 
 function narrowedTo(name: string): string[] | undefined {
