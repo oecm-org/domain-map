@@ -11,10 +11,12 @@ import {
 import { useModel } from '../../app/dataset.tsx';
 import { navigate } from '../../app/router.ts';
 import { useHref } from '../../components/links.tsx';
+import { recall, remember } from '../../diagram/memory.ts';
 import { roundedPath } from '../../diagram/paths.ts';
 import type { FlowRendererProps } from '../renderer.ts';
 import { StepDetails, stepKind } from '../StepDetails.tsx';
 import {
+  boxOf,
   HEADER_WIDTH,
   layoutSwimlane,
   TASK,
@@ -27,6 +29,8 @@ import {
 import './swimlane.css';
 
 const SIZES = { min: 0.4, max: 1.6, step: 0.1, initial: 0.85 };
+/** Set when the keyboard opened a subflow, so that the focus goes into its chart. */
+const REFOCUS = 'swimlane:refocus';
 
 /**
  * A flow as a swimlane flowchart. The selected step comes from the address; the details of it
@@ -59,13 +63,25 @@ export default function Swimlane({
   const moved = useRef(false);
 
   // The selected step comes to the middle of the view: at once on arrival, smoothly after.
+  // The selected step comes into view when it is out of it, to the middle of the space right of
+  // the lane names: at once on arrival, smoothly after. A step in view stays where it is, so that
+  // a second click lands where the first did.
   useLayoutEffect(() => {
     const element = scroller.current;
     if (!element || !selectedNode) return;
     const smooth = moved.current && !reducedMotion();
     moved.current = true;
+    const header = HEADER_WIDTH * scale;
+    const box = boxOf(selectedNode);
+    const left = box.x * scale - element.scrollLeft;
+    const right = (box.x + box.width) * scale - element.scrollLeft;
+    const top = box.y * scale - element.scrollTop;
+    const bottom = (box.y + box.height) * scale - element.scrollTop;
+    const visible =
+      left >= header && right <= element.clientWidth && top >= 0 && bottom <= element.clientHeight;
+    if (visible) return;
     element.scrollTo({
-      left: Math.max(0, selectedNode.x * scale - element.clientWidth / 2),
+      left: Math.max(0, selectedNode.x * scale - (element.clientWidth + header) / 2),
       top: Math.max(0, selectedNode.y * scale - element.clientHeight / 2),
       behavior: smooth ? 'smooth' : 'auto',
     });
@@ -82,7 +98,19 @@ export default function Swimlane({
   // One step at a time takes the keyboard focus: the selected one, or the first.
   const focusable = selectedNode?.id ?? layout.nodes.find((item) => item.stepId)?.id;
 
-  const openFlow = (flowId: string) => navigate(href(['flow', flowId]));
+  // A subflow opens in the same view, with the same lanes.
+  const flowHref = (flowId: string) =>
+    href(['flow', flowId], mode === 'domain' ? { 'swimlane.lanes': 'domain' } : {});
+  const openFlow = (flowId: string) => {
+    remember(model, REFOCUS, true);
+    navigate(flowHref(flowId));
+  };
+  // After the keyboard opened a subflow, the focus goes to its first step.
+  useEffect(() => {
+    if (!recall<boolean>(model, REFOCUS)) return;
+    remember(model, REFOCUS, false);
+    scroller.current?.querySelector<SVGElement>('[data-step-key]')?.focus({ preventScroll: true });
+  }, [model, flow]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as Element;
@@ -110,6 +138,7 @@ export default function Swimlane({
     }
     event.preventDefault();
     if (next === undefined) return;
+    if (next === selectedId) return;
     focusFollows.current = true;
     onSelectStep(next);
   };
@@ -178,6 +207,7 @@ export default function Swimlane({
             ? { number: numbers.get(selectedId) }
             : {})}
           from={stepHref(key).replace(/^#/, '')}
+          subflowHref={flowHref}
         />
       </div>
     </div>
@@ -322,6 +352,13 @@ function Diagram({
             onOpenFlow={onOpenFlow}
           />
         ))}
+        {/* Labels of arrows go over the steps, so that none is cut off; their tooltips and the
+            step details say the same, so assistive technology skips them. */}
+        <g aria-hidden="true">
+          {layout.edges.map((edge, index) =>
+            edge.text ? <EdgeLabel key={`${edge.from}>${edge.to}:${index}`} edge={edge} /> : null,
+          )}
+        </g>
       </svg>
     </div>
   );
@@ -332,18 +369,28 @@ function EdgeView({ edge, marker, lit }: { edge: FlowEdge; marker: string; lit: 
     <g
       className={`swim-edge${edge.failure ? ' swim-edge-failure' : ''}${lit ? ' swim-is-lit' : ''}`}
     >
+      {edge.label && <title>{edge.label}</title>}
       <path d={roundedPath(edge.points, 8)} className="swim-edge-line" markerEnd={marker} />
-      {edge.text && (
-        <text x={edge.text.x} y={edge.text.y} className="swim-edge-label">
-          {edge.label && <title>{edge.label}</title>}
-          {edge.text.lines.map((line, index) => (
-            <tspan key={index} x={edge.text?.x} dy={index === 0 ? 0 : 14}>
-              {line}
-            </tspan>
-          ))}
-        </text>
-      )}
     </g>
+  );
+}
+
+function EdgeLabel({ edge }: { edge: FlowEdge }) {
+  if (!edge.text) return null;
+  const { x, y, lines } = edge.text;
+  return (
+    <text
+      x={x}
+      y={y}
+      className={`swim-edge-label${edge.failure ? ' swim-edge-label-failure' : ''}`}
+    >
+      {edge.label && <title>{edge.label}</title>}
+      {lines.map((line, index) => (
+        <tspan key={index} x={x} dy={index === 0 ? 0 : 14}>
+          {line}
+        </tspan>
+      ))}
+    </text>
   );
 }
 
@@ -446,11 +493,9 @@ function shapeOf(item: FlowNode, title: string) {
       const sub =
         item.kind === 'call'
           ? 'runs another flow'
-          : facts?.response
-            ? 'answer'
-            : facts?.from
-              ? 'request'
-              : 'inside the component';
+          : facts?.type === 'interaction'
+            ? stepKind(facts).toLowerCase()
+            : 'inside the component';
       return (
         <>
           <title>{facts?.description ?? title}</title>

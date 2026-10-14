@@ -164,7 +164,7 @@
   stroke-linejoin: round;
 }
 
-.swim-edge-failure .swim-edge-label {
+.swim-edge-label.swim-edge-label-failure {
   fill: var(--danger);
 }
 

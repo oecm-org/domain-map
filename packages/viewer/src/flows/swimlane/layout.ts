@@ -247,61 +247,106 @@ export function layoutSwimlane(model: DatasetModel, flow: Flow, mode: LaneMode):
     const from = byId.get(edge.from);
     const to = byId.get(edge.to);
     if (!from || !to) return [];
-    return [{ ...edge, ...route(from, to, edge) }];
+    return [{ ...edge, ...route(from, to, edge, nodes) }];
   });
 
   return { width: HEADER_WIDTH + columns * COLUMN + 24, height: y, lanes, nodes, edges };
 }
 
-/** The way an arrow takes between two nodes, and where its label goes. */
+/** How far from a column's edge arrows run between the columns, clear of every step. */
+const GUTTER = 12;
+
+/** Half the height of a node's shape. */
+export function halfHeight(item: Pick<FlowNode, 'kind'>): number {
+  return item.kind === 'task' || item.kind === 'call' ? TASK.height / 2 : halfWidth(item);
+}
+
+/** The box a node's shape covers. */
+export function boxOf(item: Pick<FlowNode, 'kind' | 'x' | 'y'>) {
+  const width = halfWidth(item);
+  const height = halfHeight(item);
+  return { x: item.x - width, y: item.y - height, width: width * 2, height: height * 2 };
+}
+
+/**
+ * The way an arrow takes between two nodes, and where its label goes. Arrows turn only in the
+ * gutters between columns and along the boundaries between rows, where no step stands, so that
+ * they never cross another step. Labels take one line next to the arrow; the full text is the
+ * arrow's tooltip.
+ */
 function route(
   from: FlowNode,
   to: FlowNode,
   edge: { label?: string; failure: boolean },
+  nodes: readonly FlowNode[],
 ): Pick<FlowEdge, 'points' | 'text'> {
   const exitX = from.x + halfWidth(from);
   const entryX = to.x - halfWidth(to);
-  const bendX = entryX - 22;
-  const lines = edge.label ? wrap(edge.label, 20, 2) : [];
+  // The gutter left of the target's column, and right of the source's.
+  const inX = to.x - COLUMN / 2 + GUTTER;
+  const outX = from.x + COLUMN / 2 - GUTTER;
+  /** Whether a straight line along y between x1 and x2 runs into a step other than the ends. */
+  const blocked = (y: number, x1: number, x2: number) =>
+    nodes.some((item) => {
+      if (item === from || item === to) return false;
+      const box = boxOf(item);
+      return (
+        y > box.y - 2 &&
+        y < box.y + box.height + 2 &&
+        Math.max(x1, x2) > box.x &&
+        Math.min(x1, x2) < box.x + box.width
+      );
+    });
+  // The boundary between rows next to the source, on the side of the target.
+  const rowLine = (y: number, towards: number) => (towards < y ? y - ROW / 2 : y + ROW / 2);
+  const label = (x: number, y: number, room: number): FlowEdge['text'] | undefined =>
+    edge.label
+      ? { x, y, lines: wrap(edge.label, Math.max(10, Math.floor(room / 7)), 1) }
+      : undefined;
+
   let points: Point[];
   let text: FlowEdge['text'];
   if (edge.failure) {
-    // A failure path leaves from the boundary marker on the corner of the task or wait.
+    // A failure path leaves from the boundary marker on the corner of the task or wait, down to
+    // the boundary below its row, and along it to the target's column.
     const marker = boundaryMarker(from);
-    const below = marker.y + 22;
+    const below = from.y + ROW / 2;
     points = [
       { x: marker.x, y: marker.y + 8 },
       { x: marker.x, y: below },
-      { x: bendX, y: below },
-      { x: bendX, y: to.y },
+      { x: inX, y: below },
+      { x: inX, y: to.y },
       { x: entryX, y: to.y },
     ];
-    text = { x: marker.x + 8, y: below + 15, lines };
-  } else if ((from.kind === 'choice' || from.kind === 'split') && Math.abs(from.y - to.y) > 1) {
-    // Branches leave the diamond up or down, so that each has its own line and label.
-    const edgeY = to.y < from.y ? from.y - 22 : from.y + 22;
-    points = [
-      { x: from.x, y: edgeY },
-      { x: from.x, y: to.y },
-      { x: entryX, y: to.y },
-    ];
-    text = { x: from.x + 8, y: to.y - 8 - (lines.length - 1) * 14, lines };
-  } else if (Math.abs(from.y - to.y) < 1) {
+    text = label(marker.x + 12, below - 5, Math.max(inX - marker.x - 16, 120));
+  } else if (Math.abs(from.y - to.y) < 1 && !blocked(from.y, exitX, entryX)) {
     points = [
       { x: exitX, y: from.y },
       { x: entryX, y: to.y },
     ];
-    text = { x: exitX + 6, y: from.y - 8 - (lines.length - 1) * 14, lines };
+    text = label(exitX + 6, from.y - halfHeight(from) - 6, entryX - exitX - 12);
+  } else if (!blocked(from.y, exitX, inX)) {
+    points = [
+      { x: exitX, y: from.y },
+      { x: inX, y: from.y },
+      { x: inX, y: to.y },
+      { x: entryX, y: to.y },
+    ];
+    text = label(inX + 4, to.y - halfHeight(to) - 6, COLUMN - 2 * GUTTER);
   } else {
+    // Across columns with steps in the way: out to the source's gutter, along a row boundary.
+    const line = rowLine(from.y, to.y === from.y ? from.y - 1 : to.y);
     points = [
       { x: exitX, y: from.y },
-      { x: bendX, y: from.y },
-      { x: bendX, y: to.y },
+      { x: outX, y: from.y },
+      { x: outX, y: line },
+      { x: inX, y: line },
+      { x: inX, y: to.y },
       { x: entryX, y: to.y },
     ];
-    text = { x: bendX + 6, y: to.y - 8 - (lines.length - 1) * 14, lines };
+    text = label(inX + 4, to.y - halfHeight(to) - 6, COLUMN - 2 * GUTTER);
   }
-  return { points, ...(lines.length > 0 ? { text } : {}) };
+  return { points, ...(text ? { text } : {}) };
 }
 
 /** Where the marker of a failure path sits on a node. */

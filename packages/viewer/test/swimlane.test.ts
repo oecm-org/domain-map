@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildModel, flattenSteps, validateText, type Flow } from '@domain-map/core';
 import { describe, expect, it } from 'vitest';
-import { layoutSwimlane, START } from '../src/flows/swimlane/layout.ts';
+import { boxOf, layoutSwimlane, START } from '../src/flows/swimlane/layout.ts';
 
 const demo = validateText(
   readFileSync(
@@ -96,6 +96,32 @@ describe('the swimlane layout', () => {
       if (component?.lane) expect(node.lane, node.id).toBe(domain);
     }
     for (const lane of byDomain.lanes) expect(lane.height).toBeGreaterThan(0);
+  });
+
+  it('never runs an arrow through a step other than its ends', () => {
+    for (const flow of flows) {
+      for (const mode of ['component', 'domain'] as const) {
+        const layout = layoutSwimlane(model, flow, mode);
+        for (const edge of layout.edges) {
+          for (const node of layout.nodes) {
+            if (node.id === edge.from || node.id === edge.to) continue;
+            const box = boxOf(node);
+            edge.points.slice(1).forEach((end, index) => {
+              const start = edge.points[index] ?? end;
+              const crosses =
+                Math.max(start.x, end.x) > box.x + 1 &&
+                Math.min(start.x, end.x) < box.x + box.width - 1 &&
+                Math.max(start.y, end.y) > box.y + 1 &&
+                Math.min(start.y, end.y) < box.y + box.height - 1;
+              expect(
+                crosses,
+                `${flow.id} (${mode}): ${edge.from} → ${edge.to} over ${node.id}`,
+              ).toBe(false);
+            });
+          }
+        }
+      }
+    }
   });
 
   it('keeps nodes in their lanes and lanes apart', () => {
