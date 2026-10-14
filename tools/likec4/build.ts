@@ -8,12 +8,17 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { run as cli } from '../../packages/cli/src/cli.ts';
 import { validateText } from '../../packages/core/src/index.ts';
 import { hardenPage } from './page.ts';
 
 const root = resolve(import.meta.dirname, '..', '..');
+/** What the page names the folder of the model, instead of the build's temporary folder. */
+const MODEL_FOLDER = 'file:///likec4';
+/** The Node.js that runs LikeC4 when this one is older than LikeC4 needs (22.22.3). */
+const NODE_FOR_LIKEC4 = 'node@24.21.0';
 const demo = join(root, 'examples', 'demo', 'wallet.dataset.yaml');
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -59,10 +64,14 @@ try {
   mkdirSync(join(output, 'source'), { recursive: true });
   const name = validateText(readFileSync(dataset, 'utf8')).dataset?.dataset.name ?? 'Dataset';
   const title = `${name} in LikeC4`;
-  writeFileSync(
-    join(output, 'index.html'),
-    hardenPage(readFileSync(join(site, 'index.html'), 'utf8'), { title }),
-  );
+  // LikeC4 records where each relative link points from the model's folder, which is a random
+  // temporary one; a fixed name keeps that path out of the page and the page the same per build.
+  const built = readFileSync(join(site, 'index.html'), 'utf8')
+    .split(pathToFileURL(work).href)
+    .join(MODEL_FOLDER);
+  if (built.includes(work) || built.includes(pathToFileURL(tmpdir()).href))
+    throw new Error('The LikeC4 page still names a folder of this machine');
+  writeFileSync(join(output, 'index.html'), hardenPage(built, { title }));
   writeFileSync(join(output, 'views.json'), readFileSync(join(source, 'views.json')));
   writeFileSync(
     join(output, 'source', `${views.datasetId}.c4`),
@@ -87,7 +96,7 @@ function likec4(args: string[]): void {
   const recent = major > 22 || (major === 22 && (minor > 22 || (minor === 22 && patch >= 3)));
   const result = recent
     ? spawnSync(process.execPath, [bin, ...args], { stdio: 'inherit' })
-    : spawnSync('npx', ['-y', '-p', 'node@24', '--', 'node', bin, ...args], {
+    : spawnSync('npx', ['-y', '-p', NODE_FOR_LIKEC4, '--', 'node', bin, ...args], {
         stdio: 'inherit',
         // npx is a script on Windows; the arguments contain no spaces that a shell would split.
         shell: process.platform === 'win32',

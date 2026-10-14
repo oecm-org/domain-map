@@ -35,6 +35,13 @@ describe('the LikeC4 page', () => {
     expect(hardened).toContain('<meta name="referrer" content="no-referrer">');
   });
 
+  it('keeps replacement patterns in a dataset name as text', () => {
+    const hardened = hardenPage(page, { title: "a $' $& $` b" });
+    expect(hardened.match(/<title>/g)).toHaveLength(1);
+    expect(hardened).toContain("<title>a $' $&amp; $` b</title>");
+    expect(hardened.endsWith('</html>')).toBe(true);
+  });
+
   it('removes the icon link and escapes replacement characters', () => {
     const hardened = hardenPage(page, { title: 'Wallet' });
     expect(hardened).not.toContain('rel="icon"');

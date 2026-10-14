@@ -60,7 +60,8 @@ export function hardenPage(html: string, options: { title: string }): string {
     .replace(/<link rel="icon"[^>]*>/g, '')
     .split(REPLACEMENT)
     .join(ESCAPED)
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(options.title)}</title>`);
+    // A function inserts the title as it is: "$&" or "$'" in a dataset's name stay text.
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(options.title)}</title>`);
   const hashes = inlineScripts(cleaned).map(
     (script) => `sha256-${createHash('sha256').update(script.content, 'utf8').digest('base64')}`,
   );
