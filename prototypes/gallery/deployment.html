@@ -1,0 +1,159 @@
+<title>DomainMap Deployment Views</title>
+<style>
+  {{style}}
+</style>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">Iteration E · deployment</p>
+    <h1>Four ways to show where it runs</h1>
+    <p class="lead">
+      The demo wallet runs half in a cloud account and half in a data center, joined by a VPN, in
+      production and in staging. Every prototype shows the same facts with the same details on the
+      right, and switches between the two environments. They differ in what they put first: the
+      resources, the environments, the boundaries or the map.
+    </p>
+  </header>
+
+  <div class="variants">
+    <article class="variant">
+      <img
+        src="{{thumb:infrastructure}}"
+        alt="The cloud account and the data center as nested boxes with their components"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Infrastructure</h2>
+          <span class="paradigm">boxes inside boxes</span>
+        </div>
+        <p>
+          Every resource as a box inside the one that holds it: account, region, network, cluster,
+          namespace, and the components where they run. Outside systems, components with no recorded
+          place and those not in the environment sit beside them.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Switch to Staging and see what is left.</li>
+            <li>Click Transfer service to light up what it talks to.</li>
+            <li>Click the Site-to-site VPN box.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:infrastructure}}" target="_blank" rel="noreferrer"
+          >Open the infrastructure</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:environment-matrix}}"
+        alt="Components against production and staging, gaps marked"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Environment matrix</h2>
+          <span class="paradigm">what differs between environments</span>
+        </div>
+        <p>
+          Every component against every environment: where it runs, where it is missing, and what
+          differs in plain words, such as a call that exists only in staging. Below, the calls that
+          exist in one environment only.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Tick Only what differs.</li>
+            <li>Find what the transfer service calls only in staging.</li>
+            <li>Click a cell to open the resource.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:environment-matrix}}" target="_blank" rel="noreferrer"
+          >Open the matrix</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:hybrid-topology}}"
+        alt="Outside, cloud and data center side by side with the calls that cross"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Hybrid topology</h2>
+          <span class="paradigm">the calls that cross a boundary</span>
+        </div>
+        <p>
+          Outside systems, the cloud account, the data center and the components with no recorded
+          place side by side. Calls inside one place are thin; calls from one place to another are
+          thick and listed by boundary below.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Tick Only calls across a boundary.</li>
+            <li>Follow the path from the transfer service to the ledger.</li>
+            <li>Click a call in the list underneath.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:hybrid-topology}}" target="_blank" rel="noreferrer"
+          >Open the topology</a
+        >
+      </div>
+    </article>
+
+    <article class="variant">
+      <img
+        src="{{thumb:hosting-overlay}}"
+        alt="The zoom map with every card colored by its hosting"
+      />
+      <div class="variant-body">
+        <div class="variant-head">
+          <h2>Hosting on the map</h2>
+          <span class="paradigm">the map of iteration A, colored</span>
+        </div>
+        <p>
+          The zoom map you already know, each card colored by how its component is hosted:
+          Kubernetes, a managed service, a machine, outside, or nowhere recorded, with the resource
+          on the card. Components not in the environment fade.
+        </p>
+        <div>
+          <p class="try-label">Try</p>
+          <ul class="try">
+            <li>Switch to Staging and see which cards fade.</li>
+            <li>Read the counts in the legend.</li>
+            <li>Click a card for where it runs.</li>
+          </ul>
+        </div>
+        <a class="open" href="{{url:hosting-overlay}}" target="_blank" rel="noreferrer"
+          >Open the hosting map</a
+        >
+      </div>
+    </article>
+  </div>
+
+  <div class="columns">
+    <section>
+      <h2>The same three questions in each</h2>
+      <p>They take a minute per prototype and show how each one gets you to an answer.</p>
+      <ol class="tasks">
+        <li>What runs in staging, and what does staging call instead of the payment provider?</li>
+        <li>Which calls leave the data center, and for where?</li>
+        <li>Which components does the dataset not say anything about where they run?</li>
+      </ol>
+    </section>
+    <section>
+      <h2>How to answer</h2>
+      <p>
+        Say which ones to keep and what to change, in the chat or as a comment on this page. The
+        views you keep go into the viewer next to the deployment perspective it already has.
+      </p>
+    </section>
+  </div>
+
+  <footer>
+    All names, numbers and accounts in the demo are made up. Each prototype is a single page that
+    runs without loading anything from elsewhere.
+  </footer>
+</main>

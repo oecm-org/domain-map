@@ -1,0 +1,114 @@
+/* Shared pieces of the deployment prototypes: sites, hosting colors and the panel. */
+:root {
+  --site-cloud: #2f64d6;
+  --site-cloud-soft: #e3ebfc;
+  --site-datacenter: #946013;
+  --site-datacenter-soft: #f7ecd9;
+  --site-outside: #5d6a7d;
+  --site-outside-soft: #e9edf2;
+  --site-unplaced: #b3261e;
+  --site-unplaced-soft: #fbe5e2;
+  --host-kubernetes: #2f64d6;
+  --host-managed: #0f7476;
+  --host-machine: #946013;
+  --host-outside: #5d6a7d;
+  --host-unplaced: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --site-cloud: #7ea4ff;
+    --site-cloud-soft: #1c2944;
+    --site-datacenter: #e1ae58;
+    --site-datacenter-soft: #33270f;
+    --site-outside: #9aa8bb;
+    --site-outside-soft: #1f2732;
+    --site-unplaced: #ff8a80;
+    --site-unplaced-soft: #3a1b18;
+    --host-kubernetes: #7ea4ff;
+    --host-managed: #43c4c6;
+    --host-machine: #e1ae58;
+    --host-outside: #9aa8bb;
+    --host-unplaced: #ff8a80;
+  }
+}
+
+:root[data-theme='dark'] {
+  --site-cloud: #7ea4ff;
+  --site-cloud-soft: #1c2944;
+  --site-datacenter: #e1ae58;
+  --site-datacenter-soft: #33270f;
+  --site-outside: #9aa8bb;
+  --site-outside-soft: #1f2732;
+  --site-unplaced: #ff8a80;
+  --site-unplaced-soft: #3a1b18;
+  --host-kubernetes: #7ea4ff;
+  --host-managed: #43c4c6;
+  --host-machine: #e1ae58;
+  --host-outside: #9aa8bb;
+  --host-unplaced: #ff8a80;
+}
+
+.site-cloud {
+  --site: var(--site-cloud);
+  --site-soft: var(--site-cloud-soft);
+}
+.site-datacenter {
+  --site: var(--site-datacenter);
+  --site-soft: var(--site-datacenter-soft);
+}
+.site-outside {
+  --site: var(--site-outside);
+  --site-soft: var(--site-outside-soft);
+}
+.site-unplaced {
+  --site: var(--site-unplaced);
+  --site-soft: var(--site-unplaced-soft);
+}
+
+.host-kubernetes {
+  --host: var(--host-kubernetes);
+}
+.host-managed {
+  --host: var(--host-managed);
+}
+.host-machine {
+  --host: var(--host-machine);
+}
+.host-outside {
+  --host: var(--host-outside);
+}
+.host-unplaced {
+  --host: var(--host-unplaced);
+}
+
+.site-badge {
+  display: inline-flex;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--site-soft);
+  color: var(--site);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.resource-icon {
+  flex: none;
+}
+
+.resource-path {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.resource-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.details-empty-inline {
+  margin: 0;
+  color: var(--muted);
+}
