@@ -1,0 +1,72 @@
+# Changelog
+
+## 0.1.0 (2026-10-14)
+
+
+### Features
+
+* **cli:** add the export likec4 command ([493e91f](https://github.com/apostx/domain-map/commit/493e91f0c9a65092172ec55aba349cbd50152128))
+* **cli:** add validate and bundle commands ([ee775ee](https://github.com/apostx/domain-map/commit/ee775eebb7c69d4f69534843246eaa0786a7d1f6))
+* **core:** add the view model shared by all viewers ([cc85ace](https://github.com/apostx/domain-map/commit/cc85ace5e23cc2db62becc9c172286d3b9bd7061))
+* **core:** compare data structures across snapshots ([8f57a7a](https://github.com/apostx/domain-map/commit/8f57a7a4b82d664d08aef54f3b968a2b1f5d8735))
+* **core:** export a dataset as a LikeC4 model with a view index ([94f2f40](https://github.com/apostx/domain-map/commit/94f2f408a9d531e3eb5dcb202197211b178178c4))
+* **core:** give step facts the pattern of an interaction ([ab72a88](https://github.com/apostx/domain-map/commit/ab72a885a8bc2ff75ff798e02cc477981e60e0f9))
+* **core:** locate documentation targets and walk flow steps ([b13f281](https://github.com/apostx/domain-map/commit/b13f2810659d7b867a6414b4aa69db58828b3c30))
+* **core:** tell which option each decision of a walk takes by itself ([b1a412c](https://github.com/apostx/domain-map/commit/b1a412ce5f9ef8619e30a933f3f235dd470a9975))
+* **core:** validate datasets structurally and semantically ([e9db8eb](https://github.com/apostx/domain-map/commit/e9db8ebe82dc9d030e3669fb951cad3dad62d919))
+* **core:** walk one way through a flow and list every way through it ([f9cca8b](https://github.com/apostx/domain-map/commit/f9cca8bf83b6b0fa9fa39f4451284345667f142b))
+* **demo:** add contracts and flows to the wallet demo ([5e19e5c](https://github.com/apostx/domain-map/commit/5e19e5c16ba5a0977189a6067449fb7f41e1aa6f))
+* **demo:** add the first slice of the wallet demo ([3436439](https://github.com/apostx/domain-map/commit/34364395d2e493e2c708b7ae6101916828ac1991))
+* **demo:** describe the demo databases from several sources ([593d79b](https://github.com/apostx/domain-map/commit/593d79bcdbb4190303031a2d013c417a7d988bd1))
+* **eval:** add a deterministic synthetic dataset generator ([907da65](https://github.com/apostx/domain-map/commit/907da65b3916fef6790058571782bc1c794032e1))
+* **eval:** add a flows area and record the views each task used ([465eac9](https://github.com/apostx/domain-map/commit/465eac94c865836a9d3deade79acdd9306a7472c))
+* **eval:** fail the license gate without shipped notices ([41ddccc](https://github.com/apostx/domain-map/commit/41ddcccecc3d00482552b8fb9e21bfd12c3f6842))
+* **eval:** measure every view at scale and what the default views load ([8938170](https://github.com/apostx/domain-map/commit/89381700fcd92355b841d1087f0c644266cbcd3e))
+* **graph:** c4 component chart ([2a4aa3b](https://github.com/apostx/domain-map/commit/2a4aa3b890d19903b2f1010047e2f56e535d58f8))
+* **graph:** component map with semantic zoom ([b9bf249](https://github.com/apostx/domain-map/commit/b9bf249b09a71525801831634612e1d6d09c98a3))
+* **graph:** graph renderer interface version 2 ([a8145ac](https://github.com/apostx/domain-map/commit/a8145ac611e0dbbeef599d7fd695a34927bd3863))
+* **graph:** radial focus graph on component pages ([79f705e](https://github.com/apostx/domain-map/commit/79f705eac9e23fa570d858e131cc1fed59d409d2))
+* **proto:** add four component chart prototypes for iteration A ([75e9df7](https://github.com/apostx/domain-map/commit/75e9df7a3063bca26ca65043b7377f04396a64c3))
+* **proto:** add four component chart prototypes for iteration A ([fffa755](https://github.com/apostx/domain-map/commit/fffa755e1d0a83488bd14b4e1d38a0a03d62281b))
+* **proto:** add four component chart prototypes for iteration A ([1b248ca](https://github.com/apostx/domain-map/commit/1b248ca4c3b9d947b606d4f1594af6d0c8a6c7c7))
+* **proto:** add four flow chart prototypes for iteration B ([3b5fc82](https://github.com/apostx/domain-map/commit/3b5fc823c9d104618f4a68df0ade99d60cbcda84))
+* **schema:** add dataset format 0.1 ([26d9884](https://github.com/apostx/domain-map/commit/26d9884cf9aec6fb9da2c1a8e3d8627781b28990))
+* **viewer:** add flow walkthroughs and the contract view ([09f07a0](https://github.com/apostx/domain-map/commit/09f07a0b8e8c38d1efb25ff9e0790dd1a61c7b31))
+* **viewer:** add the data explorer, coverage page and glossary ([85a582c](https://github.com/apostx/domain-map/commit/85a582c57130fa048c3d48cf97a844f91defab0e))
+* **viewer:** add the viewer shell, list renderer and loopback server ([348a464](https://github.com/apostx/domain-map/commit/348a4648599b1bb723d5e6c831ad0dbff72d03e9))
+* **viewer:** keep the label of a target that has no other locator ([2d150a8](https://github.com/apostx/domain-map/commit/2d150a85cc2276f0138a65fef02c6710c9467ce8))
+* **viewer:** let renderers be switched and observed by shared journeys ([5c8bb23](https://github.com/apostx/domain-map/commit/5c8bb235c9fbd220f0474f53d26386a5a75a08d7))
+* **viewer:** open diagrams by default and keep the lists as fallback ([7bfc6d3](https://github.com/apostx/domain-map/commit/7bfc6d3123bc8d1766ecb05d037c86df5c4fb29e))
+* **viewer:** play a flow as a route on the component map ([5cbd354](https://github.com/apostx/domain-map/commit/5cbd354916329cbac5082d4fb933c0d77646e300))
+* **viewer:** remember where a diagram was while a dataset is open ([4835e17](https://github.com/apostx/domain-map/commit/4835e171b28a7bae69a93d032be869883549d74c))
+* **viewer:** save, export and import named views ([a8ac333](https://github.com/apostx/domain-map/commit/a8ac3332d9c1dcf2f71a97f7cbd858e4cfa796d5))
+* **viewer:** serve and link the LikeC4 page ([dfadbca](https://github.com/apostx/domain-map/commit/dfadbcaf46db19453e935723c614017029b80702))
+* **viewer:** show a flow as a swimlane flowchart ([5be14f5](https://github.com/apostx/domain-map/commit/5be14f5db1faba03896a20e1a787cc488e4fb635))
+* **viewer:** switchable diagram views and a LikeC4 page next to the viewer ([df76ecd](https://github.com/apostx/domain-map/commit/df76ecd952b8b5e73a52ddf04eadc6789564c317))
+* **viewer:** switchable flow renderers with the step list as fallback ([daba54b](https://github.com/apostx/domain-map/commit/daba54b446cf929856588181f414415794780b1f))
+
+
+### Bug Fixes
+
+* **cli:** refuse an output directory that holds another LikeC4 model ([7671320](https://github.com/apostx/domain-map/commit/7671320862db9872d44d836758ebbaabdbacaca3))
+* **cli:** refuse an output directory with any LikeC4 model in it ([f5929a2](https://github.com/apostx/domain-map/commit/f5929a2a5e4277299895450d2bf75be93540447e))
+* **core:** escape every LikeC4 keyword and accept only links LikeC4 reads ([4eb8af2](https://github.com/apostx/domain-map/commit/4eb8af2a3e4e414fde40af865eb5477edfff5035))
+* **core:** place a component at its nearer distance in a neighborhood ([62d1219](https://github.com/apostx/domain-map/commit/62d12192473f52a27f64601f7504f21235c138ab))
+* **core:** write no LikeC4 view for an environment named like an object member ([fd1de4c](https://github.com/apostx/domain-map/commit/fd1de4c685dafb5a7bba2131d678b6821da85994))
+* **eval:** record the view that drew a page and report the default view ([bc2dc1b](https://github.com/apostx/domain-map/commit/bc2dc1b5950b24395c5728d9374fe538a95197f0))
+* **graph:** keep every component and the keyboard's place in the radial graph ([bea7220](https://github.com/apostx/domain-map/commit/bea7220f00f6cb6afd26378893f54c8e1e0480cc))
+* **graph:** keep the map readable and usable from the keyboard ([744158d](https://github.com/apostx/domain-map/commit/744158d3a5b550aa0b3eb2d1e76baad1035bdd03))
+* **graph:** lay out every C4 neighborhood, without layers when ELK cannot ([54a3cc7](https://github.com/apostx/domain-map/commit/54a3cc72f3d4aba52bccf403a729a18edafacba9))
+* **repo:** keep build paths out of the LikeC4 page and check its keywords ([6205c3d](https://github.com/apostx/domain-map/commit/6205c3dd8672f9b9b5d669080d4f4a5e16b9e19c))
+* **repo:** keep every path of the build machine out of the LikeC4 page ([0dd0cff](https://github.com/apostx/domain-map/commit/0dd0cff19447d041e52953a063b5b65ba4bd396b))
+* **viewer:** answer the LikeC4 index request without an error ([182ad3f](https://github.com/apostx/domain-map/commit/182ad3f1ed1d9683e9952dbd2e15cd778a1153a6))
+* **viewer:** keep the chosen renderers when clearing filters ([dd08e11](https://github.com/apostx/domain-map/commit/dd08e11cf6846af54473fcc2a61bad9cb20f0544))
+* **viewer:** keep the route's camera, focus and history right while stepping ([3ab2a5d](https://github.com/apostx/domain-map/commit/3ab2a5d69d921e35341e8fedf8d2b71d8e6d9e00))
+* **viewer:** route swimlane arrows clear of the steps and show the full facts ([43d8221](https://github.com/apostx/domain-map/commit/43d82217ddba5c89c0bba7368d03ca7675974948))
+
+
+### Performance Improvements
+
+* **core:** sort the interactions of a neighborhood in linear time ([a052be9](https://github.com/apostx/domain-map/commit/a052be961f18f0e9782e8c847eb11831cb4b31a0))
+* **viewer:** keep the overview fast and readable on large datasets ([4819c6e](https://github.com/apostx/domain-map/commit/4819c6ec5f092d0279c1f83a76e6dab326823fce))
+* **viewer:** load the flow page when a flow is opened ([d895b74](https://github.com/apostx/domain-map/commit/d895b74c6f16161300cdbe91e9f24ffcaf125d38))
