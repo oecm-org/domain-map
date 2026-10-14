@@ -16,9 +16,18 @@ export type DataSelection =
   | { type: 'entity'; id: string }
   | { type: 'component'; id: string };
 
+/** What a data page is about: the store or table in its path, and what its panel shows. */
+export interface DataTarget {
+  storeId?: string;
+  entityId?: string;
+  selection?: DataSelection;
+}
+
 export interface DataRendererProps {
   /** The model, the active filter and the reference time. */
   context: FilterContext;
+  /** The store and table named in the path; a selected component leaves them in place. */
+  page: { storeId?: string; entityId?: string };
   selection: DataSelection | undefined;
   /**
    * The address of a selection, keeping this renderer and its parameters, or with them replaced
@@ -43,7 +52,7 @@ export interface DataRenderer {
   /** Names of the renderer's own address parameters, without the "<id>." prefix. */
   params?: readonly string[];
   /** Whether the renderer can draw a page; the default renderer draws the others. Default: all. */
-  draws?(selection: DataSelection | undefined): boolean;
+  draws?(target: DataTarget): boolean;
   /** Why the renderer cannot draw some pages, in a few words for readers. */
   unavailable?: string;
   /** For renderers whose items are not marked elements; others get a DOM-based test API. */

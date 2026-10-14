@@ -1,7 +1,8 @@
 import { erRenderer } from './er/index.tsx';
+import { focusRenderer } from './focus/index.tsx';
 import { listDataRenderer } from './ListDataRenderer.tsx';
 import { matrixRenderer } from './matrix/index.tsx';
-import type { DataRenderer, DataSelection } from './renderer.ts';
+import type { DataRenderer, DataTarget } from './renderer.ts';
 
 /**
  * The data renderers built into this viewer; the first one is the default. The list stays
@@ -10,6 +11,7 @@ import type { DataRenderer, DataSelection } from './renderer.ts';
 export const DATA_RENDERERS: readonly DataRenderer[] = [
   erRenderer,
   matrixRenderer,
+  focusRenderer,
   listDataRenderer,
 ];
 
@@ -19,9 +21,9 @@ export const DATA_RENDERERS: readonly DataRenderer[] = [
  */
 export function dataRendererFor(
   wanted: string | null,
-  selection: DataSelection | undefined,
+  target: DataTarget,
 ): { renderer: DataRenderer; chosen: DataRenderer; available: DataRenderer[] } {
-  const available = DATA_RENDERERS.filter((renderer) => renderer.draws?.(selection) ?? true);
+  const available = DATA_RENDERERS.filter((renderer) => renderer.draws?.(target) ?? true);
   const fallback = available[0];
   if (!fallback) throw new Error('No data renderer can draw this page');
   const chosen = DATA_RENDERERS.find((renderer) => renderer.id === wanted) ?? fallback;

@@ -6,7 +6,7 @@ import {
 } from '../../../e2e/renderers.ts';
 import { GLOBAL_PARAMS } from '../src/app/router.ts';
 import { DATA_RENDERERS } from '../src/data/active.ts';
-import { DATA_RENDERER_API_VERSION, type DataSelection } from '../src/data/renderer.ts';
+import { DATA_RENDERER_API_VERSION, type DataTarget } from '../src/data/renderer.ts';
 import { FLOW_RENDERERS } from '../src/flows/active.ts';
 import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
 import { GRAPH_RENDERERS } from '../src/graph/active.ts';
@@ -65,18 +65,24 @@ describe('the flow renderers', () => {
 });
 
 describe('the data renderers', () => {
-  const pages: Record<string, DataSelection | undefined> = {
-    home: undefined,
-    store: { type: 'store', id: 'wallet-store' },
-    entity: { type: 'entity', id: 'transfers-table' },
-    component: { type: 'component', id: 'transfer-service' },
+  const pages: Record<string, DataTarget> = {
+    home: {},
+    store: { storeId: 'wallet-store', selection: { type: 'store', id: 'wallet-store' } },
+    entity: {
+      storeId: 'wallet-store',
+      entityId: 'transfers-table',
+      selection: { type: 'entity', id: 'transfers-table' },
+    },
+    component: { selection: { type: 'component', id: 'transfer-service' } },
   };
 
   it('are all run by the journeys, with the pages they draw', () => {
     expect(
       DATA_RENDERERS.map((renderer) => ({
         id: renderer.id,
-        pages: Object.keys(pages).filter((page) => renderer.draws?.(pages[page]) ?? true),
+        pages: Object.entries(pages)
+          .filter(([, target]) => renderer.draws?.(target) ?? true)
+          .map(([page]) => page),
       })),
     ).toEqual(DATA_RENDERERS_UNDER_TEST);
   });
@@ -92,8 +98,8 @@ describe('the data renderers', () => {
 
   it('let the default draw every page', () => {
     const fallback = DATA_RENDERERS[0];
-    for (const [page, selection] of Object.entries(pages)) {
-      expect(fallback?.draws?.(selection) ?? true, page).toBe(true);
+    for (const [page, target] of Object.entries(pages)) {
+      expect(fallback?.draws?.(target) ?? true, page).toBe(true);
     }
   });
 });

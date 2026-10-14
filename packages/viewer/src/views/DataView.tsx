@@ -38,15 +38,28 @@ export function DataView({ storeId, entityId }: { storeId?: string; entityId?: s
         : storeId !== undefined
           ? { type: 'store', id: storeId }
           : undefined;
-  return <DataPage selection={selection} />;
+  const page = {
+    ...(storeId !== undefined ? { storeId } : {}),
+    ...(entityId !== undefined ? { entityId } : {}),
+  };
+  return <DataPage page={page} selection={selection} />;
 }
 
-function DataPage({ selection }: { selection: DataSelection | undefined }) {
+function DataPage({
+  page,
+  selection,
+}: {
+  page: { storeId?: string; entityId?: string };
+  selection: DataSelection | undefined;
+}) {
   const { model } = useModel();
   const context = useFilterContext();
   const route = useRoute();
   const href = useHref();
-  const { renderer, chosen, available } = dataRendererFor(route.params.get('data'), selection);
+  const { renderer, chosen, available } = dataRendererFor(route.params.get('data'), {
+    ...page,
+    ...(selection ? { selection } : {}),
+  });
   const { state, setState } = useRendererState(renderer);
   const root = useRef<HTMLDivElement>(null);
   const api = useMemo(
@@ -117,6 +130,7 @@ function DataPage({ selection }: { selection: DataSelection | undefined }) {
       <div ref={root} data-data-renderer={renderer.id}>
         <Renderer
           context={context}
+          page={page}
           selection={selection}
           selectionHref={selectionHref}
           onSelect={select}
