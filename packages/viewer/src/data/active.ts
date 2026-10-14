@@ -1,3 +1,4 @@
+import { dataMapRenderer } from './datamap/index.tsx';
 import { erRenderer } from './er/index.tsx';
 import { focusRenderer } from './focus/index.tsx';
 import { listDataRenderer } from './ListDataRenderer.tsx';
@@ -12,6 +13,7 @@ export const DATA_RENDERERS: readonly DataRenderer[] = [
   erRenderer,
   matrixRenderer,
   focusRenderer,
+  dataMapRenderer,
   listDataRenderer,
 ];
 

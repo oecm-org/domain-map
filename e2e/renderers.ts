@@ -32,6 +32,7 @@ export const DATA_RENDERERS_UNDER_TEST: readonly DataRendererUnderTest[] = [
   { id: 'er', pages: ['home', 'store', 'entity', 'component'] },
   { id: 'matrix', pages: ['home', 'store', 'entity', 'component'] },
   { id: 'focus', pages: ['entity'] },
+  { id: 'map', pages: ['home', 'store', 'entity', 'component'] },
   { id: 'list', pages: ['home', 'store', 'entity', 'component'] },
 ];
 
