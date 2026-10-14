@@ -23,6 +23,6 @@ Every prototype shows the same facts in the same panel (`../shared/ContractPanel
 
 The protobuf and Markdown readers (`../shared/contractproto.ts`,
 `../shared/contractmarkdown.ts`) come from the structured contract view on
-`candidate/contract-custom`. `contract-layer-alt` reuses the map of iteration A and the route of
+`archive/candidate/contract-custom`. `contract-layer-alt` reuses the map of iteration A and the route of
 iteration B as they are. The gallery template is `../gallery/contracts-alt.html`, built as
 `gallery-contracts-alt`.

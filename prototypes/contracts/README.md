@@ -10,7 +10,7 @@ dataset, the calls that no contract covers, the operations nobody uses, and ever
 payload, matched across contracts by name. They also share the details panel
 `../shared/ContractDetails.tsx`, so each one shows the same facts about an operation, a
 document, a component or a call without a contract. The protobuf and Markdown readers come from
-the structured contract view on `candidate/contract-custom`.
+the structured contract view on `archive/candidate/contract-custom`.
 
 | Name              | Folder            | Idea                                                                         |
 | ----------------- | ----------------- | ---------------------------------------------------------------------------- |

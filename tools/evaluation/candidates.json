@@ -2,12 +2,5 @@
   "worktreeRoot": "../domain-map-candidates",
   "launcherPort": 4100,
   "baselinePort": 4109,
-  "candidates": [
-    {
-      "id": "contract-custom",
-      "branch": "candidate/contract-custom",
-      "area": "contracts",
-      "port": 4104
-    }
-  ]
+  "candidates": []
 }
