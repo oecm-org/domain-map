@@ -1,34 +1,38 @@
 name: LikeC4 page
 
 # Builds the demo's LikeC4 page from an export and checks it in the browser with outbound traffic
-# blocked (ADR 0005). It runs only when something the page depends on changes.
+# blocked (ADR 0005). It runs only when something the page or its build depends on changes.
 on:
   pull_request:
     paths:
-      - packages/core/src/export/**
+      - packages/schema/**
+      - packages/core/src/**
       - packages/cli/src/**
-      - packages/viewer/serve.ts
-      - packages/viewer/likec4-policy.ts
-      - packages/viewer/src/likec4/**
+      - packages/viewer/**
       - tools/likec4/**
       - e2e/guard.ts
       - e2e/likec4.spec.ts
       - examples/demo/**
       - playwright.config.ts
+      - package.json
+      - package-lock.json
+      - .nvmrc
       - .github/workflows/likec4.yml
   push:
     branches: [main]
     paths:
-      - packages/core/src/export/**
+      - packages/schema/**
+      - packages/core/src/**
       - packages/cli/src/**
-      - packages/viewer/serve.ts
-      - packages/viewer/likec4-policy.ts
-      - packages/viewer/src/likec4/**
+      - packages/viewer/**
       - tools/likec4/**
       - e2e/guard.ts
       - e2e/likec4.spec.ts
       - examples/demo/**
       - playwright.config.ts
+      - package.json
+      - package-lock.json
+      - .nvmrc
       - .github/workflows/likec4.yml
 
 permissions:
