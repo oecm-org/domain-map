@@ -218,14 +218,21 @@ What `npm run eval` measures besides the gates:
 - **Iteration 1, renderer candidates in the viewer:** done; see the [report](iteration-1.md).
   The candidates proved too alike, so the evaluation continues with visual iterations.
 - **Visual iteration A, component chart:** done; see the [report](iteration-a.md). All four
-  approaches are kept as switchable views.
+  approaches are kept as switchable views, and are built in; see
+  [built-in views](built-in-views.md).
 - **Visual iteration B, flow chart:** done; see the [report](iteration-b.md). The swimlane and
-  the route on the map come first; the sequence diagram and LikeC4's dynamic views follow as
+  the route on the map are built in; the sequence diagram and LikeC4's dynamic views follow as
   further options.
 - **Visual iteration C, data structures:** done; see the [report](iteration-c.md). All four
   approaches are kept as switchable views.
-- **Next:** build the kept views of A, B and C into the viewer, switchable, with the hard
-  gates, the journeys and the measurements. The later visual iterations follow.
+- **Visual iteration D, contract pages:** done; see the [report](iteration-d.md). The API
+  reference, the contract graph and two designs of the schema explorer are kept as switchable
+  views; the contract layer joins the route and the map.
+- **Visual iteration F, navigation:** done; see the [report](iteration-f.md). The hub as the
+  home page, the sidebar's tree around every other page and the search palette everywhere.
+- **Next:** visual iteration E, deployment, runs as a round of prototypes. The kept views of C
+  and D are built into the viewer, switchable, with the hard gates, the journeys and the
+  measurements, and then the navigation frame of F around all of them.
 
 ## Visual iterations
 
@@ -238,8 +245,11 @@ visual approaches to it, instead of different libraries behind the same approach
   animated route on the architecture map.
 - **C, data structures:** an entity-relationship diagram, a CRUD matrix, one table in focus
   with its surroundings, and a data layer on the architecture map.
-- **Later:** contract pages, deployment, and the navigation between views, one round each, in
-  an order the maintainer picks.
+- **D, contract pages:** an API reference, a contract graph, a schema explorer and a contract
+  layer on the map and the flows, each built twice by sessions running at the same time.
+- **E, deployment:** still to run.
+- **F, navigation:** a hub board as the home page, a documentation sidebar, search first, and
+  an IDE-like workbench.
 
 Each approach starts as a **prototype**: a standalone page on the demo dataset under
 `prototypes/`, built on a branch of its own. Prototypes share the information they show
