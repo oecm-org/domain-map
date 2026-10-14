@@ -1,15 +1,80 @@
 # Producer guide
 
-This guide explains how to write a DomainMap dataset, by hand or with a tool. The
-authoritative definition is the JSON Schema in
-[packages/schema/spec/0.1/dataset.schema.yaml](../packages/schema/spec/0.1/dataset.schema.yaml);
-the [feature tour](../examples/feature-tour/src/feature-tour.source.yaml) shows every part of
-the format in one place.
+This guide explains how to describe a software system as a DomainMap dataset, by hand or with
+a tool: how to go about it, how to model common situations, and what the viewer does with each
+part. Three other pages complete it:
+
+- the [dataset reference](dataset-reference.md) lists every object and field, generated from
+  the [schema](../packages/schema/spec/0.1/dataset.schema.yaml), which is the authoritative
+  definition;
+- the [diagnostics](diagnostics.md) explain every problem the validator reports;
+- the examples show the format in use: the [minimal example](../examples/minimal/), the
+  [feature tour](../examples/feature-tour/src/feature-tour.source.yaml), a small bookshop that
+  uses every part of the format, and the [demo](../examples/demo/src/wallet.source.yaml), a
+  wallet that runs half in a cloud account and half in a data center.
+
+## Principles
+
+- **Record what is known, and how it is known.** A dataset describes the components,
+  interactions and data that someone found, not a guaranteed complete inventory. Mark what is
+  uncertain instead of guessing silently: an unidentified dependency is an unresolved
+  component, a fact read from an old wiki page has evidence with its date, and disagreeing
+  sources are a contradiction.
+- **One fact in one place.** A component is described once, and everything else points at it
+  by ID. Viewers derive the rest: the traffic between domains, who uses a table, which flows
+  touch a component.
+- **Names for people, IDs for links.** Every object has a human-readable `name` and a stable
+  `id`. Names can change; IDs never do.
+- **Self-contained and private.** A dataset is one file that carries its contract documents.
+  Viewers never fetch anything it points to, and the tools never send it anywhere. Keep secrets
+  out of it altogether (see [privacy](#privacy)).
+
+## Documenting a system step by step
+
+Work in rounds. A first round of components and interactions is already useful; each later
+round adds contracts, data, deployment, flows and evidence. Validate after every round and
+look at the result in the viewer: gaps are easier to see in a drawing than in a file.
+
+1. **Set the frame.** Fill in `dataset` (an `id`, a `name`, what the dataset covers in
+   `description`), the `environments` the system runs in, and the business `domains` you will
+   group components by. Two to eight domains are a good start; nest them with `parentId` when
+   a domain is large.
+2. **List the components.** Go through the code repositories, the deployment configuration, the
+   API gateway routes, the message broker's topics and queues, the databases and the outside
+   services the system calls. Each of them is a [component](#components), with a `kind`, a
+   one-sentence `purpose`, its `technology` and its `domainId`. Record the repositories too and
+   link them with `repositoryIds`. Note every other name people use in `aliases` and
+   `codenames`, so that search finds the component by any of them.
+3. **Record the interactions.** For each component, find what it calls, publishes and consumes:
+   HTTP and gRPC clients, message producers and listeners, database access, file transfers,
+   scheduled exports. Record one [interaction](#interactions) per operation or message, from
+   the caller or producer to the callee or channel, with its `protocol` and `pattern`. Use
+   `unknown` for what you cannot tell yet.
+4. **Embed the contracts.** Add the OpenAPI, AsyncAPI, protobuf and other contract
+   [documents](#documents) the components offer, and point at them: `documentation` on the
+   component that offers an API, `targets` on each interaction that uses an operation or a
+   message.
+5. **Describe the data.** For each database, list its tables or collections as
+   [data entities](#data-stores), with their business meaning, and add the structure as each
+   source knows it: the migrations in the repository, an export of a running database, the
+   documentation. Then say on each database interaction which tables it reads or writes.
+6. **Say where things run.** Build the tree of [deployment resources](#deployment) (cloud
+   accounts, regions, networks, clusters, namespaces, data centers, hosts, managed services)
+   and record a deployment for each component in each environment it runs in.
+7. **Tell the business flows.** Write the important scenarios as [flows](#flows): a customer
+   signs up, money is added, a refund is made. Each step uses a recorded interaction or
+   describes work inside one component; decisions, parallel work, waits and subflows have
+   their own step types.
+8. **Record where facts come from.** Add the [sources](#evidence-and-uncertainty) you used
+   (repositories at a commit, documents, exports, interviews) and evidence for the facts that
+   matter or that are uncertain, with the `basis`, the `confidence` and when they were seen.
+9. **Check and look.** Run the validator, fix every error, read every warning, and open the
+   dataset in the viewer. The coverage page lists unresolved components, outdated evidence and
+   contradictions; the diagnostics page lists what the validator found.
 
 ## The dataset file
 
-A dataset is one JSON or YAML file. It must be self-contained: viewers never fetch anything
-that a dataset points to. The smallest useful dataset looks like this:
+A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
 specVersion: '0.1'
@@ -27,29 +92,46 @@ interactions:
     pattern: request-response
 ```
 
-Quote the version in YAML: `specVersion: 0.1` would be read as a number.
+Quote the version in YAML: `specVersion: 0.1` would be read as a number. YAML is easier to
+write and review by hand; JSON is easier to generate.
 
-Check a dataset with the command-line tool:
+Check a dataset with the command-line tool, after `npm install` in this repository:
 
 ```sh
 npx domain-map validate my-system.dataset.yaml
 ```
 
+Problems are reported as `file:line:column` with a stable code. `--strict` also fails on
+warnings, `--format json` gives machine-readable output, and `--previous old.yaml` warns about
+IDs that disappeared since an earlier revision.
+
+Editors that understand JSON Schema complete and explain the fields as you type when they know
+the schema. Point them at
+[packages/schema/spec/0.1/dataset.schema.json](../packages/schema/spec/0.1/dataset.schema.json):
+in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
+YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
+the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
+URL.
+
 ## Identifiers
 
-Every object in the top-level collections has an `id`, and so do data entities and data
-snapshots. IDs:
+Every object in the top-level sections has an `id`, and so do data entities, data snapshots and
+flow steps. IDs:
 
-- use lowercase ASCII letters and digits separated by single hyphens (`orders-api`);
-- are unique across the whole dataset, whatever the kind of object;
+- use lowercase ASCII letters and digits separated by single hyphens (`orders-api`), at most
+  100 characters;
+- are unique across the whole dataset, whatever the kind of object; flow step IDs only need to
+  be unique within their flow;
 - never change once published, because links, saved views and comparisons rely on them.
 
-Flow step IDs only need to be unique within their flow.
+Derive IDs from stable natural keys: the service name, the repository and path, the table's
+schema and name. Tools that generate datasets must never derive them from random values or the
+order of a run. A convention that reads well is a name with a suffix for the kind where names
+would collide: `orders-api`, `orders-db`, `orders-table`, `orders-topic`.
 
-When something really must be renamed, keep the old ID in `formerIds` of the renamed object.
-`domain-map validate new.yaml --previous old.yaml` warns about IDs that disappeared without
-such an entry. Tools that generate datasets should derive IDs from stable natural keys (for
-example repository, path and name), never from random values per run.
+When something must be renamed, keep the old ID in `formerIds` of the renamed object, so that
+old links and saved views still find it. `domain-map validate new.yaml --previous old.yaml`
+warns about IDs that disappeared without such an entry.
 
 References are always explicit fields such as `componentId` or `sourceId`, and the validator
 checks that each one points at an existing object of the right kind.
@@ -76,59 +158,63 @@ checks that each one points at an existing object of the right kind.
 | `evidence`            | Which source supports which fact, how confidently, and when it was seen |
 | `contradictions`      | Facts that sources disagree about                                       |
 
-All sections except `specVersion` and `dataset` are optional.
+All sections except `specVersion` and `dataset` are optional, and their order does not matter.
 
 ## Components
 
-A component is anything that can be addressed in an architecture: a web client, a service, a
-serverless function, a scheduled job, a database, a broker, a queue or topic, an external
-system. Viewers label components with four things, so fill them in carefully:
+A component is anything that can be addressed in an architecture: a web or mobile client, a
+service, a serverless function, a scheduled job, a gateway, a database, a cache, a broker, a
+queue or topic, an external system. Viewers label components with four things, so fill them in
+carefully:
 
 - `name`: a human-readable name, not a code name;
 - `purpose`: one sentence about what the component is for;
 - `kind`: known values are `web-client`, `mobile-client`, `service`, `function`, `job`,
   `gateway`, `data-store`, `cache`, `broker`, `channel`, `external-system`, `library` and
-  `unknown`; other values are allowed;
+  `unknown`; other values are allowed and shown as given, but the known ones get their own
+  shape and icon;
 - `technology`: `language`, `runtime`, `framework`, `product` and `version`. A database shows
   its engine as `product`; a function shows its `language` and `runtime`.
 
-Keep other names in their own searchable fields: `aliases`, `codenames`, `repositoryIds` and
-`infrastructureIds`.
+```yaml
+components:
+  - id: orders-api
+    name: Orders API
+    kind: service
+    purpose: Takes and tracks book orders.
+    description: Validates orders, reserves stock and starts the payment.
+    responsibilities: [Validate orders, Reserve stock, Start payment]
+    technology: { language: Kotlin, runtime: JVM 21, framework: Spring Boot }
+    domainId: sales
+    repositoryIds: [orders-repo]
+    aliases: [order service]
+    codenames: [falcon]
+    infrastructureIds: [orders-api-prod]
+    documentation:
+      - { documentId: orders-openapi }
+```
+
+`parentId` makes one component part of another: a module of an application, or a queue of a
+broker. Keep other names in their own searchable fields: `aliases`, `codenames`,
+`repositoryIds` and `infrastructureIds`.
 
 A dependency that is known to exist but could not be identified is still a component, marked
-with `resolution: unresolved` and a `resolutionHint`. This is different from a reference to
-an ID that does not exist, which is an error.
-
-## Deployment
-
-Deployment resources nest with `parentId`, so a cloud account can contain regions, a region
-can contain clusters, and a cluster can contain namespaces; a data center can contain hosts
-and VMs. `provider` says who operates a resource (for example `aws` or `on-premise`). A
-deployment connects a component, a resource and optionally an environment:
-
-```yaml
-deploymentResources:
-  - { id: shop-cluster, name: Shop cluster, kind: cluster, provider: aws }
-  - { id: shop-namespace, name: shop, kind: namespace, provider: aws, parentId: shop-cluster }
-deployments:
-  - id: orders-api-in-production
-    componentId: orders-api
-    resourceId: shop-namespace
-    environmentId: production
-```
+with `resolution: unresolved` and a `resolutionHint` with what is known, such as a host name
+pattern. This is different from a reference to an ID that does not exist, which is an error.
 
 ## Interactions
 
 An interaction records one known use of one operation or message between two components. A
-client that calls five endpoints of an API has five interactions; viewers group them.
+client that calls five endpoints of an API has five interactions; viewers group them into one
+line between the two components and expand it on request.
 
 The arrow always points the way the request or message travels:
 
-- request-response: from the caller to the callee;
+- request-response: from the caller to the callee, even though the answer comes back;
 - messaging: from the producer to the channel, and from the channel to the consumer. Model
-  queues and topics as components of kind `channel`, optionally with the broker as their
-  `parentId`. Viewers can then show a producer-to-consumer connection "via" the channel,
-  derived from the two recorded interactions.
+  queues and topics as components of kind `channel`, with the broker as their `parentId`.
+  Viewers then show a producer-to-consumer connection "via" the channel, derived from the two
+  recorded interactions.
 
 Every interaction states `protocol` and `pattern`. Use `unknown` rather than leaving facts
 out:
@@ -142,33 +228,50 @@ out:
 
 Further fields:
 
+- `name`: a short label such as the operation or message name, shown on the line;
 - `targets` points at the operations or messages used (see
   [documentation targets](#documentation-targets));
 - `environmentIds` limits an interaction to some environments; missing means all;
 - `correlatesWith` links a callback or reply to the interaction it answers;
 - `dataAccess` lists the tables or collections read or written.
 
-Where a component runs and who owns which data are not interactions; record them as
-`deployments` and `relationships`.
+```yaml
+interactions:
+  - id: orders-api-reserves-stock
+    sourceId: orders-api
+    targetId: stock-api
+    name: Reserve stock
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: stock-openapi, operationId: reserveStock }
+  - id: orders-api-publishes-order-placed
+    sourceId: orders-api
+    targetId: order-events
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - { documentId: order-events-asyncapi, channel: orderEvents, message: orderPlaced }
+  - id: fulfilment-consumes-order-placed
+    sourceId: order-events
+    targetId: fulfilment-worker
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+  - id: orders-api-stores-orders
+    sourceId: orders-api
+    targetId: orders-db
+    name: Store orders
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: orders-table, mode: read-write }
+```
 
-## Flows
-
-A flow is a business scenario told as steps. Steps either use a recorded interaction or
-describe an explicit action inside one component; they never invent connections.
-
-| Step type     | Purpose                                                     |
-| ------------- | ----------------------------------------------------------- |
-| `interaction` | Uses an interaction; `leg` can pick its request or response |
-| `action`      | Work inside one component                                   |
-| `choice`      | Exactly one of several branches runs                        |
-| `parallel`    | All branches run at the same time                           |
-| `wait`        | Waits for an event, optionally with a `timeout`             |
-| `subflow`     | Runs another flow                                           |
-| `end`         | Ends the flow with an `outcome`                             |
-
-Interaction, action and wait steps can carry `retry` and `onFailure`; interaction and action
-steps can mark an `asyncBoundary`, after which processing continues asynchronously. Flows
-derived from code describe supported scenarios, not observed executions.
+Where a component runs, who owns what and which component replaces another are not
+interactions; record them as `deployments` and `relationships` (`owns`, `depends-on`,
+`replaces`, `related-to`).
 
 ## Documents
 
@@ -177,12 +280,25 @@ Contract documents are embedded unchanged, as text, in `content`. Supported form
 Only references inside the same document (`#/...`) are resolved; external references are
 reported and never fetched, so bundle them into the document when you produce the dataset.
 
-For large datasets, write a source file whose documents use `contentFile` with a path
-relative to the source, and let the bundler produce the self-contained dataset:
+For real systems, keep the contracts in their own files and write a dataset source whose
+documents use `contentFile` with a path relative to the source. The bundler produces the
+self-contained dataset:
+
+```yaml
+documents:
+  - id: orders-openapi
+    name: Orders API
+    format: openapi
+    formatVersion: 3.1.0
+    contentFile: contracts/orders.openapi.yaml
+```
 
 ```sh
 npx domain-map bundle my-system.source.yaml --output my-system.dataset.yaml
 ```
+
+Keep the source and its contract files under version control and treat the bundled dataset as
+a build output.
 
 ### Documentation targets
 
@@ -206,24 +322,145 @@ method; viewers show it and may use it to find that place in the document.
 ## Data stores
 
 A data store describes the data of a component of kind `data-store`. Its `entities` (tables,
-collections, ...) have stable IDs, a business `description`, and are what interactions refer
-to in `dataAccess`. The structure lives in `snapshots`, one per source:
+views, collections, ...) have stable IDs, a `namespace` such as the schema, and a business
+`description`; they are what interactions refer to in `dataAccess`. The structure lives in
+`snapshots`, one per source:
 
 - `migrations`: the state the repository's migrations are expected to produce;
-- `export`: the state of an environment at `capturedAt`;
+- `export`: the state of an environment (`environmentId`) at `capturedAt`;
 - `documentation` and `inferred` for other sources.
 
-Each snapshot lists `structures` with `fields`, `keys`, `indexes` and `relations`. Fields and
-relations can state their own `basis` (`documented`, `declared`, `observed`, `inferred`,
-`asserted`). Snapshots are not merged: viewers show their differences.
+Each snapshot lists `structures`, one per entity it describes, with `fields`, `keys`
+(primary, unique and foreign), `indexes` and `relations`. A relation is a link that no key
+enforces, such as an ID kept in another database; give it a `cardinality` and a `basis`.
+Fields and relations can state their own `basis` (`documented`, `declared`, `observed`,
+`inferred`, `asserted`).
+
+```yaml
+dataStores:
+  - id: orders-store
+    componentId: orders-db
+    engine: postgresql
+    engineVersion: '16'
+    entities:
+      - id: orders-table
+        name: orders
+        namespace: sales
+        kind: table
+        description: One row per order, with its state.
+    snapshots:
+      - id: orders-store-migrations
+        origin: migrations
+        sourceId: orders-repo-at-release
+        structures:
+          - entityId: orders-table
+            fields:
+              - { name: order_id, type: uuid, nullable: false }
+              - { name: customer_id, type: uuid, nullable: false }
+              - { name: state, type: text, nullable: false, description: 'placed, paid or shipped' }
+            keys:
+              - { kind: primary, fields: [order_id] }
+            indexes:
+              - { name: orders_by_customer, fields: [customer_id] }
+            relations:
+              - fields: [customer_id]
+                references: { entityId: customers-table, fields: [customer_id] }
+                cardinality: many-to-one
+                basis: inferred
+                description: Customers live in the accounts database.
+```
+
+Snapshots are never merged: viewers show where they differ, for example a field that the
+migrations add but the production export lacks. A snapshot that leaves out `fields` for an
+entity says nothing about them, which viewers show as unknown rather than missing. To capture a
+running database, export its catalog (for PostgreSQL, `information_schema.columns`, the
+constraints and `pg_indexes`) and convert it into a snapshot of origin `export`; take only the
+structure, never the data.
+
+## Deployment
+
+Deployment resources nest with `parentId`, so a cloud account can contain regions, a region
+networks and clusters, and a cluster namespaces; a data center can contain hosts and VMs.
+Known kinds are `cloud-account`, `region`, `network`, `datacenter`, `cluster`, `namespace`,
+`workload`, `function`, `vm`, `host`, `managed-database`, `managed-queue`, `bucket` and
+`other`. `provider` says who operates a resource (for example `aws` or `on-premise`). A
+deployment connects a component, a resource and optionally an environment:
+
+```yaml
+deploymentResources:
+  - { id: shop-account, name: Shop account, kind: cloud-account, provider: aws }
+  - { id: shop-region, name: eu-west-1, kind: region, provider: aws, parentId: shop-account }
+  - { id: shop-cluster, name: Shop cluster, kind: cluster, provider: aws, parentId: shop-region }
+  - { id: shop-namespace, name: shop, kind: namespace, provider: aws, parentId: shop-cluster }
+  - { id: warehouse-dc, name: Warehouse data center, kind: datacenter, provider: on-premise }
+  - { id: stock-host, name: stock-01, kind: host, provider: on-premise, parentId: warehouse-dc }
+deployments:
+  - id: orders-api-in-production
+    componentId: orders-api
+    resourceId: shop-namespace
+    environmentId: production
+  - id: stock-api-in-production
+    componentId: stock-api
+    resourceId: stock-host
+    environmentId: production
+```
+
+Deploy each component to the deepest resource you know, once per environment. A deployment
+without `environmentId` applies to every environment. A component without any deployment, such
+as a topic whose broker is not described, has no recorded place; record one when you know
+where it runs. External systems run outside and need none.
+
+## Flows
+
+A flow is a business scenario told as steps. Steps either use a recorded interaction or
+describe an explicit action inside one component; they never invent connections. When a step
+needs a connection that is not recorded yet, record the interaction first.
+
+| Step type     | Purpose                                                     |
+| ------------- | ----------------------------------------------------------- |
+| `interaction` | Uses an interaction; `leg` can pick its request or response |
+| `action`      | Work inside one component                                   |
+| `choice`      | Exactly one of several branches runs                        |
+| `parallel`    | All branches run at the same time                           |
+| `wait`        | Waits for an event, optionally with a `timeout`             |
+| `subflow`     | Runs another flow                                           |
+| `end`         | Ends the flow with an `outcome`                             |
+
+```yaml
+flows:
+  - id: place-order
+    name: Place an order
+    trigger: A customer confirms the basket.
+    steps:
+      - { type: interaction, id: send-order, interactionId: storefront-places-order }
+      - { type: action, id: check-order, componentId: orders-api, description: Checks prices. }
+      - type: choice
+        id: in-stock
+        description: Are the books in stock?
+        branches:
+          - condition: All books in stock
+            steps:
+              - { type: interaction, id: reserve, interactionId: orders-api-reserves-stock }
+              - { type: subflow, id: pay, flowId: take-payment }
+              - { type: end, id: placed, outcome: success }
+          - condition: A book is missing
+            steps:
+              - { type: end, id: rejected, outcome: failure }
+```
+
+Interaction, action and wait steps can carry `retry` and `onFailure`; interaction and action
+steps can mark an `asyncBoundary`, after which processing continues asynchronously. Flows that
+several scenarios share, such as taking a payment, become flows of their own and run as
+subflows. Flows derived from code describe supported scenarios, not observed executions.
 
 ## Evidence and uncertainty
 
 - `sources` say where facts come from: a repository and commit, a document version, a
   database export, an interview.
 - `discoveryRuns` say how facts were collected (`manual`, `static-analysis`, `ai-assisted`,
-  `log-correlation`, ...) and which objects were analyzed or excluded. Datasets describe the
-  interactions that are known, not a guaranteed complete inventory.
+  `log-correlation`, `import`, `other`) and which objects were analyzed or deliberately
+  excluded. Datasets describe the interactions that are known, not a guaranteed complete
+  inventory.
 - `evidence` links a subject (and optionally one `field`, as a JSON Pointer) to a source, with
   a `basis`, a `confidence` and the `observedAt` date. Confidence and freshness are kept
   apart: evidence older than `dataset.staleAfterDays` (180 by default) is shown as outdated,
@@ -231,10 +468,88 @@ relations can state their own `basis` (`documented`, `declared`, `observed`, `in
 - `contradictions` record attributes that sources disagree about. Keep your best value on the
   object itself and list every claim with its evidence; viewers show all of them.
 
+```yaml
+sources:
+  - id: orders-repo-at-release
+    kind: repository
+    repositoryId: orders-repo
+    commit: 4f2a9c1
+    capturedAt: '2026-10-01'
+  - id: ops-interview
+    kind: interview
+    description: Interview with the operations team.
+    capturedAt: '2026-09-12'
+evidence:
+  - id: orders-api-reserves-stock-from-code
+    subjectId: orders-api-reserves-stock
+    basis: declared
+    confidence: high
+    observedAt: '2026-10-01'
+    sourceId: orders-repo-at-release
+contradictions:
+  - id: stock-api-protocol
+    subjectId: stock-api-reads-stock
+    field: /protocol
+    claims:
+      - { value: http, evidenceIds: [stock-from-code] }
+      - { value: grpc, evidenceIds: [stock-from-interview] }
+```
+
+Not every fact needs evidence. Record it for what readers might doubt: inferred
+connections, facts taken from people rather than code, and anything that is old.
+
+## Modeling recipes
+
+| Situation                                        | How to model it                                                                                                                                                                                     |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A client calls a service through an API gateway  | Gateway as a component of kind `gateway`; one interaction from the client to the gateway and one from the gateway to the service per operation, both with the same `targets`.                       |
+| A topic with producers and consumers             | The topic as a `channel` with the broker as `parentId`; producer to topic and topic to consumer, `pattern: publish-subscribe`.                                                                      |
+| A work queue                                     | The queue as a `channel`; producer to queue and queue to worker, `pattern: point-to-point`.                                                                                                         |
+| A webhook or callback from a third party         | The third party as an `external-system`; the request from your side, then the callback from the third party to your endpoint with `pattern: callback` and `correlatesWith` pointing at the request. |
+| A nightly file export over SFTP                  | The job as a `job`; an interaction to the receiving system with `protocol: sftp` and `pattern: batch`.                                                                                              |
+| A database shared by two services                | One data-store component and one data store; an interaction from each service with its own `dataAccess`. The data views then show both as readers or writers of each table.                         |
+| A cache in front of a database                   | The cache as a component of kind `cache`, with interactions from its users; the database stays its own component.                                                                                   |
+| A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                    |
+| A dependency found only as a host name           | A component with `resolution: unresolved` and the host pattern in `resolutionHint`.                                                                                                                 |
+| A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                 |
+| A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                  |
+| A team owns several components                   | The extension field `x-team` on each component; viewers ignore it, other tools can use it.                                                                                                          |
+| A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, and the old one's interactions limited to the environments where it still runs.                                             |
+| A fact from an outdated wiki page                | A source of kind `document` with its `capturedAt`, and evidence with `basis: documented` and the date the page was written as `observedAt`; it shows as outdated when old.                          |
+| Two sources disagree                             | The value you trust most on the object, a contradiction with every claim and its evidence.                                                                                                          |
+
+## What the viewer shows from each part
+
+| Part of the dataset                                   | Where it shows                                                                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Components with `name`, `kind`, `purpose`, technology | Every diagram card, the component page, and search (names, aliases, code names, infrastructure IDs, technology) |
+| Domains                                               | The boxes and regions components are grouped in, the domain filter, the traffic between domains                 |
+| Interactions                                          | Every line between components, the pair page, the protocol and environment filters                              |
+| Documents and targets                                 | The contract pages and the links from components, interactions and flow steps                                   |
+| Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                           |
+| Deployment resources and deployments                  | The deployment perspective of the C4 chart and the LikeC4 deployment views                                      |
+| Flows                                                 | The flow pages: swimlane, route on the map and lists                                                            |
+| Glossary                                              | The glossary page and search                                                                                    |
+| Sources, discovery runs, evidence, contradictions     | The evidence badges, the coverage page and the details of each object                                           |
+
+## Checklist before sharing a dataset
+
+- `npx domain-map validate` reports no errors, and every warning is understood.
+- Every component has a human-readable `name`, a `purpose`, a `kind` from the known list
+  where one fits, and its `domainId`.
+- Every interaction has a `name`, and `unknown` only where it truly is unknown.
+- External systems and unresolved dependencies are marked as such.
+- IDs of objects that existed in the previous revision are unchanged, or listed in
+  `formerIds`; `--previous` confirms it.
+- `dataset.revision` and `generatedAt` say which state of the system the dataset describes.
+- The dataset contains no secrets and nothing that must not leave the organization (see
+  below).
+
 ## Extensions
 
 Every object accepts extra properties whose names start with `x-`, for example
-`x-team: payments`. Other unknown properties are errors, which catches typos.
+`x-team: payments`. Viewers ignore them; other tools can use them. Other unknown properties are
+errors, which catches typos.
 
 ## Versions and compatibility
 
@@ -247,3 +562,8 @@ older major versions are migrated, and newer major versions are refused.
 
 Datasets about real systems often contain internal names and details. Keep them out of
 public repositories and issue trackers. DomainMap tools never send dataset content anywhere.
+
+Never put secrets into a dataset: no passwords, tokens, keys, connection strings with
+credentials, or personal data from databases. A data store's snapshot describes the structure
+of a database, never its rows. Contract documents copied from a running system sometimes carry
+example values or server addresses; review them before embedding.
