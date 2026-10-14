@@ -29,8 +29,9 @@ export interface DataRendererUnderTest {
 }
 
 export const DATA_RENDERERS_UNDER_TEST: readonly DataRendererUnderTest[] = [
-  { id: 'list', pages: ['home', 'store', 'entity', 'component'] },
+  { id: 'er', pages: ['home', 'store', 'entity', 'component'] },
   { id: 'matrix', pages: ['home', 'store', 'entity', 'component'] },
+  { id: 'list', pages: ['home', 'store', 'entity', 'component'] },
 ];
 
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */

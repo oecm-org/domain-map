@@ -9,6 +9,8 @@ export interface PanZoom {
   /** Shows the box, or everything, with a margin; animated unless asked otherwise. */
   fit(box?: Box, animate?: boolean): void;
   zoomBy(factor: number): void;
+  /** The part of the drawing in view, in drawing coordinates. */
+  view(): Box | undefined;
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -107,5 +109,14 @@ export function usePanZoom(
     fit(bounds, false);
   }, [bounds, fit]);
 
-  return { svg, layer, fit, zoomBy };
+  const view = useCallback((): Box | undefined => {
+    const element = svg.current;
+    if (!element) return undefined;
+    const { width, height } = element.getBoundingClientRect();
+    const transform = zoomTransform(element);
+    const [x, y] = transform.invert([0, 0]);
+    return { x, y, width: width / transform.k, height: height / transform.k };
+  }, []);
+
+  return { svg, layer, fit, zoomBy, view };
 }

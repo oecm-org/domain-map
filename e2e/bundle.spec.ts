@@ -31,6 +31,8 @@ test('loads no diagram code while the lists are shown', async ({ page }) => {
   await expect(page.locator('[data-graph-renderer="list"]')).toBeVisible();
   await page.goto('/#/flow/top-up?dataset=demo&graph=list&flows=list');
   await expect(page.locator('[data-flow-renderer="list"]')).toBeVisible();
+  await page.goto('/#/data/wallet-store/transfers-table?dataset=demo&data=list');
+  await expect(page.locator('[data-data-renderer="list"]')).toBeVisible();
   expect(await lazyFiles(page, requested)).toEqual([]);
 
   // The same check sees a diagram load.

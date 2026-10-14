@@ -50,6 +50,31 @@
   font-size: 0.85rem;
 }
 
+/* When a view cannot show every store at once */
+.data-note {
+  max-width: 46rem;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.data-chooser {
+  padding: 16px 20px;
+  max-height: 100%;
+  overflow: auto;
+}
+
+.data-chooser ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data-chooser a {
+  font-weight: 600;
+}
+
 /* The details panel */
 .data-details {
   min-height: 0;

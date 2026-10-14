@@ -12,13 +12,8 @@ import { KindIcon } from '../../diagram/kinds.tsx';
 import { DataDetails, FieldMark, ModeChip, TableIcon } from '../DataDetails.tsx';
 import { DataSearch } from '../DataSearch.tsx';
 import type { DataRendererProps, DataSelection } from '../renderer.ts';
-import {
-  dataSelectionFor,
-  modeText,
-  storeOfSelection,
-  useDataScope,
-  type DataScope,
-} from '../scope.ts';
+import { dataSelectionFor, modeText, useDataScope, type DataScope } from '../scope.ts';
+import { PartialNote, StoreChooser, storesInView } from '../StoreChooser.tsx';
 import './matrix.css';
 
 /**
@@ -105,7 +100,13 @@ export default function Matrix({
   }, [flash, selectedEntity, grid]);
 
   const cells = useMemo(() => cellsOf(scope), [scope]);
-  const shown = shownStores(scope, selection, columnsBy, reach);
+  const columnCount =
+    columnsBy === 'flows'
+      ? scope.model.flows.size
+      : reach
+        ? scope.model.components.size
+        : scope.users.length;
+  const shown = storesInView(scope, selection, scope.entities.length * columnCount <= CELL_LIMIT);
 
   return (
     <div className="mx-view">
@@ -176,10 +177,10 @@ export default function Matrix({
         <div className="data-stage">
           <div className="mx-scroll" ref={stage}>
             {shown.stores.length === 0 ? (
-              <StoreChooser scope={scope} selectionHref={selectionHref} />
+              <StoreChooser scope={scope} what="matrix" selectionHref={selectionHref} />
             ) : grid === 'access' ? (
               <>
-                {shown.partial && <PartialNote count={scope.stores.length} />}
+                {shown.partial && <PartialNote scope={scope} what="matrix" />}
                 <AccessGrid
                   scope={scope}
                   cells={cells}
@@ -193,7 +194,7 @@ export default function Matrix({
               </>
             ) : (
               <>
-                {shown.partial && <PartialNote count={scope.stores.length} />}
+                {shown.partial && <PartialNote scope={scope} what="matrix" />}
                 <FieldGrid
                   scope={scope}
                   stores={shown.stores}
@@ -234,78 +235,6 @@ function reachOf(scope: DataScope, cells: Cells, entityId: string): Map<string, 
     cells.reach.set(entityId, known);
   }
   return known;
-}
-
-/**
- * The stores the matrix shows: all of them when the matrix stays small, otherwise the store of
- * the selection, or the stores of the tables a selected component touches, or none.
- */
-function shownStores(
-  scope: DataScope,
-  selection: DataSelection | undefined,
-  columnsBy: ColumnsBy,
-  reach: boolean,
-): { stores: readonly StoreFacts[]; partial: boolean } {
-  const columnCount =
-    columnsBy === 'flows'
-      ? scope.model.flows.size
-      : scope.users.length + (reach ? scope.model.components.size - scope.users.length : 0);
-  if (scope.entities.length * columnCount <= CELL_LIMIT)
-    return { stores: scope.stores, partial: false };
-  const storeId = storeOfSelection(scope, selection);
-  if (storeId) {
-    const store = scope.store(storeId);
-    return { stores: store ? [store] : [], partial: true };
-  }
-  if (selection?.type === 'component') {
-    const touched = new Set(
-      scope.componentAccess(selection.id).map((item) => scope.entity(item.entityId)?.storeId),
-    );
-    return { stores: scope.stores.filter((store) => touched.has(store.id)), partial: true };
-  }
-  return { stores: [], partial: true };
-}
-
-function PartialNote({ count }: { count: number }) {
-  return (
-    <p className="mx-note">
-      This dataset has {count} data stores, too many for one matrix, so it shows the store you are
-      on. Pick another one in the list or in the details.
-    </p>
-  );
-}
-
-function StoreChooser({
-  scope,
-  selectionHref,
-}: {
-  scope: DataScope;
-  selectionHref: DataRendererProps['selectionHref'];
-}) {
-  return (
-    <div className="mx-chooser">
-      <p className="mx-note">
-        This dataset has {scope.stores.length} data stores and {scope.entities.length} tables, too
-        many for one matrix. Pick a store to see who reads and writes its tables.
-      </p>
-      <ul>
-        {scope.stores.map((store) => (
-          <li key={store.id} data-item={`store:${store.id}`}>
-            <a
-              href={selectionHref({ type: 'store', id: store.id })}
-              data-item-label
-              data-item-target
-            >
-              {store.name}
-            </a>{' '}
-            <span className="muted">
-              {store.engine} · {store.entities.length} tables · {store.users.length} users
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 function componentColumns(

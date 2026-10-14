@@ -14,18 +14,6 @@
   color: var(--muted);
 }
 
-.mx-chooser ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mx-chooser a {
-  font-weight: 600;
-}
-
 .mx-matrix {
   border-collapse: separate;
   border-spacing: 0;
