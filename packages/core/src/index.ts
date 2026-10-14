@@ -25,6 +25,13 @@ export {
   type LikeC4Views,
 } from './export/likec4.ts';
 export { extensionsOf } from './extensions.ts';
+export {
+  parseInline,
+  parseMarkdown,
+  safeHref,
+  type Block as MarkdownBlock,
+  type Inline as MarkdownInline,
+} from './formats/markdown.ts';
 export * from './model/index.ts';
 export { parseText, type ParsedText, type ParseResult } from './parse.ts';
 export { escapeSegment, joinPointer, parsePointer, resolvePointer } from './pointer.ts';
