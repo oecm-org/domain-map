@@ -8,10 +8,19 @@ import {
 import {
   ReactFlowProvider,
   useReactFlow,
+  useStore,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type RefObject,
+} from 'react';
 import { useModel } from '../../app/dataset.tsx';
 import { buildHash, navigate, parseHash, routeHash, useRoute } from '../../app/router.ts';
 import { PairLink } from '../../components/links.tsx';
@@ -22,6 +31,7 @@ import {
   focusCamera,
   LAYERED_LIMIT,
   overlaps,
+  placeBandLabels,
   placeGraph,
   regionTraffic,
   type Camera,
@@ -49,7 +59,7 @@ const CAMERA = 'map.camera';
 /** The zoom of a component page, which fits the neighborhood within these limits. */
 const FOCUS_ZOOM = { min: 0.8, max: 1.35 };
 /** The overview starts with the components drawn, so at the components level at least. */
-const OVERVIEW_ZOOM = { min: LEVEL_STEPS[0], max: 1.05 };
+const OVERVIEW_ZOOM = { min: LEVEL_STEPS[0] + 0.03, max: 1.05 };
 
 export default function MapGraph(props: GraphRendererProps) {
   return (
@@ -75,7 +85,20 @@ function MapDiagram(props: GraphRendererProps) {
   return (
     <>
       <div className="dm-toolbar">
-        <LevelControl />
+        <LevelControl
+          {...(state.status === 'ready'
+            ? {
+                domains: () => {
+                  const box = container.current?.getBoundingClientRect();
+                  return fitCamera(
+                    boundsOf(placeGraph(state.layout, graph).regions),
+                    { width: box?.width ?? 800, height: box?.height ?? 600 },
+                    { min: 0.02, max: 1 },
+                  );
+                },
+              }
+            : {})}
+        />
         <MapLegend />
         {focus && <p className="dm-note map-note">Hold Ctrl and scroll, or pinch, to zoom.</p>}
       </div>
@@ -173,6 +196,24 @@ function MapStage({
     return result;
   }, [focusId, hoveredCard, distances, touching]);
   const active = useMemo(() => (focusId === undefined ? undefined : new Set([focusId])), [focusId]);
+  // On a component page the rest of the map is only the surroundings of the neighborhood.
+  const outside = useMemo(
+    () =>
+      focusId === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
+    [focusId, shown, distances],
+  );
+
+  // An expanded edge lists its interactions while it is the one just expanded, or while the
+  // pointer or the focus is on it, so that expanding many does not bury the map.
+  const [lastToggled, setLastToggled] = useState<string>();
+  const toggle = useCallback(
+    (key: string) => {
+      setLastToggled(expandedEdges.has(key) ? undefined : key);
+      onToggleEdge(key);
+    },
+    [expandedEdges, onToggleEdge],
+  );
+  const zoom = useStore((state) => Math.max(0.02, Math.round(state.transform[2] * 20) / 20));
 
   const arcs = useMemo<MapArc[]>(() => {
     const hovered = new Set(touching.map((edge) => edge.key));
@@ -195,7 +236,8 @@ function MapStage({
             edge={edge}
             model={model}
             expanded={expanded}
-            onToggle={onToggleEdge}
+            justToggled={lastToggled === edge.key}
+            onToggle={toggle}
             onOpenPair={onOpenPair}
           />
         ),
@@ -211,7 +253,8 @@ function MapStage({
     expandedEdges,
     styles,
     model,
-    onToggleEdge,
+    lastToggled,
+    toggle,
     onOpenPair,
   ]);
 
@@ -219,39 +262,77 @@ function MapStage({
     () => regionTraffic(graph.edges, (id) => layout.cards.get(id)?.regionId),
     [graph.edges, layout],
   );
-  const bands = useMemo<MapArc[]>(
+  // A large map draws the bands of the region under the pointer or the focus, and expanded ones.
+  const shownTraffic = useMemo(
     () =>
-      traffic
-        .filter(
-          (band) =>
-            !large ||
-            band.sourceId === hoveredRegion ||
-            band.targetId === hoveredRegion ||
-            expandedEdges.has(band.key),
-        )
-        .map((band) => ({
+      traffic.filter(
+        (band) =>
+          !large ||
+          band.sourceId === hoveredRegion ||
+          band.targetId === hoveredRegion ||
+          expandedEdges.has(band.key),
+      ),
+    [traffic, large, hoveredRegion, expandedEdges],
+  );
+  const places = useMemo(
+    () =>
+      placeBandLabels(
+        shownTraffic.map((band) => ({
           key: band.key,
           sourceId: band.sourceId,
           targetId: band.targetId,
-          style: 'band',
-          weight: band.count,
-          emphasis:
-            hoveredRegion === undefined
-              ? 'normal'
-              : band.sourceId === hoveredRegion || band.targetId === hoveredRegion
-                ? 'lit'
-                : 'dim',
-          label: (
-            <BandLabel
-              band={band}
-              layout={layout}
-              model={model}
-              expanded={expandedEdges.has(band.key)}
-              onToggle={onToggleEdge}
-            />
+          count: band.count,
+          chars: Math.max(
+            `> ${band.count} interactions`.length,
+            protocolSummary(band.protocols).length,
           ),
         })),
-    [traffic, large, hoveredRegion, expandedEdges, layout, model, onToggleEdge],
+        layout,
+        zoom,
+        (region) => {
+          const width = region.width * zoom;
+          return width > 260
+            ? { width: 300, height: 120 }
+            : width > 120
+              ? { width: width * 0.9, height: 48 }
+              : { width: width * 0.9, height: 20 };
+        },
+      ),
+    [shownTraffic, layout, zoom],
+  );
+  const bands = useMemo<MapArc[]>(
+    () =>
+      shownTraffic.map((band) => ({
+        key: band.key,
+        sourceId: band.sourceId,
+        targetId: band.targetId,
+        style: 'band',
+        weight: band.count,
+        emphasis:
+          hoveredRegion === undefined
+            ? 'normal'
+            : band.sourceId === hoveredRegion || band.targetId === hoveredRegion
+              ? 'lit'
+              : 'dim',
+        ...(places.has(band.key)
+          ? {
+              labelAt: places.get(band.key),
+              compact: places.get(band.key)?.compact === true,
+            }
+          : {}),
+        label: (
+          <BandLabel
+            band={band}
+            layout={layout}
+            model={model}
+            expanded={expandedEdges.has(band.key)}
+            justToggled={lastToggled === band.key}
+            compact={places.get(band.key)?.compact === true}
+            onToggle={toggle}
+          />
+        ),
+      })),
+    [shownTraffic, hoveredRegion, expandedEdges, layout, model, places, lastToggled, toggle],
   );
 
   const pane = useCallback((): Size => {
@@ -383,6 +464,7 @@ function MapStage({
       shown={shown}
       {...(active ? { active } : {})}
       {...(lit ? { lit } : {})}
+      {...(outside ? { outside } : {})}
       arcs={arcs}
       bands={bands}
       onSelectCard={onSelectComponent}
@@ -465,15 +547,18 @@ function EdgeLabel({
   edge,
   model,
   expanded,
+  justToggled,
   onToggle,
   onOpenPair,
 }: {
   edge: GraphEdge;
   model: DatasetModel;
   expanded: boolean;
+  justToggled: boolean;
   onToggle(key: string): void;
   onOpenPair(sourceId: string, targetId: string): void;
 }) {
+  const [near, nearProps] = useNear();
   const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
   const what =
     names.slice(0, 2).join(', ') + (names.length > 2 ? `, +${names.length - 2} more` : '');
@@ -486,6 +571,7 @@ function EdgeLabel({
       data-source-id={edge.sourceId}
       data-target-id={edge.targetId}
       data-interaction-count={count}
+      {...nearProps}
     >
       <button
         type="button"
@@ -504,7 +590,7 @@ function EdgeLabel({
           <span className="map-edge-tech">{protocolSummary(edge.protocols)}</span>
         </span>
       </button>
-      {expanded && (
+      {expanded && (justToggled || near) && (
         <div className="dm-interactions">
           <ul>
             {edge.interactionIds.map((interactionId) => {
@@ -545,18 +631,27 @@ function BandLabel({
   layout,
   model,
   expanded,
+  justToggled,
+  compact,
   onToggle,
 }: {
   band: MapBand;
   layout: MapLayout;
   model: DatasetModel;
   expanded: boolean;
+  justToggled: boolean;
+  compact: boolean;
   onToggle(key: string): void;
 }) {
+  const [near, nearProps] = useNear();
   const regionName = (id: string) => layout.regions.get(id)?.name ?? id;
   const between = `from ${regionName(band.sourceId)} to ${regionName(band.targetId)}`;
   return (
-    <div className={expanded ? 'map-edge map-is-expanded' : 'map-edge'} data-edge-key={band.key}>
+    <div
+      className={expanded ? 'map-edge map-is-expanded' : 'map-edge'}
+      data-edge-key={band.key}
+      {...nearProps}
+    >
       <button
         type="button"
         className="map-edge-toggle"
@@ -570,12 +665,12 @@ function BandLabel({
         </span>
         <span className="map-edge-lines">
           <span>
-            {band.count} interaction{band.count === 1 ? '' : 's'}
+            {compact ? band.count : `${band.count} interaction${band.count === 1 ? '' : 's'}`}
           </span>
           <span className="map-edge-tech">{protocolSummary(band.protocols)}</span>
         </span>
       </button>
-      {expanded && (
+      {expanded && (justToggled || near) && (
         <div className="dm-interactions">
           <ul>
             {band.members.map((member) => (
@@ -594,4 +689,25 @@ function BandLabel({
       )}
     </div>
   );
+}
+
+/** Whether the pointer or the keyboard focus is on an element, with the handlers that tell. */
+function useNear(): [
+  boolean,
+  Pick<HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave' | 'onFocus' | 'onBlur'>,
+] {
+  const [pointer, setPointer] = useState(false);
+  const [focus, setFocus] = useState(false);
+  return [
+    pointer || focus,
+    {
+      onMouseEnter: () => setPointer(true),
+      onMouseLeave: () => setPointer(false),
+      onFocus: () => setFocus(true),
+      onBlur: (event) => {
+        const next = event.relatedTarget;
+        if (!(next instanceof Node && event.currentTarget.contains(next))) setFocus(false);
+      },
+    },
+  ];
 }

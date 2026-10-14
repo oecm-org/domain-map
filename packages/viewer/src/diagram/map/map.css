@@ -102,6 +102,7 @@ button.map-region-title:focus-visible,
 .map-level-0 .map-region-overview {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -130,6 +131,27 @@ button.map-region-title:focus-visible,
 
 .map-level-0 .map-region-overview .map-region-stats {
   color: var(--muted);
+}
+
+/* Smaller regions on screen say less, in smaller letters, and never spill over. */
+.map-level-0 .map-region-overview.map-room-1 strong {
+  font-size: calc(16px * var(--inv));
+}
+
+.map-level-0 .map-region-overview.map-room-0 {
+  padding: 4%;
+}
+
+.map-level-0 .map-region-overview.map-room-0 strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(12px * var(--inv));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.map-arc-label.map-is-compact .map-edge-tech {
+  display: none;
 }
 
 /* Cards */
@@ -347,6 +369,11 @@ button.map-region-title:focus-visible,
 
 .map-arc.map-is-dim {
   opacity: 0.2;
+}
+
+/* Labels sit in xyflow's viewport portal, which would otherwise catch the pointer. */
+.map-canvas .react-flow__viewport-portal {
+  pointer-events: none;
 }
 
 .map-arc-label {

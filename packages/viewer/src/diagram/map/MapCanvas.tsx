@@ -1,12 +1,12 @@
 import type { InteractionStyle } from '@domain-map/core';
 import {
   Controls,
-  EdgeLabelRenderer,
   MiniMap,
   ReactFlow,
   useReactFlow,
   useStore,
   useStoreApi,
+  ViewportPortal,
   type Edge,
   type EdgeProps,
   type EdgeTypes,
@@ -19,7 +19,15 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useModel } from '../../app/dataset.tsx';
 import { domainSlot } from '../colors.ts';
 import '../diagram.css';
-import { arc, fitCamera, type Arc, type MapLayout, type Size } from './layout.ts';
+import {
+  arc,
+  BAND_BEND,
+  fitCamera,
+  type Arc,
+  type Camera,
+  type MapLayout,
+  type Size,
+} from './layout.ts';
 import './map.css';
 import {
   CardView,
@@ -43,8 +51,12 @@ export interface MapArc {
   /** What a band carries; it gets thicker with more. */
   weight?: number;
   emphasis: Emphasis;
-  /** Drawn at the middle of the curve, at the same size on screen at every zoom. */
+  /** Drawn on the curve, at the same size on screen at every zoom. */
   label?: ReactNode;
+  /** Where on the map the label goes, when it is placed to stay clear of others. */
+  labelAt?: { x: number; y: number };
+  /** A short label, when the full one does not fit. */
+  compact?: boolean;
   /** Shows the label at every level, as for an expanded edge. Band labels always show. */
   pinned?: boolean;
   /** How far the curve bends; repeated arcs between one pair can bend further. */
@@ -61,6 +73,8 @@ export interface MapCanvasProps {
   active?: ReadonlySet<string>;
   /** Cards drawn lit; when given, every other card is dimmed but stays clickable. */
   lit?: ReadonlySet<string>;
+  /** Cards drawn only as surroundings, outside what the page is about. */
+  outside?: ReadonlySet<string>;
   /** Short marks on cards, such as step numbers. */
   marks?: ReadonlyMap<string, readonly string[]>;
   /** Arcs between components, drawn from the components level on. */
@@ -88,6 +102,8 @@ type ArcEdge = Edge<
     weight: number;
     emphasis: Emphasis;
     label?: ReactNode;
+    labelAt?: { x: number; y: number };
+    compact: boolean;
     labelShown: boolean;
     title?: string;
   },
@@ -98,9 +114,6 @@ const NONE: readonly never[] = [];
 
 const nodeTypes = { 'map-region': RegionView, 'map-card': CardView };
 const arcTypes = { 'map-arc': ArcView };
-
-/** How far bands between regions bend. */
-const BAND_BEND = 0.12;
 
 /** The node ID of a component's card, for extra edges. */
 export const cardNodeId = (id: string) => `card:${id}`;
@@ -139,6 +152,7 @@ export function MapCanvas({
   shown,
   active,
   lit,
+  outside,
   marks,
   arcs = NONE,
   bands = NONE,
@@ -195,31 +209,51 @@ export function MapCanvas({
       model,
       selectCard: onSelectCard,
       hoverCard: (id) => onHoverCard?.(id),
-      showCard: (id, element) => {
-        const card = layout.cards.get(id);
-        const area = wrapper.current?.getBoundingClientRect();
-        if (!card || !area) return;
-        const box = element.getBoundingClientRect();
-        const inside =
-          box.left >= area.left &&
-          box.right <= area.right &&
-          box.top >= area.top &&
-          box.bottom <= area.bottom;
-        if (!inside)
-          void flow.setCenter(card.x + card.width / 2, card.y + card.height / 2, {
-            zoom: flow.getZoom(),
-            duration: motion(200),
-          });
-      },
+      hoverRegion: (id) => onHoverRegion?.(id),
       zoomToRegion: (id) => {
         const region = layout.regions.get(id);
         if (!region) return;
+        // The overview button goes away when the components appear; its title takes the focus.
+        const hadFocus = wrapper.current?.contains(document.activeElement) ?? false;
         const camera = fitCamera(region, pane(), { min: 0.7, max: 1.05 });
-        void flow.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: motion(450) });
+        void flow
+          .setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: motion(450) })
+          .then(() => {
+            if (!hadFocus) return;
+            const node = wrapper.current?.querySelector(
+              `.react-flow__node[data-id="${CSS.escape(regionNodeId(id))}"]`,
+            );
+            node?.querySelector<HTMLElement>('.map-region-title')?.focus({ preventScroll: true });
+          });
       },
       ...(onOpenRegion ? { openRegion: onOpenRegion } : {}),
     };
-  }, [model, layout, flow, onSelectCard, onHoverCard, onOpenRegion]);
+  }, [model, layout, flow, onSelectCard, onHoverCard, onHoverRegion, onOpenRegion]);
+
+  // Whatever takes the keyboard focus comes into view. The map pans to it without zooming, so
+  // that the level of detail, and with it the focused control, stays.
+  const bringIntoView = (target: EventTarget) => {
+    const element = target as Element;
+    const area = wrapper.current?.getBoundingClientRect();
+    if (!area || !(element instanceof Element)) return;
+    const box = element.getBoundingClientRect();
+    const margin = 24;
+    const inside =
+      box.left >= area.left + margin &&
+      box.right <= area.right - margin &&
+      box.top >= area.top + margin &&
+      box.bottom <= area.bottom - margin;
+    if (inside) return;
+    const middle = flow.screenToFlowPosition({
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+    });
+    void flow.setCenter(middle.x, middle.y, {
+      zoom: flow.getZoom(),
+      duration: motion(200),
+      interpolate: 'linear',
+    });
+  };
 
   const nodes = useMemo<Node[]>(() => {
     const result: Node[] = [];
@@ -261,6 +295,7 @@ export function MapCanvas({
           slot: domainSlot(model, region?.domain ? region.id : undefined),
           emphasis: lit === undefined ? 'normal' : lit.has(card.id) ? 'lit' : 'dim',
           active: active?.has(card.id) ?? false,
+          ...(outside?.has(card.id) ? { outside: true } : {}),
           ...(mark ? { marks: mark } : {}),
         },
         className: 'map-card-node',
@@ -271,7 +306,7 @@ export function MapCanvas({
       } satisfies CardNode);
     }
     return result;
-  }, [layout, shown, model, level, lit, active, marks]);
+  }, [layout, shown, model, level, lit, active, outside, marks]);
 
   const edges = useMemo<Edge[]>(() => {
     const result: Edge[] = [];
@@ -296,6 +331,8 @@ export function MapCanvas({
           weight: item.weight ?? 1,
           emphasis: item.emphasis,
           ...(item.label !== undefined ? { label: item.label } : {}),
+          ...(item.labelAt !== undefined ? { labelAt: item.labelAt } : {}),
+          compact: item.compact === true,
           labelShown: band || level === 2 || item.emphasis === 'lit' || item.pinned === true,
           ...(item.title !== undefined ? { title: item.title } : {}),
         },
@@ -311,7 +348,15 @@ export function MapCanvas({
 
   return (
     <MapActionsContext.Provider value={actions}>
-      <div ref={wrapper} className={`map-canvas map-level-${level}`}>
+      <div
+        ref={wrapper}
+        className={`map-canvas map-level-${level}`}
+        onFocus={(event) => bringIntoView(event.target)}
+        onBlur={(event) => {
+          const next = event.relatedTarget;
+          if (!(next instanceof Node && wrapper.current?.contains(next))) onHoverCard?.(undefined);
+        }}
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -333,6 +378,7 @@ export function MapCanvas({
           selectionKeyCode={null}
           multiSelectionKeyCode={null}
           panActivationKeyCode={null}
+          zoomActivationKeyCode={null}
           onlyRenderVisibleElements={layout.mode === 'grid'}
           // Hover handlers also give nodes pointer events, which their buttons need.
           onNodeMouseEnter={(_, node) => {
@@ -340,9 +386,17 @@ export function MapCanvas({
             else if (node.type === 'map-region')
               onHoverRegion?.((node as RegionNode).data.region.id);
           }}
-          onNodeMouseLeave={(_, node) => {
+          onNodeMouseLeave={(event, node) => {
             if (node.type === 'map-card') onHoverCard?.(undefined);
-            else if (node.type === 'map-region') onHoverRegion?.(undefined);
+            // Moving onto the label of one of its bands keeps the region's bands.
+            else if (
+              node.type === 'map-region' &&
+              !(
+                event.relatedTarget instanceof Element &&
+                event.relatedTarget.closest('.map-arc-label')
+              )
+            )
+              onHoverRegion?.(undefined);
           }}
           proOptions={{ hideAttribution: true }}
         >
@@ -372,7 +426,8 @@ export function MapCanvas({
 
 function ArcView({ data }: EdgeProps<ArcEdge>) {
   if (!data) return null;
-  const { curve, style, weight, emphasis, label, labelShown, title } = data;
+  const { curve, style, weight, emphasis, label, labelAt, compact, labelShown, title } = data;
+  const at = labelAt ?? curve.middle;
   const band = style === 'band';
   const width = band ? 2 + Math.sqrt(weight) * 2.2 : emphasis === 'lit' ? 2.4 : 1.6;
   return (
@@ -388,26 +443,35 @@ function ArcView({ data }: EdgeProps<ArcEdge>) {
           }}
         />
       </g>
+      {/* Labels come after the cards in the document, so that the Tab key reaches cards first. */}
       {label !== undefined && labelShown && (
-        <EdgeLabelRenderer>
+        <ViewportPortal>
           <div
-            className={`map-arc-label map-arc-label-${style} map-is-${emphasis} nodrag nopan`}
+            className={`map-arc-label map-arc-label-${style} map-is-${emphasis}${compact ? ' map-is-compact' : ''} nodrag nopan`}
             style={{
-              transform: `translate(${curve.middle.x}px, ${curve.middle.y}px) scale(var(--inv, 1)) translate(-50%, -16px)`,
+              transform: `translate(${at.x}px, ${at.y}px) scale(var(--inv, 1)) translate(-50%, -16px)`,
             }}
           >
             {label}
           </div>
-        </EdgeLabelRenderer>
+        </ViewportPortal>
       )}
     </>
   );
 }
 
 /** Three buttons that zoom to the domains, the components or their details. */
-export function LevelControl() {
+export function LevelControl({ domains }: { domains?: () => Camera | undefined }) {
   const flow = useReactFlow();
   const level = useStore((state) => levelOf(state.transform[2]));
+  const go = (index: number) => {
+    const zoom = LEVELS[index]?.zoom ?? 1;
+    // On a large map the domains need less than the usual zoom to be seen together.
+    const whole = index === 0 ? domains?.() : undefined;
+    if (whole && whole.zoom < zoom)
+      void flow.setCenter(whole.x, whole.y, { zoom: whole.zoom, duration: motion(400) });
+    else void flow.zoomTo(zoom, { duration: motion(400) });
+  };
   return (
     <nav className="segmented map-levels" aria-label="Level of detail">
       {LEVELS.map((item, index) => (
@@ -415,7 +479,7 @@ export function LevelControl() {
           key={item.name}
           type="button"
           aria-pressed={level === index}
-          onClick={() => void flow.zoomTo(item.zoom, { duration: motion(400) })}
+          onClick={() => go(index)}
         >
           {item.name}
         </button>

@@ -243,6 +243,8 @@ export function regionTraffic(
 
 export interface Arc {
   path: string;
+  start: Point;
+  control: Point;
   /** The middle of the curve, for its label. */
   middle: Point;
   end: Point;
@@ -272,6 +274,8 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
   const angle = (Math.atan2(end.y - control.y, end.x - control.x) * 180) / Math.PI;
   return {
     path: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`,
+    start,
+    control,
     middle,
     end,
     angle,
@@ -359,4 +363,83 @@ export function cameraView(camera: Camera, pane: Size): Box {
 
 export function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/** How far bands between regions bend. */
+export const BAND_BEND = 0.12;
+
+/** A point on an arc, from 0 at its start to 1 at its end. */
+export function pointOn(curve: Pick<Arc, 'start' | 'control' | 'end'>, t: number): Point {
+  const { start, control, end } = curve;
+  return {
+    x: (1 - t) ** 2 * start.x + 2 * t * (1 - t) * control.x + t ** 2 * end.x,
+    y: (1 - t) ** 2 * start.y + 2 * t * (1 - t) * control.y + t ** 2 * end.y,
+  };
+}
+
+/** Where a band's label goes, and whether only its short form fits there. */
+export interface LabelPlace extends Point {
+  compact: boolean;
+}
+
+/** Points along a band where its label may go, the middle first. */
+const LABEL_POSITIONS = [0.5, 0.38, 0.62, 0.26, 0.74];
+
+/**
+ * Places the labels of the bands between regions so that they keep clear of each other and of
+ * the regions' own text, the band with the most traffic first. Each label tries points along its
+ * curve; when none is free, it takes the middle in its short form. Label sizes are in pixels on
+ * screen, so the places depend on the zoom.
+ */
+export function placeBandLabels(
+  bands: readonly {
+    key: string;
+    sourceId: string;
+    targetId: string;
+    count: number;
+    chars: number;
+  }[],
+  layout: MapLayout,
+  zoom: number,
+  regionText: (region: MapRegion) => { width: number; height: number },
+): Map<string, LabelPlace> {
+  const taken: Box[] = [];
+  for (const region of layout.regions.values()) {
+    const text = regionText(region);
+    const width = Math.min(region.width, text.width / zoom);
+    const height = Math.min(region.height, text.height / zoom);
+    taken.push({
+      x: region.x + (region.width - width) / 2,
+      y: region.y + (region.height - height) / 2,
+      width,
+      height,
+    });
+  }
+  // A label hangs 16 pixels above its point and is centred on it (see .map-arc-label).
+  const boxAt = (point: Point, width: number, height: number): Box => ({
+    x: point.x - width / 2 / zoom,
+    y: point.y - 16 / zoom,
+    width: width / zoom,
+    height: height / zoom,
+  });
+  const places = new Map<string, LabelPlace>();
+  for (const band of [...bands].sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))) {
+    const from = layout.regions.get(band.sourceId);
+    const to = layout.regions.get(band.targetId);
+    if (!from || !to) continue;
+    const curve = arc(from, to, BAND_BEND);
+    const width = band.chars * 7 + 34;
+    const free = LABEL_POSITIONS.map((t) => pointOn(curve, t)).find(
+      (point) => !taken.some((box) => overlaps(box, boxAt(point, width, 42))),
+    );
+    if (free) {
+      places.set(band.key, { ...free, compact: false });
+      taken.push(boxAt(free, width, 42));
+    } else {
+      const short = (String(band.count).length + 2) * 8 + 30;
+      places.set(band.key, { ...curve.middle, compact: true });
+      taken.push(boxAt(curve.middle, short, 26));
+    }
+  }
+  return places;
 }

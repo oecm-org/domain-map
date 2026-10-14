@@ -1,6 +1,6 @@
 import { componentLabel, targetLabel, type DatasetModel } from '@domain-map/core';
-import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { createContext, useContext, useMemo, type FocusEvent } from 'react';
+import { Handle, Position, useStore, type Node, type NodeProps } from '@xyflow/react';
+import { createContext, useContext, useMemo } from 'react';
 import { kindInfo, KindIcon } from '../kinds.tsx';
 import type { MapRegion } from './layout.ts';
 
@@ -29,8 +29,8 @@ export interface MapActions {
   selectCard(id: string): void;
   /** The pointer or the keyboard focus is on a card, or on none. */
   hoverCard(id: string | undefined): void;
-  /** A card got keyboard focus; the map pans to it when it is outside the stage. */
-  showCard(id: string, element: HTMLElement): void;
+  /** The keyboard focus is on a region, or on none. */
+  hoverRegion(id: string | undefined): void;
   zoomToRegion(id: string): void;
   /** Opens a domain; regions offer it only when it is given. */
   openRegion?(id: string): void;
@@ -56,6 +56,8 @@ export type CardNode = Node<
     emphasis: Emphasis;
     /** The card a page is about, or where something happens now. */
     active: boolean;
+    /** Drawn only as surroundings, outside what the page is about. */
+    outside?: boolean;
     /** Short marks such as step numbers. */
     marks?: readonly string[];
   },
@@ -72,21 +74,31 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
   const { region, slot, shown, emphasis } = data;
   const stats = useMemo(() => kindCounts(model, shown), [model, shown]);
   const open = region.domain ? actions.openRegion : undefined;
+  // Zoomed out, a region says as much as fits: name, description and counts on a large region,
+  // the name and how many components on a smaller one, only the name on a small one.
+  const room = useStore((state) => {
+    const width = region.width * state.transform[2];
+    return width > 260 ? 2 : width > 120 ? 1 : 0;
+  });
   return (
     <div className={`map-region map-slot-${slot} map-is-${emphasis}`}>
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
         type="button"
-        className="map-region-overview"
+        className={`map-region-overview map-room-${room}`}
         title={`Zoom to ${region.name}`}
         onClick={() => actions.zoomToRegion(region.id)}
+        onFocus={() => actions.hoverRegion(region.id)}
+        onBlur={() => actions.hoverRegion(undefined)}
       >
         <strong>{region.name}</strong>
-        {region.description && <span>{region.description}</span>}
-        <span className="map-region-stats">
-          {shown.length} component{shown.length === 1 ? '' : 's'}
-          {stats ? `: ${stats}` : ''}
-        </span>
+        {room === 2 && region.description && <span>{region.description}</span>}
+        {room > 0 && (
+          <span className="map-region-stats">
+            {shown.length} component{shown.length === 1 ? '' : 's'}
+            {room === 2 && stats ? `: ${stats}` : ''}
+          </span>
+        )}
       </button>
       {open ? (
         <button
@@ -125,7 +137,7 @@ function kindCounts(model: DatasetModel, ids: readonly string[]): string {
 
 function plural(label: string): string {
   if (label.endsWith('identified') || label.endsWith('s')) return label;
-  if (label.endsWith('y')) return `${label.slice(0, -1)}ies`;
+  if (/[^aeiou]y$/.test(label)) return `${label.slice(0, -1)}ies`;
   return `${label}s`;
 }
 
@@ -133,7 +145,7 @@ function plural(label: string): string {
 export function CardView({ data }: NodeProps<CardNode>) {
   const actions = useMapActions();
   const { model } = actions;
-  const { componentId, slot, emphasis, active, marks } = data;
+  const { componentId, slot, emphasis, active, outside, marks } = data;
   const label = useMemo(() => componentLabel(model, componentId), [model, componentId]);
   const facts = useMemo(() => cardFacts(model, componentId), [model, componentId]);
   const kind = kindInfo(label.kind);
@@ -147,7 +159,11 @@ export function CardView({ data }: NodeProps<CardNode>) {
     .filter(Boolean)
     .join(' ');
   return (
-    <div className={classes} data-component-id={componentId}>
+    <div
+      className={classes}
+      data-component-id={componentId}
+      {...(outside ? { 'data-outside': '' } : {})}
+    >
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
         type="button"
@@ -156,11 +172,13 @@ export function CardView({ data }: NodeProps<CardNode>) {
         title={label.purpose || undefined}
         aria-current={active ? 'true' : undefined}
         onClick={() => actions.selectCard(componentId)}
-        onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-          actions.hoverCard(componentId);
-          actions.showCard(componentId, event.currentTarget);
+        onFocus={() => actions.hoverCard(componentId)}
+        onBlur={(event) => {
+          // Moving on to the label of one of its arcs keeps the arcs lit, so the label stays.
+          const next = event.relatedTarget;
+          if (!(next instanceof Element && next.closest('.map-arc-label')))
+            actions.hoverCard(undefined);
         }}
-        onBlur={() => actions.hoverCard(undefined)}
       >
         <span className="map-card-head">
           <span className="map-card-icon">

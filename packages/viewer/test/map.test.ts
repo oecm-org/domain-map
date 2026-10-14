@@ -9,6 +9,7 @@ import {
   focusCamera,
   layoutMap,
   NO_DOMAIN,
+  placeBandLabels,
   placeGraph,
   regionTraffic,
   type MapLayout,
@@ -133,6 +134,39 @@ describe('the map', () => {
       (edge) => regionOf(edge.sourceId) !== regionOf(edge.targetId),
     );
     expect(bands.flatMap((band) => band.members)).toHaveLength(across.length);
+  });
+
+  it('places band labels clear of each other, or in their short form', async () => {
+    const map = await layoutMap(whole, layout);
+    const bands = regionTraffic(whole.edges, (id) => map.cards.get(id)?.regionId).map((band) => ({
+      key: band.key,
+      sourceId: band.sourceId,
+      targetId: band.targetId,
+      count: band.count,
+      chars: 20,
+    }));
+    const text = () => ({ width: 200, height: 80 });
+    for (const zoom of [0.42, 0.3, 0.2]) {
+      const places = placeBandLabels(bands, map, zoom, text);
+      expect(places.size).toBe(bands.length);
+      const boxes = [...places.values()]
+        .filter((place) => !place.compact)
+        .map((place) => ({
+          x: place.x - (20 * 7 + 34) / 2 / zoom,
+          y: place.y - 16 / zoom,
+          width: (20 * 7 + 34) / zoom,
+          height: 42 / zoom,
+        }));
+      for (const [index, first] of boxes.entries())
+        for (const second of boxes.slice(index + 1)) {
+          const apart =
+            first.x + first.width <= second.x ||
+            second.x + second.width <= first.x ||
+            first.y + first.height <= second.y ||
+            second.y + second.height <= first.y;
+          expect(apart, `at ${zoom}`).toBe(true);
+        }
+    }
   });
 
   it('bends the two directions between a pair apart', () => {

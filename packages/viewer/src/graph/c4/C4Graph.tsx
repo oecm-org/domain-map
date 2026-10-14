@@ -413,6 +413,12 @@ function Diagram({
             zoomOnDoubleClick={false}
             zoomOnScroll={!focus}
             preventScrolling={!focus}
+            // The chart listens to keys only on its own elements, never on the document.
+            deleteKeyCode={null}
+            selectionKeyCode={null}
+            multiSelectionKeyCode={null}
+            panActivationKeyCode={null}
+            zoomActivationKeyCode={null}
             onlyRenderVisibleElements={ready.laid.mode === 'grid'}
             // Hover handlers also give the boxes pointer events, which their buttons need.
             onNodeMouseEnter={(_, node) => {
