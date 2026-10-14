@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
@@ -8,7 +8,6 @@ import { CoverageView } from '../views/CoverageView.tsx';
 import { DataView } from '../views/DataView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
-import { FlowView } from '../views/FlowView.tsx';
 import { GlossaryView } from '../views/GlossaryView.tsx';
 import { NotFound } from '../views/NotFound.tsx';
 import { Overview } from '../views/Overview.tsx';
@@ -16,6 +15,11 @@ import { PairView } from '../views/PairView.tsx';
 import { StartScreen } from '../views/StartScreen.tsx';
 import { DatasetProvider, useDataset } from './dataset.tsx';
 import { buildHash, navigate, useRoute } from './router.ts';
+
+// A flow page and its renderers load when a flow is opened, as the first view does not need them.
+const FlowView = lazy(() =>
+  import('../views/FlowView.tsx').then((module) => ({ default: module.FlowView })),
+);
 
 export function App() {
   return (
@@ -131,7 +135,11 @@ function Shell() {
         {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
         {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
         {route.name === 'flows' && <FlowsView />}
-        {route.name === 'flow' && <FlowView key={route.id} id={route.id} stepId={route.stepId} />}
+        {route.name === 'flow' && (
+          <Suspense fallback={<p className="empty">Loading the flow...</p>}>
+            <FlowView key={route.id} id={route.id} stepId={route.stepId} />
+          </Suspense>
+        )}
         {route.name === 'contract' && <ContractView documentId={route.documentId} />}
         {route.name === 'data' && <DataView storeId={route.storeId} entityId={route.entityId} />}
         {route.name === 'coverage' && <CoverageView />}
