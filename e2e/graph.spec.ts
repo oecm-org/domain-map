@@ -161,6 +161,17 @@ for (const renderer of graphRenderersUnderTest()) {
         );
     });
 
+    test('leaves components outside the neighborhood out of it', async ({ page }) => {
+      await page.goto(`/#/component/transfer-service?dataset=demo&graph=${id}&depth=1`);
+      await drawnBy(page, id);
+      await expect
+        .poll(async () => (await drawn(page))?.nodes.some((node) => node.id === 'risk-service'))
+        .toBe(true);
+      const ids = (await drawn(page))?.nodes.map((node) => node.id) ?? [];
+      expect(ids).not.toContain('reconciliation-job');
+      expect(ids).not.toContain('tax-reporting');
+    });
+
     test('keeps the chart style while navigating', async ({ page }) => {
       await page.goto(start(renderer));
       await drawnBy(page, id);

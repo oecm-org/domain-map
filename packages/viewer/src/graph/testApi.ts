@@ -56,7 +56,8 @@ export function isDrawn(element: Element): boolean {
  * The default test API for renderers that draw HTML or SVG elements marked with
  * data-component-id and data-edge-key (with data-source-id, data-target-id,
  * data-interaction-count and a toggle element marked data-edge-toggle). Only elements that are
- * drawn count, so that a renderer cannot pass a journey with hidden components.
+ * drawn count, so that a renderer cannot pass a journey with hidden components. Components drawn
+ * only as surroundings, outside what the page is about, are marked data-outside and left out.
  */
 export function domTestApi(root: () => HTMLElement | null, renderer: string): GraphTestApi {
   const all = (selector: string) => [...(root()?.querySelectorAll<HTMLElement>(selector) ?? [])];
@@ -66,7 +67,7 @@ export function domTestApi(root: () => HTMLElement | null, renderer: string): Gr
     renderer,
     nodes: () =>
       all('[data-component-id]')
-        .filter((element) => isDrawn(target(element)))
+        .filter((element) => !element.hasAttribute('data-outside') && isDrawn(target(element)))
         .map((element) => {
           const box = target(element).getBoundingClientRect();
           const title = element.querySelector('[data-node-label]') ?? element;
