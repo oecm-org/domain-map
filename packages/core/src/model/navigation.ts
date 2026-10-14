@@ -89,9 +89,9 @@ export function neighborhood(
   walk(options.downstream ?? 1, 1);
   walk(options.upstream ?? 1, -1);
 
-  const order = [...model.interactions.keys()];
+  const order = new Map([...model.interactions.keys()].map((id, index) => [id, index]));
   const interactions = [...followed.values()].sort(
-    (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+    (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
   );
   return { focusId, distances, interactions };
 }
