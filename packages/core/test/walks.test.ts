@@ -111,6 +111,20 @@ describe('stepFacts', () => {
     expect(answer.response).toBe(true);
   });
 
+  it('gives the protocol and the pattern of every interaction step', () => {
+    for (const flow of model.flows.values()) {
+      for (const entry of walk(model, flow).entries) {
+        if (entry.step.type !== 'interaction') continue;
+        const interaction = model.interactions.get(entry.step.interactionId);
+        expect(entry.facts.protocol, entry.key).toBe(interaction?.protocol);
+        expect(entry.facts.pattern, entry.key).toBe(interaction?.pattern);
+        expect(entry.facts.synchronous, entry.key).toBe(
+          interaction?.pattern === 'request-response' || interaction?.pattern === 'polling',
+        );
+      }
+    }
+  });
+
   it('lists the documented targets of an interaction and describes retries', () => {
     const charge = walk(model, topUp).entries.find((entry) => entry.key === 'charge-card');
     expect(charge?.facts.targets.length).toBeGreaterThan(0);

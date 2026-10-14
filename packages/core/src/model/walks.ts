@@ -16,6 +16,8 @@ export interface StepFacts {
   /** For an action or a wait: the component doing it. */
   actor?: string;
   protocol?: string;
+  /** For an interaction: how it talks, such as request-response or publish-subscribe. */
+  pattern?: string;
   /** A request that waits for its answer, as opposed to a message sent on. */
   synchronous: boolean;
   response: boolean;
@@ -60,7 +62,7 @@ export function stepFacts(model: DatasetModel, step: Step, actor?: string): Step
             ? { from: target, to: source }
             : { from: source, to: target }
           : {}),
-        ...(interaction ? { protocol: interaction.protocol } : {}),
+        ...(interaction ? { protocol: interaction.protocol, pattern: interaction.pattern } : {}),
         synchronous: interaction ? SYNCHRONOUS.has(interaction.pattern) : false,
         response,
         targets: interaction?.targets ?? [],
