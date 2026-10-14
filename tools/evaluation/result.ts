@@ -44,6 +44,11 @@ export interface EvaluationResult {
     initialGzipKb: number;
     /** Occurrences of eval( and new Function( in the built code, for information. */
     evalLikeConstructs: number;
+    /**
+     * Scripts and style sheets loaded until the default views drew the demo's overview, and
+     * then a flow too, gzip-compressed.
+     */
+    untilDrawn?: { overviewGzipKb: number; flowGzipKb: number; files: number };
   };
   contentSecurityPolicy?: string;
   licenses?: (BundledLicense & { verdict: LicenseVerdict })[];
@@ -59,6 +64,8 @@ export interface EvaluationResult {
     flaky: number;
     skipped: number;
     byFile: Record<string, { passed: number; failed: number; skipped: number }>;
+    /** Journeys per renderer ("graph:c4", "flow:list"), from the "[<renderer>]" in their titles. */
+    byRenderer?: Record<string, { passed: number; failed: number; skipped: number }>;
     failures: { title: string; message: string }[];
   };
   scale?: {

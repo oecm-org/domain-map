@@ -1,13 +1,15 @@
 import type { EvidenceFlag, FilterContext, ModelFilter } from '@domain-map/core';
 import { useMemo } from 'react';
 import { useModel } from './dataset.tsx';
-import { useRoute } from './router.ts';
+import { FILTER_PARAMS, useRoute } from './router.ts';
 
 /** Reads the filter from the URL, so that filtered views can be shared as links. */
 export function useFilterContext(): FilterContext {
   const { model } = useModel();
   const { params } = useRoute();
-  const key = params.toString();
+  // Only the filter parameters matter, so that view and renderer parameters (a zoom level, a
+  // chosen way through a flow) do not rebuild everything that depends on the filter.
+  const key = FILTER_PARAMS.map((name) => params.get(name) ?? '').join('\n');
   return useMemo(() => {
     const filter: ModelFilter = {};
     const value = (name: string) => params.get(name) ?? undefined;

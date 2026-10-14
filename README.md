@@ -43,9 +43,12 @@ npm run viewer           # start: open http://127.0.0.1:4173/
 
 Stop the server with `Ctrl+C`. Use `npm run viewer -- --port 8080` for another port.
 
-In the viewer, open a dataset file (JSON or YAML) or choose **Explore the demo**. Every
-view has its own address, so links can be bookmarked and shared together with the dataset.
-The [viewer guide](docs/viewer.md) lists the addresses and describes saved views.
+In the viewer, open a dataset file (JSON or YAML) or choose **Explore the demo**. Components
+are drawn as a C4 chart, and also as a map with semantic zoom, as rings around one component
+or as lists; a flow as a swimlane flowchart, as a route played on the map or as a list of
+steps. Every view has its own address, so links can be bookmarked and shared together with the
+dataset. The [viewer guide](docs/viewer.md) lists the addresses and the views, and describes
+saved views.
 
 ## Writing and checking a dataset
 
@@ -61,6 +64,8 @@ Problems are reported as `file:line:column` with a stable code; the
 machine-readable output, `--strict` also fails on warnings, and `--previous <file>` warns
 about IDs that disappeared since an earlier revision. `domain-map bundle` builds a
 self-contained dataset from a source whose contract documents live in separate files.
+`domain-map export likec4` writes a dataset as a [LikeC4](docs/likec4.md) model, from which an
+offline LikeC4 page can be built and served next to the viewer.
 
 ## Repository layout
 
@@ -73,7 +78,7 @@ self-contained dataset from a source whose contract documents live in separate f
 | `packages/generator` | Seeded generator of large synthetic datasets for scale tests                   |
 | `examples/`          | Synthetic example datasets and one example per diagnostic                      |
 | `e2e/`               | Browser journeys, offline checks and scale measurements                        |
-| `tools/`             | Repository hygiene checks and the candidate evaluation tooling                 |
+| `tools/`             | Hygiene checks, the candidate evaluation tooling and the LikeC4 page build     |
 | `docs/`              | Architecture decision records, evaluation reports and guides                   |
 
 ## Development

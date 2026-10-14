@@ -13,6 +13,30 @@
   --info: #1b6b4a;
   --info-soft: #e3f4ec;
   --radius: 6px;
+
+  /* Domain colors for diagrams, by slot (packages/viewer/src/diagram/colors.ts); 0 is none. */
+  --domain-0: #66758a;
+  --domain-0-soft: #eceff3;
+  --domain-0-fill: #5d6a7d;
+  --domain-1: #0f7f81;
+  --domain-1-soft: #dcf2f2;
+  --domain-1-fill: #0f7476;
+  --domain-2: #4a57cf;
+  --domain-2-soft: #e5e7fb;
+  --domain-2-fill: #4450c2;
+  --domain-3: #a8701a;
+  --domain-3-soft: #f9eedb;
+  --domain-3-fill: #946013;
+  --domain-4: #b83c63;
+  --domain-4-soft: #fae4eb;
+  --domain-4-fill: #a63659;
+
+  /* C4-style fills by component kind; text on them is white. */
+  --box-container: #2f6fbf;
+  --box-store: #22528f;
+  --box-queue: #24788a;
+  --box-client: #1c4f96;
+  --box-external: #7b8696;
   font-family:
     system-ui,
     -apple-system,
@@ -239,13 +263,23 @@ button {
   margin-top: 0.5rem;
 }
 
-.segmented a {
+.segmented a,
+.segmented button {
   padding: 0.35rem 0.75rem;
+  font: inherit;
+  color: var(--accent);
   text-decoration: none;
   background: var(--surface);
+  border: 0;
+  cursor: pointer;
 }
 
-.segmented a[aria-current='page'] {
+.segmented button + button {
+  border-left: 1px solid var(--border);
+}
+
+.segmented a[aria-current='page'],
+.segmented button[aria-pressed='true'] {
   background: var(--accent);
   color: #fff;
 }
@@ -383,6 +417,16 @@ button {
   gap: 0.5rem;
   align-items: center;
   margin: 0.25rem 0;
+}
+
+/* The link to a LikeC4 page next to the viewer; it opens in a new tab. */
+.likec4-link {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.likec4-link::after {
+  content: ' \2197' / '';
 }
 
 /* List renderer */

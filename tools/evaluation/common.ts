@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 
-export type Area = 'graph' | 'contracts';
+export type Area = 'graph' | 'contracts' | 'flows';
 
 export interface Candidate {
   id: string;

@@ -4,6 +4,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { LIKEC4_PAGE_CONTENT_SECURITY_POLICY } from '../likec4-policy.ts';
+import { CONTENT_SECURITY_POLICY } from '../security.ts';
 import { HOST, startServer } from '../serve.ts';
 
 let port = 0;
@@ -15,7 +17,14 @@ beforeAll(async () => {
   writeFileSync(join(root, 'site', 'index.html'), '<!doctype html><title>viewer</title>');
   writeFileSync(join(root, 'site', 'assets', 'app.js'), 'console.log(1);');
   writeFileSync(join(root, 'secret.txt'), 'outside the served directory');
-  const server = await startServer({ port: 0, root: join(root, 'site') });
+  mkdirSync(join(root, 'likec4'), { recursive: true });
+  writeFileSync(join(root, 'likec4', 'index.html'), '<!doctype html><title>likec4</title>');
+  writeFileSync(join(root, 'likec4', 'views.json'), '{}');
+  const server = await startServer({
+    port: 0,
+    root: join(root, 'site'),
+    likec4: join(root, 'likec4'),
+  });
   port = (server.address() as AddressInfo).port;
   close = () => server.close();
 });
@@ -25,16 +34,17 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function get(path: string, options: { host?: string; method?: string } = {}) {
+function get(path: string, options: { host?: string; method?: string; port?: number } = {}) {
+  const target = options.port ?? port;
   return new Promise<{ status: number; headers: Record<string, unknown>; body: string }>(
     (resolve, reject) => {
       const req = request(
         {
           host: HOST,
-          port,
+          port: target,
           path,
           method: options.method ?? 'GET',
-          headers: { host: options.host ?? `${HOST}:${port}` },
+          headers: { host: options.host ?? `${HOST}:${target}` },
         },
         (res) => {
           let body = '';
@@ -75,5 +85,44 @@ describe('loopback server', () => {
     expect((await get('/', { method: 'POST' })).status).toBe(405);
     const head = await get('/', { method: 'HEAD' });
     expect([head.status, head.body]).toEqual([200, '']);
+  });
+
+  it('keeps the viewer policy, exactly, on every path outside the LikeC4 page', async () => {
+    for (const path of ['/', '/assets/app.js', '/likec4x/', '/likec4/../index.html', '/missing']) {
+      expect((await get(path)).headers['content-security-policy'], path).toBe(
+        `${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`,
+      );
+    }
+  });
+
+  it('serves the LikeC4 page and its view index with the page policy', async () => {
+    const page = await get('/likec4/');
+    expect(page.body).toContain('<title>likec4</title>');
+    expect(page.headers['content-security-policy']).toBe(
+      `${LIKEC4_PAGE_CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`,
+    );
+    expect((await get('/likec4/views.json')).status).toBe(200);
+  });
+
+  it('never serves files outside the LikeC4 directory', async () => {
+    expect((await get('/likec4/%2e%2e/secret.txt')).status).toBe(404);
+    expect((await get('/likec4/../secret.txt')).status).toBe(404);
+  });
+});
+
+describe('loopback server without a LikeC4 page', () => {
+  it('answers a question for the LikeC4 index with no content', async () => {
+    const server = await startServer({ port: 0, root: join(root, 'site') });
+    try {
+      const other = (server.address() as AddressInfo).port;
+      const index = await get('/likec4/views.json', { port: other });
+      expect([index.status, index.body]).toEqual([204, '']);
+      expect(index.headers['content-security-policy']).toBe(
+        `${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`,
+      );
+      expect((await get('/likec4/', { port: other })).status).toBe(404);
+    } finally {
+      server.close();
+    }
   });
 });

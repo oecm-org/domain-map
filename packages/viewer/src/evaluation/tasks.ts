@@ -2,7 +2,7 @@ export interface EvaluationTask {
   id: string;
   title: string;
   /** The renderer area the task exercises. */
-  area: 'graph' | 'contracts';
+  area: 'graph' | 'contracts' | 'flows';
   /** The address the task starts on. */
   start: string;
   description: string;
@@ -12,7 +12,7 @@ const DEFAULT_START = '#/?dataset=demo';
 
 /**
  * Reads a task list from docs/evaluation. Each task is a level-three heading such as
- * "### T1. Title", followed by "Area: graph" or "Area: contracts", an optional
+ * "### T1. Title", followed by "Area: graph", "Area: contracts" or "Area: flows", an optional
  * "Start: #/..." line and the task text.
  */
 export function parseTasks(markdown: string): EvaluationTask[] {
@@ -36,7 +36,7 @@ export function parseTasks(markdown: string): EvaluationTask[] {
       continue;
     }
     if (!current || line.trim() === '') continue;
-    const area = /^Area:\s*(graph|contracts)\s*$/.exec(line);
+    const area = /^Area:\s*(graph|contracts|flows)\s*$/.exec(line);
     const start = /^Start:\s*`?(#\/\S*?)`?\s*$/.exec(line);
     if (area) current.area = area[1] as EvaluationTask['area'];
     else if (start) current.start = start[1] ?? DEFAULT_START;

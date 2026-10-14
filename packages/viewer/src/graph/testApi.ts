@@ -41,28 +41,45 @@ declare global {
 }
 
 /**
+ * Whether an element is drawn: not hidden by CSS (display, visibility) and with a size. An
+ * element outside the visible part of a diagram still counts, as it can be brought into view.
+ */
+export function isDrawn(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  if (box.width === 0 && box.height === 0) return false;
+  return typeof element.checkVisibility === 'function'
+    ? element.checkVisibility({ visibilityProperty: true })
+    : true;
+}
+
+/**
  * The default test API for renderers that draw HTML or SVG elements marked with
  * data-component-id and data-edge-key (with data-source-id, data-target-id,
- * data-interaction-count and a toggle element marked data-edge-toggle).
+ * data-interaction-count and a toggle element marked data-edge-toggle). Only elements that are
+ * drawn count, so that a renderer cannot pass a journey with hidden components. Components drawn
+ * only as surroundings, outside what the page is about, are marked data-outside and left out.
  */
 export function domTestApi(root: () => HTMLElement | null, renderer: string): GraphTestApi {
   const all = (selector: string) => [...(root()?.querySelectorAll<HTMLElement>(selector) ?? [])];
+  const target = (element: HTMLElement) =>
+    element.querySelector<HTMLElement>('[data-node-target]') ?? element;
   return {
     renderer,
     nodes: () =>
-      all('[data-component-id]').map((element) => {
-        const target = element.querySelector<HTMLElement>('[data-node-target]') ?? element;
-        const box = target.getBoundingClientRect();
-        const title = element.querySelector('[data-node-label]') ?? element;
-        return {
-          id: element.dataset['componentId'] ?? '',
-          label: (title.textContent ?? '').trim(),
-          x: box.x,
-          y: box.y,
-          width: box.width,
-          height: box.height,
-        };
-      }),
+      all('[data-component-id]')
+        .filter((element) => !element.hasAttribute('data-outside') && isDrawn(target(element)))
+        .map((element) => {
+          const box = target(element).getBoundingClientRect();
+          const title = element.querySelector('[data-node-label]') ?? element;
+          return {
+            id: element.dataset['componentId'] ?? '',
+            label: (title.textContent ?? '').trim(),
+            x: box.x,
+            y: box.y,
+            width: box.width,
+            height: box.height,
+          };
+        }),
     edges: () =>
       all('[data-edge-key][data-source-id]').map((element) => {
         const toggle = element.querySelector<HTMLElement>('[data-edge-toggle]');
@@ -73,7 +90,7 @@ export function domTestApi(root: () => HTMLElement | null, renderer: string): Gr
           interactionCount: Number(element.dataset['interactionCount'] ?? 0),
           expanded: toggle?.getAttribute('aria-expanded') === 'true',
         };
-        if (toggle) {
+        if (toggle && isDrawn(toggle)) {
           const box = toggle.getBoundingClientRect();
           edge.toggle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
         }

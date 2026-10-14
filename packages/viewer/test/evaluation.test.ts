@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { buildModel, validateText } from '@domain-map/core';
 import { describe, expect, it } from 'vitest';
 import { parseHash } from '../src/app/router.ts';
+import { viewsOf } from '../src/evaluation/recorder.ts';
 import { isSession, susScore } from '../src/evaluation/session.ts';
 import { latestTasks, parseTasks } from '../src/evaluation/tasks.ts';
 
@@ -50,6 +51,11 @@ describe('evaluation tasks', () => {
     }
   });
 
+  it('reads tasks about flows', () => {
+    const [task] = parseTasks('### T1. Follow a flow\n\nArea: flows\n\nFollow it.');
+    expect(task?.area).toBe('flows');
+  });
+
   it('uses the task list of the latest iteration', () => {
     const files = {
       'docs/evaluation/tasks-1.md': '### T1. Old\n\nArea: graph\n\nOld task.',
@@ -95,5 +101,26 @@ describe('evaluation sessions', () => {
     expect(isSession(session)).toBe(true);
     expect(isSession({ ...session, sessionVersion: 2 })).toBe(false);
     expect(isSession({ views: [] })).toBe(false);
+  });
+});
+
+describe('the views of a task', () => {
+  it('names the views its addresses show, the defaults where they name none', () => {
+    expect(
+      viewsOf([
+        '#/?dataset=demo',
+        '#/component/ledger-service?dataset=demo&graph=radial',
+        '#/flow/top-up?dataset=demo&flows=route',
+        '#/flow/top-up/step/charge-card?dataset=demo&flows=no-such-view',
+        '#/?dataset=demo',
+        '#/glossary?dataset=demo',
+      ]),
+    ).toEqual(['graph:c4', 'graph:radial', 'flows:route', 'flows:swimlane']);
+  });
+
+  it('names the view that drew a page the named one cannot draw', () => {
+    expect(viewsOf(['#/?dataset=demo&graph=radial'])).toEqual(['graph:c4']);
+    expect(viewsOf(['#/?dataset=demo&view=deployment&graph=map'])).toEqual(['graph:c4']);
+    expect(viewsOf(['#/?dataset=demo&graph=map'])).toEqual(['graph:map']);
   });
 });

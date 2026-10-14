@@ -1,0 +1,195 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildModel, validateText, type FilterContext, type ModelFilter } from '@domain-map/core';
+import elkBundled from 'elkjs/lib/elk.bundled.js';
+import { describe, expect, it } from 'vitest';
+import { generateDataset } from '../../generator/src/generate.ts';
+import {
+  arc,
+  focusCamera,
+  layoutMap,
+  NO_DOMAIN,
+  placeBandLabels,
+  placeGraph,
+  regionTraffic,
+  type MapLayout,
+} from '../src/diagram/map/layout.ts';
+import { cardFacts, levelOf } from '../src/diagram/map/views.tsx';
+import { buildGraph } from '../src/graph/graph.ts';
+
+const demo = validateText(
+  readFileSync(
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    'utf8',
+  ),
+).dataset;
+if (!demo) throw new Error('the demo dataset must be valid');
+const model = buildModel(demo);
+const context = (filter: ModelFilter = {}): FilterContext => ({
+  model,
+  filter,
+  now: new Date('2026-10-11'),
+});
+const elk = new elkBundled.default();
+const layout = (graph: Parameters<typeof elk.layout>[0]) => elk.layout(graph);
+const whole = buildGraph(context(), { perspective: 'logical' });
+
+const inside = (
+  inner: { x: number; y: number; width: number; height: number },
+  outer: typeof inner,
+) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width + 0.001 &&
+  inner.y + inner.height <= outer.y + outer.height + 0.001;
+
+function expectCardsInRegions(map: MapLayout) {
+  for (const card of map.cards.values()) {
+    const region = map.regions.get(card.regionId);
+    expect(region, card.id).toBeDefined();
+    if (region) expect(inside(card, region), card.id).toBe(true);
+  }
+}
+
+describe('the map layout', () => {
+  it('gives every domain a region and puts every card inside its region', async () => {
+    const map = await layoutMap(whole, layout);
+    expect(map.mode).toBe('layered');
+    expect(map.cards.size).toBe(model.components.size);
+    for (const domain of model.domains.values()) {
+      const members = [...model.components.values()].filter((item) => item.domainId === domain.id);
+      if (members.length > 0) expect(map.regions.has(domain.id), domain.id).toBe(true);
+    }
+    for (const component of model.components.values()) {
+      expect(map.cards.get(component.id)?.regionId).toBe(component.domainId ?? NO_DOMAIN);
+    }
+    expectCardsInRegions(map);
+    const regions = [...map.regions.values()];
+    for (const [index, first] of regions.entries())
+      for (const second of regions.slice(index + 1)) {
+        const apart =
+          first.x + first.width <= second.x ||
+          second.x + second.width <= first.x ||
+          first.y + first.height <= second.y ||
+          second.y + second.height <= first.y;
+        expect(apart, `${first.id} and ${second.id}`).toBe(true);
+      }
+  });
+
+  it('keeps every card in place on a component page and under filters', async () => {
+    const map = await layoutMap(whole, layout);
+    const page = buildGraph(context(), {
+      perspective: 'logical',
+      focusId: 'transfer-service',
+      scope: 'whole',
+    });
+    const filtered = buildGraph(context({ domainIds: ['payments'] }), { perspective: 'logical' });
+    for (const graph of [whole, page, filtered]) {
+      const placed = placeGraph(map, graph);
+      expect(placed.cards).toHaveLength(graph.nodes.length);
+      for (const card of placed.cards) expect(card).toBe(map.cards.get(card.id));
+    }
+    expect(placeGraph(map, filtered).regions.map((region) => region.id)).toEqual(['payments']);
+  });
+
+  it('packs large maps in grids, still one region per domain', async () => {
+    const large = buildModel(generateDataset({ components: 450, interactions: 1800, seed: 7 }));
+    const graph = buildGraph(
+      { model: large, filter: {}, now: new Date('2026-10-11') },
+      { perspective: 'logical' },
+    );
+    const map = await layoutMap(graph, layout);
+    expect(map.mode).toBe('grid');
+    expect(map.cards.size).toBe(large.components.size);
+    expectCardsInRegions(map);
+  });
+});
+
+describe('the map', () => {
+  it('switches from domains to components at 0.62 and to details at 1.1', () => {
+    expect(levelOf(0.3)).toBe(0);
+    expect(levelOf(0.619)).toBe(0);
+    expect(levelOf(0.62)).toBe(1);
+    expect(levelOf(1.099)).toBe(1);
+    expect(levelOf(1.1)).toBe(2);
+  });
+
+  it('draws bands only between different regions, carrying every interaction between them', async () => {
+    const map = await layoutMap(whole, layout);
+    const regionOf = (id: string) => map.cards.get(id)?.regionId;
+    const bands = regionTraffic(whole.edges, regionOf);
+    expect(bands.length).toBeGreaterThan(0);
+    for (const band of bands) {
+      expect(band.sourceId).not.toBe(band.targetId);
+      expect(band.key).toBe(`region:${band.sourceId}→${band.targetId}`);
+      for (const member of band.members) {
+        expect(regionOf(member.sourceId)).toBe(band.sourceId);
+        expect(regionOf(member.targetId)).toBe(band.targetId);
+      }
+      expect(band.count).toBe(
+        band.members.reduce((sum, member) => sum + member.interactionIds.length, 0),
+      );
+    }
+    const across = whole.edges.filter(
+      (edge) => regionOf(edge.sourceId) !== regionOf(edge.targetId),
+    );
+    expect(bands.flatMap((band) => band.members)).toHaveLength(across.length);
+  });
+
+  it('places band labels clear of each other, or in their short form', async () => {
+    const map = await layoutMap(whole, layout);
+    const bands = regionTraffic(whole.edges, (id) => map.cards.get(id)?.regionId).map((band) => ({
+      key: band.key,
+      sourceId: band.sourceId,
+      targetId: band.targetId,
+      count: band.count,
+      chars: 20,
+    }));
+    const text = () => ({ width: 200, height: 80 });
+    for (const zoom of [0.42, 0.3, 0.2]) {
+      const places = placeBandLabels(bands, map, zoom, text);
+      expect(places.size).toBe(bands.length);
+      const boxes = [...places.values()]
+        .filter((place) => !place.compact)
+        .map((place) => ({
+          x: place.x - (20 * 7 + 34) / 2 / zoom,
+          y: place.y - 16 / zoom,
+          width: (20 * 7 + 34) / zoom,
+          height: 42 / zoom,
+        }));
+      for (const [index, first] of boxes.entries())
+        for (const second of boxes.slice(index + 1)) {
+          const apart =
+            first.x + first.width <= second.x ||
+            second.x + second.width <= first.x ||
+            first.y + first.height <= second.y ||
+            second.y + second.height <= first.y;
+          expect(apart, `at ${zoom}`).toBe(true);
+        }
+    }
+  });
+
+  it('bends the two directions between a pair apart', () => {
+    const a = { x: 0, y: 0, width: 100, height: 50 };
+    const b = { x: 400, y: 0, width: 100, height: 50 };
+    const there = arc(a, b);
+    const back = arc(b, a);
+    expect(Math.abs(there.middle.y - back.middle.y)).toBeGreaterThan(20);
+  });
+
+  it('centers a component page on its component within the zoom limits', () => {
+    const focus = { x: 1000, y: 1000, width: 240, height: 164 };
+    const far = { x: 4000, y: 1000, width: 240, height: 164 };
+    const camera = focusCamera(focus, [far], { width: 1200, height: 800 }, { min: 0.8, max: 1.35 });
+    expect(camera).toEqual({ x: 1120, y: 1082, zoom: 0.8 });
+  });
+
+  it('lists what a component offers and the data it uses or holds', () => {
+    const offers = [...model.components.keys()].flatMap((id) => cardFacts(model, id).offers);
+    const data = [...model.components.keys()].flatMap((id) => cardFacts(model, id).data);
+    const holds = [...model.components.keys()].flatMap((id) => cardFacts(model, id).holds);
+    expect(offers.length).toBeGreaterThan(0);
+    expect(data.every((item) => /\((read|write|read-write)\)$/.test(item))).toBe(true);
+    expect(holds.length).toBeGreaterThan(0);
+  });
+});

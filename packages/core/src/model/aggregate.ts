@@ -1,4 +1,23 @@
 import type { Interaction } from '@domain-map/schema';
+import type { DatasetModel } from './model.ts';
+
+/** How an interaction moves things: a call, a message passed on, or reading and writing data. */
+export type InteractionStyle = 'call' | 'message' | 'data';
+
+const MESSAGE_PATTERNS = new Set(['publish-subscribe', 'point-to-point', 'one-way']);
+const MESSAGE_KINDS = new Set(['broker', 'channel']);
+const DATA_PROTOCOLS = new Set(['sql', 'file', 'sftp']);
+const DATA_KINDS = new Set(['data-store', 'cache']);
+
+export function interactionStyle(model: DatasetModel, interaction: Interaction): InteractionStyle {
+  const kind = (id: string) => model.components.get(id)?.kind ?? '';
+  const ends = [kind(interaction.sourceId), kind(interaction.targetId)];
+  if (MESSAGE_PATTERNS.has(interaction.pattern) || ends.some((item) => MESSAGE_KINDS.has(item)))
+    return 'message';
+  if (DATA_PROTOCOLS.has(interaction.protocol) || DATA_KINDS.has(kind(interaction.targetId)))
+    return 'data';
+  return 'call';
+}
 
 export interface Count<T extends string = string> {
   value: T;

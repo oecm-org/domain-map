@@ -10,8 +10,9 @@ import { cpus, release, totalmem, type as osType } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
 import { freePort, identify, loadConfig, npm, npmOutput, output, run } from './common.ts';
-import { judgeLicense, parseLicenseList } from './licenses.ts';
+import { judgeLicense, missingNotices, parseLicenseList } from './licenses.ts';
 import { RESULT_VERSION, type EvaluationResult, type Gate, type Measurement } from './result.ts';
 
 const { values } = parseArgs({
@@ -153,15 +154,40 @@ function checkBuild() {
     `${item.name}@${item.version} (${item.license})`;
   const blocked = licenses.filter((item) => item.verdict === 'not-allowed');
   const copyleft = licenses.filter((item) => item.verdict === 'weak-copyleft');
+  // File-level copyleft is acceptable only unmodified and with its notices shipped.
+  const noticesFile = join(dist, 'THIRD-PARTY-NOTICES.txt');
+  const unnoticed = missingNotices(
+    licenses,
+    existsSync(noticesFile) ? readFileSync(noticesFile, 'utf8') : '',
+  );
+  const patched = copyleft.filter((item) => isModified(item.name));
   result.gates.licenses =
     blocked.length > 0
       ? fail(`not on the allowlist: ${blocked.map(label).join(', ')}`)
-      : pass(
-          `${licenses.length} bundled packages` +
-            (copyleft.length > 0
-              ? `; weak copyleft, notices required: ${copyleft.map(label).join(', ')}`
-              : ''),
-        );
+      : unnoticed.length > 0
+        ? fail(`weak copyleft without shipped notices: ${unnoticed.join(', ')}`)
+        : patched.length > 0
+          ? fail(`weak copyleft must stay unmodified: ${patched.map(label).join(', ')}`)
+          : pass(
+              `${licenses.length} bundled packages` +
+                (copyleft.length > 0
+                  ? `; weak copyleft, unmodified, notices shipped: ${copyleft.map(label).join(', ')}`
+                  : ''),
+            );
+}
+
+/** Whether a dependency is changed by an override or a patch in this checkout. */
+function isModified(name: string): boolean {
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    overrides?: Record<string, unknown>;
+  };
+  const patches = join(root, 'patches');
+  return (
+    Object.keys(manifest.overrides ?? {}).some(
+      (key) => key === name || key.startsWith(`${name}@`),
+    ) ||
+    (existsSync(patches) && readdirSync(patches).some((file) => file.startsWith(`${name}+`)))
+  );
 }
 
 /** One React: one installed copy of react and react-dom, and one bundled version of each. */
@@ -212,17 +238,24 @@ async function runJourneys() {
     result.gates.offline = fail('the end-to-end tests did not report results');
     return;
   }
-  const byFile: Record<string, { passed: number; failed: number; skipped: number }> = {};
+  type Counts = { passed: number; failed: number; skipped: number };
+  const byFile: Record<string, Counts> = {};
+  const byRenderer: Record<string, Counts> = {};
   const failures: { title: string; message: string }[] = [];
   let flaky = 0;
   for (const test of tests) {
-    const counts = (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 });
-    if (test.status === 'skipped') counts.skipped++;
+    const match = /@(graph|flow) journeys \[([a-z0-9-]+)\]/.exec(test.title);
+    const renderer = match ? `${match[1]}:${match[2]}` : undefined;
+    const counted = [
+      (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 }),
+      ...(renderer ? [(byRenderer[renderer] ??= { passed: 0, failed: 0, skipped: 0 })] : []),
+    ];
+    if (test.status === 'skipped') counted.forEach((counts) => counts.skipped++);
     else if (test.status === 'unexpected') {
-      counts.failed++;
+      counted.forEach((counts) => counts.failed++);
       failures.push({ title: test.title, message: test.message.slice(0, 2000) });
     } else {
-      counts.passed++;
+      counted.forEach((counts) => counts.passed++);
       if (test.status === 'flaky') flaky++;
     }
   }
@@ -234,13 +267,25 @@ async function runJourneys() {
     flaky,
     skipped: sum('skipped'),
     byFile,
+    byRenderer,
     failures,
   };
 
+  // Every renderer must pass its own journeys, so that only the default being tested cannot
+  // hide a broken renderer.
+  const renderers = [
+    ...GRAPH_RENDERERS_UNDER_TEST.map((item) => `graph:${item.id}`),
+    ...FLOW_RENDERERS_UNDER_TEST.map((id) => `flow:${id}`),
+  ];
+  const untested = renderers.filter(
+    (key) => (byRenderer[key]?.passed ?? 0) === 0 || (byRenderer[key]?.failed ?? 0) > 0,
+  );
   result.gates.journeys =
-    sum('failed') === 0 && sum('passed') > 0
-      ? pass(`${sum('passed')} passed, ${sum('skipped')} skipped`)
-      : fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`);
+    sum('failed') > 0 || sum('passed') === 0
+      ? fail(`${sum('failed')} of ${sum('passed') + sum('failed')} failed`)
+      : untested.length > 0
+        ? fail(`no passing journeys for: ${untested.join(', ')}`)
+        : pass(`${sum('passed')} passed, ${sum('skipped')} skipped, for ${renderers.join(', ')}`);
 
   // A failed test can report several errors: its own, then the guard's. Each error opens
   // with the assertion that failed; the code excerpt after it names both guard checks.
@@ -256,6 +301,8 @@ async function runJourneys() {
         error.includes('blocked eval'),
     ),
   );
+  measureDefaultViews(tests);
+
   const offline = byFile['offline.spec.ts'];
   if (traffic.length > 0) {
     result.gates.offline = fail(`outside traffic in: ${traffic.map((f) => f.title).join('; ')}`);
@@ -271,6 +318,31 @@ async function runJourneys() {
   }
 }
 
+/**
+ * What loads until the default views have drawn the overview and then a flow, as the bundle
+ * journey recorded it, compressed as in the bundle sizes.
+ */
+function measureDefaultViews(tests: readonly ReportedTest[]) {
+  const annotation = tests
+    .flatMap((test) => test.annotations)
+    .find((item) => item.type === 'loaded-until-drawn' && item.description);
+  if (!annotation?.description || !result.bundle) return;
+  const loaded = JSON.parse(annotation.description) as { overview: string[]; flow: string[] };
+  const size = (names: readonly string[]) => {
+    let bytes = 0;
+    for (const name of names) {
+      const file = join(dist, 'assets', name);
+      if (existsSync(file)) bytes += gzipSync(readFileSync(file), { level: 9 }).length;
+    }
+    return Math.round(bytes / 102.4) / 10;
+  };
+  result.bundle.untilDrawn = {
+    overviewGzipKb: size(loaded.overview),
+    flowGzipKb: size(loaded.flow),
+    files: loaded.flow.length,
+  };
+}
+
 async function runScale() {
   const dataset = join(root, 'generated', 'large.dataset.json');
   if (!existsSync(dataset) && npm(['run', 'generate:large'], root) !== 0) {
@@ -278,10 +350,11 @@ async function runScale() {
     return;
   }
   const report = join(work, `${who.id}-scale.json`);
-  const tests = await playwright(['scale'], report, { DOMAINMAP_SCALE: '1' });
-  const test = tests?.find((item) => item.file === 'scale.spec.ts');
+  // One view at a time, so that the measurements do not share the machine.
+  const tests = await playwright(['scale', '--workers=1'], report, { DOMAINMAP_SCALE: '1' });
+  const measured = tests?.filter((item) => item.file === 'scale.spec.ts') ?? [];
   const measurements: Record<string, Measurement> = {};
-  for (const annotation of test?.annotations ?? []) {
+  for (const annotation of measured.flatMap((test) => test.annotations)) {
     if (annotation.type !== 'measurement' || !annotation.description) continue;
     const { name, value, unit } = JSON.parse(annotation.description) as Measurement & {
       name: string;
@@ -289,13 +362,11 @@ async function runScale() {
     measurements[name] = { value, unit };
   }
   const status =
-    test === undefined
+    measured.length === 0 || measured.some((test) => test.status === 'unexpected')
       ? 'failed'
-      : test.status === 'skipped'
+      : measured.every((test) => test.status === 'skipped')
         ? 'skipped'
-        : test.status === 'unexpected'
-          ? 'failed'
-          : 'passed';
+        : 'passed';
   result.scale = { status, measurements };
 }
 
@@ -325,6 +396,7 @@ async function playwright(
   };
   if (!env['DOMAINMAP_SCALE']) delete environment['DOMAINMAP_SCALE'];
   delete environment['DOMAINMAP_GRAPH'];
+  delete environment['DOMAINMAP_FLOWS'];
   delete environment['DOMAINMAP_CONTRACTS'];
   const cli = join(root, 'node_modules', '@playwright', 'test', 'cli.js');
   run(process.execPath, [cli, 'test', ...args, '--reporter=dot,json'], {
@@ -385,14 +457,20 @@ function collectTests(report: JsonReport): ReportedTest[] {
   return tests;
 }
 
-/** The adapter folders of this checkout and what it changes elsewhere, compared to main. */
+/**
+ * The adapter folders of this checkout and what it changes elsewhere, compared to main: a
+ * folder per renderer, and the diagram code that renderers share.
+ */
 function integration(): EvaluationResult['integration'] {
-  const adapters = ['graph', 'contracts'].flatMap((area) => {
+  const adapters = ['graph', 'contracts', 'flows'].flatMap((area) => {
     const folder = join(viewer, 'src', area);
+    if (!existsSync(folder)) return [];
     return readdirSync(folder, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => join(folder, entry.name));
   });
+  const shared = join(viewer, 'src', 'diagram');
+  if (existsSync(shared)) adapters.push(shared);
   let lines = 0;
   let workarounds = 0;
   for (const file of adapters
@@ -488,6 +566,12 @@ function summarize() {
       `  bundle: ${result.bundle.totalGzipKb} kB gzip in total, ` +
         `${result.bundle.initialGzipKb} kB before the first view`,
     );
+    const drawn = result.bundle.untilDrawn;
+    if (drawn)
+      console.log(
+        `  until the default views are drawn: ${drawn.overviewGzipKb} kB for the overview, ` +
+          `${drawn.flowGzipKb} kB with a flow`,
+      );
   }
   for (const [name, measurement] of Object.entries(result.scale?.measurements ?? {})) {
     console.log(`  ${name}: ${measurement.value} ${measurement.unit}`);

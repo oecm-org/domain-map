@@ -2,6 +2,23 @@ import type { DocTarget } from '@domain-map/schema';
 import type { InspectedDocument } from '../documents.ts';
 import { isRecord } from '../guards.ts';
 import { joinPointer, resolvePointer } from '../pointer.ts';
+import type { DatasetModel } from './model.ts';
+
+/** A short label for a documentation target, such as "startTopUp" or "GET /wallets". */
+export function targetLabel(model: DatasetModel, target: DocTarget): string {
+  if (target.label && !hasLocator(target)) return target.label;
+  if (target.operationId) return target.operationId;
+  if (target.method && target.path) return `${target.method.toUpperCase()} ${target.path}`;
+  if (target.channel)
+    return target.message ? `${target.channel} / ${target.message}` : target.channel;
+  if (target.pointer) return target.pointer;
+  return model.documents.get(target.documentId)?.name ?? target.documentId;
+}
+
+/** Whether a target locates its place by operation, method and path, channel or pointer. */
+export function hasLocator(target: DocTarget): boolean {
+  return Boolean(target.operationId || target.method || target.channel || target.pointer);
+}
 
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'];
 

@@ -53,7 +53,8 @@ export interface Neighborhood {
 /**
  * Follows interactions from a focused component: downstream to what it calls or sends to,
  * upstream to what calls or sends to it. Each direction is a breadth-first search with its
- * own depth, and cycles are handled.
+ * own depth, and cycles are handled. A component reached both ways gets the nearer distance,
+ * downstream when they are equal; each search goes on through it either way.
  */
 export function neighborhood(
   context: FilterContext,
@@ -65,6 +66,7 @@ export function neighborhood(
   const followed = new Map<string, Interaction>();
 
   const walk = (depth: number, sign: 1 | -1) => {
+    const seen = new Set([focusId]);
     let frontier = [focusId];
     for (let level = 1; level <= depth && frontier.length > 0; level++) {
       const next: string[] = [];
@@ -74,9 +76,11 @@ export function neighborhood(
           if (!interactionMatches(interaction, context)) continue;
           followed.set(interaction.id, interaction);
           const neighbor = sign === 1 ? interaction.targetId : interaction.sourceId;
-          if (distances.has(neighbor)) continue;
-          distances.set(neighbor, sign * level);
+          if (seen.has(neighbor)) continue;
+          seen.add(neighbor);
           next.push(neighbor);
+          const known = distances.get(neighbor);
+          if (known === undefined || level < Math.abs(known)) distances.set(neighbor, sign * level);
         }
       }
       frontier = next;
@@ -85,9 +89,9 @@ export function neighborhood(
   walk(options.downstream ?? 1, 1);
   walk(options.upstream ?? 1, -1);
 
-  const order = [...model.interactions.keys()];
+  const order = new Map([...model.interactions.keys()].map((id, index) => [id, index]));
   const interactions = [...followed.values()].sort(
-    (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+    (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
   );
   return { focusId, distances, interactions };
 }

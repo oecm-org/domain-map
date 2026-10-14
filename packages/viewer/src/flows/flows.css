@@ -1,0 +1,98 @@
+/* The details of the selected step, shared by the flow diagrams. */
+.flow-details {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.flow-details h2.flow-details-number {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.flow-details h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+
+.flow-details p {
+  margin: 0.35rem 0;
+}
+
+.flow-details-hint {
+  color: var(--muted);
+}
+
+.flow-details-label {
+  font-weight: 600;
+}
+
+.flow-details-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.flow-details p.flow-details-title {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.flow-details-parties {
+  overflow-wrap: anywhere;
+}
+
+.flow-details-list,
+.flow-details-notes {
+  margin: 0.25rem 0;
+  padding-left: 1.1rem;
+}
+
+.flow-details-notes {
+  color: var(--text);
+}
+
+.flow-kind,
+.flow-protocol {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--background);
+}
+
+.flow-kind {
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.flow-kind.flow-kind-choice,
+.flow-kind.flow-kind-parallel,
+.flow-kind.flow-kind-wait {
+  border-color: var(--warning-soft);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.flow-kind.flow-outcome-success {
+  border-color: var(--info-soft);
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.flow-kind.flow-outcome-failure,
+.flow-kind.flow-outcome-cancelled {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: var(--danger);
+}

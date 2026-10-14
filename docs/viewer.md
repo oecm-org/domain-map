@@ -21,6 +21,10 @@ changes in a way that keeps old links working, or with a major version.
 | `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
 | `#/diagnostics`                          | The validation report                                    |
 
+A step inside a subflow that a flow view shows inline is addressed through the subflow step,
+with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
+step select the subflow step instead.
+
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
 `pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
 link back to where they were opened.
@@ -38,6 +42,59 @@ These parameters work on every view and are kept when moving between views:
 | `evidence`  | Only objects with this evidence status, for example `outdated` |
 | `graph`     | The graph renderer to use, when the build has more than one    |
 | `contracts` | The contract renderer to use, when the build has more than one |
+| `flows`     | The flow renderer to use, when the build has more than one     |
+
+The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
+renderer that is not the default is written into the address, so links and saved views open
+in it; an unknown value falls back to the default. When the chosen renderer cannot draw a
+page, the default draws it with a note, and the address keeps the choice for the pages the
+chosen renderer can draw.
+
+### Renderer parameters
+
+A renderer may keep its own state in the address, such as a level of detail or a chosen way
+through a flow. Such parameters are named `<renderer>.<name>`, so they never clash with the
+parameters above, none of which contains a dot. They are kept while the renderer stays on
+the same view and dropped when moving to another view or switching renderers. Unknown or
+unreadable values fall back to the renderer's defaults.
+
+## How components and flows are drawn
+
+The overview and component pages draw components with the renderer named by `graph`; flow
+pages draw a flow with the one named by `flows` (ADR 0004). The row of view names above a
+diagram switches between them: C4 chart, Map, Radial and List, and on a flow page Swimlane,
+Route and List. Every renderer shows the same facts; only the drawing and the way around it
+differ.
+
+Components (`graph`):
+
+- `c4`, the default: C4-style boxes inside their domains, or where they run in the
+  deployment perspective. A component page shows its context: callers above, what it calls
+  below, data and channels to the right, outside systems to the left. `c4.level=landscape`
+  shows each domain as one box.
+- `map`: one stable map by domain with semantic zoom: the domains and the traffic between
+  them, then the components, then what each offers and the data it uses. A component page
+  draws the same map around the component, with its neighborhood lit.
+- `radial`: rings around one component, its callers on the left and what it calls on the
+  right; on component pages only.
+- `list`: nested lists with every edge as an entry that expands into its interactions.
+
+Flows (`flows`):
+
+- `swimlane`, the default: a flowchart from left to right with a lane per component, or per
+  domain with `swimlane.lanes=domain`.
+- `route`: one way through the flow played on the component map, subflows inline, with a
+  choice at each decision. `route.way` names the choices that differ from the usual way, as
+  `<step>.<option>` joined by `_`, for example `duplicate-check.1`. A link to a step that the
+  way does not reach gets the way that leads there, in place of the old address. **Play**
+  moves through the steps by itself within one history entry: started from no step or from
+  the last one, it adds the first step once, and the steps after it replace each other. Any
+  other move stops it. **Follow the steps** keeps the current step in view.
+- `list`: the steps as nested lists.
+
+The lists draw every page and stay available as the accessible views. The map does not draw
+the deployment perspective yet, and the radial graph needs a component; on those pages the
+C4 chart draws instead and says so. Diagram code loads only when a diagram is shown.
 
 ## Saved views
 
@@ -64,11 +121,20 @@ Only addresses inside the viewer (starting with `#/`) are accepted. When a datas
 longer contains an object that a saved view refers to, the view is marked instead of
 removed, because stable IDs (and `formerIds`) usually make such links work again.
 
+## LikeC4
+
+A LikeC4 page of the dataset can be built and served next to the viewer, under `/likec4/`; see
+[LikeC4](likec4.md). When the server has one for the open dataset, component pages and the
+overview offer **Open in LikeC4**, which opens the matching LikeC4 view in a new tab: the
+landscape, the domain when one domain is chosen, or the environment in the deployment
+perspective.
+
 ## Privacy and offline use
 
 - The viewer makes no network requests except to the local server it was loaded from:
   no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
-  dataset. External links open only when clicked.
+  dataset. External links open only when clicked. To offer LikeC4 links, the viewer reads
+  `likec4/views.json` from the server it was loaded from, once per page load.
 - A Content Security Policy enforces this in the browser, and the browser tests fail on
   any request outside the viewer.
 - Dataset text is shown as text; no markup or scripts from a dataset are executed.

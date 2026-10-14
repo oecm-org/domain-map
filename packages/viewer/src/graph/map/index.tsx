@@ -1,0 +1,35 @@
+import { lazy, Suspense } from 'react';
+import { pannedTestApi } from '../../diagram/testApi.ts';
+import {
+  GRAPH_RENDERER_API_VERSION,
+  type GraphRenderer,
+  type GraphRendererProps,
+} from '../renderer.ts';
+
+// The map and its libraries load only when it is shown.
+const MapChart = lazy(() => import('./MapGraph.tsx'));
+
+function LazyMap(props: GraphRendererProps) {
+  return (
+    <Suspense fallback={<p className="empty">Loading the map...</p>}>
+      <MapChart {...props} />
+    </Suspense>
+  );
+}
+
+/**
+ * One stable map of every component, by domain, with semantic zoom: zoomed out the domains and
+ * the traffic between them, then the components, then what each offers and the data it uses.
+ * A component page draws the same map around the component, with its neighborhood lit.
+ */
+export const mapRenderer: GraphRenderer = {
+  id: 'map',
+  label: 'Map',
+  apiVersion: GRAPH_RENDERER_API_VERSION,
+  Component: LazyMap,
+  createTestApi: pannedTestApi('map'),
+  draws: ({ perspective }) => perspective === 'logical',
+  unavailable: 'it shows components by domain; where things run is not on the map yet',
+  focusScope: 'whole',
+  stage: true,
+};

@@ -45,7 +45,7 @@ if (existsSync(join(baseline, 'index.html'))) {
   viewers.push({
     id: BASELINE_ID,
     label: 'Baseline',
-    areas: ['graph', 'contracts'],
+    areas: ['graph', 'contracts', 'flows'],
     origin: `http://${HOST}:${config.baselinePort}`,
   });
 }
@@ -65,7 +65,7 @@ for (const candidate of candidates) {
   await serve(candidate.port, build);
   const index = counters.get(candidate.area) ?? 0;
   counters.set(candidate.area, index + 1);
-  const area = candidate.area === 'graph' ? 'Graph' : 'Contract';
+  const area = { graph: 'Graph', contracts: 'Contract', flows: 'Flow' }[candidate.area];
   viewers.push({
     id: candidate.id,
     label: values.blind ? `${area} candidate ${String.fromCharCode(65 + index)}` : candidate.id,

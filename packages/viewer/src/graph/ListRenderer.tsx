@@ -18,9 +18,9 @@ interface Indexes {
 }
 
 /**
- * Draws graph data as nested lists. It is the fallback when no graph renderer is selected,
- * and the accessible equivalent of every graph view. In the overview, the connections of a
- * component are shown on request, which keeps large systems readable and fast.
+ * Draws graph data as nested lists. It draws every page and is the accessible equivalent of
+ * every graph view. In the overview, the connections of a component are shown on request,
+ * which keeps large systems readable and fast.
  */
 function ListGraph(props: GraphRendererProps) {
   const { graph } = props;

@@ -1,0 +1,495 @@
+/* A map: domains are regions, components are cards, and zooming changes what is drawn.
+   --inv is one over the zoom, so text and arrowheads that use it keep their size on screen. */
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  --inv: 1;
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--background) 62%, transparent);
+  --xy-minimap-mask-stroke-color: var(--accent);
+  --xy-minimap-mask-stroke-width: 2;
+}
+
+.map-canvas .react-flow__minimap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Region colors by domain slot; slot 0 is for components without a domain. */
+.map-slot-0 {
+  --map-region: var(--domain-0);
+  --map-region-soft: var(--domain-0-soft);
+}
+.map-slot-1 {
+  --map-region: var(--domain-1);
+  --map-region-soft: var(--domain-1-soft);
+}
+.map-slot-2 {
+  --map-region: var(--domain-2);
+  --map-region-soft: var(--domain-2-soft);
+}
+.map-slot-3 {
+  --map-region: var(--domain-3);
+  --map-region-soft: var(--domain-3-soft);
+}
+.map-slot-4 {
+  --map-region: var(--domain-4);
+  --map-region-soft: var(--domain-4-soft);
+}
+
+/* Regions */
+.map-region {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2px solid color-mix(in srgb, var(--map-region) 40%, transparent);
+  border-radius: 28px;
+  background: var(--map-region-soft);
+}
+
+.map-region-title {
+  position: absolute;
+  top: 26px;
+  left: 40px;
+  max-width: calc(100% - 80px);
+  padding: 0 4px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--map-region);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+button.map-region-title {
+  cursor: pointer;
+}
+
+button.map-region-title:hover {
+  text-decoration: underline;
+}
+
+button.map-region-title:focus-visible,
+.map-region-overview:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.map-region-overview {
+  display: none;
+}
+
+.map-level-0 .map-region {
+  border-color: var(--map-region);
+}
+
+.map-level-0 .map-region:hover {
+  box-shadow: 0 0 0 calc(3px * var(--inv)) var(--map-region);
+}
+
+.map-level-0 .map-region-title {
+  display: none;
+}
+
+.map-level-0 .map-region-overview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(6px * var(--inv));
+  padding: 8%;
+  font: inherit;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 26px;
+  cursor: zoom-in;
+}
+
+.map-level-0 .map-region-overview strong {
+  font-size: calc(22px * var(--inv));
+  line-height: 1.2;
+  color: var(--map-region);
+}
+
+.map-level-0 .map-region-overview span {
+  max-width: calc(300px * var(--inv));
+  font-size: calc(13px * var(--inv));
+  line-height: 1.4;
+}
+
+.map-level-0 .map-region-overview .map-region-stats {
+  color: var(--muted);
+}
+
+/* Smaller regions on screen say less, in smaller letters, and never spill over. */
+.map-level-0 .map-region-overview.map-room-1 strong {
+  font-size: calc(16px * var(--inv));
+}
+
+.map-level-0 .map-region-overview.map-room-0 {
+  padding: 4%;
+}
+
+.map-level-0 .map-region-overview.map-room-0 strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(12px * var(--inv));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.map-arc-label.map-is-compact .map-edge-tech {
+  display: none;
+}
+
+/* Cards */
+.map-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 7px solid var(--map-region);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+
+.map-card.map-is-unknown {
+  border-style: dashed;
+}
+
+.map-card.map-is-lit {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.map-card.map-is-dim {
+  opacity: 0.42;
+}
+
+.map-card.map-is-active {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 7px var(--accent),
+    0 8px 22px rgb(0 0 0 / 22%);
+}
+
+.map-card-button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px;
+  overflow: hidden;
+  font: inherit;
+  text-align: center;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.map-card-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.map-card-head {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.map-card-icon {
+  display: flex;
+  color: var(--map-region);
+}
+
+.map-card-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.map-card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 21px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.map-card-meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.map-card-details {
+  display: none;
+}
+
+.map-level-2 .map-card-button {
+  align-content: start;
+  justify-items: stretch;
+  gap: 4px;
+  text-align: left;
+}
+
+.map-level-2 .map-card-head {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.map-level-2 .map-card-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.map-level-2 .map-card-name {
+  font-size: 15px;
+  -webkit-line-clamp: 2;
+}
+
+.map-level-2 .map-card-meta {
+  font-size: 11.5px;
+  -webkit-line-clamp: 1;
+}
+
+.map-level-2 .map-card-details {
+  display: grid;
+  gap: 4px;
+}
+
+.map-card-purpose,
+.map-card-list {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.map-card-list {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  font-size: 10.5px;
+}
+
+.map-card-list-name {
+  font-family: system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.map-card-marks {
+  position: absolute;
+  top: -11px;
+  right: 10px;
+  display: flex;
+  gap: 3px;
+}
+
+.map-card-marks span {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 22px;
+  text-align: center;
+  color: var(--surface);
+  background: var(--accent);
+  border-radius: 11px;
+}
+
+/* Arcs between components, bands between regions */
+.map-arc {
+  --map-route: color-mix(in srgb, var(--text) 42%, transparent);
+  transition: opacity 0.2s;
+}
+
+.map-arc-line {
+  fill: none;
+  stroke: var(--map-route);
+  vector-effect: non-scaling-stroke;
+}
+
+.map-arc-head {
+  fill: var(--map-route);
+}
+
+.map-arc-message .map-arc-line {
+  stroke-dasharray: 7 5;
+}
+
+.map-arc-data .map-arc-line {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+
+.map-arc-band {
+  --map-route: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.map-arc.map-is-lit {
+  --map-route: var(--accent);
+}
+
+.map-arc.map-is-dim {
+  opacity: 0.2;
+}
+
+/* Labels sit in xyflow's viewport portal, which would otherwise catch the pointer. */
+.map-canvas .react-flow__viewport-portal {
+  pointer-events: none;
+}
+
+.map-arc-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text);
+  pointer-events: all;
+}
+
+.map-arc-label.map-is-lit {
+  z-index: 2;
+  color: var(--accent);
+}
+
+.map-arc-label.map-is-dim {
+  opacity: 0.5;
+}
+
+.map-arc-label:hover,
+.map-arc-label:focus-within,
+.map-arc-label.map-is-expanded {
+  z-index: 3;
+  opacity: 1;
+}
+
+.map-edge-toggle {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 2px 7px 3px 5px;
+  font: inherit;
+  white-space: nowrap;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  cursor: pointer;
+}
+
+.map-is-lit .map-edge-toggle {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.map-edge-toggle:hover,
+.map-edge-toggle:focus-visible {
+  border-color: var(--accent);
+}
+
+.map-edge-marker {
+  width: 0.8em;
+}
+
+.map-edge-lines {
+  display: grid;
+  text-align: left;
+}
+
+.map-edge-tech {
+  color: var(--muted);
+}
+
+.map-arc-label-band .map-edge-toggle {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* The toolbar above the map */
+.map-levels {
+  margin-top: 0;
+}
+
+.map-legend {
+  font-size: 0.9rem;
+}
+
+.map-legend ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  list-style: none;
+}
+
+.map-legend li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.map-legend svg path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.map-legend-message path {
+  stroke-dasharray: 7 5;
+}
+
+.map-legend-data path {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+
+.map-legend-band path {
+  stroke-width: 6;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-card,
+  .map-arc {
+    transition: none;
+  }
+}

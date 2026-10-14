@@ -1,0 +1,402 @@
+/* The radial focus graph: the component in the middle, callers left, callees right. */
+.rd-diagram {
+  --rd-in: var(--warning);
+  --rd-out: var(--accent);
+  /* The zoom transform, for the panels over the drawing; the graph sets them as it zooms. */
+  --rd-tx: 0;
+  --rd-ty: 0;
+  --rd-k: 1;
+}
+
+/* Rings need more height than the shared stage of component pages. */
+.dm-diagram.rd-diagram {
+  height: clamp(440px, 74vh, 900px);
+}
+
+.rd-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+}
+
+.rd-svg:active {
+  cursor: grabbing;
+}
+
+.rd-guide {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.rd-guide-outer {
+  opacity: 0.7;
+}
+
+.rd-half {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.rd-half-in {
+  fill: var(--rd-in);
+  text-anchor: end;
+}
+
+.rd-half-out {
+  fill: var(--rd-out);
+  text-anchor: start;
+}
+
+/* Domain colors */
+.rd-slot-0 {
+  --rd-spot: var(--domain-0);
+  --rd-spot-soft: var(--domain-0-soft);
+  --rd-spot-fill: var(--domain-0-fill);
+}
+.rd-slot-1 {
+  --rd-spot: var(--domain-1);
+  --rd-spot-soft: var(--domain-1-soft);
+  --rd-spot-fill: var(--domain-1-fill);
+}
+.rd-slot-2 {
+  --rd-spot: var(--domain-2);
+  --rd-spot-soft: var(--domain-2-soft);
+  --rd-spot-fill: var(--domain-2-fill);
+}
+.rd-slot-3 {
+  --rd-spot: var(--domain-3);
+  --rd-spot-soft: var(--domain-3-soft);
+  --rd-spot-fill: var(--domain-3-fill);
+}
+.rd-slot-4 {
+  --rd-spot: var(--domain-4);
+  --rd-spot-soft: var(--domain-4-soft);
+  --rd-spot-fill: var(--domain-4-fill);
+}
+
+/* Spots */
+.rd-spot {
+  cursor: pointer;
+  outline: none;
+}
+
+.rd-spot.is-leaving {
+  pointer-events: none;
+}
+
+.rd-spot-circle {
+  fill: var(--rd-spot-soft);
+  stroke: var(--rd-spot);
+  stroke-width: 3;
+}
+
+.rd-spot-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.rd-spot-icon {
+  color: var(--rd-spot);
+  pointer-events: none;
+}
+
+.rd-spot:hover .rd-spot-circle,
+.rd-spot:focus-visible .rd-spot-circle {
+  stroke-width: 5;
+}
+
+.rd-spot:focus-visible .rd-spot-ring {
+  opacity: 1;
+}
+
+.rd-spot.is-focus .rd-spot-circle {
+  fill: var(--rd-spot-fill);
+  stroke: var(--rd-spot-soft);
+  stroke-width: 6;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 22%));
+}
+
+.rd-spot.is-focus .rd-spot-icon {
+  color: #ffffff;
+}
+
+.rd-ring-2 .rd-spot-circle {
+  stroke-width: 2;
+}
+
+.rd-name {
+  font-size: 16.5px;
+  font-weight: 650;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.rd-spot.is-focus .rd-name {
+  font-size: 21px;
+}
+
+.rd-ring-2 .rd-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+
+.rd-gap {
+  font-size: 0;
+}
+
+.rd-kind {
+  font-size: 13px;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Links */
+.rd-link {
+  fill: none;
+  stroke-width: 2;
+}
+
+.rd-link-in {
+  stroke: var(--rd-in);
+}
+
+.rd-link-out {
+  stroke: var(--rd-out);
+}
+
+.rd-link-outer {
+  stroke: var(--muted);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 4;
+  opacity: 0.75;
+}
+
+.rd-head-in {
+  fill: var(--rd-in);
+}
+
+.rd-head-out {
+  fill: var(--rd-out);
+}
+
+.rd-head-outer {
+  fill: var(--muted);
+}
+
+.rd-link.is-lit {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.rd-link.is-dim {
+  opacity: 0.2;
+}
+
+/* The count of interactions on a link, which expands into them. */
+.rd-badge-in {
+  --rd-badge: var(--rd-in);
+}
+
+.rd-badge-out {
+  --rd-badge: var(--rd-out);
+}
+
+.rd-badge-outer {
+  --rd-badge: var(--muted);
+}
+
+.rd-badge.is-dim {
+  opacity: 0.25;
+}
+
+.rd-badge-toggle {
+  cursor: pointer;
+  outline: none;
+}
+
+.rd-badge-toggle rect {
+  fill: var(--surface);
+  stroke: var(--rd-badge);
+  stroke-width: 1.5;
+}
+
+.rd-badge-toggle text {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.rd-badge-toggle:hover rect {
+  stroke-width: 2.5;
+}
+
+.rd-badge-toggle[aria-expanded='true'] rect {
+  fill: var(--rd-badge);
+}
+
+.rd-badge-toggle[aria-expanded='true'] text {
+  fill: #ffffff;
+}
+
+.rd-badge-toggle:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+/* Interaction lists over the drawing, next to their badges, at a readable size. */
+.rd-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rd-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: auto;
+  transform: translate(
+    calc((var(--rd-tx) + var(--rd-bx) * var(--rd-k)) * 1px - 50%),
+    calc((var(--rd-ty) + var(--rd-by) * var(--rd-k)) * 1px + 16px)
+  );
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+/* Zoom buttons */
+.rd-zoom {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 60;
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.rd-zoom button {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.rd-zoom button:last-child {
+  border-bottom: 0;
+}
+
+.rd-zoom button:hover {
+  background: var(--accent-soft);
+}
+
+/* The trail of visited components */
+.rd-trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.35rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.rd-trail li + li::before {
+  content: '›';
+  margin-right: 0.35rem;
+  color: var(--muted);
+}
+
+.rd-trail a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Legend */
+.rd-legend {
+  font-size: 0.9rem;
+}
+
+.rd-legend ul {
+  margin: 0.25rem 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.rd-legend li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.rd-swatch {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.rd-swatch-in {
+  background: var(--rd-in, var(--warning));
+}
+
+.rd-swatch-out {
+  background: var(--rd-out, var(--accent));
+}
+
+.rd-swatch-outer {
+  height: 0;
+  border-top: 2px dashed var(--muted);
+  border-radius: 0;
+}
+
+.rd-swatch.rd-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rd-spot-soft);
+  border: 2px solid var(--rd-spot);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rd-spot-circle,
+  .rd-badge-toggle rect {
+    transition: stroke-width 0.15s;
+  }
+}

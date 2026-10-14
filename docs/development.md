@@ -25,7 +25,9 @@ browser-based coding session that clones the repository:
   stays outside the repository. Without that variable it skips itself with a notice; the
   other hygiene checks and the CI still run.
 - Nothing in the project needs network access at run time; only installing dependencies
-  does.
+  does. The optional LikeC4 page (`npm run likec4:install`, see [LikeC4](likec4.md)) also
+  installs from the registry, and with a Node.js older than 22.22.3 its build fetches
+  Node.js 24 through `npx`.
 
 For a hosted coding session, for example Claude Code on the web, set up its environment
 once:

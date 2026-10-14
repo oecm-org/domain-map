@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { buildHash, GLOBAL_PARAMS, navigate, useRoute, type Route } from '../app/router.ts';
+import { buildHash, FILTER_PARAMS, navigate, useRoute, type Route } from '../app/router.ts';
 
 const EVIDENCE_OPTIONS = [
   ['observed', 'Observed'],
@@ -37,9 +37,8 @@ export function FilterBar() {
   }, [model]);
 
   const set = (key: string, value: string) => navigate(withParam(route, key, value));
-  const active = GLOBAL_PARAMS.filter((key) => key !== 'dataset').some((key) =>
-    route.params.get(key),
-  );
+  // Renderer choices are not filters: they neither count as active nor get cleared.
+  const active = FILTER_PARAMS.some((key) => route.params.get(key));
 
   return (
     <div className="filters" role="group" aria-label="Filters">
@@ -79,7 +78,7 @@ export function FilterBar() {
           className="link-button"
           onClick={() => {
             let hash = window.location.hash;
-            for (const key of GLOBAL_PARAMS.filter((item) => item !== 'dataset')) {
+            for (const key of FILTER_PARAMS) {
               hash = withParam(parseCurrent(hash, route), key, '');
             }
             navigate(hash);

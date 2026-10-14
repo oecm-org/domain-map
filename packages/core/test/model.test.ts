@@ -143,6 +143,15 @@ describe('navigation', () => {
     ]);
   });
 
+  it('places a component reached both ways at the nearer distance', () => {
+    // The API gateway calls the transfer service, and is two steps downstream of it through
+    // the payment provider's callback.
+    const result = neighborhood(context(), 'transfer-service', { downstream: 2, upstream: 2 });
+    expect(result.distances.get('api-gateway')).toBe(-1);
+    const downstream = neighborhood(context(), 'transfer-service', { downstream: 2, upstream: 0 });
+    expect(downstream.distances.get('api-gateway')).toBe(2);
+  });
+
   it('goes further with more hops', () => {
     const result = neighborhood(context(), 'web-wallet', { downstream: 2, upstream: 0 });
     expect(result.distances.get('api-gateway')).toBe(1);

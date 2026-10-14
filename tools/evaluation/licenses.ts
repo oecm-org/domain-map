@@ -86,3 +86,29 @@ export function judgeLicense(expression: string): LicenseVerdict {
   const verdict = or();
   return position === tokens.length ? verdict : 'not-allowed';
 }
+
+/**
+ * The weak-copyleft packages whose notices the build does not ship: their name and version,
+ * the line with their license and the line naming their source must be in the notices, and
+ * so must the license text listed for them.
+ */
+export function missingNotices(
+  packages: readonly (BundledPackage & { verdict: LicenseVerdict })[],
+  notices: string,
+): string[] {
+  return packages
+    .filter((item) => item.verdict === 'weak-copyleft')
+    .filter((item) => {
+      const statement = new RegExp(
+        `^${escape(item.name)} ${escape(item.version)}\\n  License: .+\\n  Source: \\S+`,
+        'm',
+      );
+      const text = notices.includes(`## ${item.name} - ${item.version} (${item.license})`);
+      return !statement.test(notices) || !text;
+    })
+    .map((item) => `${item.name}@${item.version}`);
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

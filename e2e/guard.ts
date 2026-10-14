@@ -5,14 +5,21 @@ export interface TrafficRecord {
   external: string[];
   /** Content Security Policy violations reported by the page. */
   violations: string[];
+  /** Errors the page did not catch, such as a renderer that crashed. */
+  errors: string[];
 }
 
 /**
  * Lets requests to the viewer's own origin through and records (and aborts) everything else,
- * including WebSockets, and collects Content Security Policy violations.
+ * including WebSockets, and collects Content Security Policy violations and uncaught errors of
+ * the page and of every tab it opens.
  */
 export async function installGuard(context: BrowserContext, page: Page, origin: string) {
-  const record: TrafficRecord = { external: [], violations: [] };
+  const record: TrafficRecord = { external: [], violations: [], errors: [] };
+  const watch = (opened: Page) =>
+    opened.on('pageerror', (error) => record.errors.push(String(error)));
+  watch(page);
+  context.on('page', watch);
   await context.route('**/*', (route) => {
     const url = route.request().url();
     const local = url.startsWith('blob:') || url.startsWith('data:');
@@ -24,18 +31,27 @@ export async function installGuard(context: BrowserContext, page: Page, origin: 
     record.external.push(socket.url());
     void socket.close();
   });
-  await page.exposeFunction('__reportCspViolation', (text: string) => record.violations.push(text));
-  await page.addInitScript(() => {
+  await context.exposeFunction('__reportCspViolation', (text: string) =>
+    record.violations.push(text),
+  );
+  await context.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (event) => {
       const report = (window as unknown as { __reportCspViolation(text: string): void })
         .__reportCspViolation;
-      report(`${event.effectiveDirective} blocked ${event.blockedURI}`);
+      // Where it happened, as a path, so that a check can tell the viewer from another page.
+      const source = event.sourceFile
+        ? ` in ${new URL(event.sourceFile, location.href).pathname}`
+        : '';
+      report(`${event.effectiveDirective} blocked ${event.blockedURI}${source}`);
     });
   });
   return record;
 }
 
-/** Every end-to-end test runs behind the guard and fails on any outbound traffic. */
+/**
+ * Every end-to-end test runs behind the guard and fails on any outbound traffic, policy
+ * violation or uncaught error.
+ */
 export const test = base.extend<{ traffic: TrafficRecord }>({
   traffic: [
     async ({ context, page, baseURL }, use) => {
@@ -43,6 +59,7 @@ export const test = base.extend<{ traffic: TrafficRecord }>({
       await use(record);
       expect(record.external, 'requests outside the viewer').toEqual([]);
       expect(record.violations, 'Content Security Policy violations').toEqual([]);
+      expect(record.errors, 'uncaught errors in the page').toEqual([]);
     },
     { auto: true },
   ],

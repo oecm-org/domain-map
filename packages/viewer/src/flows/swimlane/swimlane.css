@@ -1,0 +1,324 @@
+/* A swimlane flowchart: lanes by component or domain, the flow running left to right. */
+.swim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+}
+
+.swim-size {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.swim-size button {
+  width: 2rem;
+  padding: 0.2rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.swim-size button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.swim-size output {
+  min-width: 3rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.swim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .swim-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.swim-stage {
+  position: relative;
+  height: clamp(360px, 62vh, 780px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.swim-scroller {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.swim-drawing {
+  display: flex;
+}
+
+.swim-drawing .swim-head,
+.swim-drawing .swim-body {
+  display: block;
+  flex: none;
+}
+
+.swim-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+/* Lanes */
+.swim-lane-box {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.swim-lane-head.swim-is-odd .swim-lane-box {
+  fill: var(--background);
+}
+
+.swim-lane-name {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.swim-lane-detail {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.swim-lane-band {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.swim-lane-band.swim-is-odd {
+  fill: var(--background);
+}
+
+.swim-slot-0 .swim-lane-stripe {
+  fill: var(--domain-0);
+}
+
+.swim-slot-1 .swim-lane-stripe {
+  fill: var(--domain-1);
+}
+
+.swim-slot-2 .swim-lane-stripe {
+  fill: var(--domain-2);
+}
+
+.swim-slot-3 .swim-lane-stripe {
+  fill: var(--domain-3);
+}
+
+.swim-slot-4 .swim-lane-stripe {
+  fill: var(--domain-4);
+}
+
+/* Arrows */
+.swim-edge-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.swim-edge-failure .swim-edge-line {
+  stroke: var(--danger);
+  stroke-dasharray: 6 4;
+}
+
+.swim-edge.swim-is-lit .swim-edge-line {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.swim-arrowhead-normal {
+  fill: var(--muted);
+}
+
+.swim-arrowhead-failure {
+  fill: var(--danger);
+}
+
+.swim-edge-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.swim-edge-label.swim-edge-label-failure {
+  fill: var(--danger);
+}
+
+/* Steps */
+.swim-node[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+
+.swim-task {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.swim-node-call .swim-task {
+  stroke-width: 3;
+}
+
+.swim-node.swim-is-selected .swim-task,
+.swim-node.swim-is-selected .swim-gateway,
+.swim-node.swim-is-selected .swim-timer,
+.swim-node.swim-is-selected .swim-end {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.swim-node:focus-visible .swim-task,
+.swim-node:focus-visible .swim-gateway,
+.swim-node:focus-visible .swim-timer,
+.swim-node:focus-visible .swim-end {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 4 3;
+}
+
+.swim-task-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.swim-task-sub {
+  fill: var(--muted);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.swim-marker,
+.swim-marker path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.swim-boundary circle {
+  fill: var(--surface);
+  stroke: var(--danger);
+  stroke-width: 1.6;
+}
+
+.swim-boundary path {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.swim-event-start {
+  fill: var(--surface);
+  stroke: var(--info);
+  stroke-width: 2;
+}
+
+.swim-timer {
+  fill: var(--surface);
+  stroke: var(--warning);
+  stroke-width: 1.6;
+}
+
+.swim-clock {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.swim-gateway {
+  fill: var(--surface);
+  stroke: var(--warning);
+  stroke-width: 1.8;
+}
+
+.swim-gateway-mark {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.swim-end {
+  fill: var(--surface);
+  stroke-width: 4;
+}
+
+.swim-end.swim-outcome-success {
+  stroke: var(--info);
+}
+
+.swim-end.swim-outcome-failure,
+.swim-end.swim-outcome-cancelled {
+  stroke: var(--danger);
+}
+
+.swim-caption {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.swim-caption.swim-caption-muted {
+  fill: var(--muted);
+  font-weight: 400;
+}
+
+.swim-badge circle {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.swim-badge text {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.swim-node.swim-is-selected .swim-badge circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.swim-node.swim-is-selected .swim-badge text {
+  fill: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swim-scroller {
+    scroll-behavior: auto;
+  }
+}

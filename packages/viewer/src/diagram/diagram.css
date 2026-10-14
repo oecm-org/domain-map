@@ -1,0 +1,102 @@
+/* The frame every drawn diagram shares: a fixed-height stage with status and hints. */
+.dm-diagram {
+  position: relative;
+  height: clamp(420px, 72vh, 960px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+
+  --xy-background-color: var(--surface);
+  --xy-controls-button-background-color-default: var(--surface);
+  --xy-controls-button-color-default: var(--text);
+  --xy-controls-button-border-color-default: var(--border);
+}
+
+.dm-diagram.dm-focus {
+  height: clamp(380px, 62vh, 720px);
+}
+
+/* Edge labels stay above components, so that an expanded list is never hidden. */
+.dm-diagram .react-flow__edgelabel-renderer {
+  z-index: 50;
+}
+
+.dm-status {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.9rem;
+}
+
+.dm-status.dm-failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.dm-hint {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  z-index: 60;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.dm-note {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+}
+
+.dm-kind-icon {
+  flex: none;
+}
+
+.dm-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The interactions behind an edge, listed when the edge is expanded. */
+.dm-interactions {
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.5rem;
+  min-width: 14rem;
+  max-width: 24rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}
+
+.dm-interactions ul {
+  margin: 0 0 0.25rem;
+  padding-left: 1rem;
+}
+
+.dm-interactions li {
+  font-size: 0.85rem;
+}
+
+.dm-interactions .pattern,
+.dm-interactions .environments {
+  color: var(--muted);
+}

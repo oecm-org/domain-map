@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
+import { GRAPH_RENDERERS_UNDER_TEST } from '../../e2e/renderers.ts';
 import { latestTasks, type EvaluationTask } from '../../packages/viewer/src/evaluation/tasks.ts';
 import { BASELINE_ID, loadConfig } from './common.ts';
 import { RESULT_VERSION, type EvaluationResult } from './result.ts';
@@ -140,11 +141,56 @@ function gates(): string[] {
   ];
 }
 
+/** The scale figures of every view that a result measured on its own. */
+function views(): string[] {
+  const rows: string[][] = [];
+  for (const result of results) {
+    const byView = new Map<string, Record<string, string>>();
+    for (const [key, measurement] of Object.entries(result.scale?.measurements ?? {})) {
+      const [view, name] = key.includes(' ') ? key.split(' ', 2) : [undefined, key];
+      if (view === undefined || name === undefined) continue;
+      const figures = byView.get(view) ?? {};
+      figures[name] = `${measurement.value} ${measurement.unit}`;
+      byView.set(view, figures);
+    }
+    for (const [view, figures] of byView)
+      rows.push([
+        result.id,
+        view,
+        figures['overview-drawn'] ?? '-',
+        figures['component-drawn'] ?? '-',
+        figures['flow-drawn'] ?? '-',
+        figures['overview-frame-rate'] ?? '-',
+        figures['heap-after-overview'] ??
+          figures['heap-after-component'] ??
+          figures['heap-after-flow'] ??
+          '-',
+      ]);
+  }
+  if (rows.length === 0) return [];
+  return [
+    table(
+      ['Viewer', 'View', 'Overview drawn', 'Component drawn', 'Flow drawn', 'Frame rate', 'Heap'],
+      rows,
+    ),
+    '',
+  ];
+}
+
 function measurements(): string[] {
   if (results.length === 0) return [];
+  // Measurements are per view ("graph:c4 overview-drawn"); older results have one view. This
+  // table shows the default view's.
+  const view = `graph:${GRAPH_RENDERERS_UNDER_TEST[0]?.id ?? 'list'}`;
   const scale = (result: EvaluationResult, name: string) => {
-    const measurement = result.scale?.measurements[name];
+    const measurements = result.scale?.measurements ?? {};
+    const measurement = measurements[name] ?? measurements[`${view} ${name}`];
     return measurement ? `${measurement.value} ${measurement.unit}` : '-';
+  };
+  const incomplete = results.filter((result) => result.scale && result.scale.status !== 'passed');
+  const untilDrawn = (result: EvaluationResult) => {
+    const drawn = result.bundle?.untilDrawn;
+    return drawn ? `${drawn.overviewGzipKb} kB, ${drawn.flowGzipKb} kB` : '-';
   };
   const delta = (result: EvaluationResult) => {
     if (!result.bundle || !baseline?.bundle || result === baseline) return '-';
@@ -155,14 +201,21 @@ function measurements(): string[] {
     '## Measurements',
     '',
     'Bundle sizes are gzip-compressed. Scale figures come from the generated dataset with ' +
-      '2,000 components and 20,000 interactions.',
+      `2,000 components and 20,000 interactions; this table shows the default view, ${view}.`,
     '',
+    ...(incomplete.length > 0
+      ? [
+          `Scale runs not passed: ${incomplete.map((result) => `${result.id} (${result.scale?.status})`).join(', ')}.`,
+          '',
+        ]
+      : []),
     table(
       [
         'Viewer',
         'Bundle',
         'Over baseline',
         'Before first view',
+        'Until drawn (overview, with a flow)',
         'Overview drawn',
         'Component drawn',
         'Frame rate',
@@ -173,6 +226,7 @@ function measurements(): string[] {
         result.bundle ? `${result.bundle.totalGzipKb} kB` : '-',
         delta(result),
         result.bundle ? `${result.bundle.initialGzipKb} kB` : '-',
+        untilDrawn(result),
         scale(result, 'overview-drawn'),
         scale(result, 'component-drawn'),
         scale(result, 'overview-frame-rate'),
@@ -180,6 +234,7 @@ function measurements(): string[] {
       ]),
     ),
     '',
+    ...views(),
     table(
       ['Viewer', 'Adapter lines', 'Lines changed elsewhere', 'Workarounds', 'Added dependencies'],
       results.map((result) => [

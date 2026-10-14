@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../../e2e/renderers.ts';
+import { GLOBAL_PARAMS } from '../src/app/router.ts';
+import { FLOW_RENDERERS } from '../src/flows/active.ts';
+import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
+import { GRAPH_RENDERERS } from '../src/graph/active.ts';
+import { GRAPH_RENDERER_API_VERSION } from '../src/graph/renderer.ts';
+
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+describe('the graph renderers', () => {
+  it('are all run by the journeys, with the pages they draw', () => {
+    expect(
+      GRAPH_RENDERERS.map((renderer) => ({
+        id: renderer.id,
+        pages: (['overview', 'component'] as const).filter(
+          (page) => renderer.draws?.({ page, perspective: 'logical' }) ?? true,
+        ),
+      })),
+    ).toEqual(GRAPH_RENDERERS_UNDER_TEST);
+  });
+
+  it('have distinct IDs that fit into addresses, on the current interface version', () => {
+    expect(new Set(GRAPH_RENDERERS.map((renderer) => renderer.id)).size).toBe(
+      GRAPH_RENDERERS.length,
+    );
+    for (const renderer of GRAPH_RENDERERS) {
+      expect(renderer.id).toMatch(ID);
+      expect(renderer.apiVersion, renderer.id).toBe(GRAPH_RENDERER_API_VERSION);
+      for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
+  });
+
+  it('let the default draw every page', () => {
+    const fallback = GRAPH_RENDERERS[0];
+    for (const page of ['overview', 'component'] as const) {
+      for (const perspective of ['logical', 'deployment'] as const) {
+        expect(fallback?.draws?.({ page, perspective }) ?? true, `${page} ${perspective}`).toBe(
+          true,
+        );
+      }
+    }
+  });
+});
+
+describe('the flow renderers', () => {
+  it('are all run by the journeys', () => {
+    expect(FLOW_RENDERERS.map((renderer) => renderer.id)).toEqual(FLOW_RENDERERS_UNDER_TEST);
+  });
+
+  it('have distinct IDs that fit into addresses, on the current interface version', () => {
+    expect(new Set(FLOW_RENDERERS.map((renderer) => renderer.id)).size).toBe(FLOW_RENDERERS.length);
+    for (const renderer of FLOW_RENDERERS) {
+      expect(renderer.id).toMatch(ID);
+      expect(renderer.apiVersion, renderer.id).toBe(FLOW_RENDERER_API_VERSION);
+      for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
+  });
+});
+
+describe('address parameters', () => {
+  it('keep the dot for renderer parameters', () => {
+    for (const name of GLOBAL_PARAMS) expect(name).not.toContain('.');
+  });
+});

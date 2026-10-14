@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -108,6 +108,112 @@ describe('domain-map bundle', () => {
 
   it('requires --output', () => {
     expect(cli('bundle', featureTourSource).code).toBe(EXIT.usage);
+  });
+});
+
+describe('domain-map export likec4', () => {
+  const output = mkdtempSync(join(tmpdir(), 'domain-map-likec4-'));
+  afterAll(() => rmSync(output, { recursive: true, force: true }));
+  const demo = example('demo/wallet.dataset.yaml');
+
+  it('writes a LikeC4 model and an index of its views', () => {
+    const target = join(output, 'plain');
+    const result = cli('export', 'likec4', demo, '--output', target);
+    expect(result.code).toBe(EXIT.ok);
+    const model = readFileSync(join(target, 'wallet-demo.c4'), 'utf8');
+    expect(model).toContain('specification {');
+    expect(model).not.toContain('link ');
+    const views = JSON.parse(readFileSync(join(target, 'views.json'), 'utf8'));
+    expect(views.datasetId).toBe('wallet-demo');
+    expect(views.views.components['ledger-service']).toBe('component_ledger_service');
+  });
+
+  it('links elements to their viewer pages when given a viewer URL', () => {
+    const target = join(output, 'linked');
+    const result = cli(
+      'export',
+      'likec4',
+      demo,
+      '--output',
+      target,
+      '--viewer-url',
+      '../#/?dataset=demo',
+    );
+    expect(result.code).toBe(EXIT.ok);
+    const model = readFileSync(join(target, 'wallet-demo.c4'), 'utf8');
+    expect(model).toContain("link ../#/component/ledger-service?dataset=demo 'Open in DomainMap'");
+  });
+
+  it('refuses a directory that holds another LikeC4 model, and updates its own', () => {
+    const target = join(output, 'shared');
+    expect(cli('export', 'likec4', demo, '--output', target).code).toBe(EXIT.ok);
+    expect(cli('export', 'likec4', demo, '--output', target).code).toBe(EXIT.ok);
+    const other = cli(
+      'export',
+      'likec4',
+      example('minimal/minimal.dataset.yaml'),
+      '--output',
+      target,
+    );
+    expect(other.code).toBe(EXIT.usage);
+    expect(other.stderr).toContain('already holds another LikeC4 model (wallet-demo.c4)');
+  });
+
+  it('refuses a directory with a LikeC4 model of any extension, also in a subfolder', () => {
+    for (const file of ['team.likec4', 'team.like-c4', 'source/other.c4']) {
+      const target = join(output, `with-${file.replace(/[^a-z]/g, '-')}`);
+      mkdirSync(join(target, 'source'), { recursive: true });
+      writeFileSync(join(target, file), 'model {}\n');
+      const result = cli('export', 'likec4', demo, '--output', target);
+      expect(result.code, file).toBe(EXIT.usage);
+      expect(result.stderr, file).toContain(`already holds another LikeC4 model (${file})`);
+    }
+  });
+
+  it('refuses viewer URLs that are not http(s) or relative', () => {
+    for (const url of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'file:///etc',
+      '//example.com/',
+    ]) {
+      const result = cli(
+        'export',
+        'likec4',
+        demo,
+        '--output',
+        join(output, 'refused'),
+        '--viewer-url',
+        url,
+      );
+      expect(result.code, url).toBe(EXIT.usage);
+    }
+    expect(existsSync(join(output, 'refused'))).toBe(false);
+  });
+
+  it('writes nothing for an invalid dataset', () => {
+    const target = join(output, 'invalid');
+    const result = cli(
+      'export',
+      'likec4',
+      example('diagnostics/duplicate-id.yaml'),
+      '--output',
+      target,
+    );
+    expect(result.code).toBe(EXIT.problems);
+    expect(existsSync(target)).toBe(false);
+  });
+
+  it('rejects a missing or unknown export format and a missing --output', () => {
+    expect(cli('export').code).toBe(EXIT.usage);
+    expect(cli('export', 'mermaid', demo, '--output', output).code).toBe(EXIT.usage);
+    expect(cli('export', 'likec4', demo).code).toBe(EXIT.usage);
+  });
+
+  it('names the command and its options in the help', () => {
+    const help = cli('--help').stdout;
+    expect(help).toContain('export likec4 <dataset> --output <directory>');
+    expect(help).toContain('--viewer-url');
   });
 });
 
