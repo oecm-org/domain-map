@@ -51,3 +51,28 @@ Visual approaches are tried out as prototypes before they are built into the vie
 `prototypes/`, a private workspace that is never released, and use the commit scope `proto`.
 Rounds A to C were built on the `explore/visuals` branch, which is archived as the tag
 `archive/explore/visuals`.
+
+## Publishing the demo site
+
+Each release publishes a built copy of the viewer with the demo datasets to the public
+repository `apostx/domain-map-demo`, which GitHub Pages serves at
+https://apostx.github.io/domain-map-demo/. The source stays in this repository.
+
+- Release Please calls [publish-demo.yml](../.github/workflows/publish-demo.yml) when it has
+  made a release; the workflow can also be run by hand from the Actions tab.
+- [tools/release/site.ts](../tools/release/site.ts) assembles the site: the viewer build without
+  its `.vite` folder, `LICENSE`, `NOTICE`, the third-party notices and a README. It refuses to
+  write anything when a file holds a user folder path, a private key, a token, an access key, a
+  source map or, with `DOMAINMAP_DENYLIST`, a denylisted term.
+- The workflow pushes with a deploy key: its public half is a deploy key with write access on
+  the public repository, its private half the Actions secret `DEMO_DEPLOY_KEY` here. To replace
+  it, create a new key pair, add the public half on the public repository and update the
+  secret.
+- Try a site locally before it is published:
+
+  ```sh
+  npm run viewer:build
+  node tools/release/site.ts packages/viewer/dist ../site 0.0.0
+  ```
+
+  Serve `../site` from a folder named `domain-map-demo`, as Pages does, and open the demos.

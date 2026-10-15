@@ -6,9 +6,11 @@ components, their interactions, business flows, API and message contracts, and d
 stores. Someone new to a system should be able to find out what each part does and how
 the parts work together, without prior knowledge of the business domain.
 
-> **Status:** early development. Dataset format 0.1, its validator and the command-line
-> tool are available; the viewer is being built. Until 1.0, any release may contain
-> breaking changes.
+> **Status:** early development. Dataset format 0.1, its validator, the command-line tool
+> and the viewer are available. Until 1.0, any release may contain breaking changes.
+
+Try the viewer with its demos at https://apostx.github.io/domain-map-demo/, a built copy that
+each release publishes.
 
 ## What it is meant to do
 
