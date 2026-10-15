@@ -28,97 +28,113 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/glossaryTerm"
-      }
+      },
+      "description": "Business terms with their definitions, linked to the objects they concern."
     },
     "domains": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/domain"
-      }
+      },
+      "description": "Business domains that group components; nest them with parentId."
     },
     "environments": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/environment"
-      }
+      },
+      "description": "The environments the system runs in, such as production and staging."
     },
     "repositories": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/repository"
-      }
+      },
+      "description": "Source repositories; one repository can hold several components."
     },
     "components": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/component"
-      }
+      },
+      "description": "Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems."
     },
     "deploymentResources": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/deploymentResource"
-      }
+      },
+      "description": "Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services."
     },
     "deployments": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/deployment"
-      }
+      },
+      "description": "Which component runs on which resource, in which environment."
     },
     "interactions": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/interaction"
-      }
+      },
+      "description": "Communication between components, one per operation or message used."
     },
     "relationships": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/relationship"
-      }
+      },
+      "description": "Relationships that are not communication, such as ownership or replacement."
     },
     "flows": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/flow"
-      }
+      },
+      "description": "Business scenarios told as steps over the interactions."
     },
     "documents": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/document"
-      }
+      },
+      "description": "Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown."
     },
     "dataStores": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/dataStore"
-      }
+      },
+      "description": "The tables or collections of data-store components, and their structure as each source knows it."
     },
     "sources": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/source"
-      }
+      },
+      "description": "Where facts come from: repositories and commits, documents, exports and interviews."
     },
     "discoveryRuns": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/discoveryRun"
-      }
+      },
+      "description": "The activities that collected the facts, and what they covered."
     },
     "evidence": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/evidence"
-      }
+      },
+      "description": "Which source supports which fact, how, how confidently and when."
     },
     "contradictions": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/contradiction"
-      }
+      },
+      "description": "Attributes that sources disagree about."
     }
   },
   "$defs": {
@@ -164,6 +180,7 @@
     },
     "link": {
       "type": "object",
+      "description": "A labeled link to further information.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -175,7 +192,8 @@
       "properties": {
         "label": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "What the link opens."
         },
         "url": {
           "$ref": "#/$defs/url"
@@ -195,6 +213,7 @@
     },
     "datasetInfo": {
       "type": "object",
+      "description": "What the dataset is: its identity, revision and the tool that produced it.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -205,21 +224,25 @@
       ],
       "properties": {
         "id": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "Stable identifier of the dataset; viewers keep saved views per dataset ID."
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name of the system, or of the part of it the dataset describes."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the dataset covers and what it leaves out."
         },
         "revision": {
           "type": "string",
           "description": "Producer-defined revision label, for example a commit hash or a date."
         },
         "generatedAt": {
-          "$ref": "#/$defs/dateTime"
+          "$ref": "#/$defs/dateTime",
+          "description": "When the dataset was produced."
         },
         "generator": {
           "type": "object",
@@ -233,12 +256,15 @@
           "properties": {
             "name": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Name of the tool."
             },
             "version": {
-              "type": "string"
+              "type": "string",
+              "description": "Version of the tool."
             }
-          }
+          },
+          "description": "The tool that produced the dataset, if any."
         },
         "staleAfterDays": {
           "type": "integer",
@@ -249,6 +275,7 @@
     },
     "glossaryTerm": {
       "type": "object",
+      "description": "A business term, so that readers understand the words used in names and flows.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -264,13 +291,16 @@
         },
         "term": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The term as people use it."
         },
         "definition": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the term means in this business."
         },
         "synonyms": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Other words for the same thing, found by search."
         },
         "relatedIds": {
           "$ref": "#/$defs/idList",
@@ -283,6 +313,7 @@
     },
     "domain": {
       "type": "object",
+      "description": "A business area that groups components, such as payments or customer accounts.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -297,17 +328,20 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the domain is about."
         },
         "parentId": {
           "$ref": "#/$defs/id",
           "description": "The parent domain, for subdomains."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -316,6 +350,7 @@
     },
     "environment": {
       "type": "object",
+      "description": "An environment the system runs in.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -330,7 +365,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name, such as Production."
         },
         "kind": {
           "type": "string",
@@ -340,7 +376,8 @@
             "test",
             "development",
             "other"
-          ]
+          ],
+          "description": "What the environment is for."
         },
         "description": {
           "$ref": "#/$defs/text"
@@ -352,6 +389,7 @@
     },
     "repository": {
       "type": "object",
+      "description": "A source code repository.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -366,20 +404,25 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name people know it by, for example its path."
         },
         "url": {
-          "$ref": "#/$defs/url"
+          "$ref": "#/$defs/url",
+          "description": "Where people can open the repository."
         },
         "defaultBranch": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The branch facts are read from unless a source says otherwise."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the repository contains."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -388,6 +431,7 @@
     },
     "technology": {
       "type": "object",
+      "description": "What a component is built with or runs on. Viewers show the product, or the language with its runtime and framework.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -395,15 +439,18 @@
       "properties": {
         "language": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Programming language, for example Kotlin or Python."
         },
         "runtime": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Runtime, for example JVM 21 or Node.js 22."
         },
         "framework": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Main framework, for example Spring Boot or FastAPI."
         },
         "product": {
           "type": "string",
@@ -412,12 +459,14 @@
         },
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Version of the product, or of the runtime when there is no product."
         }
       }
     },
     "component": {
       "type": "object",
+      "description": "Anything that can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -454,29 +503,36 @@
           "description": "One sentence about what the component is for, shown next to its name."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "More than the purpose: what the component does, how and why."
         },
         "responsibilities": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "What the component is responsible for, one short item each."
         },
         "technology": {
-          "$ref": "#/$defs/technology"
+          "$ref": "#/$defs/technology",
+          "description": "What the component is built with or runs on."
         },
         "domainId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The domain the component belongs to."
         },
         "parentId": {
           "$ref": "#/$defs/id",
           "description": "Logical parent component, for example the application a module belongs to or the broker a channel lives in."
         },
         "repositoryIds": {
-          "$ref": "#/$defs/idList"
+          "$ref": "#/$defs/idList",
+          "description": "Repositories that hold its code or configuration."
         },
         "aliases": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Other names people use for it, found by search."
         },
         "codenames": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Internal code names, found by search."
         },
         "infrastructureIds": {
           "$ref": "#/$defs/stringList",
@@ -500,16 +556,19 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/docTarget"
-          }
+          },
+          "description": "Contract documents, or parts of them, that describe what the component offers."
         },
         "links": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/link"
-          }
+          },
+          "description": "Links to further documentation, opened only when clicked."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -518,6 +577,7 @@
     },
     "deploymentResource": {
       "type": "object",
+      "description": "Something components run on or in: an account, a region, a network, a cluster, a namespace, a host or a managed service.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -533,7 +593,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name."
         },
         "kind": {
           "type": "string",
@@ -550,16 +611,20 @@
           "description": "The resource this one is nested in, for example the cluster of a namespace."
         },
         "environmentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The environment the resource belongs to, when it serves only one."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the resource is."
         },
         "infrastructureIds": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Identifiers used by infrastructure, such as account numbers or resource names."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -568,6 +633,7 @@
     },
     "deployment": {
       "type": "object",
+      "description": "A component running on a resource, in one environment or in all of them.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -582,16 +648,20 @@
           "$ref": "#/$defs/id"
         },
         "componentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The component that runs."
         },
         "resourceId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The resource it runs on, as deep as known: a namespace rather than its cluster."
         },
         "environmentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The environment of this deployment; missing means every environment."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Details such as the number of instances or how it is started."
         }
       }
     },
@@ -607,7 +677,8 @@
       "description": "Points at a document, or at one operation, message or fragment inside it. Use at most one of: operationId, method with path, channel (optionally with message), pointer.",
       "properties": {
         "documentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The document."
         },
         "operationId": {
           "type": "string",
@@ -669,6 +740,7 @@
     },
     "dataAccess": {
       "type": "object",
+      "description": "One table or collection that an interaction reads or writes.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -688,10 +760,12 @@
             "read",
             "write",
             "read-write"
-          ]
+          ],
+          "description": "Whether the interaction reads, writes, or both."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What is read or written, when the names do not say."
         }
       }
     },
@@ -727,7 +801,8 @@
           "description": "Short label, for example the operation or message name."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the interaction is for, when the name does not say."
         },
         "protocol": {
           "type": "string",
@@ -754,7 +829,8 @@
             "polling",
             "callback",
             "unknown"
-          ]
+          ],
+          "description": "How the communication works: a request with a response, a message without one, a message to a topic or to a queue, a stream, a batch transfer, polling, or a callback."
         },
         "direction": {
           "type": "string",
@@ -763,6 +839,7 @@
             "bidirectional",
             "unknown"
           ],
+          "description": "Whether data flows one way or both ways; the arrow always follows the request or message.",
           "default": "source-to-target"
         },
         "targets": {
@@ -784,10 +861,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/dataAccess"
-          }
+          },
+          "description": "The tables or collections it reads or writes, for interactions with a data store."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -817,13 +896,16 @@
           "description": "Known values: owns, depends-on, replaces, related-to."
         },
         "sourceId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The object the relationship starts at, for example the owner."
         },
         "targetId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The object it points to, for example what is owned."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Details of the relationship."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -832,6 +914,7 @@
     },
     "retryPolicy": {
       "type": "object",
+      "description": "How a step is tried again after a failure.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -839,7 +922,8 @@
       "properties": {
         "maxAttempts": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "How many attempts in total, the first one included."
         },
         "backoff": {
           "type": "string",
@@ -847,12 +931,14 @@
           "description": "For example \"exponential, starting at 1 second\"."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Anything else about the retries."
         }
       }
     },
     "failurePath": {
       "type": "object",
+      "description": "What happens when a step fails for good: steps of their own, often ending in failure.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -862,14 +948,16 @@
       ],
       "properties": {
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "When this path is taken."
         },
         "steps": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/step"
-          }
+          },
+          "description": "The steps of the failure path."
         }
       }
     },
@@ -933,17 +1021,20 @@
           "description": "Which leg of a request-response interaction the step shows."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What happens in this step, in business terms."
         },
         "asyncBoundary": {
           "type": "boolean",
           "description": "Processing continues asynchronously after this step."
         },
         "retry": {
-          "$ref": "#/$defs/retryPolicy"
+          "$ref": "#/$defs/retryPolicy",
+          "description": "How the step is tried again."
         },
         "onFailure": {
-          "$ref": "#/$defs/failurePath"
+          "$ref": "#/$defs/failurePath",
+          "description": "What happens when the step fails for good."
         }
       }
     },
@@ -968,19 +1059,24 @@
           "$ref": "#/$defs/id"
         },
         "componentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The component that does the work."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the component does."
         },
         "asyncBoundary": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Processing continues asynchronously after this step."
         },
         "retry": {
-          "$ref": "#/$defs/retryPolicy"
+          "$ref": "#/$defs/retryPolicy",
+          "description": "How the step is tried again."
         },
         "onFailure": {
-          "$ref": "#/$defs/failurePath"
+          "$ref": "#/$defs/failurePath",
+          "description": "What happens when the step fails for good."
         }
       }
     },
@@ -1004,7 +1100,8 @@
           "$ref": "#/$defs/id"
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What is decided."
         },
         "branches": {
           "type": "array",
@@ -1022,16 +1119,19 @@
             "properties": {
               "condition": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "When this branch runs."
               },
               "steps": {
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/step"
-                }
+                },
+                "description": "The steps of the branch."
               }
             }
-          }
+          },
+          "description": "The branches, each with its condition."
         }
       }
     },
@@ -1055,7 +1155,8 @@
           "$ref": "#/$defs/id"
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What runs at the same time."
         },
         "branches": {
           "type": "array",
@@ -1072,17 +1173,20 @@
             "properties": {
               "name": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "A name for the branch."
               },
               "steps": {
                 "type": "array",
                 "minItems": 1,
                 "items": {
                   "$ref": "#/$defs/step"
-                }
+                },
+                "description": "The steps of the branch."
               }
             }
-          }
+          },
+          "description": "The branches that run at the same time."
         }
       }
     },
@@ -1106,7 +1210,8 @@
           "$ref": "#/$defs/id"
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the flow waits for."
         },
         "timeout": {
           "type": "string",
@@ -1139,10 +1244,12 @@
           "$ref": "#/$defs/id"
         },
         "flowId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The flow that runs."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Why the subflow runs here."
         }
       }
     },
@@ -1171,10 +1278,12 @@
             "success",
             "failure",
             "cancelled"
-          ]
+          ],
+          "description": "How the flow ends."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the outcome means here."
         }
       }
     },
@@ -1196,7 +1305,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name of the scenario."
         },
         "description": {
           "$ref": "#/$defs/text"
@@ -1211,10 +1321,12 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/step"
-          }
+          },
+          "description": "The steps, in order."
         },
         "tags": {
-          "$ref": "#/$defs/stringList"
+          "$ref": "#/$defs/stringList",
+          "description": "Free labels for grouping and for other tools; viewers do not use them yet."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -1223,6 +1335,7 @@
     },
     "document": {
       "type": "object",
+      "description": "A contract document embedded as text, such as an OpenAPI or AsyncAPI document.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1239,7 +1352,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Human-readable name."
         },
         "format": {
           "type": "string",
@@ -1252,7 +1366,8 @@
             "protobuf",
             "markdown",
             "other"
-          ]
+          ],
+          "description": "The format of the content."
         },
         "formatVersion": {
           "type": "string",
@@ -1271,17 +1386,20 @@
             "application/yaml",
             "text/markdown",
             "text/plain"
-          ]
+          ],
+          "description": "How the content is written."
         },
         "content": {
           "type": "string",
           "description": "The document, unchanged, in its own format. Only internal references (#/...) are resolved; anything else is reported and never fetched."
         },
         "sourceId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The source the document was taken from."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the document covers."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -1290,6 +1408,7 @@
     },
     "field": {
       "type": "object",
+      "description": "A field, column or attribute of a data entity.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1301,28 +1420,35 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name the store uses."
         },
         "type": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The type as the store states it, for example uuid or numeric(19,4)."
         },
         "nullable": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether the field can be empty. Viewers treat a missing value as \"can be empty\"."
         },
         "default": {
-          "type": "string"
+          "type": "string",
+          "description": "The default value, as the store states it."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "The business meaning of the field."
         },
         "basis": {
-          "$ref": "#/$defs/basis"
+          "$ref": "#/$defs/basis",
+          "description": "How this field is known, when it differs from the rest of its snapshot."
         }
       }
     },
     "entityReference": {
       "type": "object",
+      "description": "The fields of another data entity that a key or a relation points to.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1333,7 +1459,8 @@
       ],
       "properties": {
         "entityId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The entity pointed to."
         },
         "fields": {
           "type": "array",
@@ -1341,12 +1468,14 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "Its fields, in the order of the pointing fields."
         }
       }
     },
     "key": {
       "type": "object",
+      "description": "A primary, unique or foreign key of a data entity.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1358,7 +1487,8 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name of the key or constraint in the store."
         },
         "kind": {
           "type": "string",
@@ -1366,7 +1496,8 @@
             "primary",
             "unique",
             "foreign"
-          ]
+          ],
+          "description": "What kind of key."
         },
         "fields": {
           "type": "array",
@@ -1374,19 +1505,22 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "The fields of the key, in order."
         },
         "references": {
           "$ref": "#/$defs/entityReference",
           "description": "The referenced entity and fields, for foreign keys."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Why the key exists."
         }
       }
     },
     "index": {
       "type": "object",
+      "description": "An index of a data entity.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1398,7 +1532,8 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name of the index in the store."
         },
         "fields": {
           "type": "array",
@@ -1406,10 +1541,12 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "The indexed fields, in order."
         },
         "unique": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether the index enforces uniqueness."
         },
         "method": {
           "type": "string",
@@ -1417,7 +1554,8 @@
           "description": "Index method, for example btree, hash or gin."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Why the index exists."
         }
       }
     },
@@ -1435,7 +1573,8 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "A name for the relation."
         },
         "fields": {
           "type": "array",
@@ -1443,10 +1582,12 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "The fields that point."
         },
         "references": {
-          "$ref": "#/$defs/entityReference"
+          "$ref": "#/$defs/entityReference",
+          "description": "The entity and fields pointed to."
         },
         "cardinality": {
           "type": "string",
@@ -1455,18 +1596,22 @@
             "one-to-many",
             "many-to-one",
             "many-to-many"
-          ]
+          ],
+          "description": "How many rows on each side."
         },
         "basis": {
-          "$ref": "#/$defs/basis"
+          "$ref": "#/$defs/basis",
+          "description": "How the relation is known, for example inferred from names."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Details of the relation."
         }
       }
     },
     "entityStructure": {
       "type": "object",
+      "description": "The structure of one data entity in one snapshot. Leave out fields when the source does not list them; viewers then show them as unknown, not as missing.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1476,31 +1621,36 @@
       ],
       "properties": {
         "entityId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The entity described."
         },
         "fields": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/field"
-          }
+          },
+          "description": "Its fields, in the order of the store."
         },
         "keys": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/key"
-          }
+          },
+          "description": "Its primary, unique and foreign keys."
         },
         "indexes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/index"
-          }
+          },
+          "description": "Its indexes."
         },
         "relations": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/relation"
-          }
+          },
+          "description": "Links to other entities that no key enforces."
         }
       }
     },
@@ -1527,30 +1677,37 @@
             "export",
             "documentation",
             "inferred"
-          ]
+          ],
+          "description": "Where the structure comes from: migrations (the expected state), an export (the captured state of an environment), documentation, or inference."
         },
         "environmentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The environment an export was captured from."
         },
         "capturedAt": {
-          "$ref": "#/$defs/dateTime"
+          "$ref": "#/$defs/dateTime",
+          "description": "When an export was captured."
         },
         "sourceId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The source of the snapshot."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Details such as the migration version."
         },
         "structures": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/entityStructure"
-          }
+          },
+          "description": "The structure of each entity the source describes."
         }
       }
     },
     "dataEntity": {
       "type": "object",
+      "description": "A table, view, collection or other unit of data in a data store.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1565,7 +1722,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name the store uses, without the namespace."
         },
         "kind": {
           "type": "string",
@@ -1588,6 +1746,7 @@
     },
     "dataStore": {
       "type": "object",
+      "description": "The data of one data-store component: its entities, and their structure as each source knows it.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1613,22 +1772,26 @@
         },
         "engineVersion": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Version of the engine, for example 16."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the store holds."
         },
         "entities": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/dataEntity"
-          }
+          },
+          "description": "Its tables, collections or other entities."
         },
         "snapshots": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/dataSnapshot"
-          }
+          },
+          "description": "Its structure as each source knows it; viewers show where they differ."
         },
         "formerIds": {
           "$ref": "#/$defs/formerIds"
@@ -1659,34 +1822,43 @@
             "log-export",
             "interview",
             "other"
-          ]
+          ],
+          "description": "What kind of source."
         },
         "repositoryId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The repository, for code and configuration."
         },
         "commit": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The commit the facts were read at."
         },
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "A file or folder within the repository or the export."
         },
         "documentId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The embedded document, for document sources."
         },
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Version of the source, for example of a document."
         },
         "url": {
-          "$ref": "#/$defs/url"
+          "$ref": "#/$defs/url",
+          "description": "Where people can see the source."
         },
         "capturedAt": {
-          "$ref": "#/$defs/dateTime"
+          "$ref": "#/$defs/dateTime",
+          "description": "When the source was read."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "What the source is."
         }
       }
     },
@@ -1714,7 +1886,8 @@
             "log-correlation",
             "import",
             "other"
-          ]
+          ],
+          "description": "How the facts were collected."
         },
         "tool": {
           "type": "object",
@@ -1728,19 +1901,24 @@
           "properties": {
             "name": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Name of the tool."
             },
             "version": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Version of the tool."
             }
-          }
+          },
+          "description": "The tool used, if any."
         },
         "startedAt": {
-          "$ref": "#/$defs/dateTime"
+          "$ref": "#/$defs/dateTime",
+          "description": "When the run started."
         },
         "completedAt": {
-          "$ref": "#/$defs/dateTime"
+          "$ref": "#/$defs/dateTime",
+          "description": "When it finished."
         },
         "analyzedIds": {
           "$ref": "#/$defs/idList",
@@ -1751,12 +1929,14 @@
           "description": "Known objects that were deliberately not analyzed."
         },
         "notes": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Limits and remarks, such as what could not be analyzed."
         }
       }
     },
     "evidence": {
       "type": "object",
+      "description": "Links a fact to where it comes from: the subject, optionally one of its fields, how it is known, how confidently and when.",
       "additionalProperties": false,
       "patternProperties": {
         "^x-": {}
@@ -1780,7 +1960,8 @@
           "description": "JSON Pointer of the attribute within the subject, for example /protocol."
         },
         "basis": {
-          "$ref": "#/$defs/basis"
+          "$ref": "#/$defs/basis",
+          "description": "How the fact is known."
         },
         "confidence": {
           "type": "string",
@@ -1797,13 +1978,16 @@
           "description": "When the fact was last confirmed by this evidence."
         },
         "sourceId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "Where the fact comes from."
         },
         "discoveryRunId": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "The discovery run that found it."
         },
         "note": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Anything a reader should know about this evidence."
         }
       }
     },
@@ -1833,7 +2017,8 @@
           "description": "JSON Pointer of the attribute within the subject."
         },
         "description": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "Details of the disagreement."
         },
         "claims": {
           "type": "array",
@@ -1852,13 +2037,16 @@
                 "description": "The claimed value."
               },
               "evidenceIds": {
-                "$ref": "#/$defs/idList"
+                "$ref": "#/$defs/idList",
+                "description": "Evidence for the claim."
               },
               "note": {
-                "$ref": "#/$defs/text"
+                "$ref": "#/$defs/text",
+                "description": "Remarks on the claim."
               }
             }
-          }
+          },
+          "description": "What each source says."
         }
       }
     }

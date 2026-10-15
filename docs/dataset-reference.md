@@ -1,0 +1,681 @@
+<!-- Generated from packages/schema/spec by packages/schema/scripts/build.ts. Do not edit; run `npm run build:schema`. -->
+
+# Dataset reference
+
+Every object and field of the DomainMap dataset format 0.1, as the
+[schema](../packages/schema/spec/0.1/dataset.schema.yaml) defines them. The
+[producer guide](producer-guide.md) explains how to use them, and the
+[diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
+objects that do not exist.
+
+Every object also accepts extension fields whose names start with `x-`, such as
+`x-team: payments`. Any other field that is not listed is an error.
+
+## The dataset
+
+A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, and the evidence behind each fact.
+
+| Field                 | Type                                                | Required | Description                                                                                                                                    |
+| --------------------- | --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `specVersion`         | `0.1` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
+| `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                |
+| `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                     |
+| `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                               |
+| `environments`        | list of [Environment](#environment)                 |          | The environments the system runs in, such as production and staging.                                                                           |
+| `repositories`        | list of [Repository](#repository)                   |          | Source repositories; one repository can hold several components.                                                                               |
+| `components`          | list of [Component](#component)                     |          | Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems. |
+| `deploymentResources` | list of [Deployment resource](#deployment-resource) |          | Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.                                               |
+| `deployments`         | list of [Deployment](#deployment)                   |          | Which component runs on which resource, in which environment.                                                                                  |
+| `interactions`        | list of [Interaction](#interaction)                 |          | Communication between components, one per operation or message used.                                                                           |
+| `relationships`       | list of [Relationship](#relationship)               |          | Relationships that are not communication, such as ownership or replacement.                                                                    |
+| `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                        |
+| `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                      |
+| `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                               |
+| `sources`             | list of [Source](#source)                           |          | Where facts come from: repositories and commits, documents, exports and interviews.                                                            |
+| `discoveryRuns`       | list of [Discovery run](#discovery-run)             |          | The activities that collected the facts, and what they covered.                                                                                |
+| `evidence`            | list of [Evidence](#evidence)                       |          | Which source supports which fact, how, how confidently and when.                                                                               |
+| `contradictions`      | list of [Contradiction](#contradiction)             |          | Attributes that sources disagree about.                                                                                                        |
+
+## Dataset information
+
+What the dataset is: its identity, revision and the tool that produced it.
+
+Used in: top level `dataset`.
+
+| Field            | Type                                     | Required | Description                                                                                                            |
+| ---------------- | ---------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`             | ID                                       | yes      | Stable identifier of the dataset; viewers keep saved views per dataset ID.                                             |
+| `name`           | string                                   | yes      | Human-readable name of the system, or of the part of it the dataset describes.                                         |
+| `description`    | Markdown text                            |          | What the dataset covers and what it leaves out.                                                                        |
+| `revision`       | string                                   |          | Producer-defined revision label, for example a commit hash or a date.                                                  |
+| `generatedAt`    | date or date-time                        |          | When the dataset was produced.                                                                                         |
+| `generator`      | [object](#dataset-information-generator) |          | The tool that produced the dataset, if any.                                                                            |
+| `staleAfterDays` | integer                                  |          | Evidence older than this many days is shown as outdated. Viewers default to 180 days when this is missing. At least 1. |
+
+### Dataset information generator
+
+| Field     | Type   | Required | Description          |
+| --------- | ------ | -------- | -------------------- |
+| `name`    | string | yes      | Name of the tool.    |
+| `version` | string |          | Version of the tool. |
+
+## Glossary term
+
+A business term, so that readers understand the words used in names and flows.
+
+Used in: top level `glossary`.
+
+| Field        | Type            | Required | Description                                                                         |
+| ------------ | --------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`         | ID              | yes      |                                                                                     |
+| `term`       | string          | yes      | The term as people use it.                                                          |
+| `definition` | Markdown text   | yes      | What the term means in this business.                                               |
+| `synonyms`   | list of strings |          | Other words for the same thing, found by search.                                    |
+| `relatedIds` | list of IDs     |          | Objects this term is relevant to, such as components or flows.                      |
+| `formerIds`  | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Domain
+
+A business area that groups components, such as payments or customer accounts.
+
+Used in: top level `domains`.
+
+| Field         | Type            | Required | Description                                                                         |
+| ------------- | --------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`          | ID              | yes      |                                                                                     |
+| `name`        | string          | yes      | Human-readable name.                                                                |
+| `description` | Markdown text   |          | What the domain is about.                                                           |
+| `parentId`    | ID              |          | The parent domain, for subdomains.                                                  |
+| `tags`        | list of strings |          | Free labels for grouping and for other tools; viewers do not use them yet.          |
+| `formerIds`   | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Environment
+
+An environment the system runs in.
+
+Used in: top level `environments`.
+
+| Field         | Type                                                           | Required | Description                                                                         |
+| ------------- | -------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`          | ID                                                             | yes      |                                                                                     |
+| `name`        | string                                                         | yes      | Human-readable name, such as Production.                                            |
+| `kind`        | one of `production`, `staging`, `test`, `development`, `other` |          | What the environment is for.                                                        |
+| `description` | Markdown text                                                  |          |                                                                                     |
+| `formerIds`   | list of IDs                                                    |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Repository
+
+A source code repository.
+
+Used in: top level `repositories`.
+
+| Field           | Type            | Required | Description                                                                         |
+| --------------- | --------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`            | ID              | yes      |                                                                                     |
+| `name`          | string          | yes      | The name people know it by, for example its path.                                   |
+| `url`           | URL             |          | Where people can open the repository.                                               |
+| `defaultBranch` | string          |          | The branch facts are read from unless a source says otherwise.                      |
+| `description`   | Markdown text   |          | What the repository contains.                                                       |
+| `tags`          | list of strings |          | Free labels for grouping and for other tools; viewers do not use them yet.          |
+| `formerIds`     | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Component
+
+Anything that can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system.
+
+Used in: top level `components`.
+
+| Field               | Type                                                  | Required | Description                                                                                                                                                                                                          |
+| ------------------- | ----------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | ID                                                    | yes      |                                                                                                                                                                                                                      |
+| `name`              | string                                                | yes      | Human-readable name used as the primary label.                                                                                                                                                                       |
+| `kind`              | string                                                | yes      | What the component is. Known values: web-client, mobile-client, service, function, job, gateway, data-store, cache, broker, channel, external-system, library, unknown. Other values are allowed and shown as given. |
+| `purpose`           | string                                                |          | One sentence about what the component is for, shown next to its name.                                                                                                                                                |
+| `description`       | Markdown text                                         |          | More than the purpose: what the component does, how and why.                                                                                                                                                         |
+| `responsibilities`  | list of strings                                       |          | What the component is responsible for, one short item each.                                                                                                                                                          |
+| `technology`        | [Technology](#technology)                             |          | What the component is built with or runs on.                                                                                                                                                                         |
+| `domainId`          | ID                                                    |          | The domain the component belongs to.                                                                                                                                                                                 |
+| `parentId`          | ID                                                    |          | Logical parent component, for example the application a module belongs to or the broker a channel lives in.                                                                                                          |
+| `repositoryIds`     | list of IDs                                           |          | Repositories that hold its code or configuration.                                                                                                                                                                    |
+| `aliases`           | list of strings                                       |          | Other names people use for it, found by search.                                                                                                                                                                      |
+| `codenames`         | list of strings                                       |          | Internal code names, found by search.                                                                                                                                                                                |
+| `infrastructureIds` | list of strings                                       |          | Identifiers used by infrastructure, such as resource or service account names.                                                                                                                                       |
+| `resolution`        | one of `resolved`, `unresolved`                       |          | unresolved marks a dependency that is known to exist but could not be identified. Default `resolved`.                                                                                                                |
+| `resolutionHint`    | string                                                |          | What is known about an unresolved component, for example a host pattern.                                                                                                                                             |
+| `documentation`     | list of [Documentation target](#documentation-target) |          | Contract documents, or parts of them, that describe what the component offers.                                                                                                                                       |
+| `links`             | list of [Link](#link)                                 |          | Links to further documentation, opened only when clicked.                                                                                                                                                            |
+| `tags`              | list of strings                                       |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                                                                           |
+| `formerIds`         | list of IDs                                           |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                  |
+
+## Technology
+
+What a component is built with or runs on. Viewers show the product, or the language with its runtime and framework.
+
+Used in: [Component](#component) `technology`.
+
+| Field       | Type   | Required | Description                                                              |
+| ----------- | ------ | -------- | ------------------------------------------------------------------------ |
+| `language`  | string |          | Programming language, for example Kotlin or Python.                      |
+| `runtime`   | string |          | Runtime, for example JVM 21 or Node.js 22.                               |
+| `framework` | string |          | Main framework, for example Spring Boot or FastAPI.                      |
+| `product`   | string |          | A product or managed service, for example a database engine or a broker. |
+| `version`   | string |          | Version of the product, or of the runtime when there is no product.      |
+
+## Documentation target
+
+Points at a document, or at one operation, message or fragment inside it. Use at most one of: operationId, method with path, channel (optionally with message), pointer.
+
+Used in: [Component](#component) `documentation`, [Interaction](#interaction) `targets`.
+
+| Field         | Type                                                                                | Required | Description                                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `documentId`  | ID                                                                                  | yes      | The document.                                                                                                                                                |
+| `operationId` | string                                                                              |          | OpenAPI operationId, or AsyncAPI operation ID (3.x key, 2.x operationId).                                                                                    |
+| `method`      | one of `get`, `put`, `post`, `delete`, `options`, `head`, `patch`, `trace`, `query` |          | OpenAPI HTTP method, together with path.                                                                                                                     |
+| `path`        | string                                                                              |          | OpenAPI path template, together with method. Matches `^/`.                                                                                                   |
+| `channel`     | string                                                                              |          | AsyncAPI channel (3.x channel key, 2.x channel name).                                                                                                        |
+| `message`     | string                                                                              |          | AsyncAPI message key within the channel; requires channel.                                                                                                   |
+| `pointer`     | string                                                                              |          | JSON Pointer into the document, for example /components/schemas/Order. Matches `^/`.                                                                         |
+| `label`       | string                                                                              |          | A name for the target, shown to readers. In formats without the locators above, such as protobuf or Markdown, it names the place, for example a gRPC method. |
+
+`method` needs `path`.
+`path` needs `method`.
+`message` needs `channel`.
+
+## Link
+
+A labeled link to further information.
+
+Used in: [Component](#component) `links`.
+
+| Field   | Type   | Required | Description          |
+| ------- | ------ | -------- | -------------------- |
+| `label` | string | yes      | What the link opens. |
+| `url`   | URL    | yes      |                      |
+
+## Deployment resource
+
+Something components run on or in: an account, a region, a network, a cluster, a namespace, a host or a managed service.
+
+Used in: top level `deploymentResources`.
+
+| Field               | Type            | Required | Description                                                                                                                                                 |
+| ------------------- | --------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | ID              | yes      |                                                                                                                                                             |
+| `name`              | string          | yes      | Human-readable name.                                                                                                                                        |
+| `kind`              | string          | yes      | Known values: cloud-account, region, network, datacenter, cluster, namespace, workload, function, vm, host, managed-database, managed-queue, bucket, other. |
+| `provider`          | string          |          | Who operates the resource, for example aws, azure, gcp or on-premise.                                                                                       |
+| `parentId`          | ID              |          | The resource this one is nested in, for example the cluster of a namespace.                                                                                 |
+| `environmentId`     | ID              |          | The environment the resource belongs to, when it serves only one.                                                                                           |
+| `description`       | Markdown text   |          | What the resource is.                                                                                                                                       |
+| `infrastructureIds` | list of strings |          | Identifiers used by infrastructure, such as account numbers or resource names.                                                                              |
+| `tags`              | list of strings |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                  |
+| `formerIds`         | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                         |
+
+## Deployment
+
+A component running on a resource, in one environment or in all of them.
+
+Used in: top level `deployments`.
+
+| Field           | Type          | Required | Description                                                                     |
+| --------------- | ------------- | -------- | ------------------------------------------------------------------------------- |
+| `id`            | ID            | yes      |                                                                                 |
+| `componentId`   | ID            | yes      | The component that runs.                                                        |
+| `resourceId`    | ID            | yes      | The resource it runs on, as deep as known: a namespace rather than its cluster. |
+| `environmentId` | ID            |          | The environment of this deployment; missing means every environment.            |
+| `description`   | Markdown text |          | Details such as the number of instances or how it is started.                   |
+
+## Interaction
+
+One known use of one operation or message between two components. The arrow points the way the request or message travels: from the caller to the callee, from a producer to a channel, and from a channel to a consumer.
+
+Used in: top level `interactions`.
+
+| Field            | Type                                                                                                                                | Required | Description                                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | ID                                                                                                                                  | yes      |                                                                                                                                                                        |
+| `sourceId`       | ID                                                                                                                                  | yes      | The component that sends the request or message.                                                                                                                       |
+| `targetId`       | ID                                                                                                                                  | yes      | The component that receives it.                                                                                                                                        |
+| `name`           | string                                                                                                                              |          | Short label, for example the operation or message name.                                                                                                                |
+| `description`    | Markdown text                                                                                                                       |          | What the interaction is for, when the name does not say.                                                                                                               |
+| `protocol`       | string                                                                                                                              | yes      | Application protocol in lowercase, or unknown. Known values: http, grpc, websocket, amqp, kafka, mqtt, sql, smtp, sftp, file, unknown.                                 |
+| `pattern`        | one of `request-response`, `one-way`, `publish-subscribe`, `point-to-point`, `streaming`, `batch`, `polling`, `callback`, `unknown` | yes      | How the communication works: a request with a response, a message without one, a message to a topic or to a queue, a stream, a batch transfer, polling, or a callback. |
+| `direction`      | one of `source-to-target`, `bidirectional`, `unknown`                                                                               |          | Whether data flows one way or both ways; the arrow always follows the request or message. Default `source-to-target`.                                                  |
+| `targets`        | list of [Documentation target](#documentation-target)                                                                               |          | The operations or messages this interaction uses.                                                                                                                      |
+| `environmentIds` | list of IDs                                                                                                                         |          | Environments where the interaction exists. Missing or empty means all.                                                                                                 |
+| `correlatesWith` | ID                                                                                                                                  |          | The interaction this one answers, for example the request of a callback.                                                                                               |
+| `dataAccess`     | list of [Data access](#data-access)                                                                                                 |          | The tables or collections it reads or writes, for interactions with a data store.                                                                                      |
+| `tags`           | list of strings                                                                                                                     |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                             |
+| `formerIds`      | list of IDs                                                                                                                         |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                    |
+
+## Data access
+
+One table or collection that an interaction reads or writes.
+
+Used in: [Interaction](#interaction) `dataAccess`.
+
+| Field         | Type                                 | Required | Description                                               |
+| ------------- | ------------------------------------ | -------- | --------------------------------------------------------- |
+| `entityId`    | ID                                   | yes      | A table, collection or other data entity of a data store. |
+| `mode`        | one of `read`, `write`, `read-write` | yes      | Whether the interaction reads, writes, or both.           |
+| `description` | Markdown text                        |          | What is read or written, when the names do not say.       |
+
+## Relationship
+
+A relationship that is not communication, such as ownership.
+
+Used in: top level `relationships`.
+
+| Field         | Type          | Required | Description                                                                         |
+| ------------- | ------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`          | ID            | yes      |                                                                                     |
+| `kind`        | string        | yes      | Known values: owns, depends-on, replaces, related-to.                               |
+| `sourceId`    | ID            | yes      | The object the relationship starts at, for example the owner.                       |
+| `targetId`    | ID            | yes      | The object it points to, for example what is owned.                                 |
+| `description` | Markdown text |          | Details of the relationship.                                                        |
+| `formerIds`   | list of IDs   |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Flow
+
+A named business scenario. Flows derived from code describe supported scenarios, not observed executions.
+
+Used in: top level `flows`.
+
+| Field         | Type                  | Required | Description                                                                         |
+| ------------- | --------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`          | ID                    | yes      |                                                                                     |
+| `name`        | string                | yes      | Human-readable name of the scenario.                                                |
+| `description` | Markdown text         |          |                                                                                     |
+| `trigger`     | string                |          | What starts the flow.                                                               |
+| `steps`       | list of [Step](#step) | yes      | The steps, in order. At least 1 item.                                               |
+| `tags`        | list of strings       |          | Free labels for grouping and for other tools; viewers do not use them yet.          |
+| `formerIds`   | list of IDs           |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Step
+
+Used in: [Failure path](#failure-path) `steps`, [Choice step](#choice-step) `branches.steps`, [Parallel step](#parallel-step) `branches.steps`, [Flow](#flow) `steps`.
+
+One of the following, told apart by `type`: [Interaction step](#interaction-step), [Action step](#action-step), [Choice step](#choice-step), [Parallel step](#parallel-step), [Wait step](#wait-step), [Subflow step](#subflow-step), [End step](#end-step).
+
+## Interaction step
+
+A step that uses a recorded interaction.
+
+Used in: [Step](#step) ``.
+
+| Field           | Type                          | Required | Description                                                 |
+| --------------- | ----------------------------- | -------- | ----------------------------------------------------------- |
+| `type`          | `interaction` (exactly)       | yes      |                                                             |
+| `id`            | ID                            | yes      |                                                             |
+| `interactionId` | ID                            | yes      |                                                             |
+| `leg`           | one of `request`, `response`  |          | Which leg of a request-response interaction the step shows. |
+| `description`   | Markdown text                 |          | What happens in this step, in business terms.               |
+| `asyncBoundary` | boolean                       |          | Processing continues asynchronously after this step.        |
+| `retry`         | [Retry policy](#retry-policy) |          | How the step is tried again.                                |
+| `onFailure`     | [Failure path](#failure-path) |          | What happens when the step fails for good.                  |
+
+## Retry policy
+
+How a step is tried again after a failure.
+
+Used in: [Interaction step](#interaction-step) `retry`, [Action step](#action-step) `retry`.
+
+| Field         | Type          | Required | Description                                                     |
+| ------------- | ------------- | -------- | --------------------------------------------------------------- |
+| `maxAttempts` | integer       |          | How many attempts in total, the first one included. At least 1. |
+| `backoff`     | string        |          | For example "exponential, starting at 1 second".                |
+| `description` | Markdown text |          | Anything else about the retries.                                |
+
+## Failure path
+
+What happens when a step fails for good: steps of their own, often ending in failure.
+
+Used in: [Interaction step](#interaction-step) `onFailure`, [Action step](#action-step) `onFailure`, [Wait step](#wait-step) `onFailure`.
+
+| Field         | Type                  | Required | Description                                     |
+| ------------- | --------------------- | -------- | ----------------------------------------------- |
+| `description` | Markdown text         |          | When this path is taken.                        |
+| `steps`       | list of [Step](#step) | yes      | The steps of the failure path. At least 1 item. |
+
+## Action step
+
+Work done inside one component, without communication.
+
+Used in: [Step](#step) ``.
+
+| Field           | Type                          | Required | Description                                          |
+| --------------- | ----------------------------- | -------- | ---------------------------------------------------- |
+| `type`          | `action` (exactly)            | yes      |                                                      |
+| `id`            | ID                            | yes      |                                                      |
+| `componentId`   | ID                            | yes      | The component that does the work.                    |
+| `description`   | Markdown text                 | yes      | What the component does.                             |
+| `asyncBoundary` | boolean                       |          | Processing continues asynchronously after this step. |
+| `retry`         | [Retry policy](#retry-policy) |          | How the step is tried again.                         |
+| `onFailure`     | [Failure path](#failure-path) |          | What happens when the step fails for good.           |
+
+## Choice step
+
+Exactly one branch runs, depending on its condition.
+
+Used in: [Step](#step) ``.
+
+| Field         | Type                                    | Required | Description                                             |
+| ------------- | --------------------------------------- | -------- | ------------------------------------------------------- |
+| `type`        | `choice` (exactly)                      | yes      |                                                         |
+| `id`          | ID                                      | yes      |                                                         |
+| `description` | Markdown text                           |          | What is decided.                                        |
+| `branches`    | list of [object](#choice-step-branches) | yes      | The branches, each with its condition. At least 1 item. |
+
+### Choice step branches
+
+| Field       | Type                  | Required | Description              |
+| ----------- | --------------------- | -------- | ------------------------ |
+| `condition` | string                | yes      | When this branch runs.   |
+| `steps`     | list of [Step](#step) | yes      | The steps of the branch. |
+
+## Parallel step
+
+All branches run at the same time; the flow continues when all are done.
+
+Used in: [Step](#step) ``.
+
+| Field         | Type                                      | Required | Description                                               |
+| ------------- | ----------------------------------------- | -------- | --------------------------------------------------------- |
+| `type`        | `parallel` (exactly)                      | yes      |                                                           |
+| `id`          | ID                                        | yes      |                                                           |
+| `description` | Markdown text                             |          | What runs at the same time.                               |
+| `branches`    | list of [object](#parallel-step-branches) | yes      | The branches that run at the same time. At least 2 items. |
+
+### Parallel step branches
+
+| Field   | Type                  | Required | Description                               |
+| ------- | --------------------- | -------- | ----------------------------------------- |
+| `name`  | string                |          | A name for the branch.                    |
+| `steps` | list of [Step](#step) | yes      | The steps of the branch. At least 1 item. |
+
+## Wait step
+
+The flow waits for an event, for example a delayed callback.
+
+Used in: [Step](#step) ``.
+
+| Field         | Type                          | Required | Description                           |
+| ------------- | ----------------------------- | -------- | ------------------------------------- |
+| `type`        | `wait` (exactly)              | yes      |                                       |
+| `id`          | ID                            | yes      |                                       |
+| `description` | Markdown text                 | yes      | What the flow waits for.              |
+| `timeout`     | string                        |          | For example "15 minutes".             |
+| `onFailure`   | [Failure path](#failure-path) |          | What happens when the wait times out. |
+
+## Subflow step
+
+Runs another flow at this point.
+
+Used in: [Step](#step) ``.
+
+| Field         | Type                | Required | Description                |
+| ------------- | ------------------- | -------- | -------------------------- |
+| `type`        | `subflow` (exactly) | yes      |                            |
+| `id`          | ID                  | yes      |                            |
+| `flowId`      | ID                  | yes      | The flow that runs.        |
+| `description` | Markdown text       |          | Why the subflow runs here. |
+
+## End step
+
+The flow ends here.
+
+Used in: [Step](#step) ``.
+
+| Field         | Type                                     | Required | Description                  |
+| ------------- | ---------------------------------------- | -------- | ---------------------------- |
+| `type`        | `end` (exactly)                          | yes      |                              |
+| `id`          | ID                                       | yes      |                              |
+| `outcome`     | one of `success`, `failure`, `cancelled` | yes      | How the flow ends.           |
+| `description` | Markdown text                            |          | What the outcome means here. |
+
+## Document
+
+A contract document embedded as text, such as an OpenAPI or AsyncAPI document.
+
+Used in: top level `documents`.
+
+| Field             | Type                                                                                            | Required | Description                                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | ID                                                                                              | yes      |                                                                                                                                         |
+| `name`            | string                                                                                          | yes      | Human-readable name.                                                                                                                    |
+| `format`          | one of `openapi`, `asyncapi`, `json-schema`, `avro`, `graphql`, `protobuf`, `markdown`, `other` | yes      | The format of the content.                                                                                                              |
+| `formatVersion`   | string                                                                                          |          | Version of the format, for example 3.1.0 for OpenAPI.                                                                                   |
+| `documentVersion` | string                                                                                          |          | Version of the document itself, for example its info.version.                                                                           |
+| `mediaType`       | one of `application/json`, `application/yaml`, `text/markdown`, `text/plain`                    |          | How the content is written.                                                                                                             |
+| `content`         | string                                                                                          | yes      | The document, unchanged, in its own format. Only internal references (#/...) are resolved; anything else is reported and never fetched. |
+| `sourceId`        | ID                                                                                              |          | The source the document was taken from.                                                                                                 |
+| `description`     | Markdown text                                                                                   |          | What the document covers.                                                                                                               |
+| `formerIds`       | list of IDs                                                                                     |          | Identifiers this object had before a rename, so links and saved views keep working.                                                     |
+
+## Data store
+
+The data of one data-store component: its entities, and their structure as each source knows it.
+
+Used in: top level `dataStores`.
+
+| Field           | Type                                    | Required | Description                                                                         |
+| --------------- | --------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`            | ID                                      | yes      |                                                                                     |
+| `componentId`   | ID                                      | yes      | The component (usually of kind data-store) that this metadata describes.            |
+| `engine`        | string                                  | yes      | For example postgresql, mysql, dynamodb or mongodb.                                 |
+| `engineVersion` | string                                  |          | Version of the engine, for example 16.                                              |
+| `description`   | Markdown text                           |          | What the store holds.                                                               |
+| `entities`      | list of [Data entity](#data-entity)     | yes      | Its tables, collections or other entities.                                          |
+| `snapshots`     | list of [Data snapshot](#data-snapshot) |          | Its structure as each source knows it; viewers show where they differ.              |
+| `formerIds`     | list of IDs                             |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Data entity
+
+A table, view, collection or other unit of data in a data store.
+
+Used in: [Data store](#data-store) `entities`.
+
+| Field         | Type          | Required | Description                                                                         |
+| ------------- | ------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`          | ID            | yes      |                                                                                     |
+| `name`        | string        | yes      | The name the store uses, without the namespace.                                     |
+| `kind`        | string        |          | Known values: table, view, collection, key-space, topic, file.                      |
+| `namespace`   | string        |          | Schema, database or keyspace that contains the entity.                              |
+| `description` | Markdown text |          | The business meaning of the data.                                                   |
+| `formerIds`   | list of IDs   |          | Identifiers this object had before a rename, so links and saved views keep working. |
+
+## Data snapshot
+
+The structure of a data store as known from one source: the expected state from migrations, the captured state of an environment from an export, documentation, or inference.
+
+Used in: [Data store](#data-store) `snapshots`.
+
+| Field           | Type                                                       | Required | Description                                                                                                                                     |
+| --------------- | ---------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | ID                                                         | yes      |                                                                                                                                                 |
+| `origin`        | one of `migrations`, `export`, `documentation`, `inferred` | yes      | Where the structure comes from: migrations (the expected state), an export (the captured state of an environment), documentation, or inference. |
+| `environmentId` | ID                                                         |          | The environment an export was captured from.                                                                                                    |
+| `capturedAt`    | date or date-time                                          |          | When an export was captured.                                                                                                                    |
+| `sourceId`      | ID                                                         |          | The source of the snapshot.                                                                                                                     |
+| `description`   | Markdown text                                              |          | Details such as the migration version.                                                                                                          |
+| `structures`    | list of [Entity structure](#entity-structure)              | yes      | The structure of each entity the source describes.                                                                                              |
+
+## Entity structure
+
+The structure of one data entity in one snapshot. Leave out fields when the source does not list them; viewers then show them as unknown, not as missing.
+
+Used in: [Data snapshot](#data-snapshot) `structures`.
+
+| Field       | Type                          | Required | Description                                   |
+| ----------- | ----------------------------- | -------- | --------------------------------------------- |
+| `entityId`  | ID                            | yes      | The entity described.                         |
+| `fields`    | list of [Field](#field)       |          | Its fields, in the order of the store.        |
+| `keys`      | list of [Key](#key)           |          | Its primary, unique and foreign keys.         |
+| `indexes`   | list of [Index](#index)       |          | Its indexes.                                  |
+| `relations` | list of [Relation](#relation) |          | Links to other entities that no key enforces. |
+
+## Field
+
+A field, column or attribute of a data entity.
+
+Used in: [Entity structure](#entity-structure) `fields`.
+
+| Field         | Type            | Required | Description                                                                                                                                  |
+| ------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | string          | yes      | The name the store uses.                                                                                                                     |
+| `type`        | string          | yes      | The type as the store states it, for example uuid or numeric(19,4).                                                                          |
+| `nullable`    | boolean         |          | Whether the field can be empty. Viewers treat a missing value as "can be empty".                                                             |
+| `default`     | string          |          | The default value, as the store states it.                                                                                                   |
+| `description` | Markdown text   |          | The business meaning of the field.                                                                                                           |
+| `basis`       | [Basis](#basis) |          | How this field is known, when it differs from the rest of its snapshot. One of `documented`, `declared`, `observed`, `inferred`, `asserted`. |
+
+## Key
+
+A primary, unique or foreign key of a data entity.
+
+Used in: [Entity structure](#entity-structure) `keys`.
+
+| Field         | Type                                  | Required | Description                                         |
+| ------------- | ------------------------------------- | -------- | --------------------------------------------------- |
+| `name`        | string                                |          | The name of the key or constraint in the store.     |
+| `kind`        | one of `primary`, `unique`, `foreign` | yes      | What kind of key.                                   |
+| `fields`      | list of string                        | yes      | The fields of the key, in order. At least 1 item.   |
+| `references`  | [Entity reference](#entity-reference) |          | The referenced entity and fields, for foreign keys. |
+| `description` | Markdown text                         |          | Why the key exists.                                 |
+
+## Entity reference
+
+The fields of another data entity that a key or a relation points to.
+
+Used in: [Key](#key) `references`, [Relation](#relation) `references`.
+
+| Field      | Type           | Required | Description                                                       |
+| ---------- | -------------- | -------- | ----------------------------------------------------------------- |
+| `entityId` | ID             | yes      | The entity pointed to.                                            |
+| `fields`   | list of string | yes      | Its fields, in the order of the pointing fields. At least 1 item. |
+
+## Index
+
+An index of a data entity.
+
+Used in: [Entity structure](#entity-structure) `indexes`.
+
+| Field         | Type           | Required | Description                                    |
+| ------------- | -------------- | -------- | ---------------------------------------------- |
+| `name`        | string         | yes      | The name of the index in the store.            |
+| `fields`      | list of string | yes      | The indexed fields, in order. At least 1 item. |
+| `unique`      | boolean        |          | Whether the index enforces uniqueness.         |
+| `method`      | string         |          | Index method, for example btree, hash or gin.  |
+| `description` | Markdown text  |          | Why the index exists.                          |
+
+## Relation
+
+A relationship between entities that is not necessarily enforced by a key.
+
+Used in: [Entity structure](#entity-structure) `relations`.
+
+| Field         | Type                                                              | Required | Description                                                                                                                      |
+| ------------- | ----------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | string                                                            |          | A name for the relation.                                                                                                         |
+| `fields`      | list of string                                                    | yes      | The fields that point. At least 1 item.                                                                                          |
+| `references`  | [Entity reference](#entity-reference)                             | yes      | The entity and fields pointed to.                                                                                                |
+| `cardinality` | one of `one-to-one`, `one-to-many`, `many-to-one`, `many-to-many` |          | How many rows on each side.                                                                                                      |
+| `basis`       | [Basis](#basis)                                                   |          | How the relation is known, for example inferred from names. One of `documented`, `declared`, `observed`, `inferred`, `asserted`. |
+| `description` | Markdown text                                                     |          | Details of the relation.                                                                                                         |
+
+## Source
+
+Where facts come from. URLs are informational and never fetched.
+
+Used in: top level `sources`.
+
+| Field          | Type                                                                                   | Required | Description                                           |
+| -------------- | -------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------- |
+| `id`           | ID                                                                                     | yes      |                                                       |
+| `kind`         | one of `repository`, `document`, `database-export`, `log-export`, `interview`, `other` | yes      | What kind of source.                                  |
+| `repositoryId` | ID                                                                                     |          | The repository, for code and configuration.           |
+| `commit`       | string                                                                                 |          | The commit the facts were read at.                    |
+| `path`         | string                                                                                 |          | A file or folder within the repository or the export. |
+| `documentId`   | ID                                                                                     |          | The embedded document, for document sources.          |
+| `version`      | string                                                                                 |          | Version of the source, for example of a document.     |
+| `url`          | URL                                                                                    |          | Where people can see the source.                      |
+| `capturedAt`   | date or date-time                                                                      |          | When the source was read.                             |
+| `description`  | Markdown text                                                                          |          | What the source is.                                   |
+
+## Discovery run
+
+One discovery activity and what it covered.
+
+Used in: top level `discoveryRuns`.
+
+| Field         | Type                                                                                    | Required | Description                                               |
+| ------------- | --------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------- |
+| `id`          | ID                                                                                      | yes      |                                                           |
+| `method`      | one of `manual`, `static-analysis`, `ai-assisted`, `log-correlation`, `import`, `other` | yes      | How the facts were collected.                             |
+| `tool`        | [object](#discovery-run-tool)                                                           |          | The tool used, if any.                                    |
+| `startedAt`   | date or date-time                                                                       |          | When the run started.                                     |
+| `completedAt` | date or date-time                                                                       |          | When it finished.                                         |
+| `analyzedIds` | list of IDs                                                                             |          | Repositories, components or documents that were analyzed. |
+| `excludedIds` | list of IDs                                                                             |          | Known objects that were deliberately not analyzed.        |
+| `notes`       | Markdown text                                                                           |          | Limits and remarks, such as what could not be analyzed.   |
+
+### Discovery run tool
+
+| Field     | Type   | Required | Description          |
+| --------- | ------ | -------- | -------------------- |
+| `name`    | string | yes      | Name of the tool.    |
+| `version` | string |          | Version of the tool. |
+
+## Evidence
+
+Links a fact to where it comes from: the subject, optionally one of its fields, how it is known, how confidently and when.
+
+Used in: top level `evidence`.
+
+| Field            | Type                                      | Required | Description                                                                                 |
+| ---------------- | ----------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `id`             | ID                                        | yes      |                                                                                             |
+| `subjectId`      | ID                                        | yes      | The object the evidence is about.                                                           |
+| `field`          | string                                    |          | JSON Pointer of the attribute within the subject, for example /protocol. Matches `^/`.      |
+| `basis`          | [Basis](#basis)                           | yes      | How the fact is known. One of `documented`, `declared`, `observed`, `inferred`, `asserted`. |
+| `confidence`     | one of `high`, `medium`, `low`, `unknown` |          | How certain the producer is. Kept separate from how recent the evidence is.                 |
+| `observedAt`     | date or date-time                         |          | When the fact was last confirmed by this evidence.                                          |
+| `sourceId`       | ID                                        |          | Where the fact comes from.                                                                  |
+| `discoveryRunId` | ID                                        |          | The discovery run that found it.                                                            |
+| `note`           | Markdown text                             |          | Anything a reader should know about this evidence.                                          |
+
+## Contradiction
+
+Sources disagree about one attribute. The value on the subject itself is the producer's primary choice; viewers show every claim.
+
+Used in: top level `contradictions`.
+
+| Field         | Type                                    | Required | Description                                                     |
+| ------------- | --------------------------------------- | -------- | --------------------------------------------------------------- |
+| `id`          | ID                                      | yes      |                                                                 |
+| `subjectId`   | ID                                      | yes      |                                                                 |
+| `field`       | string                                  | yes      | JSON Pointer of the attribute within the subject. Matches `^/`. |
+| `description` | Markdown text                           |          | Details of the disagreement.                                    |
+| `claims`      | list of [object](#contradiction-claims) | yes      | What each source says. At least 2 items.                        |
+
+### Contradiction claims
+
+| Field         | Type          | Required | Description             |
+| ------------- | ------------- | -------- | ----------------------- |
+| `value`       | any value     | yes      | The claimed value.      |
+| `evidenceIds` | list of IDs   |          | Evidence for the claim. |
+| `note`        | Markdown text |          | Remarks on the claim.   |
+
+## Value types
+
+| Type              | Meaning                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                | Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused. Matches `^[a-z0-9]+(-[a-z0-9]+)*$`. At most 100 characters.                                                                  |
+| list of IDs       | -                                                                                                                                                                                                                                                                                                                             |
+| Markdown text     | Markdown (CommonMark). Rendered without raw HTML; remote images are not loaded.                                                                                                                                                                                                                                               |
+| date or date-time | A date (YYYY-MM-DD) or an RFC 3339 date-time with a time zone. Matches `^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z                                                                                                                                                                                                    | [+-]\d{2}:\d{2}))?$`. |
+| URL               | Absolute http(s) or mailto URL. Opened only when a user clicks it; never fetched. Matches `^(https?://                                                                                                                                                                                                                        | mailto:)`.            |
+| list of strings   | -                                                                                                                                                                                                                                                                                                                             |
+| basis             | How a fact is known. documented: stated in documentation. declared: stated in code or configuration. observed: seen in a running system or an export. inferred: deduced, for example by analysis. asserted: stated by a person without further evidence. One of `documented`, `declared`, `observed`, `inferred`, `asserted`. |
+| former IDs        | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                                                                                                                           |

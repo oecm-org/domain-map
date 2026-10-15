@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import standaloneModule from 'ajv/dist/standalone/index.js';
 import { compile, type JSONSchema } from 'json-schema-to-typescript';
+import { format, resolveConfig } from 'prettier';
 import { parse } from 'yaml';
+import { renderReference } from './reference.ts';
 
 const SPEC_VERSION = '0.1';
 const root = join(import.meta.dirname, '..');
@@ -41,6 +43,16 @@ const types = await compile(forTypes, 'Dataset', {
 });
 writeFileSync(join(generatedDir, 'dataset.ts'), types);
 
+// The reference page in the documentation, formatted like every other page.
+const referencePath = join(root, '..', '..', 'docs', 'dataset-reference.md');
+writeFileSync(
+  referencePath,
+  await format(renderReference(schema as Record<string, unknown>, SPEC_VERSION), {
+    ...(await resolveConfig(referencePath)),
+    parser: 'markdown',
+  }),
+);
+
 const ajv = new Ajv2020({
   allErrors: true,
   strict: true,
@@ -48,7 +60,9 @@ const ajv = new Ajv2020({
   inlineRefs: false,
   code: { source: true, esm: true },
 });
-const validate = ajv.compile(schema);
+// The validator embeds the schema it was compiled from. Descriptions and examples do not take
+// part in validation, so they stay out of it, which keeps them out of the viewer's first load.
+const validate = ajv.compile(withoutAnnotations(schema) as JSONSchema);
 // The CommonJS module's default export is the function itself; its typings expose it as .default.
 const standaloneCode = standaloneModule.default;
 writeFileSync(
@@ -97,5 +111,27 @@ function prepareForTypes(value: unknown): unknown {
     Object.entries(value)
       .filter(([name]) => name !== 'patternProperties')
       .map(([name, child]) => [name, prepareForTypes(child)]),
+  );
+}
+
+// A copy of the schema without the annotations that only readers and editors use.
+function withoutAnnotations(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutAnnotations);
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([name]) => name !== 'description' && name !== 'examples')
+      .map(([name, child]) => [
+        name,
+        name === 'properties' ? keepNames(child) : withoutAnnotations(child),
+      ]),
+  );
+}
+
+// Property names are kept even when a property is called "description".
+function keepNames(properties: unknown): unknown {
+  if (properties === null || typeof properties !== 'object') return properties;
+  return Object.fromEntries(
+    Object.entries(properties).map(([name, child]) => [name, withoutAnnotations(child)]),
   );
 }
