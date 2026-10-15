@@ -1,0 +1,52 @@
+name: Publish the demo site
+
+# Builds the viewer and publishes it with the demo datasets to the public repository
+# apostx/domain-map-demo, which GitHub Pages serves. Release Please calls it after each release;
+# it can also be run by hand. Only the built viewer, the licenses and a README leave this
+# repository, and only after tools/release/site.ts found no trace of a private machine in them.
+# Needs the secret DEMO_DEPLOY_KEY: the private half of a deploy key with write access to the
+# public repository.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-demo
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build the viewer and publish it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run viewer:build
+      - name: Check out the public site
+        uses: actions/checkout@v7
+        with:
+          repository: apostx/domain-map-demo
+          ssh-key: ${{ secrets.DEMO_DEPLOY_KEY }}
+          path: site
+      - name: Assemble the site and check it for private traces
+        run: node tools/release/site.ts packages/viewer/dist site "$(node -p "require('./package.json').version")"
+      - name: Publish
+        working-directory: site
+        run: |
+          version="$(node -p "require('../package.json').version")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The site is already up to date."
+            exit 0
+          fi
+          git commit -m "Publish DomainMap ${version}"
+          git push
