@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
  * from the local server and from a file. Query parameters carry filters and view options.
  */
 export type Route =
+  | { name: 'home'; params: URLSearchParams }
   | { name: 'overview'; params: URLSearchParams }
   | { name: 'component'; id: string; params: URLSearchParams }
   | { name: 'pair'; first: string; second: string; params: URLSearchParams }
@@ -70,6 +71,7 @@ export function parseHash(hash: string): Route {
     if (third === undefined) return { name: 'data', storeId: second, params };
     return { name: 'data', storeId: second, entityId: third, params };
   }
+  if (first === 'home' && second === undefined) return { name: 'home', params };
   if (first === 'deployment' && second === undefined) return { name: 'deployment', params };
   if (first === 'coverage' && second === undefined) return { name: 'coverage', params };
   if (first === 'glossary' && second === undefined) return { name: 'glossary', params };

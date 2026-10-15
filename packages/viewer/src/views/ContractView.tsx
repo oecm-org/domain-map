@@ -10,7 +10,6 @@ import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, parseHash, routeHash, useRoute, type Route } from '../app/router.ts';
-import { useHref } from '../components/links.tsx';
 import { contractRendererFor } from '../contracts/active.ts';
 import { hasLocator, targetFromParams, targetLabel } from '../contracts/links.tsx';
 import type { ContractSelection } from '../contracts/renderer.ts';
@@ -44,7 +43,6 @@ function ContractPage({ documentId }: { documentId?: string }) {
   const { model } = useModel();
   const context = useFilterContext();
   const route = useRoute();
-  const href = useHref();
   const key = route.params.toString();
   const target = useMemo(
     () => (documentId === undefined ? undefined : targetFromParams(documentId, route.params)),
@@ -101,15 +99,11 @@ function ContractPage({ documentId }: { documentId?: string }) {
 
   return (
     <article aria-labelledby="contract-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        {back ? (
+      {back && (
+        <p className="back-link">
           <a href={`#${from}`}>{`Back to ${back}`}</a>
-        ) : documentId !== undefined ? (
-          <a href={href(['contracts'])}>Contracts</a>
-        ) : (
-          <a href={href([])}>Overview</a>
-        )}
-      </nav>
+        </p>
+      )}
       <header className="view-header">
         <h1 id="contract-title">
           {document

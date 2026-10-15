@@ -28,11 +28,6 @@ export function PairView({ first, second }: { first: string; second: string }) {
 
   return (
     <article aria-labelledby="pair-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        <a href={href([])}>Overview</a>
-        {' / '}
-        <ComponentLink id={first} />
-      </nav>
       <header className="view-header">
         <h1 id="pair-title">
           {name(first)} and {name(second)}

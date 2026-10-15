@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
-import { useHref } from '../components/links.tsx';
 import { dataRendererFor } from '../data/active.ts';
 import type { DataSelection } from '../data/renderer.ts';
 import { domDataTestApi, useDataTestApi } from '../data/testApi.ts';
@@ -55,7 +54,6 @@ function DataPage({
   const { model } = useModel();
   const context = useFilterContext();
   const route = useRoute();
-  const href = useHref();
   const { renderer, chosen, available } = dataRendererFor(route.params.get('data'), {
     ...page,
     ...(selection ? { selection } : {}),
@@ -98,17 +96,6 @@ function DataPage({
 
   return (
     <article aria-labelledby="data-title" className="data-page">
-      {selection !== undefined && (
-        <nav className="breadcrumbs" aria-label="Breadcrumbs">
-          <a href={href(['data'])}>Data</a>
-          {selection.type === 'entity' && store && (
-            <>
-              {' / '}
-              <a href={href(['data', store.id])}>{storeName}</a>
-            </>
-          )}
-        </nav>
-      )}
       <header className="view-header">
         <h1 id="data-title">{title}</h1>
         {selection === undefined && (

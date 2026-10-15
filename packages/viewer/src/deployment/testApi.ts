@@ -61,10 +61,11 @@ export function domDeploymentTestApi(
             height: box.height,
           };
         }),
+    // The click target comes into view, not the whole item: a table row can be wider than
+    // its frame.
     reveal: (item) => {
-      root()
-        ?.querySelector(`[data-item="${CSS.escape(item)}"]`)
-        ?.scrollIntoView({ block: 'center', inline: 'center' });
+      const element = root()?.querySelector(`[data-item="${CSS.escape(item)}"]`);
+      if (element) target(element).scrollIntoView({ block: 'center', inline: 'center' });
     },
   };
 }
