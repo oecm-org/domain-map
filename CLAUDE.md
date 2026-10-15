@@ -40,8 +40,7 @@ see `prototypes/README.md`.
 
 Views are chosen in rounds of prototypes; the process and the decisions so far are in
 [visual iterations](docs/evaluation/README.md#visual-iterations) and the reports
-[A](docs/evaluation/iteration-a.md), [B](docs/evaluation/iteration-b.md) and
-[C](docs/evaluation/iteration-c.md). A round:
+[A](docs/evaluation/iteration-a.md) to [F](docs/evaluation/iteration-f.md). A round:
 
 1. On a branch of its own, build each approach as a prototype page under `prototypes/` on the
    demo dataset. Reuse `prototypes/shared` (data, details panel, flow logic) so every
