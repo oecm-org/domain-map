@@ -229,6 +229,31 @@ for (const renderer of DEPLOYMENT_RENDERERS_UNDER_TEST) {
   });
 }
 
+test('@scale [navigation] draws the home page and the tree of a dataset with 2,000 components', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const measure = measurer('navigation');
+  const started = await openLarge(page, '/');
+  await expect(page.getByRole('heading', { level: 2, name: 'Architecture' })).toBeVisible({
+    timeout: 60_000,
+  });
+  const home = Date.now() - started;
+  measure('home-drawn', home, 'ms');
+  expect(home).toBeLessThan(OVERVIEW_LIMIT);
+  const moved = Date.now();
+  await page.evaluate((hash) => {
+    window.location.hash = hash;
+  }, '#/component/svc-0005');
+  await expect(
+    page.getByRole('tree', { name: 'Pages' }).getByRole('treeitem', { name: 'Service 0005' }),
+  ).toHaveAttribute('aria-current', 'page', { timeout: 60_000 });
+  const tree = Date.now() - moved;
+  measure('tree-drawn', tree, 'ms');
+  measure('heap-after-tree', await heap(page), 'MB');
+  expect(tree).toBeLessThan(PAGE_LIMIT);
+});
+
 /** How many items the given deployment renderer reports as drawn; none while another draws. */
 function drawnDeploymentItems(page: Page, renderer: string): Promise<number> {
   return page.evaluate((id) => {

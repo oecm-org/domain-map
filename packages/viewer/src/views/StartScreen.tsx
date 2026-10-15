@@ -50,7 +50,7 @@ export function StartScreen({ message }: { message?: string }) {
         />
       </div>
       <p>
-        <button type="button" className="secondary" onClick={() => navigate('#/?dataset=demo')}>
+        <button type="button" className="secondary" onClick={() => navigate('#/home?dataset=demo')}>
           Explore the demo
         </button>{' '}
         <span className="muted">

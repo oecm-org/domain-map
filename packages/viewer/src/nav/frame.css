@@ -1,0 +1,64 @@
+/* The frame around every page but the home page: room for the tree of pages, the line with
+   the breadcrumbs, and the button that opens the palette. */
+.nav-frame {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+}
+
+.nav-frame.nav-folded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nav-frame.nav-folded .nav-side {
+  display: none;
+}
+
+.nav-frame > .nav-main {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.nav-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.nav-fold {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.nav-trigger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-trigger kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .nav-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

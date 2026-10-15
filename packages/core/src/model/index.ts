@@ -118,6 +118,16 @@ export {
   type SearchResult,
   type SearchResultType,
 } from './search.ts';
+export {
+  describeSite,
+  NO_DOMAIN_PAGE,
+  SITE_FAMILIES,
+  type SiteFacts,
+  type SiteFamily,
+  type SiteLinkGroup,
+  type SitePage,
+  type SitePageKind,
+} from './site.ts';
 export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
 export {
   picksTo,
