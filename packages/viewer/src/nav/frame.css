@@ -49,6 +49,13 @@
   white-space: nowrap;
 }
 
+/* On a narrow bar the button keeps its icon and its shortcut. */
+@media (max-width: 1400px) {
+  .nav-trigger .nav-trigger-label {
+    display: none;
+  }
+}
+
 .nav-trigger kbd {
   padding: 0 4px;
   border: 1px solid var(--border);

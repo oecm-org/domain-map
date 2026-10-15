@@ -1,4 +1,6 @@
 :root {
+  /* The top bar's height, which the tree of pages stays clear of while it scrolls. */
+  --topbar-height: 3.25rem;
   --text: #1d2433;
   --muted: #5b6577;
   --background: #f6f7f9;
@@ -224,6 +226,12 @@ button {
   color: var(--text);
 }
 
+/* Links and buttons in the bar keep to one line; the bar gets a second row instead. */
+.topbar a,
+.topbar button {
+  white-space: nowrap;
+}
+
 .dataset-name {
   color: var(--muted);
   max-width: 18rem;
@@ -342,7 +350,8 @@ button {
 /* Search */
 .search {
   position: relative;
-  flex: 1;
+  flex: 1 1 10rem;
+  min-width: 10rem;
   max-width: 32rem;
 }
 
@@ -660,11 +669,26 @@ th {
   margin-top: 1rem;
 }
 
-@media (max-width: 720px) {
-  .topbar {
-    flex-wrap: wrap;
+/* A narrower window gives the search box room first: a shorter dataset name, then a second
+   row for the bar. */
+@media (max-width: 1500px) {
+  .dataset-name {
+    max-width: 10rem;
+  }
+}
+
+@media (max-width: 1260px) {
+  :root {
+    --topbar-height: 5.75rem;
   }
 
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+}
+
+@media (max-width: 720px) {
   .dataset-name {
     display: none;
   }

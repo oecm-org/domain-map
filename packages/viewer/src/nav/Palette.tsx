@@ -26,7 +26,12 @@ export function Palette() {
   useEffect(() => setOpen(false), [where]);
   return (
     <>
-      <button type="button" className="nav-trigger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="nav-trigger"
+        aria-label="Jump to a page (Ctrl+K)"
+        onClick={() => setOpen(true)}
+      >
         <svg
           width={15}
           height={15}
@@ -40,7 +45,7 @@ export function Palette() {
           <circle cx="10.5" cy="10.5" r="6" />
           <path d="m15 15 5 5" />
         </svg>
-        <span>Jump to…</span>
+        <span className="nav-trigger-label">Jump to…</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open && (
