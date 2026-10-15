@@ -4,6 +4,7 @@ import type {
   Dataset,
   Deployment,
   DeploymentResource,
+  Document,
   Evidence,
   Flow,
   Interaction,
@@ -324,8 +325,100 @@ export function generateDataset(options: GeneratorOptions): Dataset {
     interactions,
     flows,
     dataStores,
+    documents: documentServices(services, interactions),
     evidence,
   };
+}
+
+/**
+ * An OpenAPI document for four in five services, with the HTTP calls they receive as its
+ * operations; each operation serves up to three calls. The other services and every gRPC call
+ * stay without a contract. No random numbers are drawn, so the rest of the dataset is the same
+ * as without documents.
+ */
+function documentServices(services: readonly Component[], interactions: Interaction[]): Document[] {
+  const incoming = new Map<string, Interaction[]>();
+  for (const interaction of interactions) {
+    if (interaction.protocol !== 'http') continue;
+    incoming.set(interaction.targetId, [
+      ...(incoming.get(interaction.targetId) ?? []),
+      interaction,
+    ]);
+  }
+  return services.flatMap((service, index): Document[] => {
+    const calls = incoming.get(service.id) ?? [];
+    if (index % 5 === 4 || calls.length === 0) return [];
+    const documentId = `${service.id}-api`;
+    const count = Math.min(20, Math.ceil(calls.length / 3));
+    const paths: Record<string, Record<string, unknown>> = {};
+    const schemas: Record<string, unknown> = {
+      Item: {
+        type: 'object',
+        required: ['sku', 'quantity'],
+        properties: { sku: { type: 'string' }, quantity: { type: 'integer', minimum: 1 } },
+      },
+      Problem: {
+        type: 'object',
+        required: ['title'],
+        properties: { title: { type: 'string' }, detail: { type: 'string' } },
+      },
+    };
+    for (let operation = 1; operation <= count; operation++) {
+      const method = (['get', 'post', 'put', 'delete'] as const)[operation % 4] ?? 'get';
+      const resource = `Resource${operation}`;
+      schemas[resource] = {
+        type: 'object',
+        required: ['id', 'status'],
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string' },
+          amount: { type: 'number' },
+          status: { type: 'string', enum: ['active', 'closed'] },
+          createdAt: { type: 'string', format: 'date-time' },
+          items: { type: 'array', items: { $ref: '#/components/schemas/Item' } },
+        },
+      };
+      const reference = { $ref: `#/components/schemas/${resource}` };
+      paths[`/resources-${operation}/{id}`] = {
+        [method]: {
+          operationId: `operation${operation}`,
+          summary: `Operation ${operation} of ${service.name}`,
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          ...(method === 'post' || method === 'put'
+            ? { requestBody: { content: { 'application/json': { schema: reference } } } }
+            : {}),
+          responses: {
+            '200': { description: 'Done.', content: { 'application/json': { schema: reference } } },
+            '404': {
+              description: 'Not found.',
+              content: {
+                'application/problem+json': { schema: { $ref: '#/components/schemas/Problem' } },
+              },
+            },
+          },
+        },
+      };
+    }
+    calls.forEach((call, position) => {
+      call.targets = [{ documentId, operationId: `operation${(position % count) + 1}` }];
+    });
+    return [
+      {
+        id: documentId,
+        name: `${service.name} API`,
+        format: 'openapi',
+        formatVersion: '3.1.0',
+        documentVersion: '1.0.0',
+        mediaType: 'application/json',
+        content: JSON.stringify({
+          openapi: '3.1.0',
+          info: { title: `${service.name} API`, version: '1.0.0' },
+          paths,
+          components: { schemas },
+        }),
+      },
+    ];
+  });
 }
 
 function base(

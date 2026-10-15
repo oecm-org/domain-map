@@ -1,11 +1,13 @@
 # Built-in views: gates and measurements
 
-The views kept in [visual iterations](README.md#visual-iterations) A, B and C are built into
-the viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
-[ADR 0006](../adr/0006-switchable-data-views.md)), and LikeC4 is offered as a page next to it
-([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
-hard gates and what was measured before each change was merged: A and B on 2026-10-14, below,
-and C on 2026-10-15, under [data views](#data-views).
+The views kept in [visual iterations](README.md#visual-iterations) A to D are built into the
+viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
+[ADR 0006](../adr/0006-switchable-data-views.md),
+[ADR 0007](../adr/0007-switchable-contract-views.md)), and LikeC4 is offered as a page next to
+it ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
+hard gates and what was measured before each change was merged: A and B on 2026-10-14, below;
+C on 2026-10-15, under [data views](#data-views); and D the same day, under
+[contract views](#contract-views).
 
 Setup: Node.js 22.22.0, Playwright 1.64.0 with Chromium 156, Linux, an Intel Xeon at 2.8 GHz
 with 4 threads and 16 GB of memory.
@@ -104,6 +106,37 @@ The data pages now load on first use, like the flow page: what loads before the 
 2.6 kB (gzip) smaller than before. The drawn data views add 4 to 8 kB each (gzip), loaded when
 shown; the data map shares the map with the component and route views.
 
+## Contract views
+
+The contract views kept in [iteration D](iteration-d.md) joined the viewer next to the plain
+text view ([ADR 0007](../adr/0007-switchable-contract-views.md)), measured on 2026-10-15 on the
+machine of the data views.
+
+| View                 | Journeys passed | Contracts drawn | Document drawn | Heap  |
+| -------------------- | --------------- | --------------- | -------------- | ----- |
+| `contract:reference` | 10              | 4.4 s           | 2.5 s          | 84 MB |
+| `contract:graph`     | 5               | 1.2 s           | 0.8 s          | 45 MB |
+| `contract:payloads`  | 5               | 1.6 s           | 1.3 s          | 64 MB |
+| `contract:fields`    | 5               | 1.3 s           | 0.8 s          | 78 MB |
+| `contract:raw`       | 7               | 0.5 s           | 0.4 s          | 22 MB |
+
+Four more contract journeys check the fallback for an unknown view, the operation card beside
+the route, with and without a contract, and the chips on the map. The whole suite passed: 160
+journeys, none failed.
+
+Times run from the address change on the generated dataset with 2,000 components, which now
+has an OpenAPI document for four in five services: 885 documents with 2,430 operations, used by
+6,396 of the 8,971 HTTP calls. On it the graph offers the list of documents on the page of every
+contract and draws the document a page is about with its users and providers. The reference is
+the slowest, as it lists every document with its users and every call without a contract on
+one page; it stays within the limits of 15 s and 5 s. The other views measured at scale did not
+slow down with the documents added.
+
+The contract pages load on first use. Marking `@domain-map/core` free of side effects let the
+bundler leave the contract and data facts out of the first load, which had grown to 155.6 kB:
+what loads before the first view is 142.4 kB (gzip), the baseline. The drawn contract views add
+5 to 8 kB each (gzip) and share the details panel (7 kB).
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
@@ -113,3 +146,5 @@ shown; the data map shares the map with the component and route views.
 - A dark theme, the sequence diagram and LikeC4's dynamic flow views are later work.
 - The data views do not apply the filters yet: they show every store, table and reader.
 - The data views have no dark theme yet; the prototypes had one.
+- The contract views do not apply the filters either, and the reference lists every document
+  on one page, which takes seconds on very large datasets.

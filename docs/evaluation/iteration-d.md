@@ -35,3 +35,12 @@ two galleries of private pages and a decision page with the eight side by side, 
   for `@domain-map/core`.
 - The protobuf and Markdown readers come from the structured contract view of iteration 1,
   kept as the tag `archive/candidate/contract-custom`.
+
+## Built in
+
+The chosen views joined the viewer on 2026-10-15
+([ADR 0007](../adr/0007-switchable-contract-views.md)): the reference as the default contract
+view, the graph, the payloads by operation and the field index, next to the plain text view;
+the operation card beside the route; and the contract chips on the map. One module in
+`@domain-map/core` replaced both prototype versions of the logic. Gates and measurements are in
+[built-in views](built-in-views.md#contract-views).

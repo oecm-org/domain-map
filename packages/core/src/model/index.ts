@@ -9,6 +9,28 @@ export {
 } from './aggregate.ts';
 export { channelConnections, type ChannelConnection } from './connections.ts';
 export {
+  contractFieldKey,
+  contractOperationFor,
+  contractPayloads,
+  contractTargetOf,
+  describeContracts,
+  operationSourceLines,
+  type ContractDefinition,
+  type ContractDocumentFacts,
+  type ContractFacts,
+  type ContractFamily,
+  type ContractField,
+  type ContractFieldName,
+  type ContractFieldUse,
+  type ContractGap,
+  type ContractOperation,
+  type ContractOperationKind,
+  type ContractOutcome,
+  type ContractPayload,
+  type ContractStepRef,
+  type ContractUse,
+} from './contractfacts.ts';
+export {
   hasLocator,
   locateTarget,
   referenceClosure,

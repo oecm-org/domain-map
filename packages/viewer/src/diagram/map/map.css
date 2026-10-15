@@ -493,3 +493,41 @@ button.map-region-title:focus-visible,
     transition: none;
   }
 }
+
+/* The contract layer: documented operations and missing contracts on the lines */
+.map-contract-chip {
+  position: absolute;
+  display: inline-flex;
+  gap: 3px;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+
+.map-contract-chip a {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+
+.map-contract-ops {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.map-contract-missing {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px dashed var(--danger);
+}
+
+.map-contracts-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.9rem;
+}

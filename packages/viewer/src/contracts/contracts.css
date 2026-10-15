@@ -1,0 +1,1252 @@
+/* The contract views: tokens the views were drawn with, mapped onto the viewer's theme, and
+   the pieces every view shares: badges, field trees, samples and the details panel. */
+.ct-view {
+  --fg: var(--text);
+  --bg: var(--background);
+  --line: var(--border);
+  --warn: var(--warning);
+  --warn-soft: var(--warning-soft);
+  --good: var(--info);
+  --good-soft: var(--info-soft);
+  --d0: var(--domain-0);
+  --d0-soft: var(--domain-0-soft);
+  --d0-fill: var(--domain-0-fill);
+  --d1: var(--domain-1);
+  --d1-soft: var(--domain-1-soft);
+  --d1-fill: var(--domain-1-fill);
+  --d2: var(--domain-2);
+  --d2-soft: var(--domain-2-soft);
+  --d2-fill: var(--domain-2-fill);
+  --d3: var(--domain-3);
+  --d3-soft: var(--domain-3-soft);
+  --d3-fill: var(--domain-3-fill);
+  --d4: var(--domain-4);
+  --d4-soft: var(--domain-4-soft);
+  --d4-fill: var(--domain-4-fill);
+  --font: inherit;
+  --op-get: var(--good);
+  --op-post: var(--accent);
+  --op-put: var(--warn);
+  --op-delete: var(--danger);
+  --op-rpc: var(--d2);
+  --op-event: var(--d1);
+  --op-file: var(--d3);
+}
+
+/* The views are denser than the rest of the viewer, and sit in a frame of fixed height. */
+.ct-view {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ct-view .workspace {
+  height: clamp(520px, 78vh, 1000px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Shared tokens of the prototypes: cool neutrals, one accent, four domain hues. */
+
+.ct-view button {
+  font: inherit;
+  color: inherit;
+}
+
+.ct-view :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-view *,
+  .ct-view *::before,
+  .ct-view *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Layout shared by the prototypes: a top bar, the drawing, and a details panel. */
+.ct-view .app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.ct-view .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.ct-view .topbar h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.ct-view .topbar .hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ct-view .workspace {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.ct-view .stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ct-view .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ct-view .chip.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ct-view .chip.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ct-view .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.ct-view .crumbs button {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.ct-view .crumbs button[aria-current='page'] {
+  color: var(--fg);
+  font-weight: 600;
+  cursor: default;
+}
+
+.ct-view .search {
+  min-width: 0;
+  width: min(260px, 100%);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+@media (max-width: 720px) {
+  .ct-view .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+}
+
+.ct-view .details {
+  width: 340px;
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+
+.ct-view .details-empty {
+  margin: 0;
+  padding: 20px 18px;
+  color: var(--muted);
+}
+
+.ct-view .details-body {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.ct-view .details-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ct-view .details-head h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ct-view .details-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ct-view .details-swatch {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.ct-view .details-meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ct-view .details-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.ct-view .details-chips:empty {
+  display: none;
+}
+
+.ct-view .details-purpose {
+  margin: 0;
+}
+
+.ct-view .details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.ct-view .details-button {
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.ct-view .details-body section h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ct-view .details-links,
+.ct-view .details-plain {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-view .details-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ct-view .details-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ct-view .details-plain code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.ct-view .details-names {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ct-view .muted {
+  color: var(--muted);
+}
+
+/* Domain color slots, shared with the drawings. */
+.ct-view .d0 {
+  background: var(--d0);
+}
+.ct-view .d1 {
+  background: var(--d1);
+}
+.ct-view .d2 {
+  background: var(--d2);
+}
+.ct-view .d3 {
+  background: var(--d3);
+}
+.ct-view .d4 {
+  background: var(--d4);
+}
+
+@media (max-width: 720px) {
+  .ct-view .details {
+    width: auto;
+    max-height: 45vh;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Controls shared by the prototypes: segmented buttons, search and the legend. */
+/* Search */
+.ct-view .search-box {
+  position: relative;
+}
+
+.ct-view .search-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 240px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 16%);
+}
+
+.ct-view .search-results button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ct-view .search-results button:hover,
+.ct-view .search-results button:focus-visible {
+  background: var(--accent-soft);
+}
+
+/* Legend */
+.ct-view .legend {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ct-view .legend ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-view .legend li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Shared pieces of the flow prototypes: the picker, step navigation and the flow panel. */
+.ct-view .flow-picker {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ct-view .flow-picker select {
+  max-width: 260px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.ct-view .step-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ct-view .step-nav button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.ct-view .step-nav button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ct-view .step-nav button.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.ct-view .step-count {
+  min-width: 92px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-view .flow-panel {
+  width: 360px;
+}
+
+.ct-view .flow-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ct-view .flow-trigger {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 13.5px;
+}
+
+.ct-view .flow-trigger span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ct-view .details-empty-inline {
+  margin: 0;
+  color: var(--muted);
+}
+
+.ct-view .flow-step {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.ct-view .flow-step h3 {
+  margin: 0;
+}
+
+.ct-view .flow-step h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.ct-view .flow-step-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+}
+
+.ct-view .flow-step-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.ct-view .flow-step-context {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ct-view .flow-step-parties {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ct-view .flow-step-notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ct-view .flow-step-notes:empty {
+  display: none;
+}
+
+.ct-view .party {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ct-view .party-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--slot);
+}
+
+.ct-view .step-badge {
+  display: inline-flex;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ct-view .step-badge.step-choice,
+.ct-view .step-badge.step-parallel {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ct-view .step-badge.outcome-success {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.ct-view .step-badge.outcome-failure {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ct-view .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Domain colors by slot, for dots, lanes and participant boxes. */
+.ct-view .s0 {
+  --slot: var(--d0);
+  --slot-soft: var(--d0-soft);
+  --slot-fill: var(--d0-fill);
+}
+.ct-view .s1 {
+  --slot: var(--d1);
+  --slot-soft: var(--d1-soft);
+  --slot-fill: var(--d1-fill);
+}
+.ct-view .s2 {
+  --slot: var(--d2);
+  --slot-soft: var(--d2-soft);
+  --slot-fill: var(--d2-fill);
+}
+.ct-view .s3 {
+  --slot: var(--d3);
+  --slot-soft: var(--d3-soft);
+  --slot-fill: var(--d3-fill);
+}
+.ct-view .s4 {
+  --slot: var(--d4);
+  --slot-soft: var(--d4-soft);
+  --slot-fill: var(--d4-fill);
+}
+
+/* Shared pieces of the contract prototypes: operation badges, field trees and the panel. */
+
+.ct-view .op-badge {
+  --op: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+  color: var(--op);
+  background: color-mix(in srgb, var(--op) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--op) 30%, transparent);
+  white-space: nowrap;
+}
+
+.ct-view .op-get {
+  --op: var(--op-get);
+}
+.ct-view .op-post {
+  --op: var(--op-post);
+}
+.ct-view .op-put,
+.ct-view .op-patch {
+  --op: var(--op-put);
+}
+.ct-view .op-delete {
+  --op: var(--op-delete);
+}
+.ct-view .op-rpc {
+  --op: var(--op-rpc);
+}
+.ct-view .op-send,
+.ct-view .op-receive {
+  --op: var(--op-event);
+}
+.ct-view .op-file {
+  --op: var(--op-file);
+}
+.ct-view .op-none {
+  --op: var(--danger);
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--danger);
+  line-height: 16px;
+}
+
+.ct-view .format-badge {
+  display: inline-flex;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.ct-view .status {
+  display: inline-flex;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+.ct-view .status-2 {
+  color: var(--good);
+  background: var(--good-soft);
+}
+.ct-view .status-4,
+.ct-view .status-5 {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* The panel */
+.ct-view .contract-panel {
+  width: 360px;
+}
+
+.ct-view .op-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.ct-view .op-place {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.ct-view .op-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ct-view .details-link.inline {
+  font-weight: 600;
+}
+
+.ct-view .contract-panel .details-meta code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.ct-view .party.details-link {
+  font-weight: 600;
+}
+
+.ct-view .step-refs .details-sub {
+  overflow-wrap: anywhere;
+}
+
+.ct-view .payload-type {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.ct-view .payload-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ct-view .field-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.ct-view .field-list code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.ct-view .field-required {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.ct-view .gap-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--danger);
+  background: var(--danger-soft);
+  color: var(--fg);
+}
+
+.ct-view .op-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ct-view .op-row:hover,
+.ct-view .op-row:focus-visible {
+  background: var(--accent-soft);
+}
+
+.ct-view .op-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.ct-view .op-row-text code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Field trees */
+.ct-view .ft {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-view .ft .ft {
+  margin: 4px 0 2px 7px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.ct-view .ft-field {
+  padding: 3px 0;
+}
+
+.ct-view .ft-field > details > summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+.ct-view .ft-field > details > summary::marker {
+  color: var(--muted);
+}
+
+.ct-view .ft-field:not(:has(> details)) {
+  padding-left: 14px;
+}
+
+.ct-view .ft-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.ct-view .ft-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ct-view .ft-type {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ct-view .ft-type.ft-named {
+  color: var(--d2);
+}
+
+.ct-view button.ft-definition {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ct-view .ft-location {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.ct-view .ft-required {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--danger);
+}
+
+.ct-view .ft-limit {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ct-view .ft-limit::before {
+  content: '· ';
+}
+
+.ct-view .ft-description {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ct-view .ft-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+
+.ct-view .ft-values code,
+.ct-view .value-chip {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface-2);
+}
+
+.ct-view .ct-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.ct-view .ct-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ct-view .ct-table th,
+.ct-view .ct-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ct-view .ct-table th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+/* Code samples: a dark panel in both themes, as API references usually have. */
+.ct-view .sample-code {
+  --code-bg: #111a27;
+  --code-fg: #dbe4f0;
+  --code-muted: #8d9bb0;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  white-space: pre;
+}
+
+.ct-view .sample-head {
+  color: #f3c57a;
+  font-weight: 600;
+}
+
+.ct-view .tok-key {
+  color: #8fc4ff;
+}
+
+.ct-view .tok-string {
+  color: #a6e3a1;
+}
+
+.ct-view .tok-number {
+  color: #f5a97f;
+}
+
+.ct-view .tok-literal {
+  color: #d3a6ff;
+}
+
+/* The contract details panel and the marks every contract prototype shares: verb badges,
+   status codes and compact field lists. */
+
+/* Verb badges: the kind of operation at a glance. */
+.ct-view .verb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  box-sizing: border-box;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--verb);
+  background: var(--verb-soft);
+  white-space: nowrap;
+  --verb: var(--accent);
+  --verb-soft: var(--accent-soft);
+}
+
+.ct-view .verb-get {
+  --verb: var(--good);
+  --verb-soft: var(--good-soft);
+}
+
+.ct-view .verb-put,
+.ct-view .verb-patch {
+  --verb: var(--warn);
+  --verb-soft: var(--warn-soft);
+}
+
+.ct-view .verb-delete {
+  --verb: var(--danger);
+  --verb-soft: var(--danger-soft);
+}
+
+.ct-view .verb-rpc {
+  --verb: var(--d2);
+  --verb-soft: var(--d2-soft);
+}
+
+.ct-view .verb-send,
+.ct-view .verb-receive {
+  --verb: var(--d1);
+  --verb-soft: var(--d1-soft);
+}
+
+.ct-view .verb-file {
+  --verb: var(--d3);
+  --verb-soft: var(--d3-soft);
+}
+
+.ct-view .verb-large {
+  flex: none;
+  min-width: 58px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.ct-view .status {
+  display: inline-flex;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.ct-view .status-2 {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.ct-view .status-4,
+.ct-view .status-5 {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Component names in the panel */
+.ct-view .ct-party {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ct-view .ct-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--d0);
+}
+
+.ct-view .ct-dot-1 {
+  background: var(--d1);
+}
+.ct-view .ct-dot-2 {
+  background: var(--d2);
+}
+.ct-view .ct-dot-3 {
+  background: var(--d3);
+}
+.ct-view .ct-dot-4 {
+  background: var(--d4);
+}
+
+.ct-view .ct-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  margin: 0;
+}
+
+/* The panel */
+.ct-view .contract-details .operation-title {
+  font-family: var(--mono);
+  font-size: 16.5px;
+  overflow-wrap: anywhere;
+}
+
+.ct-view .operation-address {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ct-view .operation-address code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ct-view .details-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ct-view .operation-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+}
+
+.ct-view .operation-link-name {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.ct-view .document-icon {
+  color: var(--d3);
+  background: var(--d3-soft);
+}
+
+.ct-view .uncovered-icon {
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ct-view .uncovered-link {
+  color: var(--danger);
+}
+
+.ct-view .offer-group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ct-view .offer-document {
+  font-weight: 650;
+}
+
+.ct-view .offer-group .details-links {
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+
+.ct-view .offer-group li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ct-view .definition-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.ct-view .definition-names code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* What goes over the wire, in a few lines */
+.ct-view .wire-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-view .wire {
+  display: grid;
+  gap: 4px;
+}
+
+.ct-view .wire-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.ct-view .wire-label {
+  font-weight: 600;
+}
+
+.ct-view .wire-type {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.ct-view .wire-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  font-size: 12px;
+}
+
+.ct-view .wire-fields code {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  background: var(--surface-2);
+}
+
+.ct-view .wire-fields code.is-required {
+  font-weight: 650;
+}
