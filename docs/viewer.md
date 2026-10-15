@@ -19,6 +19,7 @@ changes in a way that keeps old links working, or with a major version.
 | `#/contracts`                            | Every contract document, and the calls without one       |
 | `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
 | `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them        |
+| `#/deployment`                           | Where the components run in each environment             |
 | `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
 | `#/diagnostics`                          | The validation report                                    |
 
@@ -35,21 +36,25 @@ link back to where they were opened. On the contract pages, `component=<id>` sel
 component, with what it offers and uses, and `gap=<interaction>` an interaction no document
 describes.
 
+On the deployment page, `component=<id>`, `resource=<id>` or `call=<interaction>` selects a
+component, a deployment resource or a call.
+
 These parameters work on every view and are kept when moving between views:
 
-| Parameter   | Meaning                                                        |
-| ----------- | -------------------------------------------------------------- |
-| `dataset`   | `demo` opens the bundled demo dataset                          |
-| `env`       | Only interactions that exist in this environment               |
-| `domain`    | Only components of this domain                                 |
-| `kind`      | Only components of this kind                                   |
-| `tech`      | Only components using this technology                          |
-| `protocol`  | Only interactions with this protocol                           |
-| `evidence`  | Only objects with this evidence status, for example `outdated` |
-| `graph`     | The graph renderer to use, when the build has more than one    |
-| `contracts` | The contract renderer to use, when the build has more than one |
-| `flows`     | The flow renderer to use, when the build has more than one     |
-| `data`      | The data renderer to use, when the build has more than one     |
+| Parameter    | Meaning                                                          |
+| ------------ | ---------------------------------------------------------------- |
+| `dataset`    | `demo` opens the bundled demo dataset                            |
+| `env`        | Only interactions that exist in this environment                 |
+| `domain`     | Only components of this domain                                   |
+| `kind`       | Only components of this kind                                     |
+| `tech`       | Only components using this technology                            |
+| `protocol`   | Only interactions with this protocol                             |
+| `evidence`   | Only objects with this evidence status, for example `outdated`   |
+| `graph`      | The graph renderer to use, when the build has more than one      |
+| `contracts`  | The contract renderer to use, when the build has more than one   |
+| `flows`      | The flow renderer to use, when the build has more than one       |
+| `data`       | The data renderer to use, when the build has more than one       |
+| `deployment` | The deployment renderer to use, when the build has more than one |
 
 The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
 renderer that is not the default is written into the address, so links and saved views open
@@ -171,6 +176,53 @@ to the contract page.
 On large datasets the graph draws everything up to 40 documents and 400 lines; beyond that it
 draws the document, or the component, that is selected, with what is around it, and otherwise
 offers the list of documents.
+
+## How the deployment is drawn
+
+The deployment page draws where the components run with the renderer named by `deployment`
+(ADR 0008): Infrastructure, Matrix, Topology and Hosting map. Each shows one environment, the
+one chosen in the `env` filter or else the first, and switches it with the same filter; the
+other filters narrow down the components. Beside the drawing, the details show the same facts
+in each view: a component with where it runs in every environment and the calls it makes or
+receives across a boundary; a resource with what holds it, what it holds and what runs on it;
+or a call with its two ends and the environments it exists in.
+
+- `infrastructure`, the default: the resources of the environment as boxes inside boxes, the
+  components inside the resource they run on, and beside them the outside systems, the
+  components with no recorded place and those that do not run in the environment. A selected
+  component lights up what it talks to.
+- `matrix`: every component against every environment, with the resource it runs on, its
+  place, and what differs between the environments; then the calls that exist in some
+  environments only. `matrix.differences=only` leaves out the components that run the same
+  way everywhere. It is a table and stays the accessible view.
+- `topology`: the outside systems, the cloud and the data center side by side, with the links
+  between them, such as a VPN, and the components with no recorded place in between. The calls
+  that cross from one place to another are drawn thick and listed by boundary below.
+  `topology.calls=across` leaves out the calls inside one place.
+- `hosting`: the component map, each card colored by how the component is hosted: a cluster or
+  container platform, a managed service, a virtual machine or host, outside, or no recorded
+  place.
+
+The views read the deployment from the dataset as follows; nothing that is not recorded is
+guessed:
+
+- A component runs where its deployment for the environment places it, or else where its
+  deployment without an environment does. A component without any deployment, such as a
+  channel or an outside system, takes part in an environment when a placed component calls it
+  or is called by it there.
+- Its place is the data center when the outermost resource above it has the provider
+  `on-premise`, and the cloud for any other provider. Outside systems are outside; a component
+  without a deployment in the environment has no recorded place.
+- How it is hosted follows the kind of its resource: `bucket`, `managed-gateway`, `function`,
+  `managed-database` and `managed-queue` are managed services, `vm` and `host` machines, and
+  every other kind a cluster or container platform.
+- A resource belongs to the environment it or its nearest parent names, and to every
+  environment when none does. A `network` with nothing deployed to it and nothing inside it is
+  a link between places.
+
+On large datasets the topology puts the components of one domain in one place into one box
+above 150 components, and draws the calls between two places as one band; a box narrows the
+view to its domain.
 
 ## Saved views
 
