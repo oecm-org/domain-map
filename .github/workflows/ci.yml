@@ -60,6 +60,9 @@ jobs:
           npx domain-map validate examples/minimal/minimal.dataset.yaml --strict
           npx domain-map validate examples/feature-tour/feature-tour.dataset.yaml --strict
           npx domain-map validate examples/demo/wallet.dataset.yaml --strict
+          npx domain-map validate examples/library/library.dataset.yaml --strict
+          npx domain-map validate examples/grocery/grocery.dataset.yaml --strict
+          npx domain-map validate examples/parts/shop.source.yaml --strict
 
   e2e:
     name: Browser tests with outbound traffic blocked

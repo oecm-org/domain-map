@@ -111,6 +111,25 @@ describe('domain-map bundle', () => {
   });
 });
 
+describe('the checked-in examples', () => {
+  const output = mkdtempSync(join(tmpdir(), 'domain-map-examples-'));
+  afterAll(() => rmSync(output, { recursive: true, force: true }));
+
+  it.each([
+    ['demo/src/wallet.source.yaml', 'demo/wallet.dataset.yaml'],
+    ['feature-tour/src/feature-tour.source.yaml', 'feature-tour/feature-tour.dataset.yaml'],
+    ['library/src/library.source.yaml', 'library/library.dataset.yaml'],
+    ['grocery/src/grocery.source.yaml', 'grocery/grocery.dataset.yaml'],
+    ['parts/shop.source.yaml', 'parts/shop.dataset.yaml'],
+  ])('%s bundles into %s as checked in', (source, dataset) => {
+    const target = join(output, dataset.replaceAll('/', '-'));
+    expect(cli('bundle', example(source), '--output', target, '--strict').code).toBe(EXIT.ok);
+    // The first line names the source by a path relative to the output, which differs here.
+    const body = (path: string) => readFileSync(path, 'utf8').replace(/^#.*\n/, '');
+    expect(body(target)).toBe(body(example(dataset)));
+  });
+});
+
 describe('a dataset in parts', () => {
   const output = mkdtempSync(join(tmpdir(), 'domain-map-parts-'));
   afterAll(() => rmSync(output, { recursive: true, force: true }));
