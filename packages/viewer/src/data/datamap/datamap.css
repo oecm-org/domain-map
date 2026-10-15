@@ -1,0 +1,251 @@
+/* The zoom map with a data layer: data stores open into their tables, and every read and
+   write runs from a component to one table. */
+
+/* A data store's card holds its tables. */
+.dmap-store.map-card {
+  border-left-width: 7px;
+}
+
+.dmap-store.dmap-is-selected {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 7px var(--accent);
+}
+
+.dmap-store-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: 58px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dmap-store-head svg {
+  flex: none;
+  color: var(--map-region);
+}
+
+.dmap-store-head > span {
+  display: grid;
+  line-height: 1.2;
+}
+
+.dmap-store-head strong {
+  font-size: 17px;
+}
+
+.dmap-store-head span span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dmap-store-head:hover strong {
+  text-decoration: underline;
+}
+
+.dmap-table {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+
+.dmap-table:hover {
+  border-color: var(--accent);
+}
+
+.dmap-table.dmap-is-lit {
+  border: 2px solid var(--accent);
+}
+
+.dmap-table.dmap-is-selected {
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 6px var(--accent);
+}
+
+.dmap-table.dmap-is-dim {
+  opacity: 0.35;
+}
+
+.dmap-table-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  background: var(--map-region-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.dmap-table-head code {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.dmap-table-modes {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dmap-table-modes .data-mode-chip {
+  min-width: 18px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.dmap-table-brief {
+  display: none;
+}
+
+.dmap-table-fields {
+  display: grid;
+  padding: 3px 0;
+}
+
+.dmap-field {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 4px;
+  align-items: center;
+  height: 18px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.dmap-field code {
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dmap-field-type {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.dmap-field.dmap-is-differs code {
+  color: var(--warning);
+  text-decoration: underline dotted;
+}
+
+.dmap-field.dmap-is-flash {
+  background: var(--warning-soft);
+}
+
+/* At the components level: only the names of the tables. */
+.map-level-1 .dmap-table-head,
+.map-level-1 .dmap-table-fields {
+  display: none;
+}
+
+.map-level-1 .dmap-table-brief {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding: 8px;
+  background: var(--map-region-soft);
+}
+
+.map-level-1 .dmap-table-brief code {
+  font-size: 22px;
+  font-weight: 700;
+  word-break: break-word;
+  text-align: center;
+}
+
+.map-level-1 .dmap-store-head strong {
+  font-size: 22px;
+}
+
+/* Reads and writes */
+.dmap-access {
+  transition: opacity 0.2s;
+}
+
+.dmap-access-line {
+  fill: none;
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.dmap-access.dmap-is-read .dmap-access-line {
+  stroke: var(--read);
+}
+
+.dmap-access.dmap-is-write .dmap-access-line {
+  stroke: var(--write);
+}
+
+.dmap-access.dmap-is-read-write .dmap-access-line {
+  stroke: var(--muted);
+}
+
+.dmap-access-head.dmap-is-read {
+  fill: var(--read);
+}
+
+.dmap-access-head.dmap-is-write {
+  fill: var(--write);
+}
+
+.dmap-access.dmap-is-lit .dmap-access-line {
+  stroke-width: 3.4;
+}
+
+.dmap-access.dmap-is-dim {
+  opacity: 0.1;
+}
+
+.dmap-access-label {
+  font-family: var(--mono);
+  font-size: calc(11px * var(--inv));
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: calc(4px * var(--inv));
+  stroke-linejoin: round;
+}
+
+.dmap-access.dmap-is-read .dmap-access-label {
+  fill: var(--read);
+}
+
+.dmap-access.dmap-is-write .dmap-access-label {
+  fill: var(--write);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmap-table,
+  .dmap-access {
+    transition: none;
+  }
+}

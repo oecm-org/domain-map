@@ -157,7 +157,7 @@ test.describe('@shared journeys', () => {
   });
 
   test('browses database structures and shows where sources differ', async ({ page }) => {
-    await open(page, '/#/data?dataset=demo');
+    await open(page, '/#/data?dataset=demo&data=list');
     await page.getByRole('link', { name: 'Wallet database' }).click();
     await page.getByRole('link', { name: 'payments.transfers' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'payments.transfers' })).toBeVisible();

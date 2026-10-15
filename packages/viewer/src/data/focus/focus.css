@@ -1,0 +1,363 @@
+/* One table in the middle: its fields, the tables it links to on both sides and the
+   components that write and read it above. */
+
+.fx-canvas {
+  background:
+    radial-gradient(circle at 50% 55%, var(--surface) 0, transparent 65%), var(--background);
+}
+
+.fx-crumbs code {
+  font-size: 12.5px;
+}
+
+.fx-crumbs a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.fx-jump {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.fx-zone-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--muted);
+}
+
+.fx-zone-label.fx-is-write {
+  fill: var(--write);
+}
+
+.fx-zone-label.fx-is-read {
+  fill: var(--read);
+}
+
+/* The table in the middle */
+.fx-center-box {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 6px 18px rgb(0 0 0 / 12%));
+}
+
+.fx-center-band,
+.fx-card-band {
+  fill: var(--domain-0-soft);
+}
+.fx-center.fx-s1 .fx-center-band,
+.fx-card.fx-s1 .fx-card-band {
+  fill: var(--domain-1-soft);
+}
+.fx-center.fx-s2 .fx-center-band,
+.fx-card.fx-s2 .fx-card-band {
+  fill: var(--domain-2-soft);
+}
+.fx-center.fx-s3 .fx-center-band,
+.fx-card.fx-s3 .fx-card-band {
+  fill: var(--domain-3-soft);
+}
+.fx-center.fx-s4 .fx-center-band,
+.fx-card.fx-s4 .fx-card-band {
+  fill: var(--domain-4-soft);
+}
+
+.fx-center-head {
+  cursor: pointer;
+}
+
+.fx-center-name {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.fx-ns {
+  font-weight: 500;
+  fill: var(--muted);
+}
+
+.fx-center-meta {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.fx-row-hit {
+  fill: transparent;
+}
+
+.fx-center-row:hover .fx-row-hit,
+.fx-center-row.fx-is-lit .fx-row-hit {
+  fill: var(--accent-soft);
+}
+
+.fx-center-row.fx-is-flash .fx-row-hit {
+  fill: var(--warning-soft);
+}
+
+.fx-center-field {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  fill: var(--text);
+}
+
+.fx-center-row.fx-is-key .fx-center-field {
+  font-weight: 700;
+}
+
+.fx-center-type {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+.fx-center-type.fx-is-empty {
+  text-anchor: start;
+}
+
+.fx-snap-head {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  fill: var(--muted);
+}
+
+.fx-snap circle,
+.fx-snap-dot {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+
+.fx-snap.fx-is-missing circle,
+.fx-snap-dot.fx-is-missing {
+  fill: var(--surface);
+  stroke: var(--warning);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.fx-snap.fx-is-changed circle,
+.fx-snap-dot.fx-is-changed {
+  fill: var(--warning);
+  opacity: 1;
+}
+
+.fx-snap path {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.fx-center-note {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--warning);
+}
+
+.fx-center-note-line {
+  font-weight: 500;
+}
+
+/* Tables at the side */
+.fx-card {
+  cursor: pointer;
+}
+
+.fx-card-box {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.3;
+}
+
+.fx-card:hover .fx-card-box,
+.fx-card:focus-visible .fx-card-box {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.fx-card.fx-is-elsewhere .fx-card-box {
+  stroke-dasharray: 6 4;
+}
+
+.fx-card-name {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.fx-card-field {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  fill: var(--text);
+}
+
+.fx-card-type {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+.fx-card-foot {
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+/* Components above */
+.fx-user {
+  cursor: pointer;
+}
+
+.fx-user-box {
+  fill: var(--surface);
+  stroke: var(--domain-0);
+  stroke-width: 1.5;
+}
+.fx-user.fx-s1 .fx-user-box {
+  stroke: var(--domain-1);
+}
+.fx-user.fx-s2 .fx-user-box {
+  stroke: var(--domain-2);
+}
+.fx-user.fx-s3 .fx-user-box {
+  stroke: var(--domain-3);
+}
+.fx-user.fx-s4 .fx-user-box {
+  stroke: var(--domain-4);
+}
+
+.fx-user.fx-is-selected .fx-user-box,
+.fx-user:hover .fx-user-box {
+  stroke-width: 3;
+}
+
+.fx-user-icon {
+  color: var(--muted);
+}
+
+.fx-user-name {
+  font-size: 14px;
+  font-weight: 650;
+  fill: var(--text);
+}
+
+.fx-user-sub {
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+.fx-user-mode text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.fx-user-mode.fx-is-read rect {
+  fill: var(--read-soft);
+}
+.fx-user-mode.fx-is-read text {
+  fill: var(--read);
+}
+.fx-user-mode.fx-is-write rect {
+  fill: var(--write-soft);
+}
+.fx-user-mode.fx-is-write text {
+  fill: var(--write);
+}
+.fx-user-mode.fx-is-read-write rect {
+  fill: var(--surface-2);
+}
+.fx-user-mode.fx-is-read-write text {
+  fill: var(--text);
+}
+
+/* Lines */
+.fx-access-line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.fx-access-line.fx-is-read {
+  stroke: var(--read);
+}
+
+.fx-access-line.fx-is-write {
+  stroke: var(--write);
+}
+
+.fx-access-line.fx-is-read-write {
+  stroke: var(--muted);
+}
+
+.fx-arrow-head.fx-is-read {
+  fill: var(--read);
+}
+
+.fx-arrow-head.fx-is-write {
+  fill: var(--write);
+}
+
+.fx-link-path,
+.fx-link-glyph {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+
+.fx-link.fx-is-relation .fx-link-path {
+  stroke-dasharray: 7 5;
+}
+
+.fx-link.fx-is-lit .fx-link-path,
+.fx-link.fx-is-lit .fx-link-glyph {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.fx-link-label {
+  font-size: 11.5px;
+  font-style: italic;
+  text-anchor: middle;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Legend */
+.fx-legend-link path,
+.fx-legend-access path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.fx-legend-link.fx-is-relation path {
+  stroke-dasharray: 6 4;
+}
+
+.fx-legend-access.fx-is-write path {
+  stroke: var(--write);
+}
+
+.fx-legend-access.fx-is-read path {
+  stroke: var(--read);
+}

@@ -1,0 +1,425 @@
+/* An entity-relationship diagram: tables with their fields inside their database, crow's
+   foot links between fields, and the components that read and write them to the left. */
+
+.er-store-box {
+  fill: var(--domain-0-soft);
+  stroke: var(--domain-0);
+  stroke-width: 1.4;
+  stroke-dasharray: 8 6;
+}
+
+.er-store.er-s1 .er-store-box {
+  fill: var(--domain-1-soft);
+  stroke: var(--domain-1);
+}
+.er-store.er-s2 .er-store-box {
+  fill: var(--domain-2-soft);
+  stroke: var(--domain-2);
+}
+.er-store.er-s3 .er-store-box {
+  fill: var(--domain-3-soft);
+  stroke: var(--domain-3);
+}
+.er-store.er-s4 .er-store-box {
+  fill: var(--domain-4-soft);
+  stroke: var(--domain-4);
+}
+
+.er-store.er-is-selected .er-store-box {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.er-store-head {
+  cursor: pointer;
+}
+
+.er-store-hit {
+  fill: transparent;
+}
+
+.er-store-icon {
+  color: var(--muted);
+}
+
+.er-store-name {
+  font-size: 19px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.er-store-head:hover .er-store-name {
+  text-decoration: underline;
+}
+
+.er-store-meta,
+.er-tabs-label {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.er-tabs-label {
+  text-anchor: end;
+}
+
+.er-tab {
+  cursor: pointer;
+}
+
+.er-tab rect {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.er-tab text {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--text);
+}
+
+.er-tab.er-is-on rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.er-tab.er-is-on text {
+  fill: var(--surface);
+}
+
+.er-tab:hover:not(.er-is-on) rect {
+  fill: var(--accent-soft);
+}
+
+/* Tables */
+.er-table {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.er-table-box {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.3;
+}
+
+.er-table-head {
+  fill: var(--domain-0-soft);
+}
+.er-table.er-s1 .er-table-head {
+  fill: var(--domain-1-soft);
+}
+.er-table.er-s2 .er-table-head {
+  fill: var(--domain-2-soft);
+}
+.er-table.er-s3 .er-table-head {
+  fill: var(--domain-3-soft);
+}
+.er-table.er-s4 .er-table-head {
+  fill: var(--domain-4-soft);
+}
+
+.er-table-rule {
+  stroke: var(--border);
+}
+
+.er-table-name {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.er-table-ns {
+  font-weight: 500;
+  fill: var(--muted);
+}
+
+.er-table.er-is-lit .er-table-box {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.er-table.er-is-selected .er-table-box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.er-table.er-is-dim,
+.er-pill.er-is-dim {
+  opacity: 0.32;
+}
+
+.er-table.er-is-absent .er-table-box {
+  fill: var(--surface-2);
+  stroke-dasharray: 6 4;
+}
+
+.er-table.er-is-absent .er-row {
+  opacity: 0.35;
+}
+
+.er-table-absent rect {
+  fill: var(--warning-soft);
+  stroke: var(--warning);
+  stroke-width: 1;
+}
+
+.er-table-absent text {
+  font-size: 12.5px;
+  font-weight: 650;
+  text-anchor: middle;
+  fill: var(--warning);
+}
+
+.er-table-diff rect {
+  fill: var(--warning-soft);
+}
+
+.er-table-diff text {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--warning);
+}
+
+.er-mode-badge rect {
+  stroke: none;
+}
+
+.er-mode-badge text {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.er-mode-badge.er-is-read rect {
+  fill: var(--read-soft);
+}
+.er-mode-badge.er-is-read text {
+  fill: var(--read);
+}
+.er-mode-badge.er-is-write rect {
+  fill: var(--write-soft);
+}
+.er-mode-badge.er-is-write text {
+  fill: var(--write);
+}
+
+/* Field rows */
+.er-row-hit {
+  fill: transparent;
+}
+
+.er-row:hover .er-row-hit,
+.er-row.er-is-linked .er-row-hit {
+  fill: var(--accent-soft);
+}
+
+.er-row.er-is-flash .er-row-hit {
+  fill: var(--warning-soft);
+}
+
+.er-row-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  fill: var(--text);
+}
+
+.er-row.er-is-key .er-row-name {
+  font-weight: 700;
+}
+
+.er-row-type {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+.er-row-type.er-is-empty {
+  text-anchor: start;
+}
+
+.er-row.er-is-missing .er-row-name {
+  text-decoration: line-through;
+  fill: var(--warning);
+}
+
+.er-row.er-is-missing .er-row-type,
+.er-row.er-is-changed .er-row-type {
+  fill: var(--warning);
+  font-weight: 600;
+}
+
+/* Links between tables */
+.er-link {
+  transition: opacity 0.2s;
+}
+
+.er-link-line,
+.er-link-glyph {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.er-link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+}
+
+.er-link.er-is-relation .er-link-line {
+  stroke-dasharray: 7 5;
+}
+
+.er-link.er-is-missing .er-link-line,
+.er-link.er-is-missing .er-link-glyph {
+  stroke: var(--warning);
+  stroke-dasharray: 2 4;
+  opacity: 0.9;
+}
+
+.er-link.er-is-lit .er-link-line,
+.er-link.er-is-lit .er-link-glyph,
+.er-link.er-is-selected .er-link-line,
+.er-link.er-is-selected .er-link-glyph {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  opacity: 1;
+}
+
+.er-link.er-is-dim,
+.er-access.er-is-dim {
+  opacity: 0.15;
+}
+
+.er-link-label {
+  font-size: 11.5px;
+  font-style: italic;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Who reads and writes */
+.er-access path {
+  fill: none;
+  stroke-width: 1.7;
+  opacity: 0.85;
+}
+
+.er-access.er-is-read path {
+  stroke: var(--read);
+}
+
+.er-access.er-is-write path {
+  stroke: var(--write);
+}
+
+.er-access.er-is-read-write path {
+  stroke: var(--muted);
+}
+
+.er-access.er-is-lit path,
+.er-access.er-is-selected path {
+  stroke-width: 2.6;
+  opacity: 1;
+}
+
+.er-arrow-head.er-is-read {
+  fill: var(--read);
+}
+
+.er-arrow-head.er-is-write {
+  fill: var(--write);
+}
+
+.er-pill {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.er-pill-box {
+  fill: var(--surface);
+  stroke: var(--domain-0);
+  stroke-width: 1.5;
+}
+.er-pill.er-s1 .er-pill-box {
+  stroke: var(--domain-1);
+}
+.er-pill.er-s2 .er-pill-box {
+  stroke: var(--domain-2);
+}
+.er-pill.er-s3 .er-pill-box {
+  stroke: var(--domain-3);
+}
+.er-pill.er-s4 .er-pill-box {
+  stroke: var(--domain-4);
+}
+
+.er-pill.er-is-selected .er-pill-box,
+.er-pill.er-is-lit .er-pill-box {
+  stroke-width: 3;
+}
+
+.er-pill-icon {
+  color: var(--muted);
+}
+
+.er-pill-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  fill: var(--text);
+}
+
+.er-pill-meta {
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+/* Legend */
+.er-legend-link path,
+.er-legend-access path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.er-legend-link.er-is-relation path {
+  stroke-dasharray: 6 4;
+}
+
+.er-legend-access.er-is-write path {
+  stroke: var(--write);
+}
+
+.er-legend-access.er-is-read path {
+  stroke: var(--read);
+}
+
+.er-legend-text {
+  display: inline-block;
+  width: 40px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.er-legend-text.er-is-plain {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .er-table,
+  .er-pill,
+  .er-link {
+    transition: none;
+  }
+}

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FLOW_RENDERERS_UNDER_TEST, GRAPH_RENDERERS_UNDER_TEST } from '../../../e2e/renderers.ts';
+import {
+  DATA_RENDERERS_UNDER_TEST,
+  FLOW_RENDERERS_UNDER_TEST,
+  GRAPH_RENDERERS_UNDER_TEST,
+} from '../../../e2e/renderers.ts';
 import { GLOBAL_PARAMS } from '../src/app/router.ts';
+import { DATA_RENDERERS } from '../src/data/active.ts';
+import { DATA_RENDERER_API_VERSION, type DataTarget } from '../src/data/renderer.ts';
 import { FLOW_RENDERERS } from '../src/flows/active.ts';
 import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
 import { GRAPH_RENDERERS } from '../src/graph/active.ts';
@@ -54,6 +60,46 @@ describe('the flow renderers', () => {
       expect(renderer.id).toMatch(ID);
       expect(renderer.apiVersion, renderer.id).toBe(FLOW_RENDERER_API_VERSION);
       for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
+  });
+});
+
+describe('the data renderers', () => {
+  const pages: Record<string, DataTarget> = {
+    home: {},
+    store: { storeId: 'wallet-store', selection: { type: 'store', id: 'wallet-store' } },
+    entity: {
+      storeId: 'wallet-store',
+      entityId: 'transfers-table',
+      selection: { type: 'entity', id: 'transfers-table' },
+    },
+    component: { selection: { type: 'component', id: 'transfer-service' } },
+  };
+
+  it('are all run by the journeys, with the pages they draw', () => {
+    expect(
+      DATA_RENDERERS.map((renderer) => ({
+        id: renderer.id,
+        pages: Object.entries(pages)
+          .filter(([, target]) => renderer.draws?.(target) ?? true)
+          .map(([page]) => page),
+      })),
+    ).toEqual(DATA_RENDERERS_UNDER_TEST);
+  });
+
+  it('have distinct IDs that fit into addresses, on the current interface version', () => {
+    expect(new Set(DATA_RENDERERS.map((renderer) => renderer.id)).size).toBe(DATA_RENDERERS.length);
+    for (const renderer of DATA_RENDERERS) {
+      expect(renderer.id).toMatch(ID);
+      expect(renderer.apiVersion, renderer.id).toBe(DATA_RENDERER_API_VERSION);
+      for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
+  });
+
+  it('let the default draw every page', () => {
+    const fallback = DATA_RENDERERS[0];
+    for (const [page, target] of Object.entries(pages)) {
+      expect(fallback?.draws?.(target) ?? true, page).toBe(true);
     }
   });
 });

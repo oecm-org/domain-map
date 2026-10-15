@@ -14,7 +14,10 @@ export function registerController(element: Element, controller: DiagramControll
   return () => controllers.delete(element);
 }
 
-export function controllerIn(root: Element | null): DiagramController | undefined {
-  const element = root?.querySelector(`.${DIAGRAM_CLASS}`);
+export function controllerIn(
+  root: Element | null,
+  selector = `.${DIAGRAM_CLASS}`,
+): DiagramController | undefined {
+  const element = root?.querySelector(selector);
   return element ? controllers.get(element) : undefined;
 }

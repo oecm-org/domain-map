@@ -271,7 +271,19 @@ if (flowRenderersUnderTest().includes('route')) {
       await drawnBy(page, 'route');
       const viewport = page.locator('[data-flow-renderer="route"] .react-flow__viewport');
       await page.getByRole('checkbox', { name: 'Follow the steps' }).uncheck();
-      const before = await viewport.getAttribute('style');
+      // The map may still be moving to the first step; the view counts once it stands still.
+      let before = await viewport.getAttribute('style');
+      await expect
+        .poll(
+          async () => {
+            const now = await viewport.getAttribute('style');
+            const still = now === before;
+            before = now;
+            return still;
+          },
+          { intervals: [250] },
+        )
+        .toBe(true);
       await page.getByRole('button', { name: 'Next step' }).click();
       await page.getByRole('button', { name: 'Next step' }).click();
       await expect.poll(() => selected(page)).toBe('route-top-up');

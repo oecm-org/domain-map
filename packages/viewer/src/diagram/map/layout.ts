@@ -49,8 +49,14 @@ export interface MapLayout {
  * grid when the map is large. Packing stretches regions to fill their row; their cards move to
  * the middle of the space.
  */
-export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLayout> {
+export async function layoutMap(
+  graph: GraphData,
+  elk: ElkLayout,
+  /** A size for cards that need more room than the usual one, such as data stores. */
+  size: (componentId: string) => Size | undefined = () => undefined,
+): Promise<MapLayout> {
   const mode: MapLayout['mode'] = graph.nodes.length <= LAYERED_LIMIT ? 'layered' : 'grid';
+  const sizeOf = (id: string): Size => size(id) ?? CARD;
   const members = new Map<string, string[]>();
   for (const node of graph.nodes) {
     const regionId = node.groupId ?? NO_DOMAIN;
@@ -72,7 +78,7 @@ export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLa
   const grids = new Map<string, Map<string, Point>>();
   const children: ElkNode[] = places.map((place) => {
     if (mode === 'grid') {
-      const grid = gridOf(place.members);
+      const grid = gridOf(place.members, sizeOf);
       grids.set(place.id, grid.places);
       return {
         id: `region:${place.id}`,
@@ -103,7 +109,7 @@ export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLa
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
         'elk.randomSeed': '3',
       },
-      children: place.members.map((id) => ({ id: `card:${id}`, ...CARD })),
+      children: place.members.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
       edges,
     };
   });
@@ -138,7 +144,7 @@ export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLa
     const inner: MapCard[] = grid
       ? place.members.map((id) => {
           const at = grid.get(id) ?? { x: 0, y: 0 };
-          return { id, regionId: place.id, ...CARD, x: at.x, y: at.y };
+          return { id, regionId: place.id, ...sizeOf(id), x: at.x, y: at.y };
         })
       : (child.children ?? []).map((card) => ({
           id: card.id.slice('card:'.length),
@@ -159,21 +165,28 @@ export async function layoutMap(graph: GraphData, elk: ElkLayout): Promise<MapLa
   return { mode, regions, cards, bounds: boundsOf(regions.values()) };
 }
 
-/** A grid of cards, about as wide as it is high, relative to its top left corner. */
-function gridOf(ids: readonly string[]) {
+/**
+ * A grid of cards, about as wide as it is high, relative to its top left corner. Every cell
+ * has the size of the largest card in it.
+ */
+function gridOf(ids: readonly string[], sizeOf: (id: string) => Size) {
   const columns = Math.max(1, Math.ceil(Math.sqrt(ids.length * 0.9)));
   const rows = Math.ceil(ids.length / columns);
+  const cell = {
+    width: Math.max(CARD.width, ...ids.map((id) => sizeOf(id).width)),
+    height: Math.max(CARD.height, ...ids.map((id) => sizeOf(id).height)),
+  };
   const places = new Map<string, Point>();
   ids.forEach((id, index) => {
     places.set(id, {
-      x: (index % columns) * (CARD.width + GAP),
-      y: Math.floor(index / columns) * (CARD.height + GAP),
+      x: (index % columns) * (cell.width + GAP),
+      y: Math.floor(index / columns) * (cell.height + GAP),
     });
   });
   return {
     places,
-    width: Math.min(ids.length, columns) * (CARD.width + GAP) - GAP,
-    height: rows * (CARD.height + GAP) - GAP,
+    width: Math.min(ids.length, columns) * (cell.width + GAP) - GAP,
+    height: rows * (cell.height + GAP) - GAP,
   };
 }
 

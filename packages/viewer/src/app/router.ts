@@ -28,7 +28,7 @@ export const FILTER_PARAMS: readonly string[] = [
 ];
 
 /** Parameters that choose how views are drawn. They are not filters. */
-export const RENDERER_PARAMS: readonly string[] = ['graph', 'contracts', 'flows'];
+export const RENDERER_PARAMS: readonly string[] = ['graph', 'contracts', 'flows', 'data'];
 
 /** Parameters that stay in place when moving between views. */
 export const GLOBAL_PARAMS: readonly string[] = ['dataset', ...FILTER_PARAMS, ...RENDERER_PARAMS];

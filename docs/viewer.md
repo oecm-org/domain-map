@@ -17,13 +17,16 @@ changes in a way that keeps old links working, or with a major version.
 | `#/pair/<first>/<second>`                | Everything known between two components                  |
 | `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                    |
 | `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
-| `#/data/<store>/<entity>`                | A table or collection and its structure per source       |
+| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them        |
 | `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
 | `#/diagnostics`                          | The validation report                                    |
 
 A step inside a subflow that a flow view shows inline is addressed through the subflow step,
 with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
 step select the subflow step instead.
+
+On the data pages, `component=<id>` selects a component that reads or writes data, and the
+path keeps the store or the table the page is about.
 
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
 `pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
@@ -43,6 +46,7 @@ These parameters work on every view and are kept when moving between views:
 | `graph`     | The graph renderer to use, when the build has more than one    |
 | `contracts` | The contract renderer to use, when the build has more than one |
 | `flows`     | The flow renderer to use, when the build has more than one     |
+| `data`      | The data renderer to use, when the build has more than one     |
 
 The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
 renderer that is not the default is written into the address, so links and saved views open
@@ -95,6 +99,37 @@ Flows (`flows`):
 The lists draw every page and stay available as the accessible views. The map does not draw
 the deployment perspective yet, and the radial graph needs a component; on those pages the
 C4 chart draws instead and says so. Diagram code loads only when a diagram is shown.
+
+## How the data is drawn
+
+The data pages draw the stores, their tables and who uses them with the renderer named by
+`data` (ADR 0006): Diagram, Matrix, Focus, Map and List. All of them show the same details
+beside the drawing: a table's fields, keys and links, who writes and reads it in which flows,
+and what each snapshot of its store says differently; a store with its tables; or a component
+with the tables it uses. A search finds tables and fields by name.
+
+- `er`, the default: an entity-relationship diagram. Each table with its fields sits inside a
+  frame for its database, crow's foot lines run from field to field, solid for a foreign key
+  and dashed for a relation nothing enforces, and the readers and writers stand beside the
+  databases. Each database switches between its snapshots, which marks what the chosen one
+  lacks or describes differently. `er.fields=keys` shows only the fields that identify or
+  point; `er.users=hidden` leaves out the readers and writers.
+- `matrix`: tables down the side, the components (or, with `matrix.columns=flows`, the flows)
+  across the top, and R, W or RW where they meet, with a check for tables nobody writes or
+  reads. `matrix.reach=on` adds who may reach a table through another component, hatched: it
+  is derived from the calls, not recorded. `matrix.grid=fields` lines up every field, key and
+  index against the snapshots of its store, `matrix.differences=only` only what differs.
+- `focus`: one table in the middle with every field and a mark per snapshot on each row, the
+  tables it points to on the left and those pointing to it on the right, its writers and
+  readers above. A table at the side moves to the middle. It draws table pages only.
+- `map`: the component map with a data layer. A data store's card holds its tables, zoomed in
+  their fields, and every read and write runs from a component to one table.
+  `map.traffic=hidden` leaves out the other calls and messages.
+- `list`: the stores, a store with its tables, a table with its fields, keys and indexes in one
+  snapshot at a time (`snapshot=<id>`) and how the snapshots differ.
+
+On large datasets the diagram shows every store up to 120 tables and the matrix up to 30,000
+cells; beyond that they show the store a page is about and otherwise offer the list of stores.
 
 ## Saved views
 

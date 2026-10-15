@@ -28,6 +28,9 @@ dark theme.
 
 ## Notes for building it in
 
+The four views are built in; see [ADR 0006](../adr/0006-switchable-data-views.md) and
+[built-in views](built-in-views.md). The notes below guided that work.
+
 - The prototypes share their data logic in `prototypes/shared/datalogic.ts`: a table's
   fields merged across the snapshots of its store with what differs in each, its keys,
   indexes and links (foreign keys and documented or inferred relations, with cardinality and

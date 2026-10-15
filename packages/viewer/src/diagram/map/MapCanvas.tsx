@@ -11,6 +11,7 @@ import {
   type EdgeProps,
   type EdgeTypes,
   type Node,
+  type NodeTypes,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
@@ -84,6 +85,10 @@ export interface MapCanvasProps {
   /** More edges between cards ("card:<id>") or regions ("region:<id>"), with their types. */
   extraEdges?: readonly Edge[];
   extraEdgeTypes?: EdgeTypes;
+  /** Node types for cards drawn differently, with `customizeCard`. */
+  extraNodeTypes?: NodeTypes;
+  /** Replaces the node of a card, such as a data store drawn with its tables. */
+  customizeCard?(node: CardNode): Node;
   onSelectCard(id: string): void;
   /** Region names open their domain when this is given. */
   onOpenRegion?(id: string): void;
@@ -162,6 +167,8 @@ export function MapCanvas({
   bands = NONE,
   extraEdges = NONE,
   extraEdgeTypes,
+  extraNodeTypes,
+  customizeCard,
   onSelectCard,
   onOpenRegion,
   onHoverCard,
@@ -289,7 +296,7 @@ export function MapCanvas({
       if (!shown.has(card.id)) continue;
       const region = layout.regions.get(card.regionId);
       const mark = marks?.get(card.id);
-      result.push({
+      const node: CardNode = {
         id: cardNodeId(card.id),
         type: 'map-card',
         position: { x: card.x, y: card.y },
@@ -309,10 +316,11 @@ export function MapCanvas({
         selectable: false,
         focusable: false,
         draggable: false,
-      } satisfies CardNode);
+      };
+      result.push(customizeCard ? customizeCard(node) : node);
     }
     return result;
-  }, [layout, shown, model, level, lit, active, outside, marks]);
+  }, [layout, shown, model, level, lit, active, outside, marks, customizeCard]);
 
   const edges = useMemo<Edge[]>(() => {
     const result: Edge[] = [];
@@ -351,6 +359,10 @@ export function MapCanvas({
   }, [layout, shown, arcs, bands, extraEdges, level]);
 
   const edgeTypes = useMemo(() => ({ ...extraEdgeTypes, ...arcTypes }), [extraEdgeTypes]);
+  const allNodeTypes = useMemo(
+    () => (extraNodeTypes ? { ...extraNodeTypes, ...nodeTypes } : nodeTypes),
+    [extraNodeTypes],
+  );
 
   return (
     <MapActionsContext.Provider value={actions}>
@@ -366,7 +378,7 @@ export function MapCanvas({
         <ReactFlow
           nodes={nodes}
           edges={edges}
-          nodeTypes={nodeTypes}
+          nodeTypes={allNodeTypes}
           edgeTypes={edgeTypes}
           onInit={onInit}
           onMoveEnd={(_, viewport) => onMoveEnd?.(viewport)}

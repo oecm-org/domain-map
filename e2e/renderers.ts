@@ -20,6 +20,22 @@ export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
 
 export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['swimlane', 'route', 'list'];
 
+export type DataPage = 'home' | 'store' | 'entity' | 'component';
+
+export interface DataRendererUnderTest {
+  id: string;
+  /** The pages the renderer draws; on the others, the default renderer draws instead. */
+  pages: readonly DataPage[];
+}
+
+export const DATA_RENDERERS_UNDER_TEST: readonly DataRendererUnderTest[] = [
+  { id: 'er', pages: ['home', 'store', 'entity', 'component'] },
+  { id: 'matrix', pages: ['home', 'store', 'entity', 'component'] },
+  { id: 'focus', pages: ['entity'] },
+  { id: 'map', pages: ['home', 'store', 'entity', 'component'] },
+  { id: 'list', pages: ['home', 'store', 'entity', 'component'] },
+];
+
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
 export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {
   const wanted = narrowedTo('DOMAINMAP_GRAPH');
@@ -34,6 +50,14 @@ export function flowRenderersUnderTest(): readonly string[] {
   return wanted
     ? FLOW_RENDERERS_UNDER_TEST.filter((id) => wanted.includes(id))
     : FLOW_RENDERERS_UNDER_TEST;
+}
+
+/** DOMAINMAP_DATA="er,matrix" narrows the data journeys to some renderers. */
+export function dataRenderersUnderTest(): readonly DataRendererUnderTest[] {
+  const wanted = narrowedTo('DOMAINMAP_DATA');
+  return wanted
+    ? DATA_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
+    : DATA_RENDERERS_UNDER_TEST;
 }
 
 function narrowedTo(name: string): string[] | undefined {
