@@ -5,6 +5,7 @@
   "description": "Parsing, validation and diagnostics for DomainMap datasets, shared by the CLI and the viewer.",
   "license": "Apache-2.0",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
