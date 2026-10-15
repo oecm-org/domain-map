@@ -1,0 +1,132 @@
+/* What one step of a flow sends and gets back, from its contract, beside the route. */
+.oc-view {
+  display: grid;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+
+.oc-view .op-card-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.oc-view .op-card-body > p {
+  margin: 0;
+}
+
+.oc-view .op-card-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.oc-view .op-card-line code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.oc-view .op-card-body h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.oc-view .op-card-doc {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.oc-view .op-card-doc code {
+  color: var(--fg);
+}
+
+.oc-view .op-card-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oc-view .op-card-answer {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.oc-view .op-card-body section {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.oc-view .op-card-body section.is-quiet {
+  opacity: 0.6;
+}
+
+.oc-view .op-card-body h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.oc-view .op-card-body h4 span {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--d2);
+}
+
+.oc-view .op-card-fields,
+.oc-view .op-card-outcomes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.oc-view .op-card-fields li,
+.oc-view .op-card-outcomes li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.oc-view .op-card-fields code,
+.oc-view .op-card-outcomes code {
+  font-size: 12px;
+}
+
+.oc-view .op-card-type {
+  margin-left: auto;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-view .op-card-more {
+  font-size: 12px;
+  color: var(--muted);
+}
