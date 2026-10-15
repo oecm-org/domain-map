@@ -10,7 +10,17 @@ import { ContractPanel, FormatBadge, OperationBadge } from '../ContractPanel.tsx
 import type { ContractRendererProps, ContractSelection } from '../renderer.ts';
 import { useContracts, type ContractScope } from '../scope.ts';
 import './graph.css';
-import { graphFor, labelPoint, layoutGraph, type Graph, type Laid, type Show } from './layout.ts';
+import {
+  anchorOf,
+  graphAround,
+  graphFor,
+  labelPoint,
+  layoutGraph,
+  tooLarge,
+  type Graph,
+  type Laid,
+  type Show,
+} from './layout.ts';
 
 const SHOWS: { value: Show; label: string; param?: string }[] = [
   { value: 'all', label: 'All' },
@@ -135,10 +145,18 @@ export default function ContractGraph({
     onStateChange(merged, { replace: true });
   };
   const [hover, setHover] = useState<ContractSelection>();
-  const graph = useMemo(() => graphFor(scope, show), [scope, show]);
+  const whole = useMemo(() => graphFor(scope, show), [scope, show]);
+  // A large graph is drawn around the selection only, or not until something is chosen.
+  const partial = tooLarge(whole);
+  const anchor = partial ? anchorOf(scope, selection) : undefined;
+  const graph = useMemo(
+    () => (partial ? (anchor ? graphAround(whole, anchor) : undefined) : whole),
+    [whole, partial, anchor],
+  );
   const [laid, setLaid] = useState<{ graph: Graph; laid: Laid }>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (!graph) return;
     let current = true;
     setFailed(false);
     layoutGraph(graph, layoutInWorker).then(
@@ -155,7 +173,9 @@ export default function ContractGraph({
   }, [graph]);
 
   const focus = useMemo(
-    () => focusOf(scope, hover ?? selection, graph) ?? (gapsOnly ? gapFocus(graph) : undefined),
+    () =>
+      graph &&
+      (focusOf(scope, hover ?? selection, graph) ?? (gapsOnly ? gapFocus(graph) : undefined)),
     [scope, hover, selection, graph, gapsOnly],
   );
   const unused = scope.unused.length;
@@ -192,6 +212,12 @@ export default function ContractGraph({
               {gaps} without a contract
             </a>
           )}
+          {graph && partial && (
+            <span className="stat-partial">
+              {whole.documents.length} documents are too many for one graph: it shows what is around
+              the selection
+            </span>
+          )}
           {firstUnused && (
             <a
               className="stat stat-unused"
@@ -212,17 +238,18 @@ export default function ContractGraph({
       </div>
       <div className="workspace">
         <div className="stage">
-          {failed && (
+          {!graph && <DocumentChooser documents={whole.documents} selectionHref={selectionHref} />}
+          {graph && failed && (
             <p className="dm-status dm-failed" role="alert">
               The graph could not be laid out. The reference shows the same contracts.
             </p>
           )}
-          {!failed && laid?.graph !== graph && (
+          {graph && !failed && laid?.graph !== graph && (
             <p className="dm-status" role="status">
               Laying out the contracts...
             </p>
           )}
-          {laid && laid.graph === graph && (
+          {graph && laid && laid.graph === graph && (
             <GraphView
               graph={graph}
               laid={laid.laid}
@@ -247,6 +274,53 @@ export default function ContractGraph({
           }
         />
       </div>
+    </div>
+  );
+}
+
+/** The documents to pick from, when the graph would be too large to draw them all. */
+function DocumentChooser({
+  documents,
+  selectionHref,
+}: {
+  documents: Graph['documents'];
+  selectionHref: ContractRendererProps['selectionHref'];
+}) {
+  const scope = useContracts();
+  const sorted = useMemo(
+    () => [...documents].sort((a, b) => a.name.localeCompare(b.name)),
+    [documents],
+  );
+  return (
+    <div className="graph-chooser">
+      <p>
+        This dataset has {documents.length} documents with {scope.operations.size} operations, too
+        many for one graph. Pick a document, or a component in the reference view, and the graph
+        shows what is around it.
+      </p>
+      <ul>
+        {sorted.map((document) => {
+          const users = new Set(
+            document.operations.flatMap((operation) => operation.uses.map((use) => use.user)),
+          );
+          return (
+            <li key={document.id} data-item={`document:${document.id}`}>
+              <a
+                href={selectionHref({ type: 'document', id: document.id })}
+                data-item-label
+                data-item-target
+              >
+                {document.name}
+              </a>{' '}
+              <span className="muted">
+                {document.operations.length} operation
+                {document.operations.length === 1 ? '' : 's'} · {users.size} user
+                {users.size === 1 ? '' : 's'}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

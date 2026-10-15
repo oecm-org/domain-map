@@ -5,6 +5,7 @@ import type {
 } from '@domain-map/core';
 import type { ElkExtendedEdge, ElkLayout, ElkNode } from '../../diagram/elk.ts';
 import type { Point } from '../../diagram/paths.ts';
+import type { ContractSelection } from '../renderer.ts';
 import type { ContractScope } from '../scope.ts';
 
 export const COMPONENT = { width: 196, height: 58 };
@@ -114,6 +115,84 @@ export function graphFor(contracts: ContractScope, show: Show): Graph {
     uses: [...uses.values()],
     offers: [...offers.values()],
     gaps: [...gaps.values()],
+  };
+}
+
+/** Beyond either, the graph is drawn around the selection only, which keeps the layout fast. */
+export const GRAPH_LIMIT = { documents: 40, lines: 400 };
+
+export function tooLarge(graph: Graph): boolean {
+  return (
+    graph.documents.length > GRAPH_LIMIT.documents ||
+    graph.uses.length + graph.offers.length + graph.gaps.length > GRAPH_LIMIT.lines
+  );
+}
+
+/**
+ * What a partial graph is drawn around: the document of a selected document or operation
+ * ("doc:<id>"), a selected component, or the caller of an interaction without a contract
+ * ("component:<id>").
+ */
+export function anchorOf(
+  contracts: ContractScope,
+  selection: ContractSelection | undefined,
+): string | undefined {
+  switch (selection?.type) {
+    case 'document':
+      return `doc:${selection.id}`;
+    case 'operation': {
+      const operation = contracts.operations.get(selection.key);
+      return operation ? `doc:${operation.documentId}` : undefined;
+    }
+    case 'component':
+      return `component:${selection.id}`;
+    case 'gap': {
+      const gap = contracts.gaps.find((item) => item.interactionId === selection.id);
+      return gap ? `component:${gap.from}` : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The part of a graph around an anchor: one document with its users and providers, or what one
+ * component uses, offers and calls without a contract, with the callers of what it offers.
+ */
+export function graphAround(graph: Graph, anchor: string): Graph {
+  const split = anchor.indexOf(':');
+  const id = anchor.slice(split + 1);
+  const keep =
+    anchor.slice(0, split) === 'doc'
+      ? {
+          documents: new Set([id]),
+          use: (edge: UseEdge) => edge.documentId === id,
+          gap: () => false,
+        }
+      : (() => {
+          const offered = new Set(
+            graph.offers.filter((edge) => edge.provider === id).map((edge) => edge.documentId),
+          );
+          const used = graph.uses.filter((edge) => edge.user === id).map((edge) => edge.documentId);
+          return {
+            documents: new Set([...offered, ...used]),
+            use: (edge: UseEdge) => edge.user === id || offered.has(edge.documentId),
+            gap: (edge: GapEdge) => edge.from === id || edge.to === id,
+          };
+        })();
+  const uses = graph.uses.filter(keep.use);
+  const offers = graph.offers.filter((edge) => keep.documents.has(edge.documentId));
+  const gaps = graph.gaps.filter(keep.gap);
+  const components = new Set<string>();
+  for (const edge of uses) components.add(edge.user);
+  for (const edge of offers) components.add(edge.provider);
+  for (const edge of gaps) components.add(edge.from).add(edge.to);
+  return {
+    components: [...components],
+    documents: graph.documents.filter((document) => keep.documents.has(document.id)),
+    uses,
+    offers,
+    gaps,
   };
 }
 

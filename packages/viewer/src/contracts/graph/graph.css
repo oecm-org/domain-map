@@ -334,6 +334,36 @@
   color: var(--warn);
 }
 
+.cgr-view .stat-partial {
+  font-style: italic;
+}
+
+/* The documents to pick from when the graph is too large to draw at once. */
+.cgr-view .graph-chooser {
+  position: absolute;
+  inset: 0;
+  padding: 16px 20px;
+  overflow: auto;
+}
+
+.cgr-view .graph-chooser p {
+  max-width: 46rem;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.cgr-view .graph-chooser ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cgr-view .graph-chooser a {
+  font-weight: 600;
+}
+
 .cgr-view .graph-toggle {
   display: inline-flex;
   gap: 6px;
