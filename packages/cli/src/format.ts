@@ -2,7 +2,10 @@ import { summarize, type Diagnostic } from '@domain-map/core';
 
 export type OutputFormat = 'text' | 'json';
 
-/** Formats diagnostics as editor-friendly text (file:line:column) or as JSON. */
+/**
+ * Formats diagnostics as editor-friendly text (file:line:column) or as JSON. A diagnostic names
+ * its own file when the dataset was assembled from several; `file` is the one that was asked for.
+ */
 export function formatDiagnostics(
   file: string,
   diagnostics: readonly Diagnostic[],
@@ -18,9 +21,11 @@ export function formatDiagnostics(
     const position =
       diagnostic.line === undefined ? '' : `:${diagnostic.line}:${diagnostic.column}`;
     const where = diagnostic.path === '' ? '' : `  at ${diagnostic.path}`;
-    let text = `${file}${position}  ${diagnostic.severity}  ${diagnostic.message}  [${diagnostic.code}]${where}`;
+    const own = diagnostic.file ?? file;
+    let text = `${own}${position}  ${diagnostic.severity}  ${diagnostic.message}  [${diagnostic.code}]${where}`;
     const related = diagnostic.related;
-    if (related?.line !== undefined) text += `\n    see ${file}:${related.line}:${related.column}`;
+    if (related?.line !== undefined)
+      text += `\n    see ${related.file ?? own}:${related.line}:${related.column}`;
     return text;
   });
   lines.push(`${file}: ${describe(summary)}`);

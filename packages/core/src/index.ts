@@ -34,6 +34,15 @@ export {
 } from './formats/markdown.ts';
 export * from './model/index.ts';
 export { parseText, type ParsedText, type ParseResult } from './parse.ts';
+export {
+  assembleSource,
+  checkPart,
+  hasParts,
+  isPart,
+  type AssembleResult,
+  type PartSummary,
+  type SourceHost,
+} from './parts.ts';
 export { escapeSegment, joinPointer, parsePointer, resolvePointer } from './pointer.ts';
 export {
   locateDiagnostics,

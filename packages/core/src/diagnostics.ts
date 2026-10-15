@@ -18,10 +18,12 @@ export const DIAGNOSTIC_SEVERITY = {
   'unknown-doc-target': 'error',
   'document-parse-error': 'error',
   'invalid-content-file': 'error',
+  'invalid-part': 'error',
   'external-reference': 'warning',
   'broken-reference': 'warning',
   'self-interaction': 'warning',
   'removed-id': 'warning',
+  'reference-in-other-part': 'warning',
   'unresolved-entity': 'info',
 } as const satisfies Record<string, Severity>;
 
@@ -37,6 +39,8 @@ export interface Location {
 export interface RelatedLocation extends Partial<Location> {
   /** JSON Pointer to the related value. */
   path: string;
+  /** The file it is in, when a dataset is assembled from several files. */
+  file?: string;
 }
 
 export interface Diagnostic extends Partial<Location> {
@@ -47,6 +51,8 @@ export interface Diagnostic extends Partial<Location> {
   path: string;
   /** Another place involved, for example the first use of a duplicate ID. */
   related?: RelatedLocation;
+  /** The file it is in, when a dataset is assembled from several files. */
+  file?: string;
 }
 
 export function createDiagnostic(

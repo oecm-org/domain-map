@@ -6,6 +6,7 @@ packages/schema/spec/**/*.json
 packages/schema/src/generated/
 examples/feature-tour/feature-tour.dataset.yaml
 examples/demo/wallet.dataset.yaml
+examples/parts/shop.dataset.yaml
 
 # Fixtures whose exact line numbers are part of the tests
 examples/diagnostics/

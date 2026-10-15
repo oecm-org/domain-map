@@ -1,0 +1,57 @@
+# A dataset in parts: a fictional shop whose two services each describe themselves in a part.
+# This main source holds the dataset header and what the services share; each part holds one
+# service. Here the parts sit in folders beside it; they could as well live in the services' own
+# repositories, checked out next to this one, and be listed as ../orders-service/domainmap.yaml.
+# Build the self-contained dataset with:
+#   domain-map bundle examples/parts/shop.source.yaml --output examples/parts/shop.dataset.yaml
+specVersion: '0.1'
+dataset:
+  id: shop-in-parts
+  name: Shop in parts
+  description: A fictional shop described in three files. All names and values are invented.
+  revision: '2026-10-16'
+  generator: { name: hand-written }
+
+parts:
+  - orders-service/domainmap.yaml
+  - stock-service/domainmap.yaml
+
+domains:
+  - id: sales
+    name: Sales
+    description: Taking orders and keeping stock.
+
+environments:
+  - { id: production, name: Production, kind: production }
+
+deploymentResources:
+  - { id: shop-account, name: Shop account, kind: cloud-account, provider: aws }
+  - { id: shop-cluster, name: Shop cluster, kind: cluster, provider: aws, parentId: shop-account }
+
+components:
+  - id: web-shop
+    name: Web shop
+    kind: web-client
+    purpose: Lets customers order products.
+    domainId: sales
+
+interactions:
+  - id: web-shop-places-order
+    sourceId: web-shop
+    targetId: orders-api
+    name: Place an order
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: placeOrder }
+
+# A flow crosses both services, so it lives with what they share.
+flows:
+  - id: place-order
+    name: Place an order
+    trigger: A customer confirms the basket.
+    steps:
+      - { type: interaction, id: send-order, interactionId: web-shop-places-order }
+      - { type: interaction, id: reserve, interactionId: orders-reserve-stock }
+      - { type: interaction, id: write-reservation, interactionId: stock-writes-reservation }
+      - { type: end, id: placed, outcome: success }
