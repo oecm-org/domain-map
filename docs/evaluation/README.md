@@ -237,7 +237,11 @@ What `npm run eval` measures besides the gates:
   approaches are kept as switchable views of a deployment page, and are built in
   ([ADR 0008](../adr/0008-switchable-deployment-views.md)); see
   [built-in views](built-in-views.md#deployment-views).
-- **Next:** the navigation frame of F around all of the built-in views.
+- **Built in, F:** the home page, the tree of pages and the palette frame every view
+  ([ADR 0009](../adr/0009-navigation-frame.md)); see
+  [built-in views](built-in-views.md#navigation).
+- **Next:** the maintainer reviews the built-in views; the sequence diagram and LikeC4's dynamic
+  flow views are later options.
 
 ## Visual iterations
 
@@ -272,5 +276,5 @@ then has to pass the [hard gates](#hard-gates), the journeys and the measurement
 sessions with the evaluation panel and the questionnaire remain available when two
 approaches are hard to tell apart.
 
-The views kept in iterations A to E are built in; their gates and measurements are in
+The views kept in iterations A to E are built in, inside the frame of F; their gates and measurements are in
 [built-in views](built-in-views.md).

@@ -10,18 +10,19 @@ Every view has an address in the URL fragment, so it can be bookmarked, saved an
 with others who have the same dataset. The address format is a public interface: it only
 changes in a way that keeps old links working, or with a major version.
 
-| Address                                  | View                                                     |
-| ---------------------------------------- | -------------------------------------------------------- |
-| `#/`                                     | Overview, by domain or (`view=deployment`) where it runs |
-| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)    |
-| `#/pair/<first>/<second>`                | Everything known between two components                  |
-| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                    |
-| `#/contracts`                            | Every contract document, and the calls without one       |
-| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
-| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them        |
-| `#/deployment`                           | Where the components run in each environment             |
-| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
-| `#/diagnostics`                          | The validation report                                    |
+| Address                                  | View                                                         |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `#/home`                                 | The home page: everything the dataset records, at a look     |
+| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs |
+| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)        |
+| `#/pair/<first>/<second>`                | Everything known between two components                      |
+| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                        |
+| `#/contracts`                            | Every contract document, and the calls without one           |
+| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document      |
+| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them            |
+| `#/deployment`                           | Where the components run in each environment                 |
+| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty           |
+| `#/diagnostics`                          | The validation report                                        |
 
 A step inside a subflow that a flow view shows inline is addressed through the subflow step,
 with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
@@ -69,6 +70,31 @@ through a flow. Such parameters are named `<renderer>.<name>`, so they never cla
 parameters above, none of which contains a dot. They are kept while the renderer stays on
 the same view and dropped when moving to another view or switching renderers. Unknown or
 unreadable values fall back to the renderer's defaults.
+
+## Moving around
+
+Every page but the home page sits in a frame (ADR 0009):
+
+- **The home page** (`#/home`) shows the architecture by domain in the middle and around it the
+  flows, the data stores with their tables, the contracts and the deployment resources. Pointing
+  at anything lights up the pages it leads to and draws a line to each; opening it goes there.
+  A dataset with more than 120 components shows its domains with a count instead of their
+  components, and each family lists its first pages with a link to the rest. A dataset opened
+  without an address, and the demo from the start screen, start here; the brand in the top bar
+  leads back.
+- **The tree of pages** on the left holds every page, from the five sections down to the
+  components of a domain, the tables of a store and the resources inside a resource, with the
+  branch of the current page open. Arrow keys move between rows, Right and Left open and close
+  a branch. **Hide the pages** folds it away, which this browser remembers.
+- **The breadcrumbs** above a page lead from the home page down to it.
+- **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
+  alias, codename or identifier, and with nothing typed lists the pages the current one leads
+  to: a component's domain, what it calls and what calls it, its flows, data, contracts and
+  where it runs.
+
+A domain's page is the architecture with that domain in the filter (`#/?domain=<id>`), and a
+deployment resource's page the deployment with the resource selected
+(`#/deployment?resource=<id>`).
 
 ## How components and flows are drawn
 

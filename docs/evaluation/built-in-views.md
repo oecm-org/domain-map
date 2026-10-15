@@ -4,11 +4,13 @@ The views kept in [visual iterations](README.md#visual-iterations) A to E are bu
 viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
 [ADR 0006](../adr/0006-switchable-data-views.md),
 [ADR 0007](../adr/0007-switchable-contract-views.md),
-[ADR 0008](../adr/0008-switchable-deployment-views.md)), and LikeC4 is offered as a page next to
-it ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
+[ADR 0008](../adr/0008-switchable-deployment-views.md)), inside the navigation frame of iteration
+F ([ADR 0009](../adr/0009-navigation-frame.md)), and LikeC4 is offered as a page next to it
+([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
 hard gates and what was measured before each change was merged: A and B on 2026-10-14, below;
-C on 2026-10-15, under [data views](#data-views); and D and E the same day, under
-[contract views](#contract-views) and [deployment views](#deployment-views).
+C on 2026-10-15, under [data views](#data-views); and D, E and F the same day, under
+[contract views](#contract-views), [deployment views](#deployment-views) and
+[navigation](#navigation).
 
 Setup: Node.js 22.22.0, Playwright 1.64.0 with Chromium 156, Linux, an Intel Xeon at 2.8 GHz
 with 4 threads and 16 GB of memory.
@@ -163,6 +165,21 @@ takes under 30 ms for that dataset in the core.
 
 The deployment page loads on first use: what loads before the first view is 142.6 kB (gzip),
 0.3 kB above the baseline. The drawn views add 2 to 5 kB each (gzip).
+
+## Navigation
+
+The frame of iteration F, a home page, a tree of pages with breadcrumbs, and a palette, joined
+the viewer around every view ([ADR 0009](../adr/0009-navigation-frame.md)), measured on
+2026-10-15 on the machine of the data views. Eight navigation journeys pass; the whole suite
+passed with 187 journeys, none failed.
+
+On the generated dataset with 2,000 components the home page draws 3.0 s after the file is
+opened, most of it reading and checking the file, and shows the 40 domains with a count each;
+the tree of a component page draws 0.1 s after the address changes, with 24 MB of heap.
+
+The home page, the tree, the breadcrumbs and the palette's dialog load with the page model when
+first shown. What loads before the first view is 143.6 kB (gzip), 1.3 kB above the baseline;
+with the frame in the first load it was 152.5 kB, over the budget.
 
 ## Known gaps
 
