@@ -54,6 +54,7 @@ export const CONTRACT_RENDERERS_UNDER_TEST: readonly ContractRendererUnderTest[]
   { id: 'reference', pages: ['home', 'document'], operations: true, panel: true, payloads: true },
   { id: 'graph', pages: ['home', 'document'], operations: true, panel: true, payloads: false },
   { id: 'payloads', pages: ['home', 'document'], operations: true, panel: true, payloads: false },
+  { id: 'fields', pages: ['home', 'document'], operations: true, panel: true, payloads: false },
   { id: 'raw', pages: ['home', 'document'], operations: false, panel: false, payloads: true },
 ];
 

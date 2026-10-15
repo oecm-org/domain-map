@@ -1,3 +1,4 @@
+import { fieldsRenderer } from './fields/index.tsx';
 import { graphContractRenderer } from './graph/index.tsx';
 import { payloadsRenderer } from './payloads/index.tsx';
 import { rawContractRenderer } from './RawContractRenderer.tsx';
@@ -12,6 +13,7 @@ export const CONTRACT_RENDERERS: readonly ContractRenderer[] = [
   referenceRenderer,
   graphContractRenderer,
   payloadsRenderer,
+  fieldsRenderer,
   rawContractRenderer,
 ];
 
