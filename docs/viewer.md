@@ -16,6 +16,7 @@ changes in a way that keeps old links working, or with a major version.
 | `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)    |
 | `#/pair/<first>/<second>`                | Everything known between two components                  |
 | `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                    |
+| `#/contracts`                            | Every contract document, and the calls without one       |
 | `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
 | `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them        |
 | `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
@@ -30,7 +31,9 @@ path keeps the store or the table the page is about.
 
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
 `pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
-link back to where they were opened.
+link back to where they were opened. On the contract pages, `component=<id>` selects a
+component, with what it offers and uses, and `gap=<interaction>` an interaction no document
+describes.
 
 These parameters work on every view and are kept when moving between views:
 
@@ -130,6 +133,44 @@ with the tables it uses. A search finds tables and fields by name.
 
 On large datasets the diagram shows every store up to 120 tables and the matrix up to 30,000
 cells; beyond that they show the store a page is about and otherwise offer the list of stores.
+
+## How the contracts are drawn
+
+The contract pages draw the documents of the dataset with the renderer named by `contracts`
+(ADR 0007): Reference, Graph, Payloads, Field index and Plain text. Beside the drawing, the
+details show the same facts in each: an operation with who serves and who uses it, its
+parameters, payloads and answers; a document; a component with what it offers and uses; or an
+interaction that no document describes, with the reason the dataset gives.
+
+- `reference`, the default: API documentation. The page of every contract is an overview of the
+  documents, who serves and who uses each one, and the calls without a contract; a document's
+  page lists its operations with their callers, parameters, payloads and answers, and a request
+  and response example made from the schema.
+- `graph`: each document as a box with its operations, between the components that use them on
+  the left and the one that offers it on the right; interactions without a contract are red
+  dashed lines, operations nobody uses amber rows. `graph.family` shows one kind of document
+  (`http`, `grpc`, `events` or `files`), `graph.gaps=only` lights up only what is missing.
+- `payloads`: the payloads by operation. A chosen payload (`payloads.payload`, its position in
+  the operation) or definition (`payloads.definition`) shows field by field with type, limits
+  and description, and how often each field occurs elsewhere; a chosen field
+  (`payloads.field`) lists every place it is used and whether its type agrees.
+- `fields`: the payloads by contract, as a tree of fields under each document, with a search
+  over field names whatever their spelling, the fields that travel through many contracts, and
+  the names used with different types. `fields.item` keeps the chosen entry, `fields.name` the
+  chosen field name.
+- `raw`: the exact fragment an address names, every definition it needs, and the whole document
+  as text. It draws every page and stays the accessible view.
+
+Two other views use the contracts. The route flow view shows beside the map what the current
+step sends and gets back, as a card per operation with the request's main fields and the
+possible answers, or says that no document describes the step. The component map draws a chip
+on every line when **Contracts on the lines** is on (`map.contracts=on`): how many documented
+operations the line uses, and a red mark where an interaction has no contract. Each chip links
+to the contract page.
+
+On large datasets the graph draws everything up to 40 documents and 400 lines; beyond that it
+draws the document, or the component, that is selected, with what is around it, and otherwise
+offers the list of documents.
 
 ## Saved views
 
