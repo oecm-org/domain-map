@@ -5,13 +5,35 @@ const HUB = '/#/home?dataset=demo';
 test.describe('@navigation journeys', () => {
   test('opens the demo on the home page', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Explore the demo' }).click();
+    await page.getByRole('button', { name: 'Multi-currency wallet' }).click();
     await expect(page).toHaveURL(/#\/home\?dataset=demo/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Multi-currency wallet (demo)',
     );
     for (const name of ['Architecture', 'Flows', 'Data', 'Contracts', 'Deployment'])
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  });
+
+  test('offers the demos from the simplest and opens each one', async ({ page }) => {
+    await page.goto('/');
+    const demos = page.getByRole('region', { name: 'Or explore a demo' });
+    await expect(demos.getByRole('button')).toHaveText([
+      'Town library',
+      'Online grocery',
+      'Multi-currency wallet',
+    ]);
+    await demos.getByRole('button', { name: 'Town library' }).click();
+    await expect(page).toHaveURL(/dataset=library/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Town library (demo)');
+    await expect(page.getByText(/3 components, 5 known interactions/)).toBeVisible();
+  });
+
+  test('opens another demo when the address names it', async ({ page }) => {
+    await page.goto('/#/home?dataset=library');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Town library (demo)');
+    await page.goto('/#/home?dataset=grocery');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Online grocery (demo)');
+    await expect(page.getByText(/13 components, 17 known interactions/)).toBeVisible();
   });
 
   test('lights up where a component leads when it is pointed at', async ({ page }) => {

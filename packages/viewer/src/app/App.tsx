@@ -13,6 +13,7 @@ import { NotFound } from '../views/NotFound.tsx';
 import { Overview } from '../views/Overview.tsx';
 import { PairView } from '../views/PairView.tsx';
 import { StartScreen } from '../views/StartScreen.tsx';
+import { demoById } from '../loading/load.ts';
 import { DatasetProvider, useDataset } from './dataset.tsx';
 import { buildHash, navigate, useRoute } from './router.ts';
 
@@ -45,11 +46,21 @@ export function App() {
 function Shell() {
   const { state, openDemo, openAnyway, close } = useDataset();
   const route = useRoute();
-  const wantsDemo = route.params.get('dataset') === 'demo';
+  const wanted = demoById(route.params.get('dataset'))?.id;
+  // The demo named in the address opens, also in place of another demo.
+  const open =
+    state.status === 'ready' || state.status === 'invalid'
+      ? state.dataset.demo
+      : state.status === 'loading'
+        ? state.demo
+        : undefined;
+  const loaded = state.status === 'ready' || state.status === 'invalid';
 
   useEffect(() => {
-    if (wantsDemo && state.status === 'empty') openDemo();
-  }, [wantsDemo, state.status, openDemo]);
+    if (wanted === undefined) return;
+    if (state.status === 'empty' || (loaded && open !== undefined && open !== wanted))
+      openDemo(wanted);
+  }, [wanted, open, loaded, state.status, openDemo]);
 
   // A dataset opened without an address starts on the home page.
   useEffect(() => {

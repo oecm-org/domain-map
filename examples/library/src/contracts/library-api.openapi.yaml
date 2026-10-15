@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: Library API
+  version: 1.2.0
+  description: The town library's lending API. Fictional; part of the DomainMap demos.
+paths:
+  /books:
+    get:
+      operationId: searchBooks
+      summary: Search the catalog
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Words from the title or the author.
+          schema: { type: string, minLength: 2 }
+      responses:
+        '200':
+          description: The books that match, with whether a copy is on the shelf.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Book' }
+  /loans:
+    post:
+      operationId: borrowBook
+      summary: Borrow a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardNumber, bookId]
+              properties:
+                cardNumber: { type: string }
+                bookId: { type: integer }
+      responses:
+        '201':
+          description: Borrowed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Loan' }
+        '409':
+          description: The book is out, or the member has five loans already.
+  /loans/{loanId}/return:
+    post:
+      operationId: returnBook
+      summary: Return a book
+      parameters:
+        - name: loanId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Returned.
+components:
+  schemas:
+    Book:
+      type: object
+      required: [bookId, title, author, available]
+      properties:
+        bookId: { type: integer }
+        isbn: { type: string }
+        title: { type: string }
+        author: { type: string }
+        available: { type: boolean }
+    Loan:
+      type: object
+      required: [loanId, bookId, dueOn]
+      properties:
+        loanId: { type: integer }
+        bookId: { type: integer }
+        dueOn: { type: string, format: date }

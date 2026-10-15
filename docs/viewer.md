@@ -44,7 +44,7 @@ These parameters work on every view and are kept when moving between views:
 
 | Parameter    | Meaning                                                          |
 | ------------ | ---------------------------------------------------------------- |
-| `dataset`    | `demo` opens the bundled demo dataset                            |
+| `dataset`    | A bundled demo: `library`, `grocery` or `demo` (the wallet)      |
 | `env`        | Only interactions that exist in this environment                 |
 | `domain`     | Only components of this domain                                   |
 | `kind`       | Only components of this kind                                     |
