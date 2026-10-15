@@ -28,6 +28,7 @@ export const mapRenderer: GraphRenderer = {
   apiVersion: GRAPH_RENDERER_API_VERSION,
   Component: LazyMap,
   createTestApi: pannedTestApi('map'),
+  params: ['contracts'],
   draws: ({ perspective }) => perspective === 'logical',
   unavailable: 'it shows components by domain; where things run is not on the map yet',
   focusScope: 'whole',
