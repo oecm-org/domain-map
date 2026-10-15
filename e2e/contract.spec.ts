@@ -211,8 +211,11 @@ test.describe('@contract journeys', () => {
 
   test('marks the contracts of each line on the component map', async ({ page }) => {
     await page.goto('/#/?dataset=demo&graph=map');
-    await page.getByRole('checkbox', { name: 'Contracts on the lines' }).check();
+    // The switch is kept in the address, so it shows as checked once the address changed.
+    const toggle = page.getByRole('checkbox', { name: 'Contracts on the lines' });
+    await toggle.click();
     await expect(page).toHaveURL(/map\.contracts=on/);
+    await expect(toggle).toBeChecked();
     const gap = page.locator('a.map-contract-missing[href*="gap=transfer-asks-risk"]');
     await gap.click();
     await expect(page).toHaveURL(/\/contracts\?.*gap=transfer-asks-risk/);
