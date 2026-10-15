@@ -111,6 +111,54 @@ describe('domain-map bundle', () => {
   });
 });
 
+describe('a dataset in parts', () => {
+  const output = mkdtempSync(join(tmpdir(), 'domain-map-parts-'));
+  afterAll(() => rmSync(output, { recursive: true, force: true }));
+  const shop = example('parts/shop.source.yaml');
+
+  it('checks the main source as the dataset it assembles', () => {
+    const result = cli('validate', shop);
+    expect(result.code).toBe(EXIT.ok);
+    expect(result.stdout).toContain('valid (0 errors, 0 warnings)');
+  });
+
+  it('checks a part on its own, with references to other parts as warnings', () => {
+    const result = cli('validate', example('parts/orders-service/domainmap.yaml'), '--strict');
+    expect(result.code).toBe(EXIT.problems);
+    expect(result.stdout).toMatch(
+      /domainmap\.yaml:\d+:\d+ {2}warning .+\[reference-in-other-part\]/,
+    );
+    expect(result.stdout).toContain('0 errors');
+  });
+
+  it('bundles the parts into the dataset that is checked in', () => {
+    const target = join(output, 'shop.dataset.yaml');
+    expect(cli('bundle', shop, '--output', target).code).toBe(EXIT.ok);
+    // The first line names the source by a path relative to the output, which differs here.
+    const body = (path: string) => readFileSync(path, 'utf8').replace(/^#.*\n/, '');
+    expect(body(target)).toBe(body(example('parts/shop.dataset.yaml')));
+  });
+
+  it('names the part and line a problem comes from', () => {
+    const copy = join(output, 'broken');
+    mkdirSync(join(copy, 'orders-service'), { recursive: true });
+    mkdirSync(join(copy, 'stock-service'), { recursive: true });
+    for (const file of [
+      'shop.source.yaml',
+      'orders-service/domainmap.yaml',
+      'orders-service/openapi.yaml',
+      'stock-service/domainmap.yaml',
+    ])
+      writeFileSync(join(copy, file), readFileSync(example(`parts/${file}`), 'utf8'));
+    const stock = join(copy, 'stock-service/domainmap.yaml');
+    writeFileSync(stock, readFileSync(stock, 'utf8').replace('id: stock-db', 'id: orders-api'));
+    const result = cli('validate', join(copy, 'shop.source.yaml'));
+    expect(result.code).toBe(EXIT.problems);
+    expect(result.stdout).toMatch(/stock-service.domainmap\.yaml:15:5 {2}error .+\[duplicate-id\]/);
+    expect(result.stdout).toMatch(/see .+orders-service.domainmap\.yaml:9:5/);
+  });
+});
+
 describe('domain-map export likec4', () => {
   const output = mkdtempSync(join(tmpdir(), 'domain-map-likec4-'));
   afterAll(() => rmSync(output, { recursive: true, force: true }));

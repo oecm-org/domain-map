@@ -1,18 +1,20 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  assembleSource,
   buildModel,
-  bundleSource,
+  checkPart,
   exportLikeC4,
-  locateDiagnostics,
+  hasParts,
+  isPart,
   parseText,
   summarize,
-  validateDataset,
   validateText,
   ViewerUrlError,
   type Dataset,
   type Diagnostic,
+  type SourceHost,
 } from '@domain-map/core';
 import { stringify } from 'yaml';
 import { formatDiagnostics, type OutputFormat } from './format.ts';
@@ -32,7 +34,10 @@ const USAGE = `Usage:
 
 Commands:
   validate        Check a dataset (JSON or YAML) against the format and its semantic rules.
-  bundle          Build a self-contained dataset from a source whose documents use contentFile.
+                  A source with parts is checked as the dataset it assembles; a part on its
+                  own, with references to other parts as warnings.
+  bundle          Build a self-contained dataset from a source: its parts joined and every
+                  contentFile read, relative to the file that names it.
   export likec4   Write a valid dataset as a LikeC4 model (<dataset id>.c4) with an index of
                   its views (views.json), from which LikeC4 builds a page of its own.
 
@@ -138,9 +143,52 @@ function validateCommand(
     }
     previous = result.dataset;
   }
-  const result = validateText(readText(file), previous ? { previous } : {});
-  io.stdout(formatDiagnostics(file, result.diagnostics, options.format));
-  return exitCode(result.diagnostics, options.strict);
+  const text = readText(file);
+  const parsed = parseText(text);
+  const value = parsed.ok ? parsed.parsed.value : undefined;
+  const diagnostics = isPart(value)
+    ? checkPart(file, text, HOST).diagnostics
+    : hasParts(value) || hasContentFiles(value)
+      ? assembleSource(file, text, HOST, previous ? { previous } : {}).diagnostics
+      : validateText(text, previous ? { previous } : {}).diagnostics;
+  io.stdout(formatDiagnostics(file, diagnostics, options.format));
+  return exitCode(diagnostics, options.strict);
+}
+
+/** The files a source reaches, by paths relative to the working directory. */
+const HOST: SourceHost = {
+  resolve: (from, target) => join(dirname(from), target),
+  relative: (from, path) =>
+    relative(dirname(resolve(from)), resolve(path))
+      .split(sep)
+      .join('/'),
+  list: (path) => {
+    try {
+      if (!statSync(path).isDirectory()) return undefined;
+      return readdirSync(path)
+        .filter((name) => /\.(ya?ml|json)$/i.test(name))
+        .sort()
+        .map((name) => join(path, name));
+    } catch {
+      return undefined;
+    }
+  },
+  read: (path) => {
+    try {
+      return statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+};
+
+function hasContentFiles(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const documents = (value as { documents?: unknown }).documents;
+  return (
+    Array.isArray(documents) &&
+    documents.some((item) => typeof item === 'object' && item !== null && 'contentFile' in item)
+  );
 }
 
 function bundleCommand(
@@ -148,34 +196,13 @@ function bundleCommand(
   source: string,
   options: CommonOptions & { output: string },
 ): number {
-  const parsed = parseText(readText(source));
-  if (!parsed.ok) {
-    io.stdout(formatDiagnostics(source, parsed.diagnostics, options.format));
-    return EXIT.problems;
-  }
+  const assembled = assembleSource(source, readText(source), HOST);
+  io.stdout(formatDiagnostics(source, assembled.diagnostics, options.format));
+  const code = exitCode(assembled.diagnostics, options.strict);
+  if (code !== EXIT.ok || assembled.value === undefined)
+    return code === EXIT.ok ? EXIT.problems : code;
 
-  const baseDirectory = dirname(resolve(source));
-  const bundled = bundleSource(parsed.parsed.value, {
-    readFile: (relativePath) => {
-      const path = resolve(baseDirectory, relativePath);
-      if (!path.startsWith(baseDirectory + sep)) return undefined;
-      try {
-        return readFileSync(path, 'utf8');
-      } catch {
-        return undefined;
-      }
-    },
-  });
-  const diagnostics =
-    bundled.diagnostics.length > 0
-      ? bundled.diagnostics
-      : validateDataset(bundled.value).diagnostics;
-  const located = locateDiagnostics(diagnostics, parsed.parsed);
-  io.stdout(formatDiagnostics(source, located, options.format));
-  const code = exitCode(located, options.strict);
-  if (code !== EXIT.ok) return code;
-
-  writeFileSync(options.output, serialize(bundled.value, source, options.output));
+  writeFileSync(options.output, serialize(assembled.value, source, options.output));
   if (options.format === 'text') io.stdout(`Wrote ${options.output}\n`);
   return EXIT.ok;
 }
