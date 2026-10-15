@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.2.0](https://github.com/apostx/domain-map/compare/v0.1.0...v0.2.0) (2026-10-15)
+
+
+### Features
+
+* **core:** describe tables, stores and who uses them ([b992f39](https://github.com/apostx/domain-map/commit/b992f395032e54f4dc4858ade5b7fbdcf878a897))
+* **core:** describe the operations of every contract document ([6eb70d5](https://github.com/apostx/domain-map/commit/6eb70d548da9725da5416d1579747899f000f7a1))
+* **core:** describe the pages of the explorer and the links between them ([e9c3340](https://github.com/apostx/domain-map/commit/e9c3340d46026bec0ebac4222cccaece7e864b51))
+* **core:** work out where every component runs in each environment ([8216112](https://github.com/apostx/domain-map/commit/821611209b91d889e84c2a6d81499a5eb022ba5c))
+* **viewer:** bring the contract, deployment and navigation views to main ([09a7cbd](https://github.com/apostx/domain-map/commit/09a7cbdf3dbccc44411b57e4d62c410f1e9a7bb6))
+* **viewer:** draw each contract between its users and its provider ([6f8ffd8](https://github.com/apostx/domain-map/commit/6f8ffd840d789a7f43bbe6b3bf020c477de1e079))
+* **viewer:** draw the contract graph around the selection on large datasets ([3e24ee7](https://github.com/apostx/domain-map/commit/3e24ee76d0094cb4fa1279125934efceb7d09837))
+* **viewer:** draw the data stores as an entity-relationship diagram ([8819a63](https://github.com/apostx/domain-map/commit/8819a63c9f5d983619e91fd3ffff38d8736766dd))
+* **viewer:** draw who reads and writes each table as a matrix ([c6a163d](https://github.com/apostx/domain-map/commit/c6a163d2f40ca1f675f8db996b9980107e9938b3))
+* **viewer:** explore the payloads of the contracts by operation ([a6e2706](https://github.com/apostx/domain-map/commit/a6e2706553220ebec4d958783cb24954c134fc52))
+* **viewer:** frame every page with a home page, a tree of pages and a palette ([748096b](https://github.com/apostx/domain-map/commit/748096bd5faebc159d792ace023e4a123a964c33))
+* **viewer:** give the contracts a page of their own and switchable views ([a40bcd0](https://github.com/apostx/domain-map/commit/a40bcd0241efd96d5f5759b275180c8a6091463d))
+* **viewer:** index the fields of every contract by name ([05be77c](https://github.com/apostx/domain-map/commit/05be77c8795aebde855afa215d41b610c9f4c5dd))
+* **viewer:** mark the contracts of each line on the component map ([c8a04f5](https://github.com/apostx/domain-map/commit/c8a04f55c975a4e7dd7feb00bd242a7ab42cfa17))
+* **viewer:** put one table in the middle with everything around it ([e8e1916](https://github.com/apostx/domain-map/commit/e8e1916f98949f8a32d9fe9648db0df0230102d5))
+* **viewer:** read every contract as an API reference ([09071a3](https://github.com/apostx/domain-map/commit/09071a397db2f6e1f2f50e6e982a908db84d4654))
+* **viewer:** show the operation of each step beside the route ([361717f](https://github.com/apostx/domain-map/commit/361717fe64091478e89d15c93b5398c84b7b91b9))
+* **viewer:** show where everything runs in four switchable deployment views ([26a603d](https://github.com/apostx/domain-map/commit/26a603d7d5871683f1053a6beb35762f846ef056))
+* **viewer:** show where the data sits on the component map ([b585b1f](https://github.com/apostx/domain-map/commit/b585b1f05fe5e28e832872150170181415d5d995))
+* **viewer:** switch between data views through the address ([b4b99c9](https://github.com/apostx/domain-map/commit/b4b99c90836d9a3955bf4eccaefbed851913e28b))
+* **viewer:** switchable contract views from iteration D ([ba4c0b3](https://github.com/apostx/domain-map/commit/ba4c0b3974c01d4533e03a20183542c2dbe653d0))
+* **viewer:** switchable data views from iteration C ([8cf479a](https://github.com/apostx/domain-map/commit/8cf479a41fe50add59296bd6fb14abca7c9cd593))
+* **viewer:** switchable deployment views from iteration E ([9f4b0cd](https://github.com/apostx/domain-map/commit/9f4b0cddf2a4d31efe98d90cc8ee5cef6ed951e9))
+* **viewer:** the navigation frame from iteration F ([2ee3037](https://github.com/apostx/domain-map/commit/2ee30375104e42346a8ec0153932e1c02e732336))
+
+
+### Performance Improvements
+
+* **core:** mark the package free of side effects ([ed992d1](https://github.com/apostx/domain-map/commit/ed992d1dee2db3e8dee883e88749fb80b882fb3f))
+* **viewer:** load the data pages when the data is opened ([2f1dac3](https://github.com/apostx/domain-map/commit/2f1dac3e1b947040800f6f06604f95b07bc565c4))
+
 ## 0.1.0 (2026-10-14)
 
 
