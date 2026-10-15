@@ -410,6 +410,25 @@ without `environmentId` applies to every environment. A component without any de
 as a topic whose broker is not described, has no recorded place; record one when you know
 where it runs. External systems run outside and need none.
 
+The deployment views read a few things from these fields, so it pays to set them consistently:
+
+- **The place.** A component runs in the data center when the outermost resource above it has
+  `provider: on-premise`, and in the cloud for any other provider. Set `provider` on the
+  outermost resource at least; the views do not guess it from names.
+- **The hosting.** The kind of the resource a component is deployed to says how it is hosted:
+  `bucket`, `managed-gateway`, `function`, `managed-database` and `managed-queue` are managed
+  services, `vm` and `host` machines, and every other kind a cluster or container platform.
+  Deploy to the namespace or the function, not to the account, when you know it.
+- **The environment of a resource.** A resource belongs to the environment it names, or the one
+  its nearest parent names; without either it is shared by every environment, like an account
+  or a data center. Give a cluster of one environment its `environmentId`, and its namespaces
+  follow.
+- **Links between places.** A resource of kind `network` with nothing deployed to it and
+  nothing inside it, such as a site-to-site VPN, is drawn as a link between the places.
+- **Components without a place.** A component without any deployment, such as a channel, takes
+  part in an environment when a placed component calls it or is called by it there; the views
+  show it under "no recorded place" instead of guessing.
+
 ## Flows
 
 A flow is a business scenario told as steps. Steps either use a recorded interaction or
@@ -520,17 +539,17 @@ connections, facts taken from people rather than code, and anything that is old.
 
 ## What the viewer shows from each part
 
-| Part of the dataset                                   | Where it shows                                                                                                  |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Components with `name`, `kind`, `purpose`, technology | Every diagram card, the component page, and search (names, aliases, code names, infrastructure IDs, technology) |
-| Domains                                               | The boxes and regions components are grouped in, the domain filter, the traffic between domains                 |
-| Interactions                                          | Every line between components, the pair page, the protocol and environment filters                              |
-| Documents and targets                                 | The contract pages and the links from components, interactions and flow steps                                   |
-| Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                           |
-| Deployment resources and deployments                  | The deployment perspective of the C4 chart and the LikeC4 deployment views                                      |
-| Flows                                                 | The flow pages: swimlane, route on the map and lists                                                            |
-| Glossary                                              | The glossary page and search                                                                                    |
-| Sources, discovery runs, evidence, contradictions     | The evidence badges, the coverage page and the details of each object                                           |
+| Part of the dataset                                   | Where it shows                                                                                                                                              |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Components with `name`, `kind`, `purpose`, technology | Every diagram card, the component page, and search (names, aliases, code names, infrastructure IDs, technology)                                             |
+| Domains                                               | The boxes and regions components are grouped in, the domain filter, the traffic between domains                                                             |
+| Interactions                                          | Every line between components, the pair page, the protocol and environment filters                                                                          |
+| Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), the operation card beside each flow step, the contract marks on the map                 |
+| Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                       |
+| Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views |
+| Flows                                                 | The flow pages: swimlane, route on the map and lists                                                                                                        |
+| Glossary                                              | The glossary page and search                                                                                                                                |
+| Sources, discovery runs, evidence, contradictions     | The evidence badges, the coverage page and the details of each object                                                                                       |
 
 ## Checklist before sharing a dataset
 
