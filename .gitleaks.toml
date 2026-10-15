@@ -7,3 +7,7 @@ useDefault = true
 description = "Synthetic idempotency keys in the demo contracts and dataset"
 regexTarget = "line"
 regexes = ['''idempotencyKey: (?:top-up|transfer|refund)-mv-\d+''']
+
+[[allowlists]]
+description = "A made-up AWS access key in the test of the check that guards the public demo site"
+regexes = ['''AKIAABCDEFGHIJKLMNOP''']
