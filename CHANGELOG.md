@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/apostx/domain-map/compare/v0.2.0...v0.3.0) (2026-10-15)
+
+
+### Features
+
+* a simple and a medium demo next to the wallet ([d7008da](https://github.com/apostx/domain-map/commit/d7008da3d127009f6dbb9c45ab6a7d5cdaddfbb8))
+* **cli:** validate and bundle datasets described in parts ([8beeadb](https://github.com/apostx/domain-map/commit/8beeadb401eba0690c6765fa52c287c7f6d6e184))
+* **core:** assemble a dataset from a main source and its parts ([bf051a6](https://github.com/apostx/domain-map/commit/bf051a6122d5249689eb237e52638ce7a3e6780b))
+* **demo:** add a town library in three layers as the simplest demo ([bfde4a5](https://github.com/apostx/domain-map/commit/bfde4a520c7f1506bb077a28e2fe86b998ff02e8))
+* **demo:** add an online grocery written in parts as the medium demo ([b52699d](https://github.com/apostx/domain-map/commit/b52699d573cd6786afe7845594fd6c619915b790))
+* describe a dataset in parts, one per project ([95908cc](https://github.com/apostx/domain-map/commit/95908ccdf876666f77297d2130908c126cb71a6a))
+* **viewer:** offer three demos on the start screen, from the simplest ([0a4daf0](https://github.com/apostx/domain-map/commit/0a4daf066b1b8d61a7fe14d24851bae2598a0be2))
+
 ## [0.2.0](https://github.com/apostx/domain-map/compare/v0.1.0...v0.2.0) (2026-10-15)
 
 
