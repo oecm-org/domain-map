@@ -2,8 +2,8 @@
    palette that jumps to any page. */
 .nav-side {
   position: sticky;
-  top: 3.25rem;
-  max-height: calc(100vh - 3.25rem);
+  top: var(--topbar-height);
+  max-height: calc(100vh - var(--topbar-height));
   overflow: auto;
   padding: 0.75rem 0.25rem 1.5rem;
   border-right: 1px solid var(--border);
