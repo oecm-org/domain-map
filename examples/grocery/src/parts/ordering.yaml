@@ -1,0 +1,150 @@
+# Part: the ordering team's order service, its database, the payment provider it calls and the
+# events it publishes.
+specVersion: '0.1'
+part:
+  name: Ordering
+  description: Orders, payments and the events that announce them.
+  revision: f5e19b3
+
+components:
+  - id: order-service
+    name: Order service
+    kind: service
+    purpose: Turns baskets into paid orders and announces them.
+    technology: { language: Go, runtime: Go 1.23 }
+    domainId: ordering
+    repositoryIds: [ordering-repo]
+    documentation:
+      - { documentId: orders-openapi }
+  - id: order-db
+    name: Order database
+    kind: data-store
+    technology: { product: PostgreSQL, version: '16' }
+    domainId: ordering
+  - id: payment-provider
+    name: Payment provider
+    kind: external-system
+    purpose: Charges customers' cards (simulated).
+
+deployments:
+  - id: order-service-in-production
+    componentId: order-service
+    resourceId: ordering-namespace
+    environmentId: production
+  - id: order-service-in-staging
+    componentId: order-service
+    resourceId: staging-namespace
+    environmentId: staging
+  - id: order-db-in-production
+    componentId: order-db
+    resourceId: orders-database
+    environmentId: production
+
+interactions:
+  - id: orders-reserve-stock
+    sourceId: order-service
+    targetId: inventory-service
+    name: Reserve stock
+    protocol: grpc
+    pattern: request-response
+    targets:
+      - { documentId: inventory-grpc, label: ReserveItems }
+  - id: orders-release-stock
+    sourceId: order-service
+    targetId: inventory-service
+    name: Release stock
+    protocol: grpc
+    pattern: request-response
+    targets:
+      - { documentId: inventory-grpc, label: ReleaseItems }
+  - id: orders-charge-card
+    sourceId: order-service
+    targetId: payment-provider
+    name: Charge the card
+    description: The provider's contract is not part of this dataset.
+    protocol: http
+    pattern: request-response
+  - id: orders-store-order
+    sourceId: order-service
+    targetId: order-db
+    name: Store the order
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: orders-table, mode: write }
+      - { entityId: order-lines-table, mode: write }
+  - id: orders-read-orders
+    sourceId: order-service
+    targetId: order-db
+    name: Read orders
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: orders-table, mode: read }
+      - { entityId: order-lines-table, mode: read }
+  - id: orders-publish-placed
+    sourceId: order-service
+    targetId: order-events
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - { documentId: order-events-asyncapi, channel: orderEvents, message: orderPlaced }
+
+documents:
+  - id: orders-openapi
+    name: Orders API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.4.0
+    mediaType: application/yaml
+    contentFile: contracts/orders.openapi.yaml
+  - id: order-events-asyncapi
+    name: Order events
+    format: asyncapi
+    formatVersion: 3.0.0
+    documentVersion: 1.1.0
+    mediaType: application/yaml
+    contentFile: contracts/order-events.asyncapi.yaml
+
+dataStores:
+  - id: order-store
+    componentId: order-db
+    engine: postgresql
+    engineVersion: '16'
+    entities:
+      - { id: orders-table, name: orders, kind: table, description: One row per order. }
+      - {
+          id: order-lines-table,
+          name: order_lines,
+          kind: table,
+          description: The products of an order.,
+        }
+    snapshots:
+      - id: order-store-migrations
+        origin: migrations
+        structures:
+          - entityId: orders-table
+            fields:
+              - { name: order_id, type: uuid, nullable: false }
+              - { name: customer_id, type: uuid, nullable: false }
+              - name: status
+                type: text
+                nullable: false
+                description: placed, picked, delivered or cancelled.
+              - { name: total_cents, type: integer, nullable: false }
+              - { name: placed_at, type: timestamptz, nullable: false }
+            keys:
+              - { kind: primary, fields: [order_id] }
+          - entityId: order-lines-table
+            fields:
+              - { name: order_id, type: uuid, nullable: false }
+              - { name: line_no, type: integer, nullable: false }
+              - { name: sku, type: text, nullable: false }
+              - { name: quantity, type: integer, nullable: false }
+              - { name: price_cents, type: integer, nullable: false }
+            keys:
+              - { kind: primary, fields: [order_id, line_no] }
+              - kind: foreign
+                fields: [order_id]
+                references: { entityId: orders-table, fields: [order_id] }

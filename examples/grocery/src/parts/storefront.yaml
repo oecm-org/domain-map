@@ -1,0 +1,98 @@
+# Part: the storefront team's web shop, mobile app and API gateway.
+specVersion: '0.1'
+part:
+  name: Storefront
+  description: The web shop, the mobile app and the public API gateway.
+  revision: 8b20f4e
+
+components:
+  - id: web-shop
+    name: Web shop
+    kind: web-client
+    purpose: Lets customers browse, fill a basket and pay.
+    technology: { language: TypeScript, framework: Next.js }
+    domainId: storefront
+    repositoryIds: [storefront-repo]
+  - id: mobile-app
+    name: Mobile app
+    kind: mobile-client
+    purpose: The same shop on phones, with order tracking.
+    technology: { language: Kotlin, framework: Compose Multiplatform }
+    domainId: storefront
+    repositoryIds: [storefront-repo]
+  - id: api-gateway
+    name: API gateway
+    kind: gateway
+    purpose: The single public entry point; checks tokens and routes requests.
+    technology: { product: Managed API gateway }
+    domainId: storefront
+    repositoryIds: [platform-repo]
+
+deployments:
+  - id: web-shop-in-production
+    componentId: web-shop
+    resourceId: web-bucket
+    environmentId: production
+  - id: api-gateway-everywhere
+    componentId: api-gateway
+    resourceId: public-gateway
+
+interactions:
+  - id: web-browses-products
+    sourceId: web-shop
+    targetId: api-gateway
+    name: Browse products
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: catalog-openapi, operationId: listProducts }
+  - id: app-browses-products
+    sourceId: mobile-app
+    targetId: api-gateway
+    name: Browse products
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: catalog-openapi, operationId: listProducts }
+  - id: web-places-order
+    sourceId: web-shop
+    targetId: api-gateway
+    name: Place an order
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: placeOrder }
+  - id: app-places-order
+    sourceId: mobile-app
+    targetId: api-gateway
+    name: Place an order
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: placeOrder }
+  - id: app-tracks-order
+    sourceId: mobile-app
+    targetId: api-gateway
+    name: Track an order
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: getOrder }
+  - id: gateway-routes-products
+    sourceId: api-gateway
+    targetId: catalog-service
+    name: Route product requests
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: catalog-openapi, operationId: listProducts }
+      - { documentId: catalog-openapi, operationId: getProduct }
+  - id: gateway-routes-orders
+    sourceId: api-gateway
+    targetId: order-service
+    name: Route order requests
+    protocol: http
+    pattern: request-response
+    targets:
+      - { documentId: orders-openapi, operationId: placeOrder }
+      - { documentId: orders-openapi, operationId: getOrder }
