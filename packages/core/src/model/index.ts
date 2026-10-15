@@ -73,6 +73,21 @@ export {
   type SnapshotFacts,
   type StoreFacts,
 } from './datafacts.ts';
+export {
+  boundaryOf,
+  DEPLOYMENT_HOSTING_LABEL,
+  DEPLOYMENT_SITE_LABEL,
+  describeDeployment,
+  placementLabel,
+  type DeploymentCrossing,
+  type DeploymentFacts,
+  type DeploymentHosting,
+  type DeploymentPlacement,
+  type DeploymentResourceNode,
+  type DeploymentRow,
+  type DeploymentSite,
+  type EnvironmentDeployment,
+} from './deployfacts.ts';
 export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
   DEFAULT_STALE_AFTER_DAYS,

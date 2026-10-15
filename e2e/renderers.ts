@@ -58,6 +58,23 @@ export const CONTRACT_RENDERERS_UNDER_TEST: readonly ContractRendererUnderTest[]
   { id: 'raw', pages: ['home', 'document'], operations: false, panel: false, payloads: true },
 ];
 
+/**
+ * The deployment renderers, in registry order. `calls` marks those that list or draw the calls
+ * across a boundary one by one, `resources` those that draw the resources as items of their own.
+ */
+export interface DeploymentRendererUnderTest {
+  id: string;
+  calls: boolean;
+  resources: boolean;
+}
+
+export const DEPLOYMENT_RENDERERS_UNDER_TEST: readonly DeploymentRendererUnderTest[] = [
+  { id: 'infrastructure', calls: false, resources: true },
+  { id: 'matrix', calls: true, resources: false },
+  { id: 'topology', calls: true, resources: true },
+  { id: 'hosting', calls: false, resources: false },
+];
+
 /** DOMAINMAP_GRAPH="c4,map" narrows the graph journeys to some renderers. */
 export function graphRenderersUnderTest(): readonly GraphRendererUnderTest[] {
   const wanted = narrowedTo('DOMAINMAP_GRAPH');
@@ -88,6 +105,14 @@ export function contractRenderersUnderTest(): readonly ContractRendererUnderTest
   return wanted
     ? CONTRACT_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
     : CONTRACT_RENDERERS_UNDER_TEST;
+}
+
+/** DOMAINMAP_DEPLOYMENT="matrix" narrows the deployment journeys to some renderers. */
+export function deploymentRenderersUnderTest(): readonly DeploymentRendererUnderTest[] {
+  const wanted = narrowedTo('DOMAINMAP_DEPLOYMENT');
+  return wanted
+    ? DEPLOYMENT_RENDERERS_UNDER_TEST.filter((item) => wanted.includes(item.id))
+    : DEPLOYMENT_RENDERERS_UNDER_TEST;
 }
 
 function narrowedTo(name: string): string[] | undefined {

@@ -1,13 +1,14 @@
 # Built-in views: gates and measurements
 
-The views kept in [visual iterations](README.md#visual-iterations) A to D are built into the
+The views kept in [visual iterations](README.md#visual-iterations) A to E are built into the
 viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
 [ADR 0006](../adr/0006-switchable-data-views.md),
-[ADR 0007](../adr/0007-switchable-contract-views.md)), and LikeC4 is offered as a page next to
+[ADR 0007](../adr/0007-switchable-contract-views.md),
+[ADR 0008](../adr/0008-switchable-deployment-views.md)), and LikeC4 is offered as a page next to
 it ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
 hard gates and what was measured before each change was merged: A and B on 2026-10-14, below;
-C on 2026-10-15, under [data views](#data-views); and D the same day, under
-[contract views](#contract-views).
+C on 2026-10-15, under [data views](#data-views); and D and E the same day, under
+[contract views](#contract-views) and [deployment views](#deployment-views).
 
 Setup: Node.js 22.22.0, Playwright 1.64.0 with Chromium 156, Linux, an Intel Xeon at 2.8 GHz
 with 4 threads and 16 GB of memory.
@@ -137,6 +138,32 @@ bundler leave the contract and data facts out of the first load, which had grown
 what loads before the first view is 142.4 kB (gzip), the baseline. The drawn contract views add
 5 to 8 kB each (gzip) and share the details panel (7 kB).
 
+## Deployment views
+
+The four deployment views kept in iteration E joined the viewer on a page of their own
+([ADR 0008](../adr/0008-switchable-deployment-views.md)), measured on 2026-10-15 on the machine
+of the data views.
+
+| View                        | Journeys passed | Page drawn | Selection drawn | Heap  |
+| --------------------------- | --------------- | ---------- | --------------- | ----- |
+| `deployment:infrastructure` | 4               | 0.6 s      | 0.4 s           | 27 MB |
+| `deployment:matrix`         | 4               | 1.5 s      | 0.8 s           | 58 MB |
+| `deployment:topology`       | 5               | 0.5 s      | 0.1 s           | 24 MB |
+| `deployment:hosting`        | 3               | 1.1 s      | 0.4 s           | 31 MB |
+
+Three more journeys check the fallback for an unknown view, the link from the overview's
+deployment perspective, and a component with no recorded place. The whole suite passed: 179
+journeys, none failed.
+
+Times run from the address change on the generated dataset with 2,000 components, for the page
+in production and then for a component selected in staging. On it the topology groups the
+components by domain and place and draws three bands, one per pair of places; with a domain
+chosen in the filter it draws the components one by one. Working out where everything runs
+takes under 30 ms for that dataset in the core.
+
+The deployment page loads on first use: what loads before the first view is 142.6 kB (gzip),
+0.3 kB above the baseline. The drawn views add 2 to 5 kB each (gzip).
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
@@ -148,3 +175,5 @@ what loads before the first view is 142.4 kB (gzip), the baseline. The drawn con
 - The data views have no dark theme yet; the prototypes had one.
 - The contract views do not apply the filters either, and the reference lists every document
   on one page, which takes seconds on very large datasets.
+- The deployment views have no dark theme yet, like the other built-in views; the prototypes had
+  one.

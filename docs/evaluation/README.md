@@ -233,9 +233,11 @@ What `npm run eval` measures besides the gates:
   ([ADR 0007](../adr/0007-switchable-contract-views.md)); see [built-in views](built-in-views.md).
 - **Visual iteration F, navigation:** done; see the [report](iteration-f.md). The hub as the
   home page, the sidebar's tree around every other page and the search palette everywhere.
-- **Next:** visual iteration E, deployment, runs as a round of prototypes. Its kept views are
-  built into the viewer, switchable, with the hard gates, the journeys and the measurements,
-  and then the navigation frame of F around all of them.
+- **Visual iteration E, deployment:** done; see the [report](iteration-e.md). All four
+  approaches are kept as switchable views of a deployment page, and are built in
+  ([ADR 0008](../adr/0008-switchable-deployment-views.md)); see
+  [built-in views](built-in-views.md#deployment-views).
+- **Next:** the navigation frame of F around all of the built-in views.
 
 ## Visual iterations
 
@@ -250,7 +252,9 @@ visual approaches to it, instead of different libraries behind the same approach
   with its surroundings, and a data layer on the architecture map.
 - **D, contract pages:** an API reference, a contract graph, a schema explorer and a contract
   layer on the map and the flows, each built twice by sessions running at the same time.
-- **E, deployment:** still to run.
+- **E, deployment:** the resources as boxes inside boxes, every component against every
+  environment, the cloud, the data center and the outside side by side with the calls that
+  cross, and the zoom map colored by hosting.
 - **F, navigation:** a hub board as the home page, a documentation sidebar, search first, and
   an IDE-like workbench.
 
@@ -268,5 +272,5 @@ then has to pass the [hard gates](#hard-gates), the journeys and the measurement
 sessions with the evaluation panel and the questionnaire remain available when two
 approaches are hard to tell apart.
 
-The views kept in iterations A to D are built in; their gates and measurements are in
+The views kept in iterations A to E are built in; their gates and measurements are in
 [built-in views](built-in-views.md).

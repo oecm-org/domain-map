@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONTRACT_RENDERERS_UNDER_TEST,
   DATA_RENDERERS_UNDER_TEST,
+  DEPLOYMENT_RENDERERS_UNDER_TEST,
   FLOW_RENDERERS_UNDER_TEST,
   GRAPH_RENDERERS_UNDER_TEST,
 } from '../../../e2e/renderers.ts';
@@ -10,6 +11,8 @@ import { CONTRACT_RENDERERS } from '../src/contracts/active.ts';
 import { CONTRACT_RENDERER_API_VERSION } from '../src/contracts/renderer.ts';
 import { DATA_RENDERERS } from '../src/data/active.ts';
 import { DATA_RENDERER_API_VERSION, type DataTarget } from '../src/data/renderer.ts';
+import { DEPLOYMENT_RENDERERS } from '../src/deployment/active.ts';
+import { DEPLOYMENT_RENDERER_API_VERSION } from '../src/deployment/renderer.ts';
 import { FLOW_RENDERERS } from '../src/flows/active.ts';
 import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
 import { GRAPH_RENDERERS } from '../src/graph/active.ts';
@@ -140,5 +143,24 @@ describe('the contract renderers', () => {
 describe('address parameters', () => {
   it('keep the dot for renderer parameters', () => {
     for (const name of GLOBAL_PARAMS) expect(name).not.toContain('.');
+  });
+});
+
+describe('the deployment renderers', () => {
+  it('are all run by the journeys', () => {
+    expect(DEPLOYMENT_RENDERERS.map((renderer) => renderer.id)).toEqual(
+      DEPLOYMENT_RENDERERS_UNDER_TEST.map((item) => item.id),
+    );
+  });
+
+  it('have distinct IDs that fit into addresses, on the current interface version', () => {
+    expect(new Set(DEPLOYMENT_RENDERERS.map((renderer) => renderer.id)).size).toBe(
+      DEPLOYMENT_RENDERERS.length,
+    );
+    for (const renderer of DEPLOYMENT_RENDERERS) {
+      expect(renderer.id).toMatch(ID);
+      expect(renderer.apiVersion, renderer.id).toBe(DEPLOYMENT_RENDERER_API_VERSION);
+      for (const name of renderer.params ?? []) expect(name).toMatch(ID);
+    }
   });
 });

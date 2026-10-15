@@ -5,6 +5,7 @@ import { expect, test } from './guard.ts';
 import {
   CONTRACT_RENDERERS_UNDER_TEST,
   DATA_RENDERERS_UNDER_TEST,
+  DEPLOYMENT_RENDERERS_UNDER_TEST,
   FLOW_RENDERERS_UNDER_TEST,
   GRAPH_RENDERERS_UNDER_TEST,
 } from './renderers.ts';
@@ -192,6 +193,52 @@ for (const renderer of CONTRACT_RENDERERS_UNDER_TEST) {
     measure('heap-after-document', await heap(page), 'MB');
     expect(document).toBeLessThan(PAGE_LIMIT);
   });
+}
+
+for (const renderer of DEPLOYMENT_RENDERERS_UNDER_TEST) {
+  const view = `deployment:${renderer.id}`;
+  test(`@scale [${view}] draws where a dataset with 2,000 components runs`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    await openLarge(page, '/');
+    let started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/deployment?deployment=${renderer.id}`);
+    await expect
+      .poll(() => drawnDeploymentItems(page, renderer.id), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const drawnIn = Date.now() - started;
+    measure('deployment-drawn', drawnIn, 'ms');
+    expect(drawnIn).toBeLessThan(OVERVIEW_LIMIT);
+    // Another environment, and then a component selected in it.
+    started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/deployment?deployment=${renderer.id}&env=staging&component=svc-0005`);
+    await expect(
+      page.getByRole('complementary', { name: 'Details' }).getByRole('heading', { level: 2 }),
+    ).toContainText('Service 0005', { timeout: 60_000 });
+    await expect
+      .poll(() => drawnDeploymentItems(page, renderer.id), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const selected = Date.now() - started;
+    measure('selection-drawn', selected, 'ms');
+    measure('heap-after-selection', await heap(page), 'MB');
+    expect(selected).toBeLessThan(PAGE_LIMIT);
+  });
+}
+
+/** How many items the given deployment renderer reports as drawn; none while another draws. */
+function drawnDeploymentItems(page: Page, renderer: string): Promise<number> {
+  return page.evaluate((id) => {
+    const api = (
+      window as unknown as {
+        __domainMapDeploymentTest?: { renderer: string; items(): unknown[] };
+      }
+    ).__domainMapDeploymentTest;
+    return api?.renderer === id ? api.items().length : 0;
+  }, renderer);
 }
 
 /** How many items the given contract renderer reports as drawn; none while another draws. */

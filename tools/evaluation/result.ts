@@ -65,7 +65,7 @@ export interface EvaluationResult {
     skipped: number;
     byFile: Record<string, { passed: number; failed: number; skipped: number }>;
     /**
-     * Journeys per renderer ("graph:c4", "flow:list", "data:er", "contract:raw"), from the "[<renderer>]" in
+     * Journeys per renderer ("graph:c4", "flow:list", "data:er", "contract:raw", "deployment:matrix"), from the "[<renderer>]" in
      * their titles.
      */
     byRenderer?: Record<string, { passed: number; failed: number; skipped: number }>;

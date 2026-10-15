@@ -25,6 +25,9 @@ const ContractView = lazy(() =>
 const ContractsView = lazy(() =>
   import('../views/ContractView.tsx').then((module) => ({ default: module.ContractsView })),
 );
+const DeploymentView = lazy(() =>
+  import('../views/DeploymentView.tsx').then((module) => ({ default: module.DeploymentView })),
+);
 const DataView = lazy(() =>
   import('../views/DataView.tsx').then((module) => ({ default: module.DataView })),
 );
@@ -118,6 +121,12 @@ function Shell() {
             Data
           </a>
           <a
+            href={buildHash(['deployment'], route.params)}
+            aria-current={route.name === 'deployment' ? 'page' : undefined}
+          >
+            Deployment
+          </a>
+          <a
             href={buildHash(['glossary'], route.params)}
             aria-current={route.name === 'glossary' ? 'page' : undefined}
           >
@@ -169,6 +178,11 @@ function Shell() {
         {route.name === 'data' && (
           <Suspense fallback={<p className="empty">Loading the data...</p>}>
             <DataView storeId={route.storeId} entityId={route.entityId} />
+          </Suspense>
+        )}
+        {route.name === 'deployment' && (
+          <Suspense fallback={<p className="empty">Loading the deployment...</p>}>
+            <DeploymentView />
           </Suspense>
         )}
         {route.name === 'coverage' && <CoverageView />}
