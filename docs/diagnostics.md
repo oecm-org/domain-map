@@ -48,3 +48,10 @@ fixing structural errors can reveal further problems.
 | `external-reference`   | warning  | A document refers to another file or URL. It is never fetched; bundle it into the document.                  |
 | `broken-reference`     | warning  | A document refers to a part of itself that does not exist.                                                   |
 | `invalid-content-file` | error    | Bundling only: a `contentFile` is missing, unsafe (outside the source directory) or combined with `content`. |
+
+## Datasets in parts
+
+| Code                      | Severity | Meaning and fix                                                                                                                                                     |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid-part`            | error    | The main source lists a part that cannot be read or is not relative, or a part lacks its `part` header, names another `specVersion` or holds more than collections. |
+| `reference-in-other-part` | warning  | A part checked on its own refers to an ID it does not hold. Fine when the main source or another part holds it; the whole dataset is checked when it is bundled.    |

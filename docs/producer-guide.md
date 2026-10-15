@@ -117,6 +117,78 @@ YAML extension) with a first line `# yaml-language-server: $schema=<path to the 
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
 URL.
 
+## A dataset in parts
+
+A system that spans several repositories can be described in parts: each project describes
+itself in a part, and one main source lists the parts and holds what they share. The bundler
+joins them into one dataset, which is what the viewer opens. The parts can live wherever suits
+you: in folders next to the main source, or each in its own project's repository, checked out
+beside the repository of the main source.
+
+The main source is a dataset source with a `parts` list. Each entry is a file, or a directory
+whose `.yaml`, `.yml` and `.json` files are read in name order, named relative to the main
+source:
+
+```yaml
+specVersion: '0.1'
+dataset:
+  id: shop
+  name: Shop
+parts:
+  - ../orders-service/domainmap.yaml # in the orders service's repository
+  - parts/ # every file in this folder
+domains:
+  - { id: sales, name: Sales }
+environments:
+  - { id: production, name: Production, kind: production }
+```
+
+A part has a `part` header instead of a dataset header, names the same `specVersion`, and holds
+collections only:
+
+```yaml
+specVersion: '0.1'
+part:
+  name: Orders service
+  revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
+components:
+  - { id: orders-api, name: Orders API, kind: service, domainId: sales }
+documents:
+  - { id: orders-openapi, name: Orders API, format: openapi, contentFile: openapi.yaml }
+```
+
+What usually goes where:
+
+| Main source                                              | Each part                                                            |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| The dataset header and the list of parts                 | Its components, with their technology and repositories               |
+| Domains, environments, the glossary                      | The interactions its components start                                |
+| Shared deployment resources: accounts, regions, clusters | The contracts it offers, with `contentFile` beside the part          |
+| Flows that cross projects, sources used by several parts | Its data stores, its deployments, the evidence about its own objects |
+
+The collections are joined in the order of the main source and then the parts, and the result
+is checked as one dataset. IDs must be unique across all parts; a duplicate is reported in the
+part that repeats it, with the first use in the other. Every problem is reported in the file
+and line it comes from.
+
+```sh
+npx domain-map validate ../orders-service/domainmap.yaml  # one part on its own
+npx domain-map validate shop.source.yaml                   # everything together
+npx domain-map bundle shop.source.yaml --output shop.dataset.yaml
+```
+
+A part checked on its own reports references to objects it does not hold, such as a domain of
+the main source or a component of another part, as warnings (`reference-in-other-part`); a
+project's own pipeline can run that check. The whole dataset is checked when the main source is
+validated or bundled. The bundled dataset lists its parts with their name and revision in
+`dataset.x-parts`, so that readers can tell which state of each project it shows.
+
+Content files stay next to the part that names them: a `contentFile` is read relative to its
+part and may not leave the part's directory. Paths in `parts` may go up (`../`) but must be
+relative, so that the main source works on every machine. Nothing is ever fetched from the
+network: a part in another repository is read from a checkout of that repository.
+[examples/parts](../examples/parts/) has a complete example.
+
 ## Identifiers
 
 Every object in the top-level sections has an `id`, and so do data entities, data snapshots and

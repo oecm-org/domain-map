@@ -65,7 +65,9 @@ Problems are reported as `file:line:column` with a stable code; the
 [diagnostics reference](docs/diagnostics.md) explains each one. `--format json` produces
 machine-readable output, `--strict` also fails on warnings, and `--previous <file>` warns
 about IDs that disappeared since an earlier revision. `domain-map bundle` builds a
-self-contained dataset from a source whose contract documents live in separate files.
+self-contained dataset from a source whose contract documents live in separate files, or from a
+dataset described in parts, one per project, which may live in the projects' own repositories
+([a dataset in parts](docs/producer-guide.md#a-dataset-in-parts)).
 `domain-map export likec4` writes a dataset as a [LikeC4](docs/likec4.md) model, from which an
 offline LikeC4 page can be built and served next to the viewer.
 

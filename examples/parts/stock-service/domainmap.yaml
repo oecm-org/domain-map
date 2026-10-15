@@ -1,0 +1,62 @@
+# One part of the shop: the stock service with its database and the contract it offers.
+# Check it on its own with: domain-map validate examples/parts/stock-service/domainmap.yaml
+specVersion: '0.1'
+part:
+  name: Stock service
+  revision: '2026-10-16'
+
+components:
+  - id: stock-api
+    name: Stock API
+    kind: service
+    purpose: Keeps the stock of every product and reserves it for orders.
+    technology: { language: Go }
+    domainId: sales
+  - id: stock-db
+    name: Stock database
+    kind: data-store
+    technology: { product: PostgreSQL }
+    domainId: sales
+
+deployments:
+  - id: stock-api-in-production
+    componentId: stock-api
+    resourceId: shop-cluster
+    environmentId: production
+
+documents:
+  - id: stock-openapi
+    name: Stock API
+    format: openapi
+    formatVersion: 3.1.0
+    mediaType: application/yaml
+    content: |
+      openapi: 3.1.0
+      info: { title: Stock API, version: 1.0.0 }
+      paths:
+        /reservations:
+          post:
+            operationId: reserveStock
+            summary: Reserve stock for an order
+            responses:
+              '201': { description: Reserved. }
+
+dataStores:
+  - id: stock-store
+    componentId: stock-db
+    engine: postgresql
+    entities:
+      - id: reservations-table
+        name: reservations
+        kind: table
+        description: Products held for an order until it is paid or cancelled.
+
+interactions:
+  - id: stock-writes-reservation
+    sourceId: stock-api
+    targetId: stock-db
+    name: Write a reservation
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - { entityId: reservations-table, mode: write }
