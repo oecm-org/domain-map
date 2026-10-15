@@ -23,6 +23,10 @@ part. Three other pages complete it:
 - **One fact in one place.** A component is described once, and everything else points at it
   by ID. Viewers derive the rest: the traffic between domains, who uses a table, which flows
   touch a component.
+- **The technical system, not the organization.** A dataset describes components, how they
+  communicate, their data, their contracts and where they run. Teams, people and the structure
+  of the company are out of scope: there is no field for them, and the views never group by
+  them. Domains group components by the business capability they serve.
 - **Names for people, IDs for links.** Every object has a human-readable `name` and a stable
   `id`. Names can change; IDs never do.
 - **Self-contained and private.** A dataset is one file that carries its contract documents.
@@ -532,7 +536,7 @@ connections, facts taken from people rather than code, and anything that is old.
 | A dependency found only as a host name           | A component with `resolution: unresolved` and the host pattern in `resolutionHint`.                                                                                                                 |
 | A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                 |
 | A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                  |
-| A team owns several components                   | The extension field `x-team` on each component; viewers ignore it, other tools can use it.                                                                                                          |
+| A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                 |
 | A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, and the old one's interactions limited to the environments where it still runs.                                             |
 | A fact from an outdated wiki page                | A source of kind `document` with its `capturedAt`, and evidence with `basis: documented` and the date the page was written as `observedAt`; it shows as outdated when old.                          |
 | Two sources disagree                             | The value you trust most on the object, a contradiction with every claim and its evidence.                                                                                                          |
@@ -567,7 +571,7 @@ connections, facts taken from people rather than code, and anything that is old.
 ## Extensions
 
 Every object accepts extra properties whose names start with `x-`, for example
-`x-team: payments`. Viewers ignore them; other tools can use them. Other unknown properties are
+`x-runbook: https://runbooks.example.com/ledger`. Viewers ignore them; other tools can use them. Other unknown properties are
 errors, which catches typos.
 
 ## Versions and compatibility
