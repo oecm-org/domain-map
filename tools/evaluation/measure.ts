@@ -11,6 +11,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import {
+  CONTRACT_RENDERERS_UNDER_TEST,
   DATA_RENDERERS_UNDER_TEST,
   FLOW_RENDERERS_UNDER_TEST,
   GRAPH_RENDERERS_UNDER_TEST,
@@ -248,7 +249,7 @@ async function runJourneys() {
   const failures: { title: string; message: string }[] = [];
   let flaky = 0;
   for (const test of tests) {
-    const match = /@(graph|flow|data) journeys \[([a-z0-9-]+)\]/.exec(test.title);
+    const match = /@(graph|flow|data|contract) journeys \[([a-z0-9-]+)\]/.exec(test.title);
     const renderer = match ? `${match[1]}:${match[2]}` : undefined;
     const counted = [
       (byFile[test.file] ??= { passed: 0, failed: 0, skipped: 0 }),
@@ -281,6 +282,7 @@ async function runJourneys() {
     ...GRAPH_RENDERERS_UNDER_TEST.map((item) => `graph:${item.id}`),
     ...FLOW_RENDERERS_UNDER_TEST.map((id) => `flow:${id}`),
     ...DATA_RENDERERS_UNDER_TEST.map((item) => `data:${item.id}`),
+    ...CONTRACT_RENDERERS_UNDER_TEST.map((item) => `contract:${item.id}`),
   ];
   const untested = renderers.filter(
     (key) => (byRenderer[key]?.passed ?? 0) === 0 || (byRenderer[key]?.failed ?? 0) > 0,
@@ -467,7 +469,7 @@ function collectTests(report: JsonReport): ReportedTest[] {
  * folder per renderer, and the diagram code that renderers share.
  */
 function integration(): EvaluationResult['integration'] {
-  const adapters = ['graph', 'contracts', 'flows'].flatMap((area) => {
+  const adapters = ['graph', 'contracts', 'flows', 'data'].flatMap((area) => {
     const folder = join(viewer, 'src', area);
     if (!existsSync(folder)) return [];
     return readdirSync(folder, { withFileTypes: true })
