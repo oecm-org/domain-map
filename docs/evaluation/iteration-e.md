@@ -45,3 +45,12 @@ dark theme, and switch between the environments.
 - The infrastructure overlaps with the deployment perspective of the C4 chart, which also draws
   the calls. The view switch should link the two rather than merge them.
 - The hosting map reuses the map layout and regions of iteration A with its own card.
+
+## Built in
+
+The four views joined the viewer on 2026-10-15 as switchable views of a deployment page
+([ADR 0008](../adr/0008-switchable-deployment-views.md)), with the infrastructure as the default
+and the matrix as the accessible view. One module in `@domain-map/core`, indexed per
+environment, replaced the prototypes' logic; the topology no longer places the places and the
+VPN at fixed coordinates, and groups a large drawing by domain. Gates and measurements are in
+[built-in views](built-in-views.md#deployment-views).

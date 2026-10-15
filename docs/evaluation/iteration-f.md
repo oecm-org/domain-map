@@ -29,3 +29,11 @@ page and one component page of each, on 2026-10-14.
   frame uses the viewer's own routes and loads each view when it is opened.
 - The board shows every component at once, which suits the demo. With thousands of components
   the board needs a limit, such as domains only, and the tree and the search carry the rest.
+
+## Built in
+
+The frame joined the viewer on 2026-10-15 ([ADR 0009](../adr/0009-navigation-frame.md)). The
+home page lives at `#/home`, where a dataset opened without an address starts, so that the
+architecture overview keeps its address `#/`. The page model moved into `@domain-map/core`,
+indexed once per model; the views are the viewer's own, loaded when opened, instead of frames.
+Above 120 components the board shows the domains with a count, and each family its first pages.

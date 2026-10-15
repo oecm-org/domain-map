@@ -1,0 +1,642 @@
+/* An API reference: documents and operations on the left, the reading page in the middle
+   with its examples beside each operation, and the shared panel on the right. */
+.cref-view .workspace.reference {
+  grid-template-columns: 250px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.cref-view .reference .contract-panel {
+  width: 330px;
+}
+
+/* Navigation */
+.cref-view .ref-nav {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 12px 10px 24px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.cref-view .ref-search {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.cref-view .ref-search .search {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cref-view .ref-search-count {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cref-view .nav-family h2 {
+  margin: 0 6px 4px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cref-view .nav-family ul {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.cref-view .nav-doc-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cref-view .nav-doc-title:hover,
+.cref-view .nav-op:hover {
+  background: var(--surface-2);
+}
+
+.cref-view .nav-doc-title[aria-current='page'] {
+  color: var(--accent);
+}
+
+.cref-view .nav-version {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.cref-view .nav-op {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 4px 6px 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cref-view .nav-op .op-badge {
+  min-width: 50px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.cref-view .nav-op[aria-current='true'] {
+  background: var(--accent-soft);
+}
+
+.cref-view .nav-op-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.cref-view .nav-op-text small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.cref-view .nav-unused {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.cref-view .nav-gaps h2 {
+  color: var(--danger);
+}
+
+/* The reading page */
+.cref-view .ref-content {
+  overflow-y: auto;
+  scroll-padding-top: 16px;
+  container-type: inline-size;
+}
+
+.cref-view .ref-content:focus {
+  outline: none;
+}
+
+.cref-view .ref-doc {
+  display: grid;
+  gap: 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 28px 60vh;
+}
+
+.cref-view .ref-doc-head .ref-doc-title {
+  margin: 6px 0 6px;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.cref-view .ref-eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cref-view .ref-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.cref-view .ref-doc-meta .party {
+  color: var(--fg);
+}
+
+.cref-view .ref-lead {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 15px;
+}
+
+.cref-view .ref-markdown {
+  max-width: 76ch;
+}
+
+.cref-view .ref-markdown > div > :first-child {
+  margin-top: 0;
+}
+
+.cref-view .ref-overview {
+  display: grid;
+  gap: 10px;
+}
+
+.cref-view .ref-overview-op {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cref-view .ref-overview-op code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.cref-view .ref-callout {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--fg);
+}
+
+/* One operation: the explanation on the left, its examples on the right. */
+.cref-view .ref-op {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+@container (max-width: 760px) {
+  .cref-view .ref-op {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cref-view .ref-op-text {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cref-view .ref-op-text > p,
+.cref-view .ref-op-text > div > p {
+  margin: 0;
+}
+
+.cref-view .ref-op h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.cref-view .ref-endpoint {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cref-view .ref-endpoint code {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.cref-view .ref-opid {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cref-view .ref-opid code {
+  font-family: var(--mono);
+  color: var(--fg);
+}
+
+.cref-view .ref-op h3,
+.cref-view .ref-definitions h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cref-view .ref-callers {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.cref-view .ref-callers ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cref-view .ref-callers li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.cref-view .ref-callers.is-unused {
+  background: var(--warn-soft);
+}
+
+.cref-view .ref-callers.is-unused h3 {
+  color: var(--warn);
+}
+
+.cref-view .ref-flowref {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.cref-view .ref-block {
+  min-width: 0;
+}
+
+.cref-view .ref-params td:first-child {
+  white-space: nowrap;
+}
+
+.cref-view .ref-params code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.cref-view .ref-payload-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin: 0 0 8px !important;
+  font-size: 13px;
+}
+
+.cref-view .ref-payload-meta code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.cref-view .ref-responses {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cref-view .ref-responses summary {
+  cursor: pointer;
+}
+
+.cref-view .ref-responses details > .ft,
+.cref-view .ref-responses details > p {
+  margin: 8px 0 4px 18px;
+}
+
+/* Examples */
+.cref-view .ref-op-code {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  align-self: start;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cref-view .ref-sample {
+  display: grid;
+  gap: 6px;
+}
+
+.cref-view .ref-sample-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cref-view .ref-sample-label span {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cref-view .ref-sample-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cref-view .ref-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cref-view .ref-tabs button {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cref-view .ref-tabs button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.cref-view .ref-source-toggle {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cref-view .ref-source-text {
+  max-height: 420px;
+}
+
+.cref-view .ref-line {
+  display: block;
+}
+
+.cref-view .ref-line-number {
+  display: inline-block;
+  width: 3ch;
+  margin-right: 12px;
+  text-align: right;
+  color: var(--code-muted);
+  user-select: none;
+}
+
+/* Definitions and the whole document */
+.cref-view .ref-definitions {
+  display: grid;
+  gap: 18px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.cref-view .ref-definition h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.cref-view .ref-definition h3 code {
+  font-family: var(--mono);
+}
+
+.cref-view .ref-definition h3 .muted {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.cref-view .ref-definition > p {
+  margin: 0 0 6px;
+}
+
+.cref-view .ref-source summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.cref-view .ref-source .sample-code {
+  margin-top: 10px;
+  max-height: none;
+}
+
+@media (max-width: 980px) {
+  .cref-view .workspace.reference {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: visible;
+  }
+
+  .cref-view .ref-nav {
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cref-view .reference .contract-panel {
+    width: auto;
+  }
+}
+/* The page of every contract: documents at a glance, then the calls without a contract. */
+.cref-view .ov-article {
+  max-width: 1120px;
+  padding: 28px 36px 120px;
+}
+
+.cref-view .ov-head {
+  display: grid;
+  gap: 10px;
+  max-width: 72ch;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cref-view .ov-head h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.cref-view .ov-eyebrow {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cref-view .ov-lead {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--muted);
+}
+
+.cref-view .ov-subhead {
+  margin: 36px 0 6px;
+  font-size: 20px;
+}
+
+.cref-view .ov-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cref-view .ov-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cref-view .ov-link.ov-quiet {
+  font-weight: 500;
+}
+
+.cref-view .ov-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cref-view .ov-sub.ov-warn {
+  color: var(--warn);
+}
+
+.cref-view .ov-table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.cref-view .ov-table th {
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+}
+
+.cref-view .ov-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.cref-view .ov-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cref-view .ov-ops a {
+  text-decoration: none;
+}
+
+.cref-view .ov-ops .op-badge {
+  min-width: 0;
+  font-size: 9.5px;
+}
+
+.cref-view .nav-home {
+  margin-bottom: 2px;
+}
+
+@media (max-width: 720px) {
+  .cref-view .ov-article {
+    padding: 20px 16px 80px;
+  }
+}
+
+/* Links that the prototype drew as buttons */
+.cref-view .nav-doc-title,
+.cref-view .nav-op,
+.cref-view .ref-overview-op {
+  color: inherit;
+  text-decoration: none;
+}

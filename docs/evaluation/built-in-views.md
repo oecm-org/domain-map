@@ -1,11 +1,16 @@
 # Built-in views: gates and measurements
 
-The views kept in [visual iterations](README.md#visual-iterations) A, B and C are built into
-the viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
-[ADR 0006](../adr/0006-switchable-data-views.md)), and LikeC4 is offered as a page next to it
+The views kept in [visual iterations](README.md#visual-iterations) A to E are built into the
+viewer as switchable renderers ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md),
+[ADR 0006](../adr/0006-switchable-data-views.md),
+[ADR 0007](../adr/0007-switchable-contract-views.md),
+[ADR 0008](../adr/0008-switchable-deployment-views.md)), inside the navigation frame of iteration
+F ([ADR 0009](../adr/0009-navigation-frame.md)), and LikeC4 is offered as a page next to it
 ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)). This page records how they meet the
-hard gates and what was measured before each change was merged: A and B on 2026-10-14, below,
-and C on 2026-10-15, under [data views](#data-views).
+hard gates and what was measured before each change was merged: A and B on 2026-10-14, below;
+C on 2026-10-15, under [data views](#data-views); and D, E and F the same day, under
+[contract views](#contract-views), [deployment views](#deployment-views) and
+[navigation](#navigation).
 
 Setup: Node.js 22.22.0, Playwright 1.64.0 with Chromium 156, Linux, an Intel Xeon at 2.8 GHz
 with 4 threads and 16 GB of memory.
@@ -104,6 +109,78 @@ The data pages now load on first use, like the flow page: what loads before the 
 2.6 kB (gzip) smaller than before. The drawn data views add 4 to 8 kB each (gzip), loaded when
 shown; the data map shares the map with the component and route views.
 
+## Contract views
+
+The contract views kept in [iteration D](iteration-d.md) joined the viewer next to the plain
+text view ([ADR 0007](../adr/0007-switchable-contract-views.md)), measured on 2026-10-15 on the
+machine of the data views.
+
+| View                 | Journeys passed | Contracts drawn | Document drawn | Heap  |
+| -------------------- | --------------- | --------------- | -------------- | ----- |
+| `contract:reference` | 10              | 4.4 s           | 2.5 s          | 84 MB |
+| `contract:graph`     | 5               | 1.2 s           | 0.8 s          | 45 MB |
+| `contract:payloads`  | 5               | 1.6 s           | 1.3 s          | 64 MB |
+| `contract:fields`    | 5               | 1.3 s           | 0.8 s          | 78 MB |
+| `contract:raw`       | 7               | 0.5 s           | 0.4 s          | 22 MB |
+
+Four more contract journeys check the fallback for an unknown view, the operation card beside
+the route, with and without a contract, and the chips on the map. The whole suite passed: 160
+journeys, none failed.
+
+Times run from the address change on the generated dataset with 2,000 components, which now
+has an OpenAPI document for four in five services: 885 documents with 2,430 operations, used by
+6,396 of the 8,971 HTTP calls. On it the graph offers the list of documents on the page of every
+contract and draws the document a page is about with its users and providers. The reference is
+the slowest, as it lists every document with its users and every call without a contract on
+one page; it stays within the limits of 15 s and 5 s. The other views measured at scale did not
+slow down with the documents added.
+
+The contract pages load on first use. Marking `@domain-map/core` free of side effects let the
+bundler leave the contract and data facts out of the first load, which had grown to 155.6 kB:
+what loads before the first view is 142.4 kB (gzip), the baseline. The drawn contract views add
+5 to 8 kB each (gzip) and share the details panel (7 kB).
+
+## Deployment views
+
+The four deployment views kept in iteration E joined the viewer on a page of their own
+([ADR 0008](../adr/0008-switchable-deployment-views.md)), measured on 2026-10-15 on the machine
+of the data views.
+
+| View                        | Journeys passed | Page drawn | Selection drawn | Heap  |
+| --------------------------- | --------------- | ---------- | --------------- | ----- |
+| `deployment:infrastructure` | 4               | 0.6 s      | 0.4 s           | 27 MB |
+| `deployment:matrix`         | 4               | 1.5 s      | 0.8 s           | 58 MB |
+| `deployment:topology`       | 5               | 0.5 s      | 0.1 s           | 24 MB |
+| `deployment:hosting`        | 3               | 1.1 s      | 0.4 s           | 31 MB |
+
+Three more journeys check the fallback for an unknown view, the link from the overview's
+deployment perspective, and a component with no recorded place. The whole suite passed: 179
+journeys, none failed.
+
+Times run from the address change on the generated dataset with 2,000 components, for the page
+in production and then for a component selected in staging. On it the topology groups the
+components by domain and place and draws three bands, one per pair of places; with a domain
+chosen in the filter it draws the components one by one. Working out where everything runs
+takes under 30 ms for that dataset in the core.
+
+The deployment page loads on first use: what loads before the first view is 142.6 kB (gzip),
+0.3 kB above the baseline. The drawn views add 2 to 5 kB each (gzip).
+
+## Navigation
+
+The frame of iteration F, a home page, a tree of pages with breadcrumbs, and a palette, joined
+the viewer around every view ([ADR 0009](../adr/0009-navigation-frame.md)), measured on
+2026-10-15 on the machine of the data views. Eight navigation journeys pass; the whole suite
+passed with 187 journeys, none failed.
+
+On the generated dataset with 2,000 components the home page draws 3.0 s after the file is
+opened, most of it reading and checking the file, and shows the 40 domains with a count each;
+the tree of a component page draws 0.1 s after the address changes, with 24 MB of heap.
+
+The home page, the tree, the breadcrumbs and the palette's dialog load with the page model when
+first shown. What loads before the first view is 143.6 kB (gzip), 1.3 kB above the baseline;
+with the frame in the first load it was 152.5 kB, over the budget.
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
@@ -113,3 +190,7 @@ shown; the data map shares the map with the component and route views.
 - A dark theme, the sequence diagram and LikeC4's dynamic flow views are later work.
 - The data views do not apply the filters yet: they show every store, table and reader.
 - The data views have no dark theme yet; the prototypes had one.
+- The contract views do not apply the filters either, and the reference lists every document
+  on one page, which takes seconds on very large datasets.
+- The deployment views have no dark theme yet, like the other built-in views; the prototypes had
+  one.

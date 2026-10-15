@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 import {
+  CONTRACT_RENDERERS_UNDER_TEST,
   DATA_RENDERERS_UNDER_TEST,
+  DEPLOYMENT_RENDERERS_UNDER_TEST,
   FLOW_RENDERERS_UNDER_TEST,
   GRAPH_RENDERERS_UNDER_TEST,
 } from './renderers.ts';
@@ -33,6 +35,12 @@ function firstTable(): { storeId: string; entityId: string } {
   };
   const store = content.dataStores?.[0];
   return { storeId: store?.id ?? '', entityId: store?.entities[0]?.id ?? '' };
+}
+
+function firstDocumentId(): string {
+  if (!existsSync(dataset)) return '';
+  const content = JSON.parse(readFileSync(dataset, 'utf8')) as { documents?: { id: string }[] };
+  return content.documents?.[0]?.id ?? '';
 }
 
 function measurer(view: string) {
@@ -144,6 +152,130 @@ for (const renderer of DATA_RENDERERS_UNDER_TEST) {
     measure('heap-after-table', await heap(page), 'MB');
     expect(table).toBeLessThan(PAGE_LIMIT);
   });
+}
+
+for (const renderer of CONTRACT_RENDERERS_UNDER_TEST) {
+  const view = `contract:${renderer.id}`;
+  test(`@scale [${view}] draws the contracts of a dataset with 2,000 components`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    await openLarge(page, '/');
+    let started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/contracts?contracts=${renderer.id}`);
+    await expect
+      .poll(() => drawnContractItems(page, renderer.id), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const home = Date.now() - started;
+    measure('contracts-drawn', home, 'ms');
+    expect(home).toBeLessThan(OVERVIEW_LIMIT);
+    started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/contract/${firstDocumentId()}?contracts=${renderer.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(' API', {
+      timeout: 60_000,
+    });
+    // The plain text view marks no items on a document page; its text shows it is drawn.
+    if (renderer.operations)
+      await expect
+        .poll(() => drawnContractItems(page, renderer.id), { timeout: 60_000 })
+        .toBeGreaterThan(0);
+    else
+      await expect(page.locator('[data-contract-renderer] pre').first()).toBeVisible({
+        timeout: 60_000,
+      });
+    const document = Date.now() - started;
+    measure('document-drawn', document, 'ms');
+    measure('heap-after-document', await heap(page), 'MB');
+    expect(document).toBeLessThan(PAGE_LIMIT);
+  });
+}
+
+for (const renderer of DEPLOYMENT_RENDERERS_UNDER_TEST) {
+  const view = `deployment:${renderer.id}`;
+  test(`@scale [${view}] draws where a dataset with 2,000 components runs`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const measure = measurer(view);
+    await openLarge(page, '/');
+    let started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/deployment?deployment=${renderer.id}`);
+    await expect
+      .poll(() => drawnDeploymentItems(page, renderer.id), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const drawnIn = Date.now() - started;
+    measure('deployment-drawn', drawnIn, 'ms');
+    expect(drawnIn).toBeLessThan(OVERVIEW_LIMIT);
+    // Another environment, and then a component selected in it.
+    started = Date.now();
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, `#/deployment?deployment=${renderer.id}&env=staging&component=svc-0005`);
+    await expect(
+      page.getByRole('complementary', { name: 'Details' }).getByRole('heading', { level: 2 }),
+    ).toContainText('Service 0005', { timeout: 60_000 });
+    await expect
+      .poll(() => drawnDeploymentItems(page, renderer.id), { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const selected = Date.now() - started;
+    measure('selection-drawn', selected, 'ms');
+    measure('heap-after-selection', await heap(page), 'MB');
+    expect(selected).toBeLessThan(PAGE_LIMIT);
+  });
+}
+
+test('@scale [navigation] draws the home page and the tree of a dataset with 2,000 components', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const measure = measurer('navigation');
+  const started = await openLarge(page, '/');
+  await expect(page.getByRole('heading', { level: 2, name: 'Architecture' })).toBeVisible({
+    timeout: 60_000,
+  });
+  const home = Date.now() - started;
+  measure('home-drawn', home, 'ms');
+  expect(home).toBeLessThan(OVERVIEW_LIMIT);
+  const moved = Date.now();
+  await page.evaluate((hash) => {
+    window.location.hash = hash;
+  }, '#/component/svc-0005');
+  await expect(
+    page.getByRole('tree', { name: 'Pages' }).getByRole('treeitem', { name: 'Service 0005' }),
+  ).toHaveAttribute('aria-current', 'page', { timeout: 60_000 });
+  const tree = Date.now() - moved;
+  measure('tree-drawn', tree, 'ms');
+  measure('heap-after-tree', await heap(page), 'MB');
+  expect(tree).toBeLessThan(PAGE_LIMIT);
+});
+
+/** How many items the given deployment renderer reports as drawn; none while another draws. */
+function drawnDeploymentItems(page: Page, renderer: string): Promise<number> {
+  return page.evaluate((id) => {
+    const api = (
+      window as unknown as {
+        __domainMapDeploymentTest?: { renderer: string; items(): unknown[] };
+      }
+    ).__domainMapDeploymentTest;
+    return api?.renderer === id ? api.items().length : 0;
+  }, renderer);
+}
+
+/** How many items the given contract renderer reports as drawn; none while another draws. */
+function drawnContractItems(page: Page, renderer: string): Promise<number> {
+  return page.evaluate((id) => {
+    const api = (
+      window as unknown as {
+        __domainMapContractTest?: { renderer: string; items(): unknown[] };
+      }
+    ).__domainMapContractTest;
+    return api?.renderer === id ? api.items().length : 0;
+  }, renderer);
 }
 
 /** How many items the given data renderer reports as drawn, or whether it drew one table. */

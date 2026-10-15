@@ -3,7 +3,6 @@ import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
-import { useHref } from '../components/links.tsx';
 import { FLOW_RENDERERS } from '../flows/active.ts';
 import type { FlowRenderer } from '../flows/renderer.ts';
 import { domFlowTestApi, useFlowTestApi } from '../flows/testApi.ts';
@@ -32,7 +31,6 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
   const { model } = useModel();
   const context = useFilterContext();
   const route = useRoute();
-  const href = useHref();
   const renderer = useFlowRenderer();
   const { state, setState } = useRendererState(renderer);
   const root = useRef<HTMLDivElement>(null);
@@ -57,9 +55,6 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
 
   return (
     <article aria-labelledby="flow-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        <a href={href(['flows'])}>Flows</a>
-      </nav>
       <header className="view-header">
         <h1 id="flow-title">{flow.name}</h1>
         {flow.description && <p className="lead">{flow.description}</p>}

@@ -23,6 +23,7 @@ describe('routeSegments', () => {
   it('rebuilds the path of every view', () => {
     for (const hash of [
       '#/',
+      '#/home',
       '#/component/ledger-service',
       '#/pair/web-wallet/api-gateway',
       '#/flows',
@@ -32,6 +33,7 @@ describe('routeSegments', () => {
       '#/data',
       '#/data/wallet-store',
       '#/data/wallet-store/wallets',
+      '#/deployment',
       '#/coverage',
       '#/glossary',
       '#/diagnostics',

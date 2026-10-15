@@ -53,6 +53,7 @@ import { boundsOf } from '../../diagram/paths.ts';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps } from '../renderer.ts';
+import { ContractChips } from './ContractChips.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
 const CAMERA = 'map.camera';
@@ -100,6 +101,19 @@ function MapDiagram(props: GraphRendererProps) {
             : {})}
         />
         <MapLegend />
+        <label className="map-contracts-toggle">
+          <input
+            type="checkbox"
+            checked={props.state['contracts'] === 'on'}
+            onChange={(event) => {
+              const next: Record<string, string> = { ...props.state };
+              if (event.target.checked) next['contracts'] = 'on';
+              else delete next['contracts'];
+              props.onStateChange(next, { replace: true });
+            }}
+          />
+          Contracts on the lines
+        </label>
         {focus && <p className="dm-note map-note">Hold Ctrl and scroll, or pinch, to zoom.</p>}
       </div>
       {large && (
@@ -150,6 +164,7 @@ function MapStage({
   onToggleEdge,
   onSelectComponent,
   onOpenPair,
+  state,
 }: StageProps) {
   const { model } = useModel();
   const flow = useReactFlow();
@@ -257,6 +272,12 @@ function MapStage({
     toggle,
     onOpenPair,
   ]);
+
+  // The lines drawn, for layers over them.
+  const drawnEdges = useMemo(() => {
+    const keys = new Set(arcs.map((item) => item.key));
+    return graph.edges.filter((edge) => keys.has(edge.key));
+  }, [arcs, graph.edges]);
 
   const traffic = useMemo(
     () => regionTraffic(graph.edges, (id) => layout.cards.get(id)?.regionId),
@@ -474,7 +495,9 @@ function MapStage({
       onInit={onInit}
       onMoveEnd={onMoveEnd}
       zoomOnScroll={focusId === undefined}
-    />
+    >
+      {state['contracts'] === 'on' && <ContractChips edges={drawnEdges} layout={layout} />}
+    </MapCanvas>
   );
 }
 

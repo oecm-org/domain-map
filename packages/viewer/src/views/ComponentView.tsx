@@ -73,7 +73,6 @@ export function ComponentView({ id }: { id: string }) {
     firstStep: flattenSteps(flow.steps).find(({ step }) => stepComponents(model, step).includes(id))
       ?.step.id,
   }));
-  const domain = component.domainId ? model.domains.get(component.domainId) : undefined;
 
   const neighborhood = (
     <section aria-labelledby="neighborhood-title" className="neighborhood">
@@ -107,15 +106,6 @@ export function ComponentView({ id }: { id: string }) {
 
   return (
     <article aria-labelledby="component-title">
-      <nav className="breadcrumbs" aria-label="Breadcrumbs">
-        <a href={href([])}>Overview</a>
-        {domain && (
-          <>
-            {' / '}
-            <a href={href([], { domain: domain.id })}>{domain.name}</a>
-          </>
-        )}
-      </nav>
       <header className="view-header">
         <h1 id="component-title">{label.name}</h1>
         <p className="label-line">

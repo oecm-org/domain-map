@@ -9,7 +9,8 @@ Every object and field of the DomainMap dataset format 0.1, as the
 objects that do not exist.
 
 Every object also accepts extension fields whose names start with `x-`, such as
-`x-team: payments`. Any other field that is not listed is an error.
+`x-runbook: https://runbooks.example.com/ledger`. Any other field that is not listed is an
+error.
 
 ## The dataset
 

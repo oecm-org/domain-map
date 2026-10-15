@@ -10,16 +10,19 @@ Every view has an address in the URL fragment, so it can be bookmarked, saved an
 with others who have the same dataset. The address format is a public interface: it only
 changes in a way that keeps old links working, or with a major version.
 
-| Address                                  | View                                                     |
-| ---------------------------------------- | -------------------------------------------------------- |
-| `#/`                                     | Overview, by domain or (`view=deployment`) where it runs |
-| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)    |
-| `#/pair/<first>/<second>`                | Everything known between two components                  |
-| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                    |
-| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document  |
-| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them        |
-| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty       |
-| `#/diagnostics`                          | The validation report                                    |
+| Address                                  | View                                                         |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `#/home`                                 | The home page: everything the dataset records, at a look     |
+| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs |
+| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)        |
+| `#/pair/<first>/<second>`                | Everything known between two components                      |
+| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                        |
+| `#/contracts`                            | Every contract document, and the calls without one           |
+| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document      |
+| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them            |
+| `#/deployment`                           | Where the components run in each environment                 |
+| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty           |
+| `#/diagnostics`                          | The validation report                                        |
 
 A step inside a subflow that a flow view shows inline is addressed through the subflow step,
 with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
@@ -30,23 +33,29 @@ path keeps the store or the table the page is about.
 
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
 `pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
-link back to where they were opened.
+link back to where they were opened. On the contract pages, `component=<id>` selects a
+component, with what it offers and uses, and `gap=<interaction>` an interaction no document
+describes.
+
+On the deployment page, `component=<id>`, `resource=<id>` or `call=<interaction>` selects a
+component, a deployment resource or a call.
 
 These parameters work on every view and are kept when moving between views:
 
-| Parameter   | Meaning                                                        |
-| ----------- | -------------------------------------------------------------- |
-| `dataset`   | `demo` opens the bundled demo dataset                          |
-| `env`       | Only interactions that exist in this environment               |
-| `domain`    | Only components of this domain                                 |
-| `kind`      | Only components of this kind                                   |
-| `tech`      | Only components using this technology                          |
-| `protocol`  | Only interactions with this protocol                           |
-| `evidence`  | Only objects with this evidence status, for example `outdated` |
-| `graph`     | The graph renderer to use, when the build has more than one    |
-| `contracts` | The contract renderer to use, when the build has more than one |
-| `flows`     | The flow renderer to use, when the build has more than one     |
-| `data`      | The data renderer to use, when the build has more than one     |
+| Parameter    | Meaning                                                          |
+| ------------ | ---------------------------------------------------------------- |
+| `dataset`    | `demo` opens the bundled demo dataset                            |
+| `env`        | Only interactions that exist in this environment                 |
+| `domain`     | Only components of this domain                                   |
+| `kind`       | Only components of this kind                                     |
+| `tech`       | Only components using this technology                            |
+| `protocol`   | Only interactions with this protocol                             |
+| `evidence`   | Only objects with this evidence status, for example `outdated`   |
+| `graph`      | The graph renderer to use, when the build has more than one      |
+| `contracts`  | The contract renderer to use, when the build has more than one   |
+| `flows`      | The flow renderer to use, when the build has more than one       |
+| `data`       | The data renderer to use, when the build has more than one       |
+| `deployment` | The deployment renderer to use, when the build has more than one |
 
 The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
 renderer that is not the default is written into the address, so links and saved views open
@@ -61,6 +70,31 @@ through a flow. Such parameters are named `<renderer>.<name>`, so they never cla
 parameters above, none of which contains a dot. They are kept while the renderer stays on
 the same view and dropped when moving to another view or switching renderers. Unknown or
 unreadable values fall back to the renderer's defaults.
+
+## Moving around
+
+Every page but the home page sits in a frame (ADR 0009):
+
+- **The home page** (`#/home`) shows the architecture by domain in the middle and around it the
+  flows, the data stores with their tables, the contracts and the deployment resources. Pointing
+  at anything lights up the pages it leads to and draws a line to each; opening it goes there.
+  A dataset with more than 120 components shows its domains with a count instead of their
+  components, and each family lists its first pages with a link to the rest. A dataset opened
+  without an address, and the demo from the start screen, start here; the brand in the top bar
+  leads back.
+- **The tree of pages** on the left holds every page, from the five sections down to the
+  components of a domain, the tables of a store and the resources inside a resource, with the
+  branch of the current page open. Arrow keys move between rows, Right and Left open and close
+  a branch. **Hide the pages** folds it away, which this browser remembers.
+- **The breadcrumbs** above a page lead from the home page down to it.
+- **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
+  alias, codename or identifier, and with nothing typed lists the pages the current one leads
+  to: a component's domain, what it calls and what calls it, its flows, data, contracts and
+  where it runs.
+
+A domain's page is the architecture with that domain in the filter (`#/?domain=<id>`), and a
+deployment resource's page the deployment with the resource selected
+(`#/deployment?resource=<id>`).
 
 ## How components and flows are drawn
 
@@ -130,6 +164,91 @@ with the tables it uses. A search finds tables and fields by name.
 
 On large datasets the diagram shows every store up to 120 tables and the matrix up to 30,000
 cells; beyond that they show the store a page is about and otherwise offer the list of stores.
+
+## How the contracts are drawn
+
+The contract pages draw the documents of the dataset with the renderer named by `contracts`
+(ADR 0007): Reference, Graph, Payloads, Field index and Plain text. Beside the drawing, the
+details show the same facts in each: an operation with who serves and who uses it, its
+parameters, payloads and answers; a document; a component with what it offers and uses; or an
+interaction that no document describes, with the reason the dataset gives.
+
+- `reference`, the default: API documentation. The page of every contract is an overview of the
+  documents, who serves and who uses each one, and the calls without a contract; a document's
+  page lists its operations with their callers, parameters, payloads and answers, and a request
+  and response example made from the schema.
+- `graph`: each document as a box with its operations, between the components that use them on
+  the left and the one that offers it on the right; interactions without a contract are red
+  dashed lines, operations nobody uses amber rows. `graph.family` shows one kind of document
+  (`http`, `grpc`, `events` or `files`), `graph.gaps=only` lights up only what is missing.
+- `payloads`: the payloads by operation. A chosen payload (`payloads.payload`, its position in
+  the operation) or definition (`payloads.definition`) shows field by field with type, limits
+  and description, and how often each field occurs elsewhere; a chosen field
+  (`payloads.field`) lists every place it is used and whether its type agrees.
+- `fields`: the payloads by contract, as a tree of fields under each document, with a search
+  over field names whatever their spelling, the fields that travel through many contracts, and
+  the names used with different types. `fields.item` keeps the chosen entry, `fields.name` the
+  chosen field name.
+- `raw`: the exact fragment an address names, every definition it needs, and the whole document
+  as text. It draws every page and stays the accessible view.
+
+Two other views use the contracts. The route flow view shows beside the map what the current
+step sends and gets back, as a card per operation with the request's main fields and the
+possible answers, or says that no document describes the step. The component map draws a chip
+on every line when **Contracts on the lines** is on (`map.contracts=on`): how many documented
+operations the line uses, and a red mark where an interaction has no contract. Each chip links
+to the contract page.
+
+On large datasets the graph draws everything up to 40 documents and 400 lines; beyond that it
+draws the document, or the component, that is selected, with what is around it, and otherwise
+offers the list of documents.
+
+## How the deployment is drawn
+
+The deployment page draws where the components run with the renderer named by `deployment`
+(ADR 0008): Infrastructure, Matrix, Topology and Hosting map. Each shows one environment, the
+one chosen in the `env` filter or else the first, and switches it with the same filter; the
+other filters narrow down the components. Beside the drawing, the details show the same facts
+in each view: a component with where it runs in every environment and the calls it makes or
+receives across a boundary; a resource with what holds it, what it holds and what runs on it;
+or a call with its two ends and the environments it exists in.
+
+- `infrastructure`, the default: the resources of the environment as boxes inside boxes, the
+  components inside the resource they run on, and beside them the outside systems, the
+  components with no recorded place and those that do not run in the environment. A selected
+  component lights up what it talks to.
+- `matrix`: every component against every environment, with the resource it runs on, its
+  place, and what differs between the environments; then the calls that exist in some
+  environments only. `matrix.differences=only` leaves out the components that run the same
+  way everywhere. It is a table and stays the accessible view.
+- `topology`: the outside systems, the cloud and the data center side by side, with the links
+  between them, such as a VPN, and the components with no recorded place in between. The calls
+  that cross from one place to another are drawn thick and listed by boundary below.
+  `topology.calls=across` leaves out the calls inside one place.
+- `hosting`: the component map, each card colored by how the component is hosted: a cluster or
+  container platform, a managed service, a virtual machine or host, outside, or no recorded
+  place.
+
+The views read the deployment from the dataset as follows; nothing that is not recorded is
+guessed:
+
+- A component runs where its deployment for the environment places it, or else where its
+  deployment without an environment does. A component without any deployment, such as a
+  channel or an outside system, takes part in an environment when a placed component calls it
+  or is called by it there.
+- Its place is the data center when the outermost resource above it has the provider
+  `on-premise`, and the cloud for any other provider. Outside systems are outside; a component
+  without a deployment in the environment has no recorded place.
+- How it is hosted follows the kind of its resource: `bucket`, `managed-gateway`, `function`,
+  `managed-database` and `managed-queue` are managed services, `vm` and `host` machines, and
+  every other kind a cluster or container platform.
+- A resource belongs to the environment it or its nearest parent names, and to every
+  environment when none does. A `network` with nothing deployed to it and nothing inside it is
+  a link between places.
+
+On large datasets the topology puts the components of one domain in one place into one box
+above 150 components, and draws the calls between two places as one band; a box narrows the
+view to its domain.
 
 ## Saved views
 

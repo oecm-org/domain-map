@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { SearchBox } from '../components/SearchBox.tsx';
+import { Breadcrumbs, Hub, Sidebar } from '../nav/Frame.tsx';
+import { Palette } from '../nav/Palette.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
-import { ContractView } from '../views/ContractView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
@@ -19,7 +20,16 @@ import { buildHash, navigate, useRoute } from './router.ts';
 const FlowView = lazy(() =>
   import('../views/FlowView.tsx').then((module) => ({ default: module.FlowView })),
 );
-// The same holds for the data pages and their facts.
+// The same holds for the contract pages and the data pages, with their facts.
+const ContractView = lazy(() =>
+  import('../views/ContractView.tsx').then((module) => ({ default: module.ContractView })),
+);
+const ContractsView = lazy(() =>
+  import('../views/ContractView.tsx').then((module) => ({ default: module.ContractsView })),
+);
+const DeploymentView = lazy(() =>
+  import('../views/DeploymentView.tsx').then((module) => ({ default: module.DeploymentView })),
+);
 const DataView = lazy(() =>
   import('../views/DataView.tsx').then((module) => ({ default: module.DataView })),
 );
@@ -40,6 +50,13 @@ function Shell() {
   useEffect(() => {
     if (wantsDemo && state.status === 'empty') openDemo();
   }, [wantsDemo, state.status, openDemo]);
+
+  // A dataset opened without an address starts on the home page.
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    if (['', '#', '#/'].includes(window.location.hash)) navigate('#/home', { replace: true });
+  }, [state.status]);
+  const [folded, setFolded] = useFolded();
 
   switch (state.status) {
     case 'empty':
@@ -79,7 +96,7 @@ function Shell() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href={buildHash([], route.params)}>
+        <a className="brand" href={buildHash(['home'], route.params)}>
           DomainMap
         </a>
         <span className="dataset-name" title={dataset.name}>
@@ -87,10 +104,10 @@ function Shell() {
         </span>
         <nav className="main-nav" aria-label="Views">
           <a
-            href={buildHash([], route.params)}
+            href={buildHash([], route.params, { domain: undefined })}
             aria-current={route.name === 'overview' ? 'page' : undefined}
           >
-            Overview
+            Architecture
           </a>
           <a
             href={buildHash(['flows'], route.params)}
@@ -99,10 +116,24 @@ function Shell() {
             Flows
           </a>
           <a
+            href={buildHash(['contracts'], route.params)}
+            aria-current={
+              route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined
+            }
+          >
+            Contracts
+          </a>
+          <a
             href={buildHash(['data'], route.params)}
             aria-current={route.name === 'data' ? 'page' : undefined}
           >
             Data
+          </a>
+          <a
+            href={buildHash(['deployment'], route.params)}
+            aria-current={route.name === 'deployment' ? 'page' : undefined}
+          >
+            Deployment
           </a>
           <a
             href={buildHash(['glossary'], route.params)}
@@ -118,6 +149,7 @@ function Shell() {
           </a>
         </nav>
         <SearchBox />
+        <Palette />
         <SavedViews />
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
@@ -133,31 +165,102 @@ function Shell() {
           <a href={diagnosticsHref}>See the report</a>.
         </p>
       )}
-      <main className="page" id="main">
-        {route.name === 'overview' && <Overview />}
-        {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
-        {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
-        {route.name === 'flows' && <FlowsView />}
-        {route.name === 'flow' && (
-          <Suspense fallback={<p className="empty">Loading the flow...</p>}>
-            <FlowView key={route.id} id={route.id} stepId={route.stepId} />
-          </Suspense>
-        )}
-        {route.name === 'contract' && <ContractView documentId={route.documentId} />}
-        {route.name === 'data' && (
-          <Suspense fallback={<p className="empty">Loading the data...</p>}>
-            <DataView storeId={route.storeId} entityId={route.entityId} />
-          </Suspense>
-        )}
-        {route.name === 'coverage' && <CoverageView />}
-        {route.name === 'glossary' && <GlossaryView />}
-        {route.name === 'diagnostics' && (
-          <DiagnosticsView name={dataset.name} result={dataset.result} />
-        )}
-        {route.name === 'not-found' && <NotFound what="such view" />}
-      </main>
+      {route.name === 'home' ? (
+        <main className="page" id="main">
+          <Hub />
+        </main>
+      ) : (
+        <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
+          {!folded && <Sidebar />}
+          <main className="page nav-main" id="main">
+            <div className="nav-top">
+              <Breadcrumbs />
+              <button
+                type="button"
+                className="link-button nav-fold"
+                aria-pressed={!folded}
+                onClick={() => setFolded(!folded)}
+              >
+                {folded ? 'Show the pages' : 'Hide the pages'}
+              </button>
+            </div>
+            <Page />
+          </main>
+        </div>
+      )}
     </div>
   );
+}
+
+/** The view of the current route, below the frame. */
+function Page() {
+  const route = useRoute();
+  const { state } = useDataset();
+  if (state.status !== 'ready') return null;
+  const { dataset } = state;
+  return (
+    <>
+      {route.name === 'overview' && <Overview />}
+      {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
+      {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
+      {route.name === 'flows' && <FlowsView />}
+      {route.name === 'flow' && (
+        <Suspense fallback={<p className="empty">Loading the flow...</p>}>
+          <FlowView key={route.id} id={route.id} stepId={route.stepId} />
+        </Suspense>
+      )}
+      {route.name === 'contracts' && (
+        <Suspense fallback={<p className="empty">Loading the contracts...</p>}>
+          <ContractsView />
+        </Suspense>
+      )}
+      {route.name === 'contract' && (
+        <Suspense fallback={<p className="empty">Loading the contract...</p>}>
+          <ContractView documentId={route.documentId} />
+        </Suspense>
+      )}
+      {route.name === 'data' && (
+        <Suspense fallback={<p className="empty">Loading the data...</p>}>
+          <DataView storeId={route.storeId} entityId={route.entityId} />
+        </Suspense>
+      )}
+      {route.name === 'deployment' && (
+        <Suspense fallback={<p className="empty">Loading the deployment...</p>}>
+          <DeploymentView />
+        </Suspense>
+      )}
+      {route.name === 'coverage' && <CoverageView />}
+      {route.name === 'glossary' && <GlossaryView />}
+      {route.name === 'diagnostics' && (
+        <DiagnosticsView name={dataset.name} result={dataset.result} />
+      )}
+      {route.name === 'not-found' && <NotFound what="such view" />}
+    </>
+  );
+}
+
+const FOLDED_KEY = 'domainmap.pages-folded';
+
+/** Whether the tree of pages is hidden, remembered in this browser when it can be. */
+function useFolded(): [boolean, (value: boolean) => void] {
+  const [folded, setFolded] = useState(() => {
+    try {
+      return window.localStorage.getItem(FOLDED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  return [
+    folded,
+    (value) => {
+      setFolded(value);
+      try {
+        window.localStorage.setItem(FOLDED_KEY, String(value));
+      } catch {
+        // Without storage the choice lasts until the page is reloaded.
+      }
+    },
+  ];
 }
 
 function leave(close: () => void) {

@@ -1,0 +1,214 @@
+/* The places side by side and the calls between them; crossings drawn thick. */
+.tp-view .tp-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 14px 14px;
+}
+
+.tp-view .tp-note {
+  margin: 0;
+  max-width: 60rem;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tp-view .tp-scroll {
+  min-height: 0;
+  overflow: auto;
+}
+
+.tp-view .tp-drawing {
+  display: block;
+  height: auto;
+}
+
+.tp-view .tp-band-label {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+}
+
+.tp-view .tp-zone rect {
+  fill: var(--site-soft);
+  stroke: var(--site);
+  stroke-width: 2;
+}
+
+.tp-view .tp-zone.dp-site-unplaced rect,
+.tp-view .tp-zone.dp-site-outside rect {
+  stroke-dasharray: 8 6;
+}
+
+.tp-view .tp-zone-name {
+  fill: var(--site);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.tp-view .tp-link rect {
+  fill: var(--surface);
+  stroke: var(--dp-datacenter);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+}
+
+.tp-view .tp-link.is-selected rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tp-view .tp-link-name {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.tp-view .tp-link-note {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.tp-view .tp-call {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.tp-view .tp-call.tp-across {
+  stroke-width: 4;
+  opacity: 0.9;
+}
+
+.tp-view .tp-call.tp-cloud-outside {
+  stroke: var(--dp-outside);
+}
+
+.tp-view .tp-call.tp-datacenter-outside,
+.tp-view .tp-call.tp-cloud-datacenter {
+  stroke: var(--dp-datacenter);
+}
+
+.tp-view .tp-call.tp-cloud-unplaced,
+.tp-view .tp-call.tp-datacenter-unplaced,
+.tp-view .tp-call.tp-outside-unplaced {
+  stroke: var(--dp-unplaced);
+  stroke-dasharray: 9 6;
+}
+
+.tp-view .tp-call.is-lit {
+  stroke: var(--accent);
+  opacity: 1;
+}
+
+.tp-view .tp-call.is-dim {
+  opacity: 0.12;
+}
+
+.tp-view .tp-head {
+  fill: var(--muted);
+}
+
+.tp-view .tp-card > rect:first-of-type {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.tp-view a.tp-card:hover > rect:first-of-type {
+  stroke: var(--accent);
+}
+
+.tp-view .tp-card.is-selected > rect:first-of-type {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tp-view .tp-stripe {
+  fill: var(--slot, var(--border));
+}
+
+.tp-view .tp-card svg {
+  color: var(--text);
+}
+
+.tp-view .tp-card-name {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tp-view .tp-card-count {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.tp-view .tp-boundaries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.tp-view .tp-boundaries > h2 {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 15px;
+}
+
+.tp-view .tp-boundaries > section {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.tp-view .tp-boundaries h3 {
+  margin: 6px 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tp-view .tp-boundaries ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-view .tp-boundary-item {
+  display: grid;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.tp-view .tp-boundary-item span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tp-view .tp-boundary-item.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}

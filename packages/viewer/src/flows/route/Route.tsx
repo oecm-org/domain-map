@@ -36,6 +36,7 @@ import { LEVEL_STEPS, levelOf } from '../../diagram/map/views.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import { rendererStateHash } from '../../renderers/state.ts';
 import type { FlowRendererProps } from '../renderer.ts';
+import { StepOperationCards } from '../../contracts/OperationCard.tsx';
 import { StepDetails, stepKind } from '../StepDetails.tsx';
 import { frameCards, markPoint, marksAnchor, placesOf, type Place } from './places.ts';
 import { formatWay, routeWalk } from './way.ts';
@@ -240,6 +241,7 @@ function RouteView({
             from={stepHref(selected).replace(/^#/, '')}
             subflowHref={subflowHref}
           />
+          <StepOperationCards facts={entry?.facts} from={stepHref(selected).replace(/^#/, '')} />
           <Ways ways={ways} current={current} usual={usual} onChoose={choose} />
         </aside>
       </div>

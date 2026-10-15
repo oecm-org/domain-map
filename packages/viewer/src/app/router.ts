@@ -5,13 +5,16 @@ import { useSyncExternalStore } from 'react';
  * from the local server and from a file. Query parameters carry filters and view options.
  */
 export type Route =
+  | { name: 'home'; params: URLSearchParams }
   | { name: 'overview'; params: URLSearchParams }
   | { name: 'component'; id: string; params: URLSearchParams }
   | { name: 'pair'; first: string; second: string; params: URLSearchParams }
   | { name: 'flows'; params: URLSearchParams }
   | { name: 'flow'; id: string; stepId?: string; params: URLSearchParams }
+  | { name: 'contracts'; params: URLSearchParams }
   | { name: 'contract'; documentId: string; params: URLSearchParams }
   | { name: 'data'; storeId?: string; entityId?: string; params: URLSearchParams }
+  | { name: 'deployment'; params: URLSearchParams }
   | { name: 'coverage'; params: URLSearchParams }
   | { name: 'glossary'; params: URLSearchParams }
   | { name: 'diagnostics'; params: URLSearchParams }
@@ -28,7 +31,13 @@ export const FILTER_PARAMS: readonly string[] = [
 ];
 
 /** Parameters that choose how views are drawn. They are not filters. */
-export const RENDERER_PARAMS: readonly string[] = ['graph', 'contracts', 'flows', 'data'];
+export const RENDERER_PARAMS: readonly string[] = [
+  'graph',
+  'contracts',
+  'flows',
+  'data',
+  'deployment',
+];
 
 /** Parameters that stay in place when moving between views. */
 export const GLOBAL_PARAMS: readonly string[] = ['dataset', ...FILTER_PARAMS, ...RENDERER_PARAMS];
@@ -53,6 +62,7 @@ export function parseHash(hash: string): Route {
       return { name: 'flow', id: second, stepId: fourth, params };
     }
   }
+  if (first === 'contracts' && second === undefined) return { name: 'contracts', params };
   if (first === 'contract' && second !== undefined && third === undefined) {
     return { name: 'contract', documentId: second, params };
   }
@@ -61,6 +71,8 @@ export function parseHash(hash: string): Route {
     if (third === undefined) return { name: 'data', storeId: second, params };
     return { name: 'data', storeId: second, entityId: third, params };
   }
+  if (first === 'home' && second === undefined) return { name: 'home', params };
+  if (first === 'deployment' && second === undefined) return { name: 'deployment', params };
   if (first === 'coverage' && second === undefined) return { name: 'coverage', params };
   if (first === 'glossary' && second === undefined) return { name: 'glossary', params };
   if (first === 'diagnostics' && second === undefined) return { name: 'diagnostics', params };

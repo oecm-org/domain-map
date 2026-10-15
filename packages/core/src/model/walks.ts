@@ -23,6 +23,8 @@ export interface StepFacts {
   response: boolean;
   /** The documented operations or messages the interaction uses. */
   targets: readonly DocTarget[];
+  /** For an interaction step: the interaction it uses. */
+  interactionId?: string;
   /** Processing continues asynchronously after this step. */
   async: boolean;
   retry?: string;
@@ -66,6 +68,7 @@ export function stepFacts(model: DatasetModel, step: Step, actor?: string): Step
         synchronous: interaction ? SYNCHRONOUS.has(interaction.pattern) : false,
         response,
         targets: interaction?.targets ?? [],
+        interactionId: step.interactionId,
         ...retryAndFailure(step),
       };
     }
