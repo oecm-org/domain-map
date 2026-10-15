@@ -25,6 +25,11 @@ const PREFIXES: Record<string, string> = {
   'contracts/payloads/payloads.css': 'sx-',
   'contracts/fields/fields.css': 'fi-',
   'contracts/operation-card.css': 'oc-',
+  'deployment/deployment.css': 'dp-',
+  'deployment/infrastructure/infrastructure.css': 'inf-',
+  'deployment/matrix/matrix.css': 'em-',
+  'deployment/topology/topology.css': 'tp-',
+  'deployment/hosting/hosting.css': 'hm-',
 };
 
 function styleSheets(directory: string): string[] {
@@ -63,7 +68,7 @@ function selectors(css: string): string[] {
 }
 
 describe('diagram style sheets', () => {
-  const sheets = ['diagram', 'graph', 'flows', 'data', 'contracts'].flatMap((part) =>
+  const sheets = ['diagram', 'graph', 'flows', 'data', 'contracts', 'deployment'].flatMap((part) =>
     styleSheets(join(source, part)),
   );
 

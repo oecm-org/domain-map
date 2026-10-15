@@ -1,0 +1,165 @@
+/* The resource tree as boxes inside boxes, with the components where they run. */
+.inf-view .inf-page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 18px 20px 36px;
+}
+
+.inf-view .inf-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.inf-view .inf-site {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.inf-view .inf-site > .inf-box.inf-depth-0 {
+  border: 2px solid var(--site);
+  background: var(--site-soft);
+}
+
+.inf-view .inf-side {
+  flex: 0 0 250px;
+  display: grid;
+  gap: 14px;
+}
+
+.inf-view .inf-loose {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px dashed var(--site, var(--border));
+  border-radius: 12px;
+  background: var(--site-soft, var(--surface));
+}
+
+.inf-view .inf-loose h2 {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--site, var(--text));
+}
+
+.inf-view .inf-absent {
+  opacity: 0.75;
+}
+
+.inf-view .inf-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.inf-view .inf-box {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.inf-view .inf-box.inf-depth-1,
+.inf-view .inf-box.inf-depth-3 {
+  background: var(--background);
+}
+
+.inf-view .inf-box.is-selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.inf-view .inf-box.is-empty {
+  border-style: dashed;
+}
+
+.inf-view .inf-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.inf-view .inf-head:hover .inf-name {
+  color: var(--accent);
+}
+
+.inf-view .inf-name {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.inf-view .inf-kind {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.inf-view .inf-body {
+  display: grid;
+  gap: 10px;
+}
+
+.inf-view .inf-children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.inf-view .inf-children > .inf-box {
+  flex: 1 1 170px;
+}
+
+.inf-view .inf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inf-view .inf-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--slot, var(--border));
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.inf-view .inf-chip:hover {
+  border-color: var(--accent);
+  border-left-color: var(--slot, var(--border));
+}
+
+.inf-view .inf-chip.is-selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.inf-view .inf-chip.is-peer {
+  border-color: var(--accent);
+  border-left-color: var(--slot, var(--border));
+}
+
+.inf-view .inf-chip.is-dim {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inf-view .inf-chip {
+    transition: none;
+  }
+}

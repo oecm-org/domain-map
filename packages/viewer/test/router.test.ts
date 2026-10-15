@@ -32,6 +32,7 @@ describe('routeSegments', () => {
       '#/data',
       '#/data/wallet-store',
       '#/data/wallet-store/wallets',
+      '#/deployment',
       '#/coverage',
       '#/glossary',
       '#/diagnostics',

@@ -51,6 +51,11 @@ export function Overview() {
             Deployment (where it runs)
           </a>
         </nav>{' '}
+        {perspective === 'deployment' && (
+          <>
+            <a href={href(['deployment'])}>Environments, places and hosting</a>{' '}
+          </>
+        )}
         <LikeC4Link target={likec4} />
       </header>
       <div className="toolbar">

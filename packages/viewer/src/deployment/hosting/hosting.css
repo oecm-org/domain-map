@@ -1,0 +1,129 @@
+/* The zoom map with each card colored by how its component is hosted. */
+.hm-view .hm-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.hm-view .hm-card {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-top: 10px solid var(--host);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--host) 10%, var(--surface));
+  color: var(--text);
+  transition: opacity 0.2s;
+}
+
+.hm-view .hm-card.is-absent {
+  border-top-color: var(--border);
+  background: var(--surface);
+  opacity: 0.4;
+}
+
+.hm-view .hm-card.is-selected {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 6px var(--accent);
+}
+
+.hm-view .hm-card-button {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hm-view .hm-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.hm-view .hm-where {
+  display: grid;
+  gap: 4px;
+}
+
+.hm-view .hm-kind {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--host);
+}
+
+.hm-view .hm-card.is-absent .hm-kind {
+  color: var(--muted);
+}
+
+.hm-view .hm-resource {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.hm-view .hm-legend {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.hm-view .hm-legend h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.hm-view .hm-legend ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-view .hm-legend li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.hm-view .hm-legend strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-view .hm-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--host, var(--border));
+}
+
+.hm-view .hm-not-here .hm-swatch {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-view .hm-card {
+    transition: none;
+  }
+}

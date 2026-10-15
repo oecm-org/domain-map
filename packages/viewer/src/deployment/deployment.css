@@ -1,0 +1,265 @@
+/* The deployment views: the colors of places and of hosting, and the pieces every view shares:
+   the bar above the drawing, the frame, the badges and the details panel. */
+.dp-view {
+  --dp-cloud: #2f64d6;
+  --dp-cloud-soft: #e3ebfc;
+  --dp-datacenter: #946013;
+  --dp-datacenter-soft: #f7ecd9;
+  --dp-outside: #5d6a7d;
+  --dp-outside-soft: #e9edf2;
+  --dp-unplaced: #b3261e;
+  --dp-unplaced-soft: #fbe5e2;
+  --dp-host-cluster: #2f64d6;
+  --dp-host-managed: #0f7476;
+  --dp-host-machine: #946013;
+  --dp-host-outside: #5d6a7d;
+  --dp-host-unplaced: #b3261e;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dp-view .dp-site-cloud {
+  --site: var(--dp-cloud);
+  --site-soft: var(--dp-cloud-soft);
+}
+
+.dp-view .dp-site-datacenter {
+  --site: var(--dp-datacenter);
+  --site-soft: var(--dp-datacenter-soft);
+}
+
+.dp-view .dp-site-outside {
+  --site: var(--dp-outside);
+  --site-soft: var(--dp-outside-soft);
+}
+
+.dp-view .dp-site-unplaced {
+  --site: var(--dp-unplaced);
+  --site-soft: var(--dp-unplaced-soft);
+}
+
+.dp-view .dp-host-cluster {
+  --host: var(--dp-host-cluster);
+}
+
+.dp-view .dp-host-managed {
+  --host: var(--dp-host-managed);
+}
+
+.dp-view .dp-host-machine {
+  --host: var(--dp-host-machine);
+}
+
+.dp-view .dp-host-outside {
+  --host: var(--dp-host-outside);
+}
+
+.dp-view .dp-host-unplaced {
+  --host: var(--dp-host-unplaced);
+}
+
+.dp-view .dp-s0 {
+  --slot: var(--domain-0);
+}
+
+.dp-view .dp-s1 {
+  --slot: var(--domain-1);
+}
+
+.dp-view .dp-s2 {
+  --slot: var(--domain-2);
+}
+
+.dp-view .dp-s3 {
+  --slot: var(--domain-3);
+}
+
+.dp-view .dp-s4 {
+  --slot: var(--domain-4);
+}
+
+/* The bar above the drawing: the environment, the view's own controls, the C4 chart. */
+.dp-view .dp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.dp-view .dp-bar label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.dp-view .dp-c4 {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.dp-view .dp-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: clamp(520px, 78vh, 1000px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  overflow: hidden;
+}
+
+.dp-view .dp-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dp-view .dp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dp-view .dp-chip.dp-warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.dp-view .dp-site-badge {
+  display: inline-flex;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--site-soft);
+  color: var(--site);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.dp-view .dp-resource-icon {
+  flex: none;
+}
+
+.dp-view .dp-resource-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dp-view .dp-resource-path {
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* The details panel */
+.dp-view .dp-details {
+  width: 340px;
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+.dp-view .dp-details-empty {
+  margin: 0;
+  padding: 20px 18px;
+  color: var(--muted);
+}
+
+.dp-view .dp-details-body {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.dp-view .dp-details-body p {
+  margin: 0;
+}
+
+.dp-view .dp-details-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dp-view .dp-details-body h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.dp-view .dp-details-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dp-view .dp-details-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dp-view .dp-details-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dp-view .dp-details-body section h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dp-view .dp-details-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-view .dp-details-links a {
+  font-weight: 600;
+}
+
+.dp-view .dp-details-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.dp-view .dp-details-actions a {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .dp-view .dp-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .dp-view .dp-details {
+    width: auto;
+    max-height: 45vh;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}

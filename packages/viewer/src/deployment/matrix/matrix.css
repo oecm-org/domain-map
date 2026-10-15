@@ -1,0 +1,151 @@
+/* Components against environments: where each one runs and what differs. */
+.em-view .em-page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px 20px 36px;
+}
+
+/* In a scrolling page the parts keep their full height and the page scrolls instead. */
+.em-view .em-page > * {
+  flex: none;
+}
+
+.em-view .em-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.em-view .em-summary-item {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13.5px;
+}
+
+.em-view .em-summary-item strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.em-view .em-summary-item.is-warn strong {
+  color: var(--dp-unplaced);
+}
+
+.em-view .em-scroll {
+  overflow-x: auto;
+}
+
+.em-view .em-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13.5px;
+}
+
+.em-view .em-table th,
+.em-view .em-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.em-view .em-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.em-view .em-table thead th.is-current {
+  color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.em-view .em-group th {
+  padding-top: 14px;
+  border-left: 4px solid var(--slot, var(--border));
+  background: var(--background);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.em-view .em-name {
+  border-left: 4px solid var(--slot, var(--border));
+  white-space: nowrap;
+}
+
+.em-view .em-component {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.em-view .em-cell {
+  min-width: 220px;
+}
+
+.em-view .em-cell.is-current {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+
+.em-view .em-cell.is-gap {
+  color: var(--warning);
+  background: var(--warning-soft);
+  font-weight: 600;
+}
+
+.em-view .em-cell.is-unplaced {
+  color: var(--dp-unplaced);
+  background: var(--dp-unplaced-soft);
+  font-weight: 600;
+}
+
+.em-view .em-cell.is-outside {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.em-view .em-resource {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-right: 6px;
+}
+
+.em-view .em-notes ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+}
+
+.em-view .em-table tr.is-selected > * {
+  background: var(--accent-soft);
+}
+
+.em-view .em-calls {
+  display: grid;
+  gap: 10px;
+}
+
+.em-view .em-calls h2 {
+  margin: 0;
+  font-size: 16px;
+}
