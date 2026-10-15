@@ -20,6 +20,9 @@ former-id-conflict.yaml:
 invalid-content-file.source.yaml:
   - { code: invalid-content-file, line: 6, path: /documents/0/contentFile }
   - { code: invalid-content-file, line: 7, path: /documents/1/contentFile }
+invalid-part.source.yaml:
+  - { code: invalid-part, line: 6, path: /parts/0 }
+  - { code: invalid-part, line: 7, path: /parts/1 }
 invalid-doc-target.yaml:
   - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
   - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
@@ -27,6 +30,8 @@ parent-cycle.yaml:
   - { code: parent-cycle, line: 6, path: /domains/1/parentId }
 parse-error.yaml:
   - { code: parse-error, line: 4, path: '' }
+reference-in-other-part.yaml:
+  - { code: reference-in-other-part, line: 8, path: /interactions/0/targetId }
 removed-id.yaml:
   - { code: removed-id, line: 5, path: /components }
 schema-violation.yaml:

@@ -1,15 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
-  bundleSource,
+  assembleSource,
+  checkPart,
   DIAGNOSTIC_SEVERITY,
-  locateDiagnostics,
+  isPart,
   parseText,
-  validateDataset,
   validateText,
   type Diagnostic,
+  type SourceHost,
 } from '../src/index.ts';
 
 interface Expectation {
@@ -29,18 +30,37 @@ const fixtures = readdirSync(fixtureDir)
   .filter((file) => !file.endsWith('.previous.yaml'))
   .sort();
 
-/** Runs a fixture the way the CLI would: sources are bundled, revisions compared. */
+/** The files of the fixture directory, as the CLI reads them. */
+const host: SourceHost = {
+  resolve: (from, target) => join(dirname(from), target),
+  relative: (from, path) => relative(dirname(from), path).split(sep).join('/'),
+  list: (path) => {
+    try {
+      if (!statSync(path).isDirectory()) return undefined;
+    } catch {
+      return undefined;
+    }
+    return readdirSync(path)
+      .filter((file) => /\.(ya?ml|json)$/.test(file))
+      .sort()
+      .map((file) => join(path, file));
+  },
+  read: (path) => {
+    try {
+      return readFileSync(path, 'utf8');
+    } catch {
+      return undefined;
+    }
+  },
+};
+
+/** Runs a fixture the way the CLI would: sources are bundled, parts checked, revisions compared. */
 function diagnose(file: string): Diagnostic[] {
-  const text = readFileSync(join(fixtureDir, file), 'utf8');
-  if (file.endsWith('.source.yaml')) {
-    const parsed = parseText(text);
-    if (!parsed.ok) return parsed.diagnostics;
-    const bundled = bundleSource(parsed.parsed.value, { readFile: () => undefined });
-    const diagnostics = bundled.diagnostics.length
-      ? bundled.diagnostics
-      : validateDataset(bundled.value).diagnostics;
-    return locateDiagnostics(diagnostics, parsed.parsed);
-  }
+  const path = join(fixtureDir, file);
+  const text = readFileSync(path, 'utf8');
+  if (file.endsWith('.source.yaml')) return assembleSource(path, text, host).diagnostics;
+  const parsed = parseText(text);
+  if (parsed.ok && isPart(parsed.parsed.value)) return checkPart(path, text, host).diagnostics;
   const previousFile = join(fixtureDir, file.replace(/\.yaml$/, '.previous.yaml'));
   const previous = existsSync(previousFile)
     ? validateText(readFileSync(previousFile, 'utf8')).dataset
