@@ -1,10 +1,63 @@
 import { validateText, type ValidationResult } from '@domain-map/core';
-import demoUrl from '../../../../examples/demo/wallet.dataset.yaml?url';
+import walletUrl from '../../../../examples/demo/wallet.dataset.yaml?url';
+import groceryUrl from '../../../../examples/grocery/grocery.dataset.yaml?url';
+import libraryUrl from '../../../../examples/library/library.dataset.yaml?url';
 
 /** Datasets larger than this are refused, to keep the browser responsive. */
 export const MAX_DATASET_BYTES = 50 * 1024 * 1024;
 
-export const DEMO_DATASET_NAME = 'wallet.dataset.yaml (demo)';
+export interface Demo {
+  /** The value of the dataset parameter that opens it. */
+  id: string;
+  name: string;
+  /** How much it shows, from the simplest. */
+  level: string;
+  summary: string;
+  file: string;
+  url: string;
+}
+
+/**
+ * The demos bundled with the viewer, from the simplest to the richest. The wallet keeps the id
+ * "demo" it always had, so that existing links open it.
+ */
+export const DEMOS: readonly Demo[] = [
+  {
+    id: 'library',
+    name: 'Town library',
+    level: 'Simple',
+    summary: 'Three layers: a web front end, an API and a database, on two servers.',
+    file: 'library.dataset.yaml',
+    url: libraryUrl,
+  },
+  {
+    id: 'grocery',
+    name: 'Online grocery',
+    level: 'Medium',
+    summary:
+      'Thirteen components in three domains, an event bus and card payments, in one cloud account with staging; written in parts.',
+    file: 'grocery.dataset.yaml',
+    url: groceryUrl,
+  },
+  {
+    id: 'demo',
+    name: 'Multi-currency wallet',
+    level: 'Advanced',
+    summary:
+      'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and evidence.',
+    file: 'wallet.dataset.yaml',
+    url: walletUrl,
+  },
+];
+
+export function demoById(id: string | null | undefined): Demo | undefined {
+  return DEMOS.find((demo) => demo.id === id);
+}
+
+/** The name a demo is shown under, like a file's name. */
+export function demoLabel(demo: Demo): string {
+  return `${demo.file} (demo)`;
+}
 
 /** Validates in a worker; falls back to the main thread when workers are unavailable. */
 export function validate(text: string): Promise<ValidationResult> {
@@ -37,9 +90,9 @@ export async function readFile(file: File): Promise<string> {
   return file.text();
 }
 
-/** The demo dataset is bundled with the viewer and loaded from the same origin. */
-export async function readDemo(): Promise<string> {
-  const response = await fetch(demoUrl);
+/** The demo datasets are bundled with the viewer and loaded from the same origin. */
+export async function readDemo(demo: Demo): Promise<string> {
+  const response = await fetch(demo.url);
   if (!response.ok) throw new Error(`The demo dataset could not be loaded (${response.status}).`);
   return response.text();
 }

@@ -6,7 +6,7 @@ import {
   type ValidationResult,
 } from '@domain-map/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { DEMO_DATASET_NAME, readDemo, readFile, validate } from '../loading/load.ts';
+import { demoById, demoLabel, readDemo, readFile, validate } from '../loading/load.ts';
 
 export interface OpenDataset {
   /** File name, or the demo label. */
@@ -17,11 +17,13 @@ export interface OpenDataset {
   search?: SearchIndex;
   /** True when the user chose to open a dataset despite semantic errors. */
   degraded: boolean;
+  /** The id of the demo it is, if it is one. */
+  demo?: string;
 }
 
 export type DatasetState =
   | { status: 'empty' }
-  | { status: 'loading'; name: string }
+  | { status: 'loading'; name: string; demo?: string }
   | { status: 'failed'; name: string; message: string }
   /** Validation found errors; the diagnostics are shown first. */
   | { status: 'invalid'; dataset: OpenDataset }
@@ -30,7 +32,8 @@ export type DatasetState =
 interface DatasetActions {
   state: DatasetState;
   openFile(file: File): void;
-  openDemo(): void;
+  /** Opens one of the bundled demos by its id. */
+  openDemo(id: string): void;
   openAnyway(): void;
   close(): void;
 }
@@ -40,12 +43,12 @@ const DatasetContext = createContext<DatasetActions | undefined>(undefined);
 export function DatasetProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DatasetState>({ status: 'empty' });
 
-  const load = useCallback((name: string, read: () => Promise<string>) => {
-    setState({ status: 'loading', name });
+  const load = useCallback((name: string, read: () => Promise<string>, demo?: string) => {
+    setState({ status: 'loading', name, ...(demo ? { demo } : {}) });
     read()
       .then(validate)
       .then((result) => {
-        const dataset: OpenDataset = { name, result, degraded: false };
+        const dataset: OpenDataset = { name, result, degraded: false, ...(demo ? { demo } : {}) };
         if (result.summary.errors > 0) {
           setState({ status: 'invalid', dataset });
           return;
@@ -62,7 +65,10 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       openFile: (file) => load(file.name, () => readFile(file)),
-      openDemo: () => load(DEMO_DATASET_NAME, readDemo),
+      openDemo: (id) => {
+        const demo = demoById(id);
+        if (demo) load(demoLabel(demo), () => readDemo(demo), demo.id);
+      },
       openAnyway: () => {
         if (state.status !== 'invalid' || !state.dataset.result.dataset) return;
         setState({ status: 'ready', dataset: withModel({ ...state.dataset, degraded: true }) });

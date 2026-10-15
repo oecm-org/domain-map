@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { useDataset } from '../app/dataset.tsx';
 import { navigate } from '../app/router.ts';
+import { DEMOS } from '../loading/load.ts';
 
 export function StartScreen({ message }: { message?: string }) {
   const { openFile } = useDataset();
@@ -49,14 +50,25 @@ export function StartScreen({ message }: { message?: string }) {
           }}
         />
       </div>
-      <p>
-        <button type="button" className="secondary" onClick={() => navigate('#/home?dataset=demo')}>
-          Explore the demo
-        </button>{' '}
-        <span className="muted">
-          a fictional multi-currency wallet that runs half in the cloud, half on premises
-        </span>
-      </p>
+      <section className="demos" aria-labelledby="demos-title">
+        <h2 id="demos-title">Or explore a demo</h2>
+        <p className="muted">Fictional systems, from the simplest to the richest.</p>
+        <ul>
+          {DEMOS.map((demo) => (
+            <li key={demo.id}>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => navigate(`#/home?dataset=${demo.id}`)}
+              >
+                {demo.name}
+              </button>{' '}
+              <span className="demo-level">{demo.level}</span>
+              <span className="muted"> · {demo.summary}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="privacy">
         Everything stays on this computer: the viewer makes no network requests and sends nothing
         anywhere.

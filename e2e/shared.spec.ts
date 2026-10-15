@@ -17,7 +17,7 @@ function open(page: Page, address: string) {
 test.describe('@shared journeys', () => {
   test('opens the demo from the start screen', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Explore the demo' }).click();
+    await page.getByRole('button', { name: 'Multi-currency wallet' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
     ).toBeVisible();
