@@ -1,7 +1,7 @@
 # Iteration E: deployment
 
-Decision: open; the maintainer picks after trying the gallery. The decision will be recorded in
-`docs/evaluation/iteration-e.md`.
+Decision: all four are kept as switchable views of the deployment; see
+[iteration E](../../docs/evaluation/iteration-e.md).
 
 Where the demo runs: half of it in a cloud account, half in a data center, joined by a VPN, in
 two environments, production and staging. The viewer already draws a deployment perspective in
