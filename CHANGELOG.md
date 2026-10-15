@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/apostx/domain-map/compare/v0.3.0...v0.4.0) (2026-10-15)
+
+
+### Features
+
+* **release:** publish the viewer with its demos to a public site ([c6ab5c9](https://github.com/apostx/domain-map/commit/c6ab5c9fd3f26f14c87405aae923c2dc61e2643c))
+* **release:** publish the viewer with its demos to a public site ([a4956d0](https://github.com/apostx/domain-map/commit/a4956d0b6a0143475673ebc32a54787a7bb7502a))
+
+
+### Bug Fixes
+
+* **viewer:** keep the search box usable when the top bar is crowded ([4220bb8](https://github.com/apostx/domain-map/commit/4220bb88f510ef76c4174c486e56cfd7494d2746))
+* **viewer:** keep the search box usable when the top bar is crowded ([a1e3a8c](https://github.com/apostx/domain-map/commit/a1e3a8cb1c61ed9b89b6e8c2e4f09bbab5acd0ca))
+
 ## [0.3.0](https://github.com/apostx/domain-map/compare/v0.2.0...v0.3.0) (2026-10-15)
 
 
