@@ -1,0 +1,224 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { routeHash, useRoute } from '../app/router.ts';
+import { rendererChanges } from './state.ts';
+import './view-menu.css';
+
+interface Choice {
+  id: string;
+  label: string;
+}
+
+/** Where the right click landed, or where the keyboard opened the menu. */
+interface Opened {
+  x: number;
+  y: number;
+  /** What had the focus, which gets it back when the menu closes with Escape. */
+  from: Element | null;
+}
+
+/**
+ * Lets the reader draw the view with another renderer from a menu that opens with a right click
+ * on the drawing, or with the context menu key. The views are kept for trying them on real data
+ * (ADR 0004), so the page shows no switch of its own; a view other than the default says so in
+ * one quiet line. The first renderer is the default and is never written into the address; the
+ * parameters of other renderers are dropped.
+ */
+export function ViewMenu({
+  renderers,
+  current,
+  param,
+  label,
+  children,
+}: {
+  renderers: readonly Choice[];
+  /** The renderer that draws the view. */
+  current: string;
+  param: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const route = useRoute();
+  const [opened, setOpened] = useState<Opened>();
+  const fallback = renderers[0]?.id;
+  const switchable = renderers.length > 1;
+
+  const onContextMenu = (event: MouseEvent) => {
+    if (!switchable || ownMenu(event)) return;
+    event.preventDefault();
+    // The context menu key reports no pointer position; the menu then opens at the focus.
+    const keyboard = event.clientX === 0 && event.clientY === 0;
+    const anchor = keyboard ? (event.target as Element).getBoundingClientRect() : undefined;
+    setOpened({
+      x: anchor ? anchor.left + 8 : event.clientX,
+      y: anchor ? anchor.top + 8 : event.clientY,
+      from: document.activeElement,
+    });
+  };
+
+  const shown = renderers.find((item) => item.id === current);
+  return (
+    <div className="vm-area" data-view-menu={param} onContextMenu={onContextMenu}>
+      {switchable && current !== fallback && shown && (
+        <p className="vm-note">
+          Trial view: {shown.label}. Right-click the drawing to switch views.
+        </p>
+      )}
+      {children}
+      {opened &&
+        createPortal(
+          <Menu
+            label={label}
+            at={opened}
+            items={renderers.map((item) => ({
+              ...item,
+              href: routeHash(route, {
+                ...rendererChanges(route.params, item.id, {}, { others: true }),
+                [param]: item.id === fallback ? undefined : item.id,
+              }),
+            }))}
+            current={current}
+            fallback={fallback}
+            onClose={(restore) => {
+              setOpened(undefined);
+              if (restore && opened.from instanceof HTMLElement) opened.from.focus();
+            }}
+          />,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/**
+ * Leaves the browser's own menu where it is useful: with Shift held, on a link, in a field,
+ * and on selected text.
+ */
+function ownMenu(event: MouseEvent): boolean {
+  if (event.shiftKey) return true;
+  const target = event.target instanceof Element ? event.target : undefined;
+  if (target?.closest('a[href], input, textarea, select, [contenteditable]')) return true;
+  return (window.getSelection()?.toString() ?? '') !== '';
+}
+
+function Menu({
+  label,
+  at,
+  items,
+  current,
+  fallback,
+  onClose,
+}: {
+  label: string;
+  at: Opened;
+  items: readonly (Choice & { href: string })[];
+  current: string;
+  fallback: string | undefined;
+  /** `restore` gives the focus back to where it was before the menu opened. */
+  onClose: (restore: boolean) => void;
+}) {
+  const menu = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState({ left: at.x, top: at.y });
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Keep the whole menu on the screen and put the focus on the view that is shown.
+  useLayoutEffect(() => {
+    const element = menu.current;
+    if (!element) return;
+    const box = element.getBoundingClientRect();
+    setPlace({
+      left: Math.max(4, Math.min(at.x, window.innerWidth - box.width - 4)),
+      top: Math.max(4, Math.min(at.y, window.innerHeight - box.height - 4)),
+    });
+    element.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [at]);
+
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node && menu.current?.contains(event.target)))
+        close.current(false);
+    };
+    const away = () => close.current(false);
+    document.addEventListener('pointerdown', outside, true);
+    window.addEventListener('resize', away);
+    window.addEventListener('scroll', away, true);
+    window.addEventListener('blur', away);
+    window.addEventListener('hashchange', away);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('resize', away);
+      window.removeEventListener('scroll', away, true);
+      window.removeEventListener('blur', away);
+      window.removeEventListener('hashchange', away);
+    };
+  }, []);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const entries = [
+      ...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
+    ];
+    const index = entries.indexOf(document.activeElement as HTMLElement);
+    const focus = (next: number) => entries[(next + entries.length) % entries.length]?.focus();
+    switch (event.key) {
+      case 'ArrowDown':
+        focus(index + 1);
+        break;
+      case 'ArrowUp':
+        focus(index - 1);
+        break;
+      case 'Home':
+        focus(0);
+        break;
+      case 'End':
+        focus(entries.length - 1);
+        break;
+      case 'Escape':
+        close.current(true);
+        break;
+      case 'Tab':
+        close.current(true);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  };
+
+  return (
+    <div
+      ref={menu}
+      className="vm-menu"
+      role="menu"
+      aria-label={label}
+      style={{ left: place.left, top: place.top }}
+      onKeyDown={onKeyDown}
+    >
+      <div className="vm-title" aria-hidden="true">
+        {label}
+      </div>
+      {items.map((item) => (
+        <a
+          key={item.id}
+          role="menuitemradio"
+          aria-checked={item.id === current}
+          tabIndex={-1}
+          className="vm-item"
+          href={item.href}
+          onClick={() => close.current(false)}
+        >
+          {item.label}
+          {item.id === fallback && <span className="vm-default"> (default)</span>}
+        </a>
+      ))}
+    </div>
+  );
+}

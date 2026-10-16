@@ -99,10 +99,15 @@ deployment resource's page the deployment with the resource selected
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow
-pages draw a flow with the one named by `flows` (ADR 0004). The row of view names above a
-diagram switches between them: C4 chart, Map, Radial and List, and on a flow page Swimlane,
-Route, Sequence and List. Every renderer shows the same facts; only the drawing and the way around it
-differ.
+pages draw a flow with the one named by `flows` (ADR 0004): C4 chart, Map, Radial and List, and
+on a flow page Swimlane, Route, Sequence and List. Every renderer shows the same facts; only the
+drawing and the way around it differ.
+
+The views are kept for trying them on real data, so the pages show no switch between them. A
+right click on a drawing opens a menu of its views, on every page that draws one (components,
+flows, data, contracts and deployment); the context menu key opens it from the keyboard. With
+Shift held, on a link, in a field or on selected text, the browser's own menu opens instead. A
+view other than the default says so in one line above the drawing.
 
 Components (`graph`):
 

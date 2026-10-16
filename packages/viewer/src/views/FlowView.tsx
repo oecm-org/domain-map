@@ -7,8 +7,8 @@ import { FLOW_RENDERERS } from '../flows/active.ts';
 import type { FlowRenderer } from '../flows/renderer.ts';
 import { domFlowTestApi, useFlowTestApi } from '../flows/testApi.ts';
 import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
-import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
 import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
+import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import { NotFound } from './NotFound.tsx';
 
 /** Picks the renderer named by the "flows" parameter, or the default one. */
@@ -85,25 +85,21 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
             {position >= 0 ? 'Next step' : 'Start walkthrough'}
           </button>
         </nav>
-        <RendererSwitch
-          renderers={FLOW_RENDERERS}
-          current={renderer.id}
-          param="flows"
-          label="Show flow as"
-        />
       </header>
-      <div ref={root} data-flow-renderer={renderer.id}>
-        <Renderer
-          flow={flow}
-          context={context}
-          {...(selected !== undefined ? { selected } : {})}
-          walkthrough={{ keys, position }}
-          stepHref={stepHref}
-          onSelectStep={select}
-          state={state}
-          onStateChange={setState}
-        />
-      </div>
+      <ViewMenu renderers={FLOW_RENDERERS} current={renderer.id} param="flows" label="Show flow as">
+        <div ref={root} data-flow-renderer={renderer.id}>
+          <Renderer
+            flow={flow}
+            context={context}
+            {...(selected !== undefined ? { selected } : {})}
+            walkthrough={{ keys, position }}
+            stepHref={stepHref}
+            onSelectStep={select}
+            state={state}
+            onStateChange={setState}
+          />
+        </div>
+      </ViewMenu>
     </article>
   );
 }

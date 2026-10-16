@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 import { DATA_RENDERERS_UNDER_TEST, dataRenderersUnderTest, type DataPage } from './renderers.ts';
+import { switchView } from './views.ts';
 
 interface Item {
   type: 'store' | 'entity' | 'component';
@@ -133,8 +134,7 @@ for (const renderer of dataRenderersUnderTest()) {
       await page.goto(address(PAGES.entity));
       await drawnBy(page, id);
       if (id !== 'list') {
-        const views = page.getByRole('navigation', { name: 'Show as' });
-        await views.getByRole('link', { name: 'List', exact: true }).click();
+        await switchView(page, 'data', 'List');
         await drawnBy(page, 'list');
         await expect(heading(page, 'payments.transfers')).toBeVisible();
         await page.goBack();

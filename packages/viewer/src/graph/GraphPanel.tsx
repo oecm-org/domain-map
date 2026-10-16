@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useRoute } from '../app/router.ts';
-import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
 import { useRendererState } from '../renderers/state.ts';
+import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import { graphRendererFor } from './active.ts';
 import type { GraphRenderer, GraphRendererProps, GraphTarget } from './renderer.ts';
 import { domTestApi, useGraphTestApi } from './testApi.ts';
@@ -29,7 +29,7 @@ type GraphPanelProps = Omit<GraphRendererProps, 'state' | 'onStateChange'> & {
   target: GraphTarget;
 };
 
-/** Shows graph data with the selected renderer and a switch between renderers. */
+/** Shows graph data with the selected renderer, and the other renderers on a right click. */
 export function GraphPanel({ target, ...props }: GraphPanelProps) {
   const { renderer, chosen, available } = useGraphRenderer(target);
   const { state, setState } = useRendererState(renderer);
@@ -44,16 +44,17 @@ export function GraphPanel({ target, ...props }: GraphPanelProps) {
 
   return (
     <div className="graph-panel">
-      <RendererSwitch renderers={available} current={renderer.id} param="graph" label="Show as" />
       {chosen !== renderer && (
         <p className="notice" role="status">
           {chosen.label}: {chosen.unavailable ?? 'not available here'}. Showing {renderer.label}{' '}
           instead.
         </p>
       )}
-      <div ref={root} data-graph-renderer={renderer.id}>
-        <Renderer {...props} state={state} onStateChange={setState} />
-      </div>
+      <ViewMenu renderers={available} current={renderer.id} param="graph" label="Show as">
+        <div ref={root} data-graph-renderer={renderer.id}>
+          <Renderer {...props} state={state} onStateChange={setState} />
+        </div>
+      </ViewMenu>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 import { CONTRACT_RENDERERS_UNDER_TEST, contractRenderersUnderTest } from './renderers.ts';
+import { switchView } from './views.ts';
 
 interface Item {
   type: 'operation' | 'document' | 'gap' | 'component';
@@ -137,9 +138,7 @@ for (const renderer of contractRenderersUnderTest()) {
       await page.goto(address('/contract/wallet-funds-grpc'));
       await drawnBy(page, id);
       const other = id === 'raw' ? DEFAULT : 'raw';
-      const views = page.getByRole('navigation', { name: 'Show as' });
-      const label = other === 'raw' ? 'Plain text' : 'Reference';
-      await views.getByRole('link', { name: label, exact: true }).click();
+      await switchView(page, 'contracts', other === 'raw' ? 'Plain text' : 'Reference');
       await drawnBy(page, other);
       await expect(page).toHaveURL(/\/contract\/wallet-funds-grpc/);
       await page.goBack();

@@ -5,7 +5,7 @@ import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
 import { dataRendererFor } from '../data/active.ts';
 import type { DataSelection } from '../data/renderer.ts';
 import { domDataTestApi, useDataTestApi } from '../data/testApi.ts';
-import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
+import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import {
   rendererChanges,
   useRendererState,
@@ -106,7 +106,6 @@ function DataPage({
         {selection?.type === 'component' && (
           <p className="muted">What this component reads and writes.</p>
         )}
-        <RendererSwitch renderers={available} current={renderer.id} param="data" label="Show as" />
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -114,17 +113,19 @@ function DataPage({
           instead.
         </p>
       )}
-      <div ref={root} data-data-renderer={renderer.id}>
-        <Renderer
-          context={context}
-          page={page}
-          selection={selection}
-          selectionHref={selectionHref}
-          onSelect={select}
-          state={state}
-          onStateChange={setState}
-        />
-      </div>
+      <ViewMenu renderers={available} current={renderer.id} param="data" label="Show as">
+        <div ref={root} data-data-renderer={renderer.id}>
+          <Renderer
+            context={context}
+            page={page}
+            selection={selection}
+            selectionHref={selectionHref}
+            onSelect={select}
+            state={state}
+            onStateChange={setState}
+          />
+        </div>
+      </ViewMenu>
     </article>
   );
 }

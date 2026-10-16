@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 import { DEPLOYMENT_RENDERERS_UNDER_TEST, deploymentRenderersUnderTest } from './renderers.ts';
+import { switchView } from './views.ts';
 
 interface Item {
   type: 'component' | 'resource' | 'call';
@@ -97,10 +98,7 @@ for (const renderer of deploymentRenderersUnderTest()) {
       await page.goto(address('&env=staging&component=transfer-service'));
       await drawnBy(page, id);
       const other = id === DEFAULT ? 'Matrix' : 'Infrastructure';
-      await page
-        .getByRole('navigation', { name: 'Show as' })
-        .getByRole('link', { name: other, exact: true })
-        .click();
+      await switchView(page, 'deployment', other);
       await expect(page).toHaveURL(/env=staging/);
       await expect(page).toHaveURL(/component=transfer-service/);
       await expect(details(page).getByRole('heading', { name: 'Transfer service' })).toBeVisible();

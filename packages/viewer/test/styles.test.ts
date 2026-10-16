@@ -34,6 +34,7 @@ const PREFIXES: Record<string, string> = {
   'nav/nav.css': 'nav-',
   'nav/frame.css': 'nav-',
   'nav/hub.css': 'hub-',
+  'renderers/view-menu.css': 'vm-',
 };
 
 function styleSheets(directory: string): string[] {
@@ -72,9 +73,16 @@ function selectors(css: string): string[] {
 }
 
 describe('diagram style sheets', () => {
-  const sheets = ['diagram', 'graph', 'flows', 'data', 'contracts', 'deployment', 'nav'].flatMap(
-    (part) => styleSheets(join(source, part)),
-  );
+  const sheets = [
+    'diagram',
+    'graph',
+    'flows',
+    'data',
+    'contracts',
+    'deployment',
+    'nav',
+    'renderers',
+  ].flatMap((part) => styleSheets(join(source, part)));
 
   it('are all known, with their prefix', () => {
     for (const sheet of sheets)

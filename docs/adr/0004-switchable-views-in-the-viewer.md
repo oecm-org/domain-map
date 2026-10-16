@@ -61,6 +61,10 @@ every flow view telling the same story.
   Flow views are `flows=swimlane` (the default), `flows=route`, `flows=sequence` and `flows=list`.
   `flows` joins the parameters kept across views. Defaults are never written into addresses;
   unknown values fall back to the default.
+- Readers switch views from a menu that opens with a right click on the drawing, or with the
+  context menu key; the page shows no switch, and a view other than the default says so in one
+  line. The views are kept for trying them on real data, not as a lasting choice on every page
+  (changed on 2026-10-16 from a row of view names above each drawing).
 - A view that cannot draw a page, such as the radial graph without a focus component or the map
   in the deployment perspective, leaves the page to the default view and says so; the address
   keeps the reader's choice.
