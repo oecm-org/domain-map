@@ -1,6 +1,8 @@
-import type { Component, DeploymentResource, Domain, Interaction } from '@domain-map/schema';
+import type { Component, DeploymentResource, Domain, Flow, Interaction } from '@domain-map/schema';
 import { interactionStyle, summarizeCounts, type Count } from '../model/aggregate.ts';
+import { targetLabel } from '../model/contracts.ts';
 import type { DatasetModel } from '../model/model.ts';
+import { scenarios, walk, type Walk, type WalkEntry } from '../model/walks.ts';
 
 /**
  * Writes a dataset in the LikeC4 modeling language, so that LikeC4 can draw it with its own
@@ -30,6 +32,8 @@ export interface LikeC4Views {
   components: Record<string, string>;
   /** Environment ID to view name. */
   environments: Record<string, string>;
+  /** Flow ID to the name of the dynamic view of its usual way; empty in older indexes. */
+  flows: Record<string, string>;
 }
 
 export interface LikeC4Manifest {
@@ -72,6 +76,9 @@ const KINDS: Record<string, { kind: string; notation: string; style: string[] }>
 };
 
 const DOMAIN_COLORS = ['#0f7476', '#4450c2', '#946013', '#a63659'];
+
+/** At most this many ways through one flow become dynamic views; combinations grow quickly. */
+export const LIKEC4_WAYS_PER_FLOW = 16;
 
 const NODE_KINDS: Record<string, string> = {
   'cloud-account': 'account',
@@ -251,6 +258,47 @@ export function likec4Name(id: string): string {
   return KEYWORDS.has(name.toLowerCase()) ? `${name}_` : name;
 }
 
+/**
+ * The name of the dynamic view of one way through a flow, counted from 1 for the usual way. A
+ * name from an ID never starts with a digit, so "flow_2_top_up" cannot be another flow's.
+ */
+function flowView(flowId: string, way: number): string {
+  return way === 1 ? `flow_${likec4Name(flowId)}` : `flow_${way}_${likec4Name(flowId)}`;
+}
+
+interface Way {
+  /** Undefined for the usual way. */
+  name?: string;
+  walk: Walk;
+}
+
+/** The usual way through a flow, then the other ways, at most LIKEC4_WAYS_PER_FLOW in all. */
+function waysThrough(model: DatasetModel, flow: Flow): { ways: Way[]; more: boolean } {
+  const signature = (value: Walk) => value.entries.map((entry) => entry.key).join(' ');
+  const usual = walk(model, flow);
+  const seen = new Set([signature(usual)]);
+  const ways: Way[] = [{ walk: usual }];
+  for (const scenario of scenarios(model, flow, { limit: LIKEC4_WAYS_PER_FLOW + 1 })) {
+    const key = signature(scenario.walk);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ways.push({ name: scenario.name, walk: scenario.walk });
+  }
+  return { ways: ways.slice(0, LIKEC4_WAYS_PER_FLOW), more: ways.length > LIKEC4_WAYS_PER_FLOW };
+}
+
+const ENDINGS = {
+  success: 'Ends successfully.',
+  failure: 'Ends in failure.',
+  cancelled: 'Is cancelled.',
+} as const;
+
+/** Text as a sentence that ends with a full stop. */
+function sentence(value: string): string {
+  const trimmed = value.trim();
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
 /** The address of a view in a LikeC4 page built with hash history. */
 export function likec4ViewHref(view: string): string {
   return `#/view/${view}/`;
@@ -268,6 +316,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
   const components = byId(model.components.values());
   const environments = byId(model.environments.values());
   const resources = byId(model.deploymentResources.values());
+  const flows = byId(model.flows.values());
   const domainIds = new Set(domains.map((domain) => domain.id));
 
   // A component's path follows its domain and the domain's parents.
@@ -481,6 +530,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     domains: {},
     components: {},
     environments: environmentViews,
+    flows: {},
   };
   write(0, 'views {');
   write(1, 'view index {');
@@ -528,7 +578,97 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     write(2, 'autoLayout TopBottom');
     write(1, '}');
   }
+
+  // A dynamic view for every way through a flow, the usual way first. LikeC4 cannot branch
+  // inside one dynamic view, so each choice taken makes a way of its own.
+  let cut = 0;
+  for (const flow of flows) {
+    const { ways, more } = waysThrough(model, flow);
+    if (more) cut += 1;
+    views.flows[flow.id] = flowView(flow.id, 1);
+    ways.forEach((way, index) => {
+      const ending = way.walk.entries.at(-1)?.facts.outcome;
+      write(1, `dynamic view ${flowView(flow.id, index + 1)} {`);
+      write(2, `title ${text(way.name === undefined ? flow.name : `${flow.name}: ${way.name}`)}`);
+      const about = [
+        flow.description ?? '',
+        flow.trigger ? `Starts when: ${sentence(flow.trigger)}` : '',
+        way.name === undefined ? '' : `This way: ${sentence(way.name)}`,
+        ending === undefined ? '' : ENDINGS[ending],
+      ].filter(Boolean);
+      if (about.length > 0) write(2, `description ${text(about.join(' '))}`);
+      if (link) write(2, `link ${link.flow(flow.id)} ${text('Open in DomainMap')}`);
+      steps(flow, way.walk.entries);
+      write(1, '}');
+    });
+  }
+  if (cut > 0)
+    notes.push(
+      `${cut} flow${cut === 1 ? ' has' : 's have'} more than ${LIKEC4_WAYS_PER_FLOW} ways through ` +
+        `${cut === 1 ? 'it' : 'them'}; only the first ${LIKEC4_WAYS_PER_FLOW} became views`,
+    );
   write(0, '}');
+
+  /** Writes the steps of one way: a message per interaction, a step onto itself per action. */
+  function steps(flow: Flow, entries: readonly WalkEntry[]): void {
+    let parallel: 'none' | 'pending' | 'open' = 'none';
+    let taken: readonly string[] = [];
+    let pending: string[] = [];
+    let within = flow.id;
+    for (const entry of entries) {
+      const { facts } = entry;
+      if (entry.parallel === undefined || facts.type === 'parallel') {
+        if (parallel === 'open') write(2, '}');
+        parallel = facts.type === 'parallel' ? 'pending' : 'none';
+      }
+      // The branch conditions and failures that lead here, said once at the next message.
+      let same = 0;
+      while (same < taken.length && taken[same] === entry.path[same]) same += 1;
+      pending.push(...entry.path.slice(same));
+      taken = entry.path;
+      const participant = (id: string | undefined) => {
+        const component = id === undefined ? undefined : model.components.get(id);
+        return component ? pathOf(component) : undefined;
+      };
+      const from = participant(facts.from ?? facts.actor);
+      const to = participant(facts.to ?? facts.actor);
+      if (from === undefined || to === undefined) continue;
+      if (parallel === 'pending') {
+        write(2, 'parallel {');
+        parallel = 'open';
+      }
+      const depth = parallel === 'open' ? 3 : 2;
+      const operations = facts.targets.map((target) => targetLabel(model, target));
+      const said = [
+        ...pending.map((condition) => `Way taken: ${sentence(condition)}`),
+        facts.description !== undefined && sentence(facts.description) !== `${facts.title}.`
+          ? facts.description
+          : '',
+        operations.length > 0 ? `Uses ${operations.join(', ')}.` : '',
+        facts.retry ? `Retried: ${facts.retry}.` : '',
+        facts.timeout ? `Gives up after ${facts.timeout}.` : '',
+        facts.async ? 'What follows goes on in the background.' : '',
+      ].filter(Boolean);
+      pending = [];
+      // The first step of a subflow leads to the subflow's own view.
+      const owner = entry.flowPath.at(-1) ?? flow.id;
+      const properties = [
+        facts.protocol ? `technology ${text(facts.protocol)}` : '',
+        said.length > 0 ? `notes ${text(said.join(' '))}` : '',
+        owner !== within && owner !== flow.id ? `navigateTo ${flowView(owner, 1)}` : '',
+      ].filter(Boolean);
+      within = owner;
+      const step = `${facts.response ? `${to} <- ${from}` : `${from} -> ${to}`} ${text(facts.title)}`;
+      if (properties.length === 0) {
+        write(depth, step);
+        continue;
+      }
+      write(depth, `${step} {`);
+      for (const property of properties) write(depth + 1, property);
+      write(depth, '}');
+    }
+    if (parallel === 'open') write(2, '}');
+  }
 
   const info = model.dataset.dataset;
   const manifest: LikeC4Manifest = {
@@ -570,16 +710,18 @@ export function parseLikeC4Manifest(text: string, datasetId: string): LikeC4Mani
   const domains = table('domains');
   const components = table('components');
   const environments = table('environments');
+  // Indexes written before flows were exported have no flows.
+  const flows = views['flows'] === undefined ? {} : table('flows');
   const landscape = views['landscape'];
   const all = views['all'];
-  if (!domains || !components || !environments || !plain(landscape) || !plain(all))
+  if (!domains || !components || !environments || !flows || !plain(landscape) || !plain(all))
     return undefined;
   const revision = value['revision'];
   return {
     manifestVersion: LIKEC4_MANIFEST_VERSION,
     datasetId,
     ...(typeof revision === 'string' ? { revision } : {}),
-    views: { landscape, all, domains, components, environments },
+    views: { landscape, all, domains, components, environments, flows },
   };
 }
 
@@ -624,6 +766,7 @@ interface ViewerLinks {
   component(id: string): string;
   domain(id: string): string;
   environment(id: string): string;
+  flow(id: string): string;
 }
 
 /** Builds links to viewer addresses from a checked viewer URL. */
@@ -650,6 +793,7 @@ function viewerLinks(viewerUrl: string): ViewerLinks {
     component: (id) => address(`/component/${encodeURIComponent(id)}`, {}),
     domain: (id) => address('/', { domain: id }),
     environment: (id) => address('/', { view: 'deployment', env: id }),
+    flow: (id) => address(`/flow/${encodeURIComponent(id)}`, {}),
   };
 }
 
