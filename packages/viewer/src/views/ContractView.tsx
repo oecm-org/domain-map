@@ -15,7 +15,7 @@ import { hasLocator, targetFromParams, targetLabel } from '../contracts/links.ts
 import type { ContractSelection } from '../contracts/renderer.ts';
 import { contractScope } from '../contracts/scope.ts';
 import { domContractTestApi, useContractTestApi } from '../contracts/testApi.ts';
-import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
+import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import {
   rendererChanges,
   useRendererState,
@@ -137,12 +137,6 @@ function ContractPage({ documentId }: { documentId?: string }) {
             shown instead.
           </p>
         )}
-        <RendererSwitch
-          renderers={available}
-          current={renderer.id}
-          param="contracts"
-          label="Show as"
-        />
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -150,18 +144,20 @@ function ContractPage({ documentId }: { documentId?: string }) {
           instead.
         </p>
       )}
-      <div ref={root} className="ct-view" data-contract-renderer={renderer.id}>
-        <Renderer
-          context={context}
-          {...(documentId !== undefined ? { documentId } : {})}
-          {...(target !== undefined ? { target } : {})}
-          selection={selection}
-          selectionHref={selectionHref}
-          onSelect={select}
-          state={state}
-          onStateChange={setState}
-        />
-      </div>
+      <ViewMenu renderers={available} current={renderer.id} param="contracts" label="Show as">
+        <div ref={root} className="ct-view" data-contract-renderer={renderer.id}>
+          <Renderer
+            context={context}
+            {...(documentId !== undefined ? { documentId } : {})}
+            {...(target !== undefined ? { target } : {})}
+            selection={selection}
+            selectionHref={selectionHref}
+            onSelect={select}
+            state={state}
+            onStateChange={setState}
+          />
+        </div>
+      </ViewMenu>
     </article>
   );
 }

@@ -8,6 +8,7 @@ import {
   graphRenderersUnderTest,
   type GraphRendererUnderTest,
 } from './renderers.ts';
+import { openViewMenu } from './views.ts';
 
 const demo = parse(
   readFileSync(join(import.meta.dirname, '..', 'examples', 'demo', 'wallet.dataset.yaml'), 'utf8'),
@@ -190,9 +191,8 @@ for (const renderer of graphRenderersUnderTest()) {
     test('switches the chart style and back', async ({ page }) => {
       await page.goto(start(renderer));
       await drawnBy(page, id);
-      const others = page
-        .getByRole('navigation', { name: 'Show as' })
-        .locator('a:not([aria-current="page"])');
+      const menu = await openViewMenu(page, 'graph');
+      const others = menu.getByRole('menuitemradio', { checked: false });
       test.skip((await others.count()) === 0, 'only one chart style draws this page');
       await others.first().click();
       await expect.poll(async () => (await drawn(page))?.renderer).not.toBe(id);

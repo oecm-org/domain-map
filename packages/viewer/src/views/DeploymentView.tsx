@@ -5,7 +5,7 @@ import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { DEPLOYMENT_RENDERERS, deploymentRendererFor } from '../deployment/active.ts';
 import type { DeploymentSelection } from '../deployment/renderer.ts';
 import { domDeploymentTestApi, useDeploymentTestApi } from '../deployment/testApi.ts';
-import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
+import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import {
   rendererChanges,
   useRendererState,
@@ -87,12 +87,6 @@ function DeploymentPage({ selection }: { selection: DeploymentSelection | undefi
           Where the components run in each environment, how they are hosted, and which calls cross
           from one place to another.
         </p>
-        <RendererSwitch
-          renderers={DEPLOYMENT_RENDERERS}
-          current={renderer.id}
-          param="deployment"
-          label="Show as"
-        />
       </header>
       {model.deploymentResources.size === 0 && (
         <p className="notice" role="status">
@@ -100,17 +94,24 @@ function DeploymentPage({ selection }: { selection: DeploymentSelection | undefi
           recorded place.
         </p>
       )}
-      <div ref={root} data-deployment-renderer={renderer.id}>
-        <Renderer
-          context={context}
-          environmentId={environmentId}
-          selection={selection}
-          selectionHref={selectionHref}
-          onSelect={select}
-          state={state}
-          onStateChange={setState}
-        />
-      </div>
+      <ViewMenu
+        renderers={DEPLOYMENT_RENDERERS}
+        current={renderer.id}
+        param="deployment"
+        label="Show as"
+      >
+        <div ref={root} data-deployment-renderer={renderer.id}>
+          <Renderer
+            context={context}
+            environmentId={environmentId}
+            selection={selection}
+            selectionHref={selectionHref}
+            onSelect={select}
+            state={state}
+            onStateChange={setState}
+          />
+        </div>
+      </ViewMenu>
     </article>
   );
 }
