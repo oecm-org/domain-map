@@ -222,8 +222,8 @@ What `npm run eval` measures besides the gates:
   approaches are kept as switchable views, and are built in; see
   [built-in views](built-in-views.md).
 - **Visual iteration B, flow chart:** done; see the [report](iteration-b.md). The swimlane, the
-  route on the map and the sequence diagram are built in; LikeC4's dynamic views follow as a
-  further option.
+  route on the map and the sequence diagram are built in, and the LikeC4 page draws every way
+  through a flow as a dynamic view.
 - **Visual iteration C, data structures:** done; see the [report](iteration-c.md). All four
   approaches are kept as switchable views, and are built in
   ([ADR 0006](../adr/0006-switchable-data-views.md)); see [built-in views](built-in-views.md).
@@ -240,10 +240,10 @@ What `npm run eval` measures besides the gates:
 - **Built in, F:** the home page, the tree of pages and the palette frame every view
   ([ADR 0009](../adr/0009-navigation-frame.md)); see
   [built-in views](built-in-views.md#navigation).
-- **Built in, B:** the sequence diagram as a fourth flow view; see
-  [built-in views](built-in-views.md#sequence-diagram).
-- **Next:** the maintainer reviews the built-in views; LikeC4's dynamic flow views are the next
-  option.
+- **Built in, B:** the sequence diagram as a fourth flow view, and LikeC4's dynamic views on the
+  LikeC4 page; see [built-in views](built-in-views.md#sequence-diagram).
+- **Next:** the maintainer reviews the built-in views on real data and drops the views that do
+  not prove themselves.
 
 ## Visual iterations
 

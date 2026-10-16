@@ -200,13 +200,22 @@ components, each view on its own; the other three views are measured again for c
 the same machine. The sequence diagram loads when shown and adds 5.8 kB (gzip, script and style
 sheet); what loads before the first view did not change.
 
+## LikeC4 dynamic views
+
+LikeC4's dynamic views of iteration B joined the LikeC4 page, not the viewer
+([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)), on 2026-10-16. The export writes a
+dynamic view for every way through a flow, at most 16 per flow: 15 for the demo, as in the
+prototype. `npm run likec4:check` builds the demo's page, and `likec4 validate` accepts the
+model. Six browser checks pass, two of them new: the viewer opens a flow's dynamic view, and a
+flow's other way links back to the flow page. The viewer gains only the link on flow pages.
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
   C4 chart's landscape and one-domain views, whose keys are its own; each edge still expands on
   its own.
 - The map does not draw the deployment perspective yet; the C4 chart draws it instead.
-- A dark theme and LikeC4's dynamic flow views are later work.
+- A dark theme is later work.
 - The data views do not apply the filters yet: they show every store, table and reader.
 - The data views have no dark theme yet; the prototypes had one.
 - The contract views do not apply the filters either, and the reference lists every document

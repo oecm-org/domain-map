@@ -47,3 +47,7 @@ same step details and operation cards, the same step addresses. It keeps the pro
 through the steps with the keyboard, its size control and its header that stays in place while
 the drawing scrolls. Gates and measurements are in
 [built-in views](built-in-views.md#sequence-diagram).
+
+LikeC4's dynamic views joined the LikeC4 page the same day: the export writes a view for every
+way through a flow, as the prototype did, with links to and from the flow's page in the viewer
+([LikeC4](../likec4.md#flows-as-dynamic-views)).
