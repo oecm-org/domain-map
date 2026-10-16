@@ -41,7 +41,7 @@ function useLikeC4Manifest(): LikeC4Manifest | undefined {
 }
 
 export type LikeC4Target =
-  { kind: 'landscape' } | { kind: 'domain' | 'component' | 'environment'; id: string };
+  { kind: 'landscape' } | { kind: 'domain' | 'component' | 'environment' | 'flow'; id: string };
 
 /** "Open in LikeC4", shown only when a LikeC4 page of the open dataset has a view of it. */
 export function LikeC4Link({ target }: { target: LikeC4Target }) {
@@ -55,7 +55,9 @@ export function LikeC4Link({ target }: { target: LikeC4Target }) {
         ? lookup(views.domains, target.id)
         : target.kind === 'component'
           ? lookup(views.components, target.id)
-          : lookup(views.environments, target.id);
+          : target.kind === 'flow'
+            ? lookup(views.flows, target.id)
+            : lookup(views.environments, target.id);
   if (view === undefined) return null;
   return (
     <a

@@ -37,10 +37,11 @@ Chosen option: 2, because it keeps the viewer untouched while LikeC4 keeps all i
   and writes `<dataset id>.c4` and `views.json`. The conversion is a pure, deterministic function in
   @domain-map/core. Dataset text is written as plain, single-line, escaped text, and names derived
   from IDs never collide. It writes the landscape, all components, a view per domain and per
-  component, and a deployment view per environment; dynamic flow views follow later.
-- Components link to `#/component/<id>`, domains to `#/?domain=<id>` and environments to
-  `#/?view=deployment&env=<id>`. `--viewer-url` accepts only http(s) URLs and paths starting
-  with `/`, `./` or `../`.
+  component, a deployment view per environment, and a dynamic view per way through each flow,
+  at most 16 per flow (added on 2026-10-16).
+- Components link to `#/component/<id>`, domains to `#/?domain=<id>`, environments to
+  `#/?view=deployment&env=<id>` and flows to `#/flow/<id>`. `--viewer-url` accepts only http(s)
+  URLs and paths starting with `/`, `./` or `../`.
 - `npm run likec4:build` builds one self-contained page with LikeC4 1.59.4 from `tools/likec4`,
   which has its own lockfile and is not an npm workspace. With an older Node.js it runs LikeC4 on
   Node.js 24 through `npx`. The page carries its own policy: inline scripts allowed by hash, inline

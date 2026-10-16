@@ -29,6 +29,8 @@ The model has these views:
 | `domain_<domain>`       | One domain's contents and what it talks to               |
 | `component_<component>` | One component and its direct neighbors                   |
 | `deployment_<env>`      | Where each component runs in one environment             |
+| `flow_<flow>`           | The usual way through one flow, step by step             |
+| `flow_<n>_<flow>`       | The flow's other ways, numbered from 2                   |
 
 View and element names come from IDs: hyphens become underscores (`wallet-service` becomes
 `wallet_service`), an ID that is a word of the LikeC4 language gets `_` behind (`model` becomes
@@ -36,15 +38,36 @@ View and element names come from IDs: hyphens become underscores (`wallet-servic
 always gives the same files. Dataset text is written as plain, single-line, escaped text; it
 never becomes LikeC4 markup or a link.
 
-With `--viewer-url`, components, domains and environments link back to the viewer: components to
-`#/component/<id>`, domains to `#/?domain=<id>` and environments to
-`#/?view=deployment&env=<id>`. The URL is an `http:` or `https:` URL, or a relative path that
-starts with `/`, `./` or `../`, the only relative links LikeC4 reads; parameters after `#/?` are
-kept in every link. Without it, the model has no links. The command refuses an output directory
-that already holds another LikeC4 model (`.c4`, `.likec4` or `.like-c4`, also in a subfolder),
-because LikeC4 would read both as one workspace.
-Flows are not exported yet; LikeC4's dynamic views are later work. Deployments without an
-environment are left out, and the command says so.
+With `--viewer-url`, components, domains, environments and flows link back to the viewer:
+components to `#/component/<id>`, domains to `#/?domain=<id>`, environments to
+`#/?view=deployment&env=<id>` and every view of a flow to `#/flow/<id>`. The URL is an `http:` or
+`https:` URL, or a relative path that starts with `/`, `./` or `../`, the only relative links
+LikeC4 reads; parameters after `#/?` are kept in every link. Without it, the model has no links.
+The command refuses an output directory that already holds another LikeC4 model (`.c4`,
+`.likec4` or `.like-c4`, also in a subfolder), because LikeC4 would read both as one workspace.
+Deployments without an environment are left out, and the command says so.
+
+### Flows as dynamic views
+
+A LikeC4 dynamic view cannot branch, so each way through a flow becomes a view of its own: the
+usual way first, the way the viewer's walkthrough takes without a choice, then every other
+combination of choices and failure paths. The views are written in this way:
+
+- The title is the flow's name, followed by the way's choices for a way other than the usual one.
+  The description holds the flow's description and trigger, the way taken and how the flow ends.
+- An interaction is a step from sender to receiver. An answer is a step back (`<-`). Its
+  protocol is the step's technology.
+- An action, or a wait, is a step from the component onto itself.
+- The steps of a parallel step's branches go into one `parallel` block.
+- A subflow's steps are written in place. Its first step leads to the subflow's own view
+  (`navigateTo`).
+- A step's notes hold its description, the condition or failure that led to it, the operations
+  it uses, its retries and timeout, and whether what follows goes on in the background.
+
+At most 16 ways of one flow become views. When a flow has more, the command says so.
+
+LikeC4 draws each view as a diagram, or as a sequence diagram with **Sequence** at the top of the
+view. **Start** walks through the steps.
 
 ## Building and serving the page
 
@@ -73,8 +96,9 @@ The build writes into the output directory:
 - `LICENSE.txt`, LikeC4's license.
 
 The viewer looks for `likec4/views.json` next to itself. When the index belongs to the open
-dataset, component pages and the overview show **Open in LikeC4**, which opens the matching view
-in a new tab. In the page, a component's details offer **Open in DomainMap**.
+dataset, component pages, flow pages and the overview show **Open in LikeC4**, which opens the
+matching view (for a flow, its usual way) in a new tab. In the page, a component's details and
+the details of a flow's view offer **Open in DomainMap**.
 For a dataset other than the demo, that link opens the viewer's start screen until the dataset
 is opened in the new tab; the address stays, so the linked view then appears.
 

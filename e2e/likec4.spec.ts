@@ -84,6 +84,29 @@ test.describe('with the LikeC4 page', () => {
     ).toBeVisible();
   });
 
+  test('opens the dynamic view of a flow from the viewer', async ({ page }) => {
+    await page.goto('/#/flow/top-up?dataset=demo');
+    const link = page.getByRole('link', { name: 'Open in LikeC4' });
+    await expect(link).toHaveAttribute('href', './likec4/#/view/flow_top_up/');
+    const [likec4] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    await expect(
+      likec4.locator('.react-flow__node[data-id="payments.transfer_service"]'),
+    ).toBeVisible();
+  });
+
+  test('links every way through a flow to the flow in the viewer', async ({ page }) => {
+    await page.goto('/likec4/#/view/flow_2_top_up/');
+    await expect(page.locator('.react-flow__node').first()).toBeVisible();
+    // The view's details open from the button that shows an ID card and the view's one link.
+    await page.getByRole('button', { name: '1', exact: true }).click();
+    const link = page.getByRole('link', { name: 'Open in DomainMap' });
+    await expect(link).toHaveAttribute('href', /#\/flow\/top-up\?dataset=demo$/);
+    const [viewer] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    await expect(
+      viewer.getByRole('heading', { level: 1, name: 'Add money from a card' }),
+    ).toBeVisible();
+  });
+
   test('links the overview to the landscape, a domain and an environment', async ({ page }) => {
     const link = page.getByRole('link', { name: 'Open in LikeC4' });
     await page.goto('/#/?dataset=demo');

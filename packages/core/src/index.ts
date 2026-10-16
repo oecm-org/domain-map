@@ -15,6 +15,7 @@ export { inspectDocument, type InspectedDocument, type TargetIndex } from './doc
 export {
   exportLikeC4,
   LIKEC4_MANIFEST_VERSION,
+  LIKEC4_WAYS_PER_FLOW,
   likec4Name,
   likec4ViewHref,
   parseLikeC4Manifest,

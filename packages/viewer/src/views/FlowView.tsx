@@ -6,6 +6,7 @@ import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
 import { FLOW_RENDERERS } from '../flows/active.ts';
 import type { FlowRenderer } from '../flows/renderer.ts';
 import { domFlowTestApi, useFlowTestApi } from '../flows/testApi.ts';
+import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
 import { RendererSwitch } from '../renderers/RendererSwitch.tsx';
 import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
 import { NotFound } from './NotFound.tsx';
@@ -60,7 +61,8 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
         {flow.description && <p className="lead">{flow.description}</p>}
         {flow.trigger && <p>Starts when: {flow.trigger}</p>}
         <p className="muted">
-          A supported scenario derived from the dataset; it does not show a recorded execution.
+          A supported scenario derived from the dataset; it does not show a recorded execution.{' '}
+          <LikeC4Link target={{ kind: 'flow', id: flow.id }} />
         </p>
         <nav className="walkthrough" aria-label="Walkthrough">
           <button
