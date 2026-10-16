@@ -1,0 +1,159 @@
+# Generating a dataset with an AI agent
+
+A coding agent that can read a system's repositories can write its DomainMap dataset and keep it
+up to date. This page is the agent's working method: what to read, what it becomes, how to mark
+what is uncertain, how to check the result, and how to update a dataset from the commits that
+changed since the last run. Give it to the agent together with the
+[producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
+[schema](../packages/schema/spec/0.1/dataset.schema.json). The producer guide and the schema are
+the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
+at the end starts a run.
+
+## Before the run
+
+The person who starts the agent prepares the ground:
+
+- **Check out the repositories** of the system side by side, each at the commit the dataset
+  should describe, for example under `work/<repository>/`.
+- **Choose where the dataset lives:** a private folder or repository of its own, with a main
+  source (`<system>.source.yaml`) and one part per repository under `parts/`. A part can also
+  live in its project's repository as `domainmap.yaml`
+  ([a dataset in parts](producer-guide.md#a-dataset-in-parts)). Keep it out of public
+  repositories.
+- **Give the agent read access** to the checkouts and write access to the dataset folder only. It
+  needs no network access and no credentials. For the structure of a running database, export
+  its catalog yourself and put the export beside the dataset; never give the agent a connection.
+- **Have the command-line tool at hand:** a checkout of DomainMap after `npm ci`. Inside the
+  checkout, `npx domain-map` runs it on files anywhere. From any other folder, call it as
+  `node <checkout>/packages/cli/src/main.ts`; there `npx domain-map` would look for a package of
+  that name in the npm registry instead. The commands below are written as `domain-map`.
+
+## Rules for the agent
+
+1. **Record only what the material shows.** Never invent a component, an interaction, an
+   operation or a table. A connection that the code suggests but does not prove is recorded with
+   evidence of `basis: inferred` and `confidence: low` or `medium`. A dependency that exists but
+   cannot be identified, such as a host name in a configuration file, is a component with
+   `resolution: unresolved` and what is known in `resolutionHint`.
+2. **Keep IDs stable.** Derive them from natural keys: the service, the repository, the topic,
+   the schema and table name. Never from the order of a run or from random values. In an update,
+   keep every ID of the previous revision; a renamed object keeps its old ID in `formerIds`.
+3. **Say where each fact comes from.** One `source` per repository and commit (`kind:
+repository`, `repositoryId`, `commit`, `capturedAt`), and one `discoveryRun` per run with
+   `method: ai-assisted`, the agent as `tool`, the analyzed repositories in `analyzedIds`, the
+   known but skipped ones in `excludedIds`, and the limits of the run in `notes`. Add `evidence`
+   for what a reader might doubt: inferred connections, facts from documents or people rather
+   than code, and anything uncertain. When only one attribute is uncertain, name it in `field`
+   (for example `/protocol`).
+4. **Describe the technical system only.** No teams, people or owners. A component that owns
+   another, such as a service and its database, gets a relationship `owns`.
+5. **Copy no secrets.** No passwords, tokens, keys, connection strings with credentials or
+   personal data, and never rows of a database. Contract documents from a repository may carry
+   example values and server addresses; remove what must not leave the organization before
+   embedding them.
+6. **Keep the parts apart.** Each repository's part holds its own components, the interactions
+   they start, the contracts they offer, their data stores, deployments and evidence. Domains,
+   environments, shared deployment resources, flows that cross repositories and shared sources
+   belong in the main source. IDs are unique across all parts.
+
+## What to read, and what it becomes
+
+| In the repository                                                                   | In the dataset                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Build files and entry points (`package.json`, `pom.xml`, `go.mod`, a `Dockerfile`)  | One component per deployable unit, with `kind`, `technology` (language, runtime, framework, version) and `repositoryIds`           |
+| README, the documentation folder, decision records                                  | `purpose`, `description` and `responsibilities`; glossary terms; evidence with `basis: documented` for what only the documents say |
+| HTTP and gRPC clients, generated clients, base URLs in configuration                | Interactions from the caller to the callee, with `protocol`, `pattern: request-response` and `targets` when the operation is known |
+| Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with `contentFile`, `documentation` on the component that offers them, the operations that `targets` point at            |
+| Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer     |
+| Database migrations, ORM entities, repositories or DAOs                             | A data-store component and a data store with its entities and a `migrations` snapshot; `dataAccess` on each database interaction   |
+| Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment              |
+| Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` on interactions that exist in some environments only; never the values of secrets               |
+| Schedulers and cron definitions                                                     | Components of kind `job`, with `pattern: batch` on what they send                                                                  |
+| Calls to outside services (payment providers, e-mail, partners)                     | Components of kind `external-system`                                                                                               |
+| Orchestration code (sagas, process managers, step functions), documented scenarios  | Flows, only when asked for: every step uses a recorded interaction or is an action inside one component                            |
+
+The [modeling recipes](producer-guide.md#modeling-recipes) cover gateways, callbacks, shared
+databases, caches, monoliths with modules and other common cases.
+
+## The loop
+
+1. **Set the frame.** Write the main source: the `dataset` header (`id`, `name`, `description`,
+   `revision`, `generatedAt`, and the agent as `generator`), the `domains`, the `environments`
+   and the list of `parts`.
+2. **Describe each repository** in its part, with a `part` header naming the repository and the
+   described commit as `revision`. Validate the part on its own and fix every error; warnings of
+   the code `reference-in-other-part` are expected for references to the main source or other
+   parts:
+
+   ```sh
+   domain-map validate parts/<repository>.yaml --format json
+   ```
+
+3. **Check the whole** and fix every error; read every warning and fix it or say why it stays:
+
+   ```sh
+   domain-map validate <system>.source.yaml --format json
+   ```
+
+4. **Bundle** the dataset that the viewer opens:
+
+   ```sh
+   domain-map bundle <system>.source.yaml --output <system>.dataset.yaml
+   ```
+
+5. **Compare with the previous bundle**, when there is one. Every ID that disappeared must be
+   gone for real or listed in `formerIds`:
+
+   ```sh
+   domain-map validate <system>.dataset.yaml --previous <previous>.dataset.yaml
+   ```
+
+6. **Report** what was added, changed and removed, the unresolved components, the facts of low
+   confidence, and what was not analyzed and why.
+
+The [diagnostics reference](diagnostics.md) explains every code the validator reports.
+
+## Updating a dataset
+
+The commits recorded in the parts and the sources say which state of each repository the
+dataset describes, so an update does not need to read everything again:
+
+1. For each repository, compare the part's `revision` with the commit now checked out. Use
+   `git log <revision>..HEAD` and `git diff --stat <revision>..HEAD` to see what changed.
+2. Read the changed files again, and what depends on them: a changed client means its
+   interactions, a new migration means the snapshot, a changed manifest means the deployments.
+3. Update the facts, keep every ID, and record renames in `formerIds`.
+4. Set the part's `revision` and the source's `commit` and `capturedAt` to the new commit, and
+   `observedAt` to today on the evidence the agent confirmed again.
+5. Run the loop from step 2 and compare with the previous bundle.
+
+A repository without changes keeps its part as it is.
+
+## A prompt to start with
+
+Fill in the angle brackets and give the agent this text:
+
+```text
+You are documenting a software system as a DomainMap dataset.
+
+Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.1/dataset.schema.json
+is the authority on the format.
+
+The repositories are checked out under <folder>: <repository names>. The dataset lives in
+<dataset folder>; write only there. Run the command-line tool as
+`node <path to a DomainMap checkout>/packages/cli/src/main.ts`, never as `npx domain-map`
+outside that checkout.
+
+Dataset ID: <id>. Name: <name>. Domains: <list, or "propose them from the code">.
+Environments: <list>.
+This run: <a first run | an update since the revisions recorded in the parts>.
+Flows: <none for now | the scenarios to describe>.
+
+Follow the rules, the loop and, for an update, the update steps of the agent guide. Stop when
+the whole dataset validates without errors and is bundled, and report what you added and
+changed, what you could not identify, and what you did not analyze.
+```
+
+Open the bundled dataset in the viewer (`npm run viewer:build` once, then `npm run viewer`, and
+**Open another**) to see the result; gaps are easier to spot in a drawing than in a file.

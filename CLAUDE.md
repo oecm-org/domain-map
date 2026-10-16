@@ -44,9 +44,9 @@ Views are chosen by trying them on real data; the process and the decisions so f
    `active.ts` and listed in `e2e/renderers.ts`. It takes its facts from `@domain-map/core` and
    the shared details panels, so it shows the same facts as the other views and only the
    drawing and the navigation differ. It loads only when shown.
-2. Run the checks, the journeys of its area with it (`DOMAINMAP_FLOWS=<id> npx playwright test
-flow` and the like) and `npm run check:bundle`, and look at screenshots of it on the demos
-   before asking for a review.
+2. Run the checks, the journeys of its area with it (for a flow view,
+   `DOMAINMAP_FLOWS=<id> npx playwright test flow`) and `npm run check:bundle`, and look at
+   screenshots of it on the demos before asking for a review.
 3. The maintainer tries it through the right-click view menu, on the demos and on real data,
    and keeps it or drops it. Record the decision in `docs/evaluation/iteration-<letter>.md`;
    a view that does not prove itself is removed with its journeys.

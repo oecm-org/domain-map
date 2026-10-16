@@ -58,7 +58,9 @@ saved views.
 
 The [producer guide](docs/producer-guide.md) explains how to describe a system, step by step
 and with recipes for common situations; the [dataset reference](docs/dataset-reference.md)
-lists every object and field; and the [examples](examples/) show the format in use. After
+lists every object and field; the [agent guide](docs/agent-guide.md) shows how an AI agent
+writes and updates a dataset from the repositories; and the [examples](examples/) show the
+format in use. After
 `npm install`, check a dataset with:
 
 ```sh
