@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // under /likec4/ (ADR 0005), on a port of its own, so that a server without it is never reused.
 const LIKEC4 = Boolean(process.env['DOMAINMAP_LIKEC4']);
 
-// npm run eval picks a free port, so that a server left over from another checkout is
+// DOMAINMAP_E2E_PORT picks another port, so that a server left over from another checkout is
 // never tested by mistake.
 const PORT = Number(process.env['DOMAINMAP_E2E_PORT'] ?? (LIKEC4 ? 4175 : 4174));
 

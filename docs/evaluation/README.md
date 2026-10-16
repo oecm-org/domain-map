@@ -1,55 +1,31 @@
-# Candidate evaluation
+# Evaluation
 
-Where several libraries could satisfy a requirement, DomainMap does not pick one upfront.
-Each credible candidate is built as a thin adapter on its own branch, all candidates are
-measured against the same requirements, and the weakest are eliminated after each
-iteration until one remains. The final choice and the reasons for every elimination are
-recorded in an [architecture decision record](../adr/).
+DomainMap's views were chosen in two stages. First, library candidates were compared on
+branches of their own against the same gates and measurements (iterations 0 and 1). Then,
+from the second round on, clearly different visual approaches were compared as prototypes
+(visual iterations A to F). This page keeps the gates every build must pass, the acceptance
+suite, the schedule of the rounds and how a round works.
 
-## Branch model
+## How the libraries were chosen
 
-- **`main`** holds everything the candidates share: the dataset schema, the core
-  (parsing, validation, normalized model), the CLI, the view model (aggregation,
-  traversal, derived edges), the viewer shell, the renderer interfaces
-  (`GraphRenderer`, `ContractRenderer`), fallback renderers (a list instead of a graph,
-  the raw document focused on the target instead of a rendered contract), the demo data,
-  the dataset generator, the acceptance suite and the evaluation tooling. Only `main` is
-  released.
-- **`candidate/<area>-<name>`** branches contain one thin adapter: a folder such as
-  `packages/viewer/src/graph/likec4/` with the renderer, its dependencies in
-  `packages/viewer/package.json`, and the line in `active.ts` that makes it the default.
-  `main` is merged into every candidate at the start of each iteration.
-- The renderer interfaces are versioned and frozen during an iteration. Changes land at
-  iteration boundaries and are merged into all candidates at the same time.
-- The winner is squash-merged into `main` together with its ADR. Eliminated candidates
-  are tagged `archive/<branch>` and their branches are deleted.
-- `npm run eval:prepare` checks every candidate out side by side with `git worktree` in
-  `../domain-map-candidates/<id>`, each with its own `node_modules`, and
-  `npm run eval:serve` serves each on its own port (4101-4105).
-
-## Areas and candidates
-
-| Area     | Branch                                | Candidate                                                           | Main risks to examine                                                                                                                                                                                                                                                         |
-| -------- | ------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Graph    | `candidate/graph-xyflow-elk`          | @xyflow/react with elkjs (layout in a web worker)                   | Scale with a DOM-based renderer, layout time                                                                                                                                                                                                                                  |
-| Graph    | `candidate/graph-likec4`              | @likec4/diagram                                                     | Ships its own React copy; must accept a model built at runtime; remote font by default; Graphviz WebAssembly needs `wasm-unsafe-eval`; identifiers derived from nesting                                                                                                       |
-| Graph    | `candidate/graph-cytoscape`           | Cytoscape.js with cytoscape-elk or fcose                            | Canvas rendering: rich cards need overlays; accessibility; testability                                                                                                                                                                                                        |
-| Contract | `candidate/contract-custom`           | Own focused operation, message and schema panel with `$ref` closure | Effort to cover OpenAPI 3.0-3.2 and AsyncAPI 2.6/3.0                                                                                                                                                                                                                          |
-| Contract | `candidate/contract-swagger-asyncapi` | swagger-ui-react with @asyncapi/react-component                     | Deep linking broken in the React flavor; writes to `location.hash`; install-time analytics dependency; outdated AsyncAPI renderer dependencies; large bundle. "Try it out" and the online validator must be disabled, specs reduced to the target, remote references blocked. |
-
-The kept views of the visual iterations are built into `main` with @xyflow/react and elkjs
-([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), and the contract pages of
-[iteration D](iteration-d.md) replace the structured contract view. Every candidate branch is
-therefore archived as a tag, `archive/candidate/<name>`, and none is served or measured.
+Each credible library was built as a thin adapter on a `candidate/<area>-<name>` branch, all
+candidates were measured against the same hard gates, scored on usability, scale, integration
+cost, bundle size, maintenance and accessibility, and tried hands-on in timed sessions. The
+[iteration 0](iteration-0.md) and [iteration 1](iteration-1.md) reports record the results.
+The candidates proved too alike, so the visual iterations took over. The kept views are built
+into `main` with @xyflow/react and elkjs
+([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), LikeC4 is offered as a page of its
+own ([ADR 0005](../adr/0005-likec4-as-an-exported-page.md)), and every candidate branch is
+archived as a tag, `archive/candidate/<name>`. The tooling that prepared, measured and served
+the candidates was removed on 2026-10-16; it is in the history before that date.
 
 ### Not considered for now
 
-These can be revisited if all candidates in an area fail.
+These can be revisited if a need arises that the current views do not meet.
 
 - **Sigma.js:** no nested (compound) nodes, so clusters containing workloads cannot be
   shown.
-- **dagre as the only layout engine:** cannot route edges between nested groups. It may
-  still serve as an alternative layout inside the xyflow candidate.
+- **dagre as the only layout engine:** cannot route edges between nested groups.
 - **JointJS:** MPL-2.0 core; the advanced navigation and layout features are commercial.
 - **Redoc (community edition):** its side menu loads a remote image, which breaks the
   no-network rule.
@@ -59,83 +35,40 @@ These can be revisited if all candidates in an area fail.
 - **EventCatalog:** would duplicate the dataset model; parts are commercially licensed.
 - **Mermaid:** heavy and static for interactive flows; a possible export target later.
 
-### Smaller choices without branches
+### Smaller choices
 
 - **Schema source:** decided in [ADR 0002](../adr/0002-schema-source-format.md): JSON Schema
   authored in YAML, with generated types.
-- **Client-side search:** a small built-in index behind the `SearchIndex` interface is the
-  baseline (about 11 ms per query on 2,000 components and 20,000 interactions). MiniSearch,
-  FlexSearch and Fuse.js can be compared against it behind the same interface.
+- **Client-side search:** a small built-in index behind the `SearchIndex` interface (about
+  11 ms per query on 2,000 components and 20,000 interactions). MiniSearch, FlexSearch and
+  Fuse.js can be compared against it behind the same interface.
 - **Routing:** a small built-in hash router with no dependencies. The route format is the
   public interface, so a library such as TanStack Router can replace it later.
 
 ## Hard gates
 
-A candidate that fails any gate is eliminated immediately. `npm run eval` checks them all:
+Every build must pass these, and the CI checks them on every pull request:
 
-- **zero outbound network requests while viewing:** every end-to-end test aborts and
-  reports requests outside the viewer and Content Security Policy violations;
-- **no `unsafe-eval`** in the Content Security Policy of the build (`wasm-unsafe-eval`
-  only with an ADR);
-- **every bundled dependency on the license allowlist:** permissive licenses (MIT, ISC,
-  BSD, Apache-2.0 and similar) are accepted; file-level copyleft licenses (EPL-2.0,
-  MPL-2.0) only for unmodified dependencies, whose license texts then ship in the notices;
-  anything else needs an ADR first. The list comes from the dependency report of the build;
-- **a single React instance:** one installed copy of `react` and `react-dom`
-  (`npm query`) and one bundled version of each;
-- **the acceptance journeys of the current iteration pass.**
+- **zero outbound network requests while viewing:** every end-to-end journey aborts and
+  reports requests outside the viewer and Content Security Policy violations
+  (`npm run test:e2e`);
+- **no `unsafe-eval`** in the Content Security Policy of the build (`wasm-unsafe-eval` only with
+  an ADR): a unit test freezes the policy and `npm run check:bundle` reads it from the build;
+- **every bundled dependency on the license allowlist** of `tools/bundle/licenses.ts`:
+  permissive licenses (MIT, ISC, BSD, Apache-2.0 and similar) are accepted; file-level
+  copyleft licenses (EPL-2.0, MPL-2.0) only for unmodified dependencies, whose license texts
+  then ship in the notices; anything else needs an ADR first. `npm run check:bundle` reads the
+  list from the dependency report of the build;
+- **a single React instance:** a unit test checks that the lockfile installs `react` and
+  `react-dom` once, and `npm run check:bundle` that each is bundled once;
+- **what loads before the first view** stays within 147.3 kB (gzip), the 142.3 kB baseline of
+  iteration 1 and 5 kB more (`npm run check:bundle`);
+- **the acceptance journeys pass.**
 
-## Scoring
+`npm run check:bundle` reads `packages/viewer/dist`, so it runs after `npm run viewer:build`
+or `npm run test:e2e`.
 
-Each criterion is scored from 1 to 5 and weighted:
-
-| Criterion                                                                 | Weight |
-| ------------------------------------------------------------------------- | ------ |
-| Requirement fit and usability                                             | 35%    |
-| Scale: layout time, frame rate, memory, first render on the large dataset | 20%    |
-| Integration cost: adapter size, workarounds, patches                      | 15%    |
-| Bundle size, measured as the increase over the `main` baseline            | 10%    |
-| Maintenance health                                                        | 10%    |
-| Accessibility                                                             | 10%    |
-
-### Usability testing
-
-Usability is the main goal, so it is judged by using the candidates, not by looking at
-pictures of them.
-
-- `npm run eval:serve` starts the baseline (the evaluation build of `main`, which opens the
-  C4 chart and the swimlane and offers the other views and the lists a click away) and every
-  candidate on its own loopback port. A launcher page at
-  `http://127.0.0.1:4100` links to them; with `--blind` the candidates appear as A, B, C
-  until the scores are in. Candidates label their renderer neutrally (for example
-  "Diagram") so that the viewer itself does not give the name away, although a library
-  may still be recognizable by its look.
-- Every candidate runs the complete viewer shell, so navigation can be tested end to end:
-  search, focus, pair view, flow steps, contracts, back and forward, deep links and
-  keyboard use.
-- Each iteration has a fixed task list in `docs/evaluation/tasks-<n>.md`, with the
-  answers in a separate file. Each task names its area (`Area: graph`, `contracts` or
-  `flows`). Graph tasks are done in the baseline and every graph candidate, contract tasks
-  in the baseline and every contract candidate, and flow tasks likewise. The launcher
-  rotates the order of the viewers from task to task to reduce learning effects.
-- Evaluation builds (`npm run eval:build`) contain an **Evaluation** panel. The tester
-  picks a task and starts it, which opens the starting point of the task; the panel then
-  counts address changes, back navigations, pointer and key presses (not which keys) until
-  the task is done or given up, records the views the task was done in (such as
-  `graph:map` or `flows:route`, from the addresses), and asks for a 1-5 rating and a
-  comment. Each viewer ends
-  with the System Usability Scale questionnaire. The session stays in the browser until it
-  is exported as JSON; nothing is ever sent anywhere, and release builds do not contain
-  the panel.
-- Testers unfamiliar with the domain are welcome, since the views should make sense
-  without prior knowledge.
-- An objective checklist complements the sessions, for example: labels show name, kind
-  and technology without overlap at the default zoom; eight parallel interactions stay
-  distinguishable; a collapsed edge shows its protocol and count summary; going back
-  restores the previous view and focus.
-- Screenshots appear in reports only as documentation, and only of synthetic data.
-
-### Acceptance suite
+## Acceptance suite
 
 The Playwright journeys in `e2e/` are tagged `@shared` (lists, panels, search, filters,
 flows, contracts, data, saved views, offline behavior), `@graph`, `@flow` and `@contract`. The
@@ -148,12 +81,11 @@ positions from them but still click and type with real input events, so canvas-b
 renderers receive the same interactions as DOM-based ones. DOM renderers get the APIs from
 `data-*` attributes; others implement `createTestApi`. Only drawn elements count.
 
-Renderers are registered in `packages/viewer/src/graph/active.ts`,
-`packages/viewer/src/flows/active.ts` or `packages/viewer/src/contracts/active.ts`; the first
-one is the default. The graph and flow journeys run once for every renderer listed in
-`e2e/renderers.ts`, which a unit test keeps equal to the registries, and each journey checks
-that the named renderer drew the page. The journeys gate fails when a renderer has no passing
-journeys. Narrow a run with `DOMAINMAP_GRAPH=<id>[,<id>] npx playwright test graph` or
+Renderers are registered in the `active.ts` of their area (`graph`, `flows`, `data`,
+`contracts`, `deployment`); the first one is the default. The journeys of an area run once for
+every renderer listed in `e2e/renderers.ts`, which a unit test keeps equal to the registries,
+and each journey checks that the named renderer drew the page. Narrow a run with
+`DOMAINMAP_GRAPH=<id>[,<id>] npx playwright test graph` or
 `DOMAINMAP_FLOWS=<id> npx playwright test flow`.
 
 The `@contract` journeys open operations, messages and a protobuf contract directly and
@@ -163,55 +95,20 @@ AsyncAPI operation. They look for visible text inside the element marked
 `data-contract-renderer`, so they suit any renderer that draws HTML. Select a renderer
 with `DOMAINMAP_CONTRACTS=<id> npx playwright test contract`.
 
-## Fairness
+## Scale
 
-- the same seeded datasets, the same journeys and the same task lists for everyone;
-- the same machine and browser versions for measurements, recorded in each report;
-- the same fixed time budget per candidate and iteration.
+On the generated dataset with 2,000 components and 20,000 interactions, every view must draw
+the overview within 15 seconds and a component, a flow or a page of its own within 5. The
+scale journeys are opt-in:
 
-## Elimination rules
+```sh
+npm run generate:large
+DOMAINMAP_SCALE=1 npx playwright test scale --workers=1
+```
 
-- Failing a hard gate eliminates a candidate.
-- A candidate scoring more than 15% below the leader is proposed for elimination.
-- Candidates within 15% of each other continue, for at most three iterations.
-- The maintainer makes the final call; the ADR records it.
-
-## Iteration flow
-
-1. Merge `main` into every candidate branch and write the task list
-   `docs/evaluation/tasks-<n>.md` with its answers.
-2. `npm run eval:prepare` creates or updates the worktrees, installs their dependencies
-   and builds the evaluation viewers (`--only <id>` for one candidate).
-3. `npm run eval:all` runs the hard gates and measurements in `main` and every worktree
-   and writes `eval-results/<id>.json`. `npm run eval` does the same for one checkout.
-   `--skip-scale` leaves out the large dataset; `--offline` skips the registry lookups.
-4. `npm run eval:serve` (optionally `-- --blind`) starts the viewers and the launcher for
-   the hands-on sessions, about 30-60 minutes per iteration. Candidates that failed a hard
-   gate in their last evaluation are left out (`--include-failed` serves them anyway).
-   Exported sessions go to `eval-results/sessions/`.
-5. `npm run eval:report` drafts `docs/evaluation/iteration-<n>.md` from the measurements
-   and sessions; the scores and the decision are added by hand.
-6. The maintainer decides which candidates continue.
-
-What `npm run eval` measures besides the gates:
-
-- **bundle size:** gzip size of all code, styles, fonts and WebAssembly in the build, of
-  what loads before the first view, compared to the baseline, and of the scripts and style
-  sheets loaded until the default views have drawn the demo's overview and then a flow;
-- **scale:** on the generated dataset with 2,000 components and 20,000 interactions, every
-  view on its own and one after the other (`--workers=1`): for each graph view the time
-  until the overview (where it draws one) and a component's neighborhood are drawn, the
-  frame rate while scrolling or zooming over the overview, and the JavaScript heap; for each flow
-  view the time until a flow is drawn. Each view must draw the overview within 15 seconds
-  and a component or a flow within 5;
-- **integration cost:** lines in the adapter folders (each renderer folder under `graph`,
-  `contracts` and `flows`, and the diagram code they share; the list and raw renderers are
-  files of `main` and not counted), lines changed elsewhere
-  compared to `main` (lockfile, documentation and unit tests excluded; changes to the
-  end-to-end suite count), comments marked `workaround:` in the adapters, dependency
-  overrides and patches;
-- **maintenance facts** about added dependencies from the npm registry: latest version and
-  its date, license, number of maintainers, deprecation.
+Each view is measured in a test of its own, one after the other, and the times and heap sizes
+are attached to the tests as annotations named `<view> <measurement>`. The results of each
+round are in [built-in views](built-in-views.md).
 
 ## Schedule
 
@@ -274,9 +171,7 @@ cheap.
 All prototypes of a round are presented together in a gallery, locally and as private web
 pages, and the maintainer picks the approach to continue with, or asks for another round.
 The chosen approach is then built into the viewer or the generator properly, and only
-then has to pass the [hard gates](#hard-gates), the journeys and the measurements. Timed
-sessions with the evaluation panel and the questionnaire remain available when two
-approaches are hard to tell apart.
+then has to pass the [hard gates](#hard-gates), the journeys and the measurements.
 
 The views kept in iterations A to E are built in, inside the frame of F; their gates and measurements are in
 [built-in views](built-in-views.md).

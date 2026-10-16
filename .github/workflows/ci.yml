@@ -76,6 +76,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Check the build (first-load budget, licenses, one React)
+        run: npm run check:bundle
 
   secrets:
     name: Secret scan

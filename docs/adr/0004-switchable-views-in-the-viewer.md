@@ -92,12 +92,13 @@ every flow view telling the same story.
 ### Confirmation
 
 - `npm run test:e2e` runs the graph journeys for every graph view and the flow journeys for every
-  flow view; each looped journey checks that the named view drew the page. The journeys gate of
-  `npm run eval` fails when any registered view has no passed or any failed journey.
-- The policy in the built `index.html` is unchanged and frozen by a unit test; `npm run eval:report`
-  reports no policy change. One React is installed and bundled. The license gate fails when a
-  weak-copyleft package lacks its text in the notices.
-- What loads before the first view is at most the baseline plus 5 kB (gzip), and the code and
-  styles transferred until the default views are drawn are measured. On the large dataset every
-  view draws the overview within 15 s and a component or flow within 5 s. The results are in
+  flow view; each looped journey checks that the named view drew the page, and a unit test keeps
+  the journeys' list of views equal to the registry.
+- The policy in the built `index.html` is unchanged and frozen by a unit test. After every build
+  in the CI, `npm run check:bundle` checks that the policy allows no code from strings, that
+  React is bundled once and that every bundled license is allowed, weak copyleft only with its
+  text in the notices.
+- What loads before the first view is at most the baseline plus 5 kB (gzip), which
+  `npm run check:bundle` enforces. On the large dataset every view draws the overview within
+  15 s and a component or flow within 5 s (the opt-in scale journeys). The results are in
   [built-in views](../evaluation/built-in-views.md).

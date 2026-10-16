@@ -21,7 +21,7 @@
     "packages/*/src",
     "packages/*/test",
     "packages/*/scripts",
-    "tools/evaluation",
+    "tools/bundle",
     "tools/likec4/*.ts",
     "tools/likec4/test",
     "vitest.config.ts",

@@ -26,6 +26,7 @@ npm ci                  # first, when node_modules is missing
 npm run typecheck       # TypeScript in every package
 npm test                # unit tests
 npm run test:e2e        # browser journeys; needs Chromium from `npx playwright install`
+npm run check:bundle    # after a build: first-load budget, licenses, one React
 npm run format          # Prettier
 ```
 

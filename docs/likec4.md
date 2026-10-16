@@ -153,6 +153,6 @@ dataset, and it is not part of the page.
 2. Run `npm run likec4:check`. If LikeC4's language changed, adjust the export in
    `packages/core/src/export/likec4.ts` and its keyword list, and check `likec4 validate`.
 3. Review the licenses of the new lockfile against the allowlist in
-   `tools/evaluation/licenses.ts`, and its advisories with `npm audit`, and record the results
+   `tools/bundle/licenses.ts`, and its advisories with `npm audit`, and record the results
    in this document.
 4. A page that needs a wider policy, such as WebAssembly, needs a new ADR.

@@ -93,8 +93,7 @@ Chosen options: 2, 3 and 6.
 ### Confirmation
 
 - `npm run test:e2e` runs the contract journeys for every contract view, each checking that the
-  named view drew the page; the journeys gate of `npm run eval` requires them. A unit test keeps
-  the journeys' list of views equal to the registry.
+  named view drew the page. A unit test keeps the journeys' list of views equal to the registry.
 - The style sheets of the contract views only style their own classes, by prefix.
 - The generated dataset has an OpenAPI document for four in five services. On it, with 2,000
   components and about 900 documents, every contract view draws the page of every contract

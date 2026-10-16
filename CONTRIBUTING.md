@@ -63,9 +63,8 @@ compatibility rules.
 ## Branches
 
 - `main` holds the shared code and is always releasable.
-- `candidate/<area>-<name>` branches hold competing implementations (for example of
-  graph rendering) that are evaluated against each other. The process is described in
-  [docs/evaluation/README.md](docs/evaluation/README.md).
+- Every change reaches `main` through a branch and a pull request. How views are chosen in
+  rounds is described in [docs/evaluation/README.md](docs/evaluation/README.md).
 
 ## Data and privacy
 

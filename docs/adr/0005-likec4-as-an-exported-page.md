@@ -67,5 +67,5 @@ Chosen option: 2, because it keeps the viewer untouched while LikeC4 keeps all i
 - `npm run likec4:check` builds the demo page and runs its browser checks behind the same guard as
   every journey: no outside request, links in both directions, and no policy violation except
   the one probe for `eval` that LikeC4's validation library makes and survives.
-- `npm run eval` still passes every gate with the baseline policy and one React. License reviews of
+- `npm run check:bundle` still passes with the baseline policy and one React. License reviews of
   LikeC4 upgrades are recorded in `docs/likec4.md`; a wider page policy needs a new ADR.
