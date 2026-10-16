@@ -15,9 +15,8 @@ flows, contracts and data structures. Start with the [README](README.md),
 - **Conventional Commits** with the scopes in `commitlint.config.mjs`; releases follow SemVer
   through release-please. `npm run hooks:install` sets up the hooks that check messages,
   formatting and the hygiene rules.
-- **Branches.** Every change reaches `main` through a branch and a pull request. Visual
-  prototypes live under `prototypes/`, a private workspace that is never released, and use the
-  scope `proto`. Each round of prototypes works on its own branch.
+- **Branches.** Every change reaches `main` through a branch and a pull request, one feature
+  per pull request, each based on `main`.
 
 ## Commands
 
@@ -34,27 +33,25 @@ The LikeC4 page ([docs/likec4.md](docs/likec4.md)) has its own install in `tools
 `npm run likec4:install` once, then `npm run likec4:check` builds the demo's page and runs its
 browser checks.
 
-For the prototypes: `npm run proto:build`, `npm run proto:likec4` and `npm run proto:smoke`;
-see `prototypes/README.md`.
-
 ## Visual iterations
 
-Views are chosen in rounds of prototypes; the process and the decisions so far are in
+Views are chosen by trying them on real data; the process and the decisions so far are in
 [visual iterations](docs/evaluation/README.md#visual-iterations) and the reports
-[A](docs/evaluation/iteration-a.md) to [F](docs/evaluation/iteration-f.md). A round:
+[A](docs/evaluation/iteration-a.md) to [F](docs/evaluation/iteration-f.md). A new view:
 
-1. On a branch of its own, build each approach as a prototype page under `prototypes/` on the
-   demo dataset. Reuse `prototypes/shared` (data, details panel, flow logic) so every
-   approach shows the same facts and only the drawing and the navigation differ.
-2. Build, run the smoke checks (no console errors, no outside requests, light and dark) and
-   look at the screenshots in `prototypes/dist/screens`; `prototypes/scripts/tour.ts` takes
-   more of them.
-3. Publish each page from `prototypes/dist/fragments/<name>.html` as a private page for the
-   maintainer. Put the links into `prototypes/dist/links.json`, which is never committed,
-   add the round's gallery template under `prototypes/gallery/`, run `npm run gallery` and
-   publish the gallery.
-4. The maintainer tries them and picks. Record the decision in
-   `docs/evaluation/iteration-<letter>.md`.
+1. On a branch of its own, build it as another renderer of its area
+   (`packages/viewer/src/<area>/<name>/`), registered after the default in the area's
+   `active.ts` and listed in `e2e/renderers.ts`. It takes its facts from `@domain-map/core` and
+   the shared details panels, so it shows the same facts as the other views and only the
+   drawing and the navigation differ. It loads only when shown.
+2. Run the checks, the journeys of its area with it (`DOMAINMAP_FLOWS=<id> npx playwright test
+flow` and the like) and `npm run check:bundle`, and look at screenshots of it on the demos
+   before asking for a review.
+3. The maintainer tries it through the right-click view menu, on the demos and on real data,
+   and keeps it or drops it. Record the decision in `docs/evaluation/iteration-<letter>.md`;
+   a view that does not prove itself is removed with its journeys.
+
+The prototypes of rounds A to F are archived as the tag `archive/prototypes`.
 
 ## Cloud sessions
 

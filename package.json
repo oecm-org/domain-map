@@ -6,8 +6,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "workspaces": [
-    "packages/*",
-    "prototypes"
+    "packages/*"
   ],
   "engines": {
     "node": ">=22.18"
@@ -28,13 +27,10 @@
     "likec4:serve": "node packages/viewer/serve.ts --likec4 generated/likec4",
     "test": "vitest run",
     "test:e2e": "npm run viewer:build && playwright test",
-    "typecheck": "tsc -p tsconfig.json && tsc -p packages/viewer/tsconfig.json && tsc -p prototypes/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/viewer/tsconfig.json",
     "viewer": "node packages/viewer/serve.ts",
     "viewer:build": "npm run build --workspace @domain-map/viewer",
-    "viewer:dev": "npm run dev --workspace @domain-map/viewer",
-    "proto:build": "npm run build --workspace @domain-map/prototypes",
-    "proto:smoke": "npm run smoke --workspace @domain-map/prototypes",
-    "proto:likec4": "npm run likec4 --workspace @domain-map/prototypes"
+    "viewer:dev": "npm run dev --workspace @domain-map/viewer"
   },
   "scarfSettings": {
     "enabled": false

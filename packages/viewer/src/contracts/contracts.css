@@ -47,7 +47,7 @@
   overflow: hidden;
 }
 
-/* Shared tokens of the prototypes: cool neutrals, one accent, four domain hues. */
+/* Shared tokens of the contract views: cool neutrals, one accent, four domain hues. */
 
 .ct-view button {
   font: inherit;
@@ -68,7 +68,7 @@
   }
 }
 
-/* Layout shared by the prototypes: a top bar, the drawing, and a details panel. */
+/* Layout shared by the contract views: a top bar, the drawing, and a details panel. */
 .ct-view .app {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -338,7 +338,7 @@
   }
 }
 
-/* Controls shared by the prototypes: segmented buttons, search and the legend. */
+/* Controls shared by the contract views: segmented buttons, search and the legend. */
 /* Search */
 .ct-view .search-box {
   position: relative;
@@ -404,7 +404,7 @@
   align-items: center;
 }
 
-/* Shared pieces of the flow prototypes: the picker, step navigation and the flow panel. */
+/* Pieces taken over from the flow views: the picker, step navigation and the flow panel. */
 .ct-view .flow-picker {
   display: inline-flex;
   gap: 8px;
@@ -620,7 +620,7 @@
   --slot-fill: var(--d4-fill);
 }
 
-/* Shared pieces of the contract prototypes: operation badges, field trees and the panel. */
+/* Shared pieces of the contract views: operation badges, field trees and the panel. */
 
 .ct-view .op-badge {
   --op: var(--muted);
