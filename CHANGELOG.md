@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/apostx/domain-map/compare/v0.5.0...v0.6.0) (2026-10-16)
+
+
+### Features
+
+* **viewer:** switch views from a right-click menu on the drawing ([#29](https://github.com/apostx/domain-map/issues/29)) ([f859146](https://github.com/apostx/domain-map/commit/f859146e7bf169d2eb2ae022f07e09a58b2b7879))
+
+
+### Bug Fixes
+
+* **core:** keep the LikeC4 export out of the viewer's first load ([#30](https://github.com/apostx/domain-map/issues/30)) ([08d8c45](https://github.com/apostx/domain-map/commit/08d8c45d434042600297dff9dc1173ddad45dd6f))
+
 ## [0.5.0](https://github.com/apostx/domain-map/compare/v0.4.0...v0.5.0) (2026-10-16)
 
 
