@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0](https://github.com/apostx/domain-map/compare/v0.4.0...v0.5.0) (2026-10-16)
+
+
+### Features
+
+* **core:** export every way through a flow as a LikeC4 dynamic view ([997a8df](https://github.com/apostx/domain-map/commit/997a8df964f0322fad61a952c072ca70ef2c8469))
+* **core:** export every way through a flow as a LikeC4 dynamic view ([3f948a2](https://github.com/apostx/domain-map/commit/3f948a2be9974e6ccd974f84ba7180591e8c7cb9))
+* **viewer:** draw a flow as a sequence diagram ([3568689](https://github.com/apostx/domain-map/commit/35686899bb15d38a3c31c9d5f3e0bcada37f6d1d))
+* **viewer:** draw a flow as a sequence diagram ([fd845d8](https://github.com/apostx/domain-map/commit/fd845d8182e7d8d462ff0677e95e3c646a8b00f7))
+
 ## [0.4.0](https://github.com/apostx/domain-map/compare/v0.3.0...v0.4.0) (2026-10-15)
 
 
