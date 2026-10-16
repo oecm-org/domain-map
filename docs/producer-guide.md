@@ -2,12 +2,14 @@
 
 This guide explains how to describe a software system as a DomainMap dataset, by hand or with
 a tool: how to go about it, how to model common situations, and what the viewer does with each
-part. Three other pages complete it:
+part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
   the [schema](../packages/schema/spec/0.1/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
+- the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
+  repositories and updates it from the commits that changed since;
 - the examples show the format in use: the [minimal example](../examples/minimal/), the
   [feature tour](../examples/feature-tour/src/feature-tour.source.yaml), a small bookshop that
   uses every part of the format, and the [demo](../examples/demo/src/wallet.source.yaml), a
