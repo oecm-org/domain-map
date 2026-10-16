@@ -72,8 +72,10 @@ every flow view telling the same story.
   location ship with the build in `THIRD-PARTY-NOTICES.txt`.
 - What a step means, a walk along one way through a flow with its subflows inline, and every
   distinct way through it live in @domain-map/core.
-- A dark theme and LikeC4's dynamic flow views are later work; this decision does not block them.
-  The sequence diagram of iteration B joined the flow views as `flows=sequence` on 2026-10-16.
+- A dark theme is later work; this decision does not block it. The sequence diagram of
+  iteration B joined the flow views as `flows=sequence` on 2026-10-16, and LikeC4's dynamic flow
+  views came the same day with the LikeC4 page
+  ([ADR 0005](0005-likec4-as-an-exported-page.md)).
 
 ### Consequences
 
