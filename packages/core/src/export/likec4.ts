@@ -3,6 +3,7 @@ import { interactionStyle, summarizeCounts, type Count } from '../model/aggregat
 import { targetLabel } from '../model/contracts.ts';
 import type { DatasetModel } from '../model/model.ts';
 import { scenarios, walk, type Walk, type WalkEntry } from '../model/walks.ts';
+import { LIKEC4_MANIFEST_VERSION, type LikeC4Manifest, type LikeC4Views } from './likec4-index.ts';
 
 /**
  * Writes a dataset in the LikeC4 modeling language, so that LikeC4 can draw it with its own
@@ -11,8 +12,6 @@ import { scenarios, walk, type Walk, type WalkEntry } from '../model/walks.ts';
  * built only from a checked viewer address and kebab-case IDs.
  */
 
-export const LIKEC4_MANIFEST_VERSION = 1;
-
 export interface LikeC4ExportOptions {
   /**
    * Where the DomainMap viewer runs, as an http(s) URL or a relative path such as "../". Query
@@ -20,28 +19,6 @@ export interface LikeC4ExportOptions {
    * has no links.
    */
   viewerUrl?: string;
-}
-
-/** The LikeC4 views that were written, by what they show. */
-export interface LikeC4Views {
-  landscape: string;
-  all: string;
-  /** Domain ID to view name. */
-  domains: Record<string, string>;
-  /** Component ID to view name. */
-  components: Record<string, string>;
-  /** Environment ID to view name. */
-  environments: Record<string, string>;
-  /** Flow ID to the name of the dynamic view of its usual way; empty in older indexes. */
-  flows: Record<string, string>;
-}
-
-export interface LikeC4Manifest {
-  manifestVersion: typeof LIKEC4_MANIFEST_VERSION;
-  /** The dataset the views were made from; the viewer links only to views of its dataset. */
-  datasetId: string;
-  revision?: string;
-  views: LikeC4Views;
 }
 
 export interface LikeC4Export {
@@ -297,11 +274,6 @@ const ENDINGS = {
 function sentence(value: string): string {
   const trimmed = value.trim();
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-}
-
-/** The address of a view in a LikeC4 page built with hash history. */
-export function likec4ViewHref(view: string): string {
-  return `#/view/${view}/`;
 }
 
 export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions = {}): LikeC4Export {
@@ -678,55 +650,6 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     views,
   };
   return { source: `${lines.join('\n')}\n`, manifest, notes };
-}
-
-/**
- * Reads a view index written by exportLikeC4. Undefined when the text is not an index of this
- * version, belongs to another dataset, or names views that are not plain names.
- */
-export function parseLikeC4Manifest(text: string, datasetId: string): LikeC4Manifest | undefined {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-  if (!isObject(value) || value['manifestVersion'] !== LIKEC4_MANIFEST_VERSION) return undefined;
-  if (value['datasetId'] !== datasetId) return undefined;
-  const views = value['views'];
-  if (!isObject(views)) return undefined;
-  const plain = (name: unknown): name is string =>
-    typeof name === 'string' && /^[a-z0-9_]+$/i.test(name);
-  const table = (field: string): Record<string, string> | undefined => {
-    const entries = views[field];
-    if (!isObject(entries)) return undefined;
-    const result: Record<string, string> = Object.create(null) as Record<string, string>;
-    for (const [key, name] of Object.entries(entries)) {
-      if (!plain(name)) return undefined;
-      result[key] = name;
-    }
-    return result;
-  };
-  const domains = table('domains');
-  const components = table('components');
-  const environments = table('environments');
-  // Indexes written before flows were exported have no flows.
-  const flows = views['flows'] === undefined ? {} : table('flows');
-  const landscape = views['landscape'];
-  const all = views['all'];
-  if (!domains || !components || !environments || !flows || !plain(landscape) || !plain(all))
-    return undefined;
-  const revision = value['revision'];
-  return {
-    manifestVersion: LIKEC4_MANIFEST_VERSION,
-    datasetId,
-    ...(typeof revision === 'string' ? { revision } : {}),
-    views: { landscape, all, domains, components, environments, flows },
-  };
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** A table entry for a dataset value; names such as "constructor" are not entries. */
