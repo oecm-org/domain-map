@@ -58,9 +58,9 @@ the product, xyflow with ELK passed every gate in iterations 0 and 1, and shared
 every flow view telling the same story.
 
 - Component views are `graph=c4` (the default), `graph=map`, `graph=radial` and `graph=list`.
-  Flow views are `flows=swimlane` (the default), `flows=route` and `flows=list`. `flows` joins the
-  parameters kept across views. Defaults are never written into addresses; unknown values fall
-  back to the default.
+  Flow views are `flows=swimlane` (the default), `flows=route`, `flows=sequence` and `flows=list`.
+  `flows` joins the parameters kept across views. Defaults are never written into addresses;
+  unknown values fall back to the default.
 - A view that cannot draw a page, such as the radial graph without a focus component or the map
   in the deployment perspective, leaves the page to the default view and says so; the address
   keeps the reader's choice.
@@ -72,8 +72,8 @@ every flow view telling the same story.
   location ship with the build in `THIRD-PARTY-NOTICES.txt`.
 - What a step means, a walk along one way through a flow with its subflows inline, and every
   distinct way through it live in @domain-map/core.
-- A dark theme, the sequence diagram and LikeC4's dynamic flow views are later work; this decision
-  does not block them.
+- A dark theme and LikeC4's dynamic flow views are later work; this decision does not block them.
+  The sequence diagram of iteration B joined the flow views as `flows=sequence` on 2026-10-16.
 
 ### Consequences
 

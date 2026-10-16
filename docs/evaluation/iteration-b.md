@@ -36,3 +36,14 @@ dark theme.
   component that sent the last request.
 - Without a choice by the reader, a walk takes the branch that ends well and does the most,
   and a step with a failure path succeeds.
+
+## Built in
+
+The swimlane and the route joined the viewer on 2026-10-14
+([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), and the sequence diagram on
+2026-10-16 as `flows=sequence`. The flow logic of the prototypes moved to `@domain-map/core`, so
+the sequence diagram tells the same story as the other flow views: the same components, the
+same step details and operation cards, the same step addresses. It keeps the prototype's walk
+through the steps with the keyboard, its size control and its header that stays in place while
+the drawing scrolls. Gates and measurements are in
+[built-in views](built-in-views.md#sequence-diagram).

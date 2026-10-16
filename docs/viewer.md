@@ -101,7 +101,7 @@ deployment resource's page the deployment with the resource selected
 The overview and component pages draw components with the renderer named by `graph`; flow
 pages draw a flow with the one named by `flows` (ADR 0004). The row of view names above a
 diagram switches between them: C4 chart, Map, Radial and List, and on a flow page Swimlane,
-Route and List. Every renderer shows the same facts; only the drawing and the way around it
+Route, Sequence and List. Every renderer shows the same facts; only the drawing and the way around it
 differ.
 
 Components (`graph`):
@@ -128,6 +128,11 @@ Flows (`flows`):
   moves through the steps by itself within one history entry: started from no step or from
   the last one, it adds the first step once, and the steps after it replace each other. Any
   other move stops it. **Follow the steps** keeps the current step in view.
+- `sequence`: a sequence diagram, the components that take part across the top and time
+  running down. A request is a solid arrow, a message sent on an open one, an answer a dashed
+  one. A choice is an alt fragment, parallel branches a par fragment, a retry a loop, a failure
+  path a break, and a subflow a ref box that opens the subflow on a double click. The arrow keys,
+  Home and End walk through the steps; the size buttons scale the drawing.
 - `list`: the steps as nested lists.
 
 The lists draw every page and stay available as the accessible views. The map does not draw

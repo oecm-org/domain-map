@@ -181,13 +181,32 @@ The home page, the tree, the breadcrumbs and the palette's dialog load with the 
 first shown. What loads before the first view is 143.6 kB (gzip), 1.3 kB above the baseline;
 with the frame in the first load it was 152.5 kB, over the budget.
 
+## Sequence diagram
+
+The sequence diagram kept in [iteration B](iteration-b.md) joined the flow views as
+`flows=sequence` ([ADR 0004](../adr/0004-switchable-views-in-the-viewer.md)), measured on
+2026-10-16 on the machine of the data views. The nine flow journeys pass with it; the whole suite
+passed with 197 journeys, none failed.
+
+| View            | Flow drawn | Heap  |
+| --------------- | ---------- | ----- |
+| `flow:swimlane` | 0.4 s      | 22 MB |
+| `flow:route`    | 1.1 s      | 43 MB |
+| `flow:sequence` | 0.5 s      | 22 MB |
+| `flow:list`     | 0.5 s      | 22 MB |
+
+Times run from the address change to the first flow of the generated dataset with 2,000
+components, each view on its own; the other three views are measured again for comparison on
+the same machine. The sequence diagram loads when shown and adds 5.8 kB (gzip, script and style
+sheet); what loads before the first view did not change.
+
 ## Known gaps
 
 - **Expand all interactions** on the overview does not expand the edges between domains in the
   C4 chart's landscape and one-domain views, whose keys are its own; each edge still expands on
   its own.
 - The map does not draw the deployment perspective yet; the C4 chart draws it instead.
-- A dark theme, the sequence diagram and LikeC4's dynamic flow views are later work.
+- A dark theme and LikeC4's dynamic flow views are later work.
 - The data views do not apply the filters yet: they show every store, table and reader.
 - The data views have no dark theme yet; the prototypes had one.
 - The contract views do not apply the filters either, and the reference lists every document

@@ -1,0 +1,334 @@
+/* A sequence diagram: the components that take part on top, time running down, fragments
+   around branches, retries and failure paths. */
+.seq-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+}
+
+.seq-size {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.seq-size button {
+  width: 2rem;
+  padding: 0.2rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.seq-size button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.seq-size output {
+  min-width: 3rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.seq-legend {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.seq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .seq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.seq-stage {
+  position: relative;
+  height: clamp(360px, 62vh, 780px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.seq-scroller {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.seq-drawing {
+  position: relative;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.seq-drawing svg {
+  display: block;
+}
+
+.seq-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.seq-participant rect {
+  fill: var(--slot-fill);
+}
+
+.seq-slot-0 {
+  --slot-fill: var(--domain-0-fill);
+}
+
+.seq-slot-1 {
+  --slot-fill: var(--domain-1-fill);
+}
+
+.seq-slot-2 {
+  --slot-fill: var(--domain-2-fill);
+}
+
+.seq-slot-3 {
+  --slot-fill: var(--domain-3-fill);
+}
+
+.seq-slot-4 {
+  --slot-fill: var(--domain-4-fill);
+}
+
+.seq-participant-name {
+  fill: #ffffff;
+  font-size: 14px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.seq-participant-kind {
+  fill: rgb(255 255 255 / 80%);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.seq-lifeline {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.seq-band {
+  fill: var(--accent-soft);
+}
+
+.seq-boundary line {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+
+.seq-boundary text {
+  fill: var(--muted);
+  font-size: 11.5px;
+  font-style: italic;
+  text-anchor: end;
+}
+
+/* Fragments */
+.seq-frame-box {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.seq-frame-alt .seq-frame-box,
+.seq-frame-par .seq-frame-box {
+  fill: color-mix(in srgb, var(--warning-soft) 35%, transparent);
+}
+
+.seq-frame-break .seq-frame-box {
+  fill: color-mix(in srgb, var(--danger-soft) 40%, transparent);
+}
+
+.seq-frame.is-selected .seq-frame-box {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.seq-tag-box {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.seq-tag {
+  fill: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.seq-frame-divider {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+  opacity: 0.8;
+}
+
+.seq-guard {
+  fill: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Steps */
+.seq-step {
+  cursor: pointer;
+  outline: none;
+}
+
+.seq-hit {
+  fill: transparent;
+}
+
+.seq-step:focus-visible .seq-hit,
+.seq-step:focus-visible .seq-tag-box,
+.seq-step:focus-visible .seq-ref,
+.seq-step:focus-visible .seq-note {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.seq-arrow {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+.seq-arrow-answer {
+  stroke-dasharray: 6 4;
+}
+
+.seq-head-filled {
+  fill: var(--text);
+}
+
+.seq-head-open {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+.seq-step.is-selected .seq-arrow {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.seq-label {
+  fill: var(--text);
+  font-size: 13.5px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.seq-label-left {
+  text-anchor: start;
+}
+
+.seq-protocol {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.seq-step.is-selected .seq-label {
+  fill: var(--accent);
+  font-weight: 650;
+}
+
+.seq-badge circle {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.seq-badge text {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.seq-step.is-selected .seq-badge circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.seq-step.is-selected .seq-badge text {
+  fill: var(--surface);
+}
+
+.seq-note {
+  fill: var(--warning-soft);
+  stroke: var(--warning);
+  stroke-width: 1;
+}
+
+.seq-hourglass {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.seq-ref {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.seq-step:hover .seq-ref {
+  stroke: var(--accent);
+}
+
+.seq-end-outer {
+  fill: var(--surface);
+  stroke-width: 2.5;
+}
+
+.seq-end-success .seq-end-outer {
+  stroke: var(--info);
+}
+
+.seq-end-success .seq-end-inner {
+  fill: var(--info);
+}
+
+.seq-end-failure .seq-end-outer,
+.seq-end-cancelled .seq-end-outer {
+  stroke: var(--danger);
+}
+
+.seq-end-failure .seq-end-inner,
+.seq-end-cancelled .seq-end-inner {
+  fill: var(--danger);
+}
+
+.seq-end-label {
+  font-weight: 600;
+}
