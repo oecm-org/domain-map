@@ -10,7 +10,6 @@ const SCOPES = [
   'contracts',
   'demo',
   'eval',
-  'proto',
   'docs',
   'deps',
   'ci',

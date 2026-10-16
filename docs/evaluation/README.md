@@ -161,17 +161,16 @@ visual approaches to it, instead of different libraries behind the same approach
 - **F, navigation:** a hub board as the home page, a documentation sidebar, search first, and
   an IDE-like workbench.
 
-Each approach starts as a **prototype**: a standalone page on the demo dataset under
-`prototypes/`, built on a branch of its own. Prototypes share the information they show
-(a details panel with name, kind, technology, purpose and evidence, and links to the
-matching viewer pages), and must render without errors and without any outside request.
-They skip the full gates, the journeys and the scale measurements, which keeps a round
-cheap.
+Rounds A to F started each approach as a **prototype**: a standalone page on the demo dataset,
+presented with the others of its round in a gallery of private web pages, from which the
+maintainer picked what to build into the viewer. The prototypes are archived as the tag
+`archive/prototypes`.
 
-All prototypes of a round are presented together in a gallery, locally and as private web
-pages, and the maintainer picks the approach to continue with, or asks for another round.
-The chosen approach is then built into the viewer or the generator properly, and only
-then has to pass the [hard gates](#hard-gates), the journeys and the measurements.
+Since the views are switched from a right-click menu on the drawing, a new approach is built
+directly as another renderer of its area, on a branch of its own. It shows the same facts as
+the other views, passes the [hard gates](#hard-gates) and the journeys of its area, and is
+tried through the menu on the demos and on real data. The maintainer keeps it or drops it,
+and the decision goes into the report of its round.
 
 The views kept in iterations A to E are built in, inside the frame of F; their gates and measurements are in
 [built-in views](built-in-views.md).

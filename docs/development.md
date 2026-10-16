@@ -44,13 +44,12 @@ once:
 
 - **Each session:** run `npm ci` first when `node_modules` is missing.
 
-## Prototypes
+## Trying a new view
 
-Visual approaches are tried out as prototypes before they are built into the viewer; see
-[visual iterations](evaluation/README.md#visual-iterations). Prototypes live under
-`prototypes/`, a private workspace that is never released, and use the commit scope `proto`.
-Rounds A to C were built on the `explore/visuals` branch, which is archived as the tag
-`archive/explore/visuals`.
+A new way to draw something is built as another renderer of its area and switched to from the
+right-click view menu; see [visual iterations](evaluation/README.md#visual-iterations). The
+standalone prototypes of rounds A to F are archived as the tag `archive/prototypes`; rounds A
+to C were built on the `explore/visuals` branch, archived as the tag `archive/explore/visuals`.
 
 ## Publishing the demo site
 

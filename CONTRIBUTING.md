@@ -32,8 +32,8 @@ Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/
 
 - Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `style`, `revert`.
-- Scopes: `schema`, `core`, `cli`, `viewer`, `graph`, `contracts`, `demo`, `eval`, `proto`,
-  `docs`, `deps`, `ci`, `release`, `repo`.
+- Scopes: `schema`, `core`, `cli`, `viewer`, `graph`, `contracts`, `demo`, `eval`, `docs`,
+  `deps`, `ci`, `release`, `repo`.
 - Mark breaking changes with `!` after the type or scope, or with a `BREAKING CHANGE:`
   footer.
 - Headers are ASCII-only and at most 100 characters long.
