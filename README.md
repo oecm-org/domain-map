@@ -49,8 +49,8 @@ In the viewer, open a dataset file (JSON or YAML) or choose one of three demos: 
 library** in three layers, an **online grocery** with an event bus and two environments, written
 in parts, and a **multi-currency wallet** that runs half in the cloud, half on premises. Components
 are drawn as a C4 chart, and also as a map with semantic zoom, as rings around one component
-or as lists; a flow as a swimlane flowchart, as a route played on the map or as a list of
-steps. Every view has its own address, so links can be bookmarked and shared together with the
+or as lists; a flow as a swimlane flowchart, as a route played on the map, as a sequence diagram
+or as a list of steps. Every view has its own address, so links can be bookmarked and shared together with the
 dataset. The [viewer guide](docs/viewer.md) lists the addresses and the views, and describes
 saved views.
 

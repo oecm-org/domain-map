@@ -1,6 +1,7 @@
 import { listFlowRenderer } from './ListFlowRenderer.tsx';
 import type { FlowRenderer } from './renderer.ts';
 import { routeRenderer } from './route/index.tsx';
+import { sequenceRenderer } from './sequence/index.tsx';
 import { swimlaneRenderer } from './swimlane/index.tsx';
 
 /**
@@ -10,5 +11,6 @@ import { swimlaneRenderer } from './swimlane/index.tsx';
 export const FLOW_RENDERERS: readonly FlowRenderer[] = [
   swimlaneRenderer,
   routeRenderer,
+  sequenceRenderer,
   listFlowRenderer,
 ];

@@ -18,7 +18,12 @@ export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
   { id: 'list', pages: ['overview', 'component'] },
 ];
 
-export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = ['swimlane', 'route', 'list'];
+export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = [
+  'swimlane',
+  'route',
+  'sequence',
+  'list',
+];
 
 export type DataPage = 'home' | 'store' | 'entity' | 'component';
 

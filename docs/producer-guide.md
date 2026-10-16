@@ -623,7 +623,7 @@ connections, facts taken from people rather than code, and anything that is old.
 | Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), the operation card beside each flow step, the contract marks on the map                 |
 | Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                       |
 | Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views |
-| Flows                                                 | The flow pages: swimlane, route on the map and lists                                                                                                        |
+| Flows                                                 | The flow pages: swimlane, route on the map, sequence diagram and lists                                                                                      |
 | Glossary                                              | The glossary page and search                                                                                                                                |
 | Sources, discovery runs, evidence, contradictions     | The evidence badges, the coverage page and the details of each object                                                                                       |
 

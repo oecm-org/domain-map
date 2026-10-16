@@ -1,4 +1,4 @@
-import { findStep, type DatasetModel, type Flow, type StepKey } from '@domain-map/core';
+import { type StepKey } from '@domain-map/core';
 import {
   useEffect,
   useId,
@@ -14,6 +14,7 @@ import { useHref } from '../../components/links.tsx';
 import { recall, remember } from '../../diagram/memory.ts';
 import { roundedPath } from '../../diagram/paths.ts';
 import type { FlowRendererProps } from '../renderer.ts';
+import { shownStep } from '../shown.ts';
 import { StepDetails, stepKind } from '../StepDetails.tsx';
 import {
   boxOf,
@@ -212,13 +213,6 @@ export default function Swimlane({
       </div>
     </div>
   );
-}
-
-/** The step the chart shows for a key: a step inside a subflow shows on its subflow step. */
-function shownStep(model: DatasetModel, flow: Flow, key: StepKey | undefined): string | undefined {
-  if (key === undefined || !key.includes('.')) return key;
-  const found = findStep(model, flow, key);
-  return found && found.flow === flow ? key : key.slice(0, key.indexOf('.'));
 }
 
 function reducedMotion(): boolean {

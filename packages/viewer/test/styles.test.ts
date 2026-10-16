@@ -14,6 +14,7 @@ const PREFIXES: Record<string, string> = {
   'flows/flows.css': 'flow-',
   'flows/swimlane/swimlane.css': 'swim-',
   'flows/route/route.css': 'route-',
+  'flows/sequence/sequence.css': 'seq-',
   'data/data.css': 'data-',
   'data/matrix/matrix.css': 'mx-',
   'data/er/er.css': 'er-',
