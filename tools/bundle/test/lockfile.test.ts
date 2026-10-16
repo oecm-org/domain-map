@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The single-React gate of the evaluation runs only with `npm run eval`; this check of the
-// lockfile runs with every `npm test`, so that a dependency cannot bring in a second copy.
+// One React: npm run check:bundle checks what a build bundles; this check of the lockfile
+// runs with every `npm test`, so that a dependency cannot install a second copy.
 const lock = JSON.parse(
   readFileSync(join(import.meta.dirname, '..', '..', '..', 'package-lock.json'), 'utf8'),
 ) as { packages: Record<string, unknown> };

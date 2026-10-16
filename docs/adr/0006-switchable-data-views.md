@@ -88,8 +88,7 @@ Chosen options: 2, 3 and 6.
 ### Confirmation
 
 - `npm run test:e2e` runs the data journeys for every data view, each checking that the named
-  view drew the page; the journeys gate of `npm run eval` requires them. A unit test keeps the
-  journeys' list of views equal to the registry.
+  view drew the page. A unit test keeps the journeys' list of views equal to the registry.
 - The diagram style sheets of the data views only style their own classes, by prefix.
 - On the generated dataset with 2,000 components every data view draws the data page within
   15 s and a table within 5 s; the figures are in

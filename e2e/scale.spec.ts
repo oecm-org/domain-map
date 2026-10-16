@@ -14,7 +14,7 @@ import {
 // DOMAINMAP_SCALE=1 npx playwright test scale --workers=1
 // Every view is measured in a test of its own, one after the other, so that no two share the
 // machine. The measurements are attached to the tests as annotations named "<view> <name>"
-// ("graph:c4 overview-drawn"), where npm run eval reads them (ADR 0004).
+// ("graph:c4 overview-drawn") (ADR 0004).
 const dataset = join(import.meta.dirname, '..', 'generated', 'large.dataset.json');
 test.skip(!process.env['DOMAINMAP_SCALE'] || !existsSync(dataset), 'scale test not requested');
 

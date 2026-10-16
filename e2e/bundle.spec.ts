@@ -60,7 +60,7 @@ function drawn(page: Page): Promise<{ nodes: number; steps: number }> {
 }
 
 // What a reader waits for: the scripts and style sheets loaded until the default views have
-// drawn the overview, and then a flow. npm run eval reads the annotation and adds up their size.
+// drawn the overview, and then a flow, attached to the test as an annotation.
 test('measures what the default views load until they are drawn', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => {

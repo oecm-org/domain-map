@@ -86,7 +86,7 @@ offline LikeC4 page can be built and served next to the viewer.
 | `packages/generator` | Seeded generator of large synthetic datasets for scale tests                   |
 | `examples/`          | Synthetic example datasets and one example per diagnostic                      |
 | `e2e/`               | Browser journeys, offline checks and scale measurements                        |
-| `tools/`             | Hygiene checks, the candidate evaluation tooling and the LikeC4 page build     |
+| `tools/`             | Hygiene checks, the bundle check and the LikeC4 page build                     |
 | `docs/`              | Architecture decision records, evaluation reports and guides                   |
 
 ## Development
@@ -100,12 +100,13 @@ npm test               # unit and fixture tests
 npm run typecheck      # TypeScript checks
 npm run build:schema   # regenerate schema JSON, types and validator after editing the YAML
 npm run test:e2e       # build the viewer and run the browser tests with outbound traffic blocked
+npm run check:bundle   # after a build: first-load budget, licenses, one React
 ```
 
 [docs/development.md](docs/development.md) covers the setup, also in cloud development
 environments. Contributions follow [Conventional Commits](https://www.conventionalcommits.org/) and
 [Semantic Versioning](https://semver.org/); see [CONTRIBUTING.md](CONTRIBUTING.md).
-Library choices are made by comparing candidate implementations side by side; see
+How the libraries and views were chosen, and the gates every build passes, are in
 [docs/evaluation](docs/evaluation/README.md).
 
 ## License

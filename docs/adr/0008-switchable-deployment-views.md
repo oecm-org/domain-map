@@ -83,8 +83,7 @@ Chosen options: 2, 4 and 6.
 ### Confirmation
 
 - `npm run test:e2e` runs the deployment journeys for every view, each checking that the named
-  view drew the page; the journeys gate of `npm run eval` requires them. A unit test keeps the
-  journeys' list of views equal to the registry.
+  view drew the page. A unit test keeps the journeys' list of views equal to the registry.
 - The style sheets of the deployment views only style their own classes, by prefix.
 - On the generated dataset with 2,000 components every deployment view draws within 15 s, and a
   selection in another environment within 5 s; the figures are in
