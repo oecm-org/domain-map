@@ -48,6 +48,9 @@ through the steps with the keyboard, its size control and its header that stays 
 the drawing scrolls. Gates and measurements are in
 [built-in views](built-in-views.md#sequence-diagram).
 
+On 2026-10-18 the route became the default flow view in place of the swimlane, at the
+maintainer's request; the swimlane stays a click away in the view menu.
+
 LikeC4's dynamic views joined the LikeC4 page the same day: the export writes a view for every
 way through a flow, as the prototype did, with links to and from the flow's page in the viewer
 ([LikeC4](../likec4.md#flows-as-dynamic-views)).
