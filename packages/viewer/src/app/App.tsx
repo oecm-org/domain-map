@@ -114,6 +114,9 @@ function Shell() {
   const { dataset } = state;
   const { errors, warnings } = dataset.result.summary;
   const diagnosticsHref = buildHash(['diagnostics'], route.params);
+  // One menu at a time: the top bar lists the sections only where the tree of pages, which
+  // lists them too, is not shown: on the home page and when the tree is hidden.
+  const tree = route.name !== 'home' && !folded;
 
   return (
     <div className="app">
@@ -124,52 +127,54 @@ function Shell() {
         <span className="dataset-name" title={dataset.name}>
           {dataset.name}
         </span>
-        <nav className="main-nav" aria-label="Views">
-          <a
-            href={buildHash([], route.params, { domain: undefined })}
-            aria-current={route.name === 'overview' ? 'page' : undefined}
-          >
-            Architecture
-          </a>
-          <a
-            href={buildHash(['flows'], route.params)}
-            aria-current={route.name === 'flows' || route.name === 'flow' ? 'page' : undefined}
-          >
-            Flows
-          </a>
-          <a
-            href={buildHash(['contracts'], route.params)}
-            aria-current={
-              route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined
-            }
-          >
-            Contracts
-          </a>
-          <a
-            href={buildHash(['data'], route.params)}
-            aria-current={route.name === 'data' ? 'page' : undefined}
-          >
-            Data
-          </a>
-          <a
-            href={buildHash(['deployment'], route.params)}
-            aria-current={route.name === 'deployment' ? 'page' : undefined}
-          >
-            Deployment
-          </a>
-          <a
-            href={buildHash(['glossary'], route.params)}
-            aria-current={route.name === 'glossary' ? 'page' : undefined}
-          >
-            Glossary
-          </a>
-          <a
-            href={buildHash(['coverage'], route.params)}
-            aria-current={route.name === 'coverage' ? 'page' : undefined}
-          >
-            Coverage
-          </a>
-        </nav>
+        {!tree && (
+          <nav className="main-nav" aria-label="Views">
+            <a
+              href={buildHash([], route.params, { domain: undefined })}
+              aria-current={route.name === 'overview' ? 'page' : undefined}
+            >
+              Architecture
+            </a>
+            <a
+              href={buildHash(['flows'], route.params)}
+              aria-current={route.name === 'flows' || route.name === 'flow' ? 'page' : undefined}
+            >
+              Flows
+            </a>
+            <a
+              href={buildHash(['contracts'], route.params)}
+              aria-current={
+                route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined
+              }
+            >
+              Contracts
+            </a>
+            <a
+              href={buildHash(['data'], route.params)}
+              aria-current={route.name === 'data' ? 'page' : undefined}
+            >
+              Data
+            </a>
+            <a
+              href={buildHash(['deployment'], route.params)}
+              aria-current={route.name === 'deployment' ? 'page' : undefined}
+            >
+              Deployment
+            </a>
+            <a
+              href={buildHash(['glossary'], route.params)}
+              aria-current={route.name === 'glossary' ? 'page' : undefined}
+            >
+              Glossary
+            </a>
+            <a
+              href={buildHash(['coverage'], route.params)}
+              aria-current={route.name === 'coverage' ? 'page' : undefined}
+            >
+              Coverage
+            </a>
+          </nav>
+        )}
         <SearchBox />
         <Palette />
         <SavedViews />
