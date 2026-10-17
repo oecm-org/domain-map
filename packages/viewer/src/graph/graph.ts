@@ -3,11 +3,10 @@ import {
   channelConnections,
   componentLabel,
   componentMatches,
-  evidenceStatus,
   interactionMatches,
   neighborhood,
   type Count,
-  type EvidenceFlag,
+  type Coverage,
   type FilterContext,
 } from '@domain-map/core';
 
@@ -24,7 +23,8 @@ export interface GraphNode {
   domainId?: string;
   /** In focus graphs: negative upstream, positive downstream, 0 for the focus. */
   distance?: number;
-  flags: readonly EvidenceFlag[];
+  /** How well the component is known, when the dataset says. */
+  coverage?: Coverage;
 }
 
 export interface GraphGroup {
@@ -85,10 +85,7 @@ export interface GraphOptions {
  */
 export function buildGraph(context: FilterContext, options: GraphOptions): GraphData {
   const { model, filter } = context;
-  const interactionFiltered =
-    filter.protocols !== undefined ||
-    filter.environmentId !== undefined ||
-    filter.evidence !== undefined;
+  const interactionFiltered = filter.protocols !== undefined || filter.environmentId !== undefined;
 
   let nodeIds: string[];
   let interactions;
@@ -97,10 +94,9 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     const matching = [...model.interactions.values()].filter((item) =>
       interactionMatches(item, context),
     );
-    const componentContext = { ...context, filter: { ...filter, evidence: undefined } };
     const touched = new Set(matching.flatMap((item) => [item.sourceId, item.targetId]));
     const ids = [...model.components.values()]
-      .filter((component) => componentMatches(component, componentContext))
+      .filter((component) => componentMatches(component, context))
       .filter((component) => !interactionFiltered || touched.has(component.id))
       .map((component) => component.id);
     return { ids, matching };
@@ -127,7 +123,8 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
   const groupOf = groupAssignment(context, options.perspective);
   const nodes: GraphNode[] = nodeIds.map((id) => {
     const label = componentLabel(model, id);
-    const node: GraphNode = { id, ...label, flags: evidenceStatus(model, id, context.now).flags };
+    const coverage = model.components.get(id)?.coverage;
+    const node: GraphNode = { id, ...label, ...(coverage ? { coverage } : {}) };
     const groupId = groupOf(id);
     if (groupId !== undefined) node.groupId = groupId;
     const domainId = model.components.get(id)?.domainId;

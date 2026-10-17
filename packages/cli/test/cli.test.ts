@@ -96,7 +96,7 @@ describe('domain-map bundle', () => {
   it('writes JSON when the output ends in .json', () => {
     const target = join(output, 'tour.json');
     expect(cli('bundle', featureTourSource, '--output', target).code).toBe(EXIT.ok);
-    expect(JSON.parse(readFileSync(target, 'utf8')).specVersion).toBe('0.1');
+    expect(JSON.parse(readFileSync(target, 'utf8')).specVersion).toBe('0.2');
   });
 
   it('writes nothing when bundling fails', () => {
@@ -173,7 +173,7 @@ describe('a dataset in parts', () => {
     writeFileSync(stock, readFileSync(stock, 'utf8').replace('id: stock-db', 'id: orders-api'));
     const result = cli('validate', join(copy, 'shop.source.yaml'));
     expect(result.code).toBe(EXIT.problems);
-    expect(result.stdout).toMatch(/stock-service.domainmap\.yaml:15:5 {2}error .+\[duplicate-id\]/);
+    expect(result.stdout).toMatch(/stock-service.domainmap\.yaml:16:5 {2}error .+\[duplicate-id\]/);
     expect(result.stdout).toMatch(/see .+orders-service.domainmap\.yaml:9:5/);
   });
 });

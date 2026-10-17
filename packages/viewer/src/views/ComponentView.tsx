@@ -2,7 +2,7 @@ import {
   aggregateInteractions,
   channelConnections,
   componentLabel,
-  evidenceStatus,
+  coverageStatus,
   flattenSteps,
   flowsInvolving,
   interactionMatches,
@@ -15,8 +15,9 @@ import { useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, useRoute } from '../app/router.ts';
-import { EvidenceBadges } from '../components/EvidenceBadges.tsx';
+import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
+import { SourceList } from '../components/Sources.tsx';
 import { buildGraph } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
@@ -51,7 +52,7 @@ export function ComponentView({ id }: { id: string }) {
   if (!component) return <NotFound what={`component '${id}'`} />;
 
   const label = componentLabel(model, id);
-  const status = evidenceStatus(model, id, context.now);
+  const status = coverageStatus(model, id);
   const outgoing = aggregateInteractions(
     (model.outgoing.get(id) ?? []).filter((item) => interactionMatches(item, context)),
   );
@@ -67,7 +68,6 @@ export function ComponentView({ id }: { id: string }) {
   );
   const ownedStore = [...model.dataStores.values()].find((store) => store.componentId === id);
   const terms = model.termsBySubject.get(id) ?? [];
-  const contradictions = model.contradictionsBySubject.get(id) ?? [];
   const flows = flowsInvolving(model, id).map((flow) => ({
     flow,
     firstStep: flattenSteps(flow.steps).find(({ step }) => stepComponents(model, step).includes(id))
@@ -111,13 +111,13 @@ export function ComponentView({ id }: { id: string }) {
         <p className="label-line">
           <KindBadge kind={label.kind} />
           {label.technology && <span className="technology">{label.technology}</span>}
-          <EvidenceBadges status={status} />
+          <CoverageBadge status={status} />
           <LikeC4Link target={{ kind: 'component', id }} />
         </p>
         {label.purpose && <p className="lead">{label.purpose}</p>}
-        {component.resolution === 'unresolved' && (
+        {status.coverage === 'uncovered' && (
           <p className="notice">
-            Unresolved: {component.resolutionHint ?? 'known to exist, but not identified.'}
+            Uncovered: {status.note ?? 'known to exist, but nothing specific enough is known yet.'}
           </p>
         )}
       </header>
@@ -322,36 +322,17 @@ export function ComponentView({ id }: { id: string }) {
           </section>
         )}
 
-        {(status.evidence.length > 0 || contradictions.length > 0) && (
-          <section className="card" aria-labelledby="evidence-title">
-            <h2 id="evidence-title">Evidence</h2>
-            <ul>
-              {status.evidence.map((item) => (
-                <li key={item.id}>
-                  {item.basis}
-                  {item.field ? <code> {item.field}</code> : null}
-                  {item.confidence ? `, ${item.confidence} confidence` : ''}
-                  {item.observedAt ? `, last confirmed ${item.observedAt}` : ''}
-                  {item.sourceId ? <span className="muted"> (source: {item.sourceId})</span> : null}
-                </li>
-              ))}
-            </ul>
-            {contradictions.map((contradiction) => (
-              <div key={contradiction.id} className="contradiction">
-                <p>
-                  <strong>Sources disagree</strong> about <code>{contradiction.field}</code>
-                  {contradiction.description ? `: ${contradiction.description}` : ''}
-                </p>
-                <ul>
-                  {contradiction.claims.map((claim, index) => (
-                    <li key={index}>
-                      {JSON.stringify(claim.value)}
-                      {claim.note ? <span className="muted"> {claim.note}</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+        {(status.coverage || status.sources.length > 0) && (
+          <section className="card" aria-labelledby="coverage-title">
+            <h2 id="coverage-title">Coverage</h2>
+            {status.coverage && (
+              <p>
+                <strong>{COVERAGE_TEXT[status.coverage].label}</strong>:{' '}
+                {COVERAGE_TEXT[status.coverage].title.toLowerCase()}.
+              </p>
+            )}
+            {status.note && status.coverage !== 'uncovered' && <p>{status.note}</p>}
+            <SourceList model={model} sources={status.sources} now={context.now} />
           </section>
         )}
       </div>

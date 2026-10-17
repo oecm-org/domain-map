@@ -152,7 +152,7 @@ describe('the contract facts of the demo', () => {
 /** The contract facts of a small dataset, which must validate like any other. */
 function factsOf(parts: Record<string, unknown>) {
   const result = validateDataset({
-    specVersion: '0.1',
+    specVersion: '0.2',
     dataset: { id: 'test', name: 'Test' },
     ...parts,
   });

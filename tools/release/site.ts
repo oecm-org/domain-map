@@ -63,7 +63,7 @@ Try it at ${SITE_URL} with one of the demos:
 - [Online grocery](${demo('grocery')}): thirteen components, an event bus and card payments,
   with production and staging.
 - [Multi-currency wallet](${demo('demo')}): half in the cloud, half on premises, with flows,
-  contracts, data and evidence.
+  contracts, data and coverage.
 
 You can also open a dataset file of your own. The viewer runs entirely in your browser: it makes
 no requests to other sites, and the files you open are never uploaded.

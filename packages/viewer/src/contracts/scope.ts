@@ -49,8 +49,8 @@ const filtered = new WeakMap<FilterContext, ContractScope>();
 
 /**
  * The contract scope narrowed by the filters. A use counts when its interaction fits the
- * environment, protocol and evidence criteria and the user or the provider fits the domain,
- * kind and technology criteria. The lists hold the documents with such a use, and those whose
+ * environment and protocol criteria and the user or the provider fits the domain, kind,
+ * technology and coverage criteria. The lists hold the documents with such a use, and those whose
  * providers fit when the filter says nothing about interactions; an operation without a use that
  * counts is unused. The lookups answer for every document and operation, with only the uses
  * that count. Without a filter it is the whole scope.

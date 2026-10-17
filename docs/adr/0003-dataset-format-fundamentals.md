@@ -32,13 +32,14 @@ W3C PROV.
 4. **Documents.** Contract documents are embedded unchanged as text. Only internal
    references resolve; anything else is reported. Documentation targets name exactly one
    operation, channel, message or JSON Pointer, and the validator checks that it exists.
-5. **Evidence.** Evidence records are separate objects that point at a subject and
-   optionally one attribute. Confidence is stored; freshness is computed from `observedAt`
-   and the dataset's staleness threshold. Contradictions keep a primary value on the object
-   and list every claim.
+5. **Evidence** (replaced by a coverage per component in format 0.2, see
+   [ADR 0011](0011-coverage-per-component.md)). Evidence records are separate objects that
+   point at a subject and optionally one attribute. Confidence is stored; freshness is computed
+   from `observedAt` and the dataset's staleness threshold. Contradictions keep a primary value
+   on the object and list every claim.
 6. **Unresolved versus malformed.** A dependency that exists but is not identified is a
-   declared component with `resolution: unresolved`. A reference to an undeclared ID is an
-   error.
+   declared component with `resolution: unresolved` (`coverage: uncovered` since format 0.2). A
+   reference to an undeclared ID is an error.
 7. **Closed objects, open vocabularies.** Unknown properties are errors except extensions
    named `x-*`. Growing vocabularies (component kinds, protocols, resource kinds) are open
    strings with documented known values; enumerations are closed only where semantics are

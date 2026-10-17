@@ -308,6 +308,5 @@ function outsideNode(id: string, graph: GraphData, model: DatasetModel): GraphNo
     id,
     ...componentLabel(model, id),
     ...(domainId !== undefined ? { domainId } : {}),
-    flags: [],
   };
 }

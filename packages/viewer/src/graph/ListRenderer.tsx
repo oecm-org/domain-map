@@ -1,7 +1,7 @@
 import { summarizeCounts } from '@domain-map/core';
 import { useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { EvidenceFlags } from '../components/EvidenceFlags.tsx';
+import { CoverageBadge } from '../components/CoverageBadge.tsx';
 import { KindBadge } from '../components/links.tsx';
 import type { DerivedEdge, GraphEdge, GraphGroup, GraphNode } from './graph.ts';
 import {
@@ -189,7 +189,7 @@ function NodeItem({
         <KindBadge kind={node.kind} />
         {node.technology && <span className="technology">{node.technology}</span>}
         {hops && <span className="hops">{hops}</span>}
-        <EvidenceFlags flags={node.flags} />
+        <CoverageBadge status={node} compact />
       </div>
       {node.purpose && <p className="purpose">{node.purpose}</p>}
       {collapsible && (outgoing.length > 0 || derived.length > 0 || incoming > 0) && (

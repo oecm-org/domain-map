@@ -48,6 +48,7 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
     check(component.domainId, joinPointer(path, 'domainId'), ['domain']);
     check(component.parentId, joinPointer(path, 'parentId'), ['component']);
     checkAll(component.repositoryIds, joinPointer(path, 'repositoryIds'), ['repository']);
+    checkAll(component.sourceIds, joinPointer(path, 'sourceIds'), ['source']);
     component.documentation?.forEach((target, targetIndex) =>
       check(target.documentId, joinPointer(path, 'documentation', targetIndex, 'documentId'), [
         'document',
@@ -132,26 +133,6 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
     const path = joinPointer('', 'sources', index);
     check(source.repositoryId, joinPointer(path, 'repositoryId'), ['repository']);
     check(source.documentId, joinPointer(path, 'documentId'), ['document']);
-  });
-  dataset.discoveryRuns?.forEach((run, index) => {
-    const path = joinPointer('', 'discoveryRuns', index);
-    checkAll(run.analyzedIds, joinPointer(path, 'analyzedIds'), 'any');
-    checkAll(run.excludedIds, joinPointer(path, 'excludedIds'), 'any');
-  });
-  dataset.evidence?.forEach((evidence, index) => {
-    const path = joinPointer('', 'evidence', index);
-    check(evidence.subjectId, joinPointer(path, 'subjectId'), 'any');
-    check(evidence.sourceId, joinPointer(path, 'sourceId'), ['source']);
-    check(evidence.discoveryRunId, joinPointer(path, 'discoveryRunId'), ['discoveryRun']);
-  });
-  dataset.contradictions?.forEach((contradiction, index) => {
-    const path = joinPointer('', 'contradictions', index);
-    check(contradiction.subjectId, joinPointer(path, 'subjectId'), 'any');
-    contradiction.claims.forEach((claim, claimIndex) =>
-      checkAll(claim.evidenceIds, joinPointer(path, 'claims', claimIndex, 'evidenceIds'), [
-        'evidence',
-      ]),
-    );
   });
 
   return diagnostics;

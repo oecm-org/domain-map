@@ -1,5 +1,5 @@
 # Part: the storefront team's web shop, mobile app and API gateway.
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Storefront
   description: The web shop, the mobile app and the public API gateway.
@@ -9,6 +9,8 @@ components:
   - id: web-shop
     name: Web shop
     kind: web-client
+    coverage: covered
+    sourceIds: [storefront-head]
     purpose: Lets customers browse, fill a basket and pay.
     technology: { language: TypeScript, framework: Next.js }
     domainId: storefront
@@ -16,6 +18,8 @@ components:
   - id: mobile-app
     name: Mobile app
     kind: mobile-client
+    coverage: covered
+    sourceIds: [storefront-head]
     purpose: The same shop on phones, with order tracking.
     technology: { language: Kotlin, framework: Compose Multiplatform }
     domainId: storefront
@@ -23,6 +27,9 @@ components:
   - id: api-gateway
     name: API gateway
     kind: gateway
+    coverage: covered
+    coverageNote: 'Its routes are declared in the platform repository.'
+    sourceIds: [platform-head]
     purpose: The single public entry point; checks tokens and routes requests.
     technology: { product: Managed API gateway }
     domainId: storefront
@@ -96,3 +103,10 @@ interactions:
     targets:
       - { documentId: orders-openapi, operationId: placeOrder }
       - { documentId: orders-openapi, operationId: getOrder }
+
+sources:
+  - id: storefront-head
+    kind: repository
+    repositoryId: storefront-repo
+    commit: 8b20f4e
+    capturedAt: '2026-10-15'

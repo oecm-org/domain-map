@@ -97,7 +97,7 @@ describe('where the demo runs', () => {
 describe('deployment without environments', () => {
   test('every deployment counts, and every interaction', () => {
     const dataset: Dataset = {
-      specVersion: '0.1',
+      specVersion: '0.2',
       dataset: { id: 'tiny', name: 'Tiny' },
       components: [
         { id: 'app', name: 'App', kind: 'service' },

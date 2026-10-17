@@ -1,6 +1,5 @@
 import type {
   Component,
-  Contradiction,
   DataEntity,
   DataStore,
   Dataset,
@@ -9,11 +8,11 @@ import type {
   Document,
   Domain,
   Environment,
-  Evidence,
   Flow,
   GlossaryTerm,
   Interaction,
   Repository,
+  Source,
 } from '@domain-map/schema';
 
 /**
@@ -33,6 +32,7 @@ export interface DatasetModel {
   readonly dataStores: ReadonlyMap<string, DataStore>;
   readonly dataEntities: ReadonlyMap<string, { entity: DataEntity; store: DataStore }>;
   readonly glossary: ReadonlyMap<string, GlossaryTerm>;
+  readonly sources: ReadonlyMap<string, Source>;
   /** Interactions sent by each component, in dataset order. */
   readonly outgoing: ReadonlyMap<string, readonly Interaction[]>;
   /** Interactions received by each component, in dataset order. */
@@ -43,8 +43,8 @@ export interface DatasetModel {
   readonly childResources: ReadonlyMap<string, readonly string[]>;
   readonly deploymentsByComponent: ReadonlyMap<string, readonly Deployment[]>;
   readonly deploymentsByResource: ReadonlyMap<string, readonly Deployment[]>;
-  readonly evidenceBySubject: ReadonlyMap<string, readonly Evidence[]>;
-  readonly contradictionsBySubject: ReadonlyMap<string, readonly Contradiction[]>;
+  /** The components whose documentation names each document, in dataset order. */
+  readonly documentedBy: ReadonlyMap<string, readonly string[]>;
   /** Glossary terms that mention each object. */
   readonly termsBySubject: ReadonlyMap<string, readonly GlossaryTerm[]>;
 }
@@ -76,12 +76,11 @@ export function buildModel(dataset: Dataset): DatasetModel {
     push(deploymentsByResource, deployment.resourceId, deployment);
   }
 
-  const evidenceBySubject = new Map<string, Evidence[]>();
-  for (const evidence of dataset.evidence ?? [])
-    push(evidenceBySubject, evidence.subjectId, evidence);
-  const contradictionsBySubject = new Map<string, Contradiction[]>();
-  for (const item of dataset.contradictions ?? [])
-    push(contradictionsBySubject, item.subjectId, item);
+  const documentedBy = new Map<string, string[]>();
+  for (const component of dataset.components ?? []) {
+    for (const documentId of new Set(component.documentation?.map((item) => item.documentId)))
+      push(documentedBy, documentId, component.id);
+  }
   const termsBySubject = new Map<string, GlossaryTerm[]>();
   for (const term of dataset.glossary ?? []) {
     for (const id of term.relatedIds ?? []) push(termsBySubject, id, term);
@@ -105,14 +104,14 @@ export function buildModel(dataset: Dataset): DatasetModel {
     dataStores: byId(dataset.dataStores),
     dataEntities,
     glossary: byId(dataset.glossary),
+    sources: byId(dataset.sources),
     outgoing,
     incoming,
     childComponents,
     childResources,
     deploymentsByComponent,
     deploymentsByResource,
-    evidenceBySubject,
-    contradictionsBySubject,
+    documentedBy,
     termsBySubject,
   };
 }

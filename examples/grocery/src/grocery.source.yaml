@@ -4,7 +4,7 @@
 # Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/grocery/src/grocery.source.yaml --output examples/grocery/grocery.dataset.yaml
-specVersion: '0.1'
+specVersion: '0.2'
 dataset:
   id: grocery-demo
   name: Online grocery (demo)
@@ -16,7 +16,6 @@ dataset:
   revision: '2026-10-16'
   generatedAt: '2026-10-16T09:00:00Z'
   generator: { name: hand-written }
-  staleAfterDays: 180
 
 parts:
   - parts/
@@ -59,12 +58,17 @@ components:
   - id: event-bus
     name: Event bus
     kind: broker
+    coverage: covered
+    sourceIds: [platform-head]
     purpose: Carries business events between the services.
     technology: { product: Apache Kafka, version: '3.7' }
     repositoryIds: [platform-repo]
   - id: order-events
     name: Order events
     kind: channel
+    coverage: covered
+    coverageNote: 'Declared with the event bus in the platform repository.'
+    sourceIds: [platform-head]
     purpose: Announces placed and cancelled orders.
     parentId: event-bus
 
@@ -242,12 +246,4 @@ sources:
     kind: repository
     repositoryId: platform-repo
     commit: 41d9e0c
-
-evidence:
-  - id: evidence-event-bus
-    subjectId: event-bus
-    field: /technology/product
-    basis: declared
-    confidence: high
-    observedAt: '2026-10-15'
-    sourceId: platform-head
+    capturedAt: '2026-10-15'

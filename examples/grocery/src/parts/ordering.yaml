@@ -1,6 +1,6 @@
 # Part: the ordering team's order service, its database, the payment provider it calls and the
 # events it publishes.
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Ordering
   description: Orders, payments and the events that announce them.
@@ -10,6 +10,8 @@ components:
   - id: order-service
     name: Order service
     kind: service
+    coverage: covered
+    sourceIds: [ordering-head]
     purpose: Turns baskets into paid orders and announces them.
     technology: { language: Go, runtime: Go 1.23 }
     domainId: ordering
@@ -19,11 +21,15 @@ components:
   - id: order-db
     name: Order database
     kind: data-store
+    coverage: covered
+    sourceIds: [ordering-head]
     technology: { product: PostgreSQL, version: '16' }
     domainId: ordering
   - id: payment-provider
     name: Payment provider
     kind: external-system
+    coverage: partial
+    coverageNote: 'An outside service, known from the calls the order service makes to it.'
     purpose: Charges customers' cards (simulated).
 
 deployments:
@@ -148,3 +154,10 @@ dataStores:
               - kind: foreign
                 fields: [order_id]
                 references: { entityId: orders-table, fields: [order_id] }
+
+sources:
+  - id: ordering-head
+    kind: repository
+    repositoryId: ordering-repo
+    commit: f5e19b3
+    capturedAt: '2026-10-15'

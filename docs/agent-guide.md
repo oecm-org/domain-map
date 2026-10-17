@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.1/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.2/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -31,20 +31,21 @@ The person who starts the agent prepares the ground:
 ## Rules for the agent
 
 1. **Record only what the material shows.** Never invent a component, an interaction, an
-   operation or a table. A connection that the code suggests but does not prove is recorded with
-   evidence of `basis: inferred` and `confidence: low` or `medium`. A dependency that exists but
-   cannot be identified, such as a host name in a configuration file, is a component with
-   `resolution: unresolved` and what is known in `resolutionHint`.
+   operation or a table. What the material suggests but does not prove goes into the
+   component's `coverageNote` in a sentence. A dependency that exists but cannot be identified,
+   such as a host name in a configuration file, is a component with `coverage: uncovered` and
+   what is known in `coverageNote`.
 2. **Keep IDs stable.** Derive them from natural keys: the service, the repository, the topic,
    the schema and table name. Never from the order of a run or from random values. In an update,
    keep every ID of the previous revision; a renamed object keeps its old ID in `formerIds`.
-3. **Say where each fact comes from.** One `source` per repository and commit (`kind:
-repository`, `repositoryId`, `commit`, `capturedAt`), and one `discoveryRun` per run with
-   `method: ai-assisted`, the agent as `tool`, the analyzed repositories in `analyzedIds`, the
-   known but skipped ones in `excludedIds`, and the limits of the run in `notes`. Add `evidence`
-   for what a reader might doubt: inferred connections, facts from documents or people rather
-   than code, and anything uncertain. When only one attribute is uncertain, name it in `field`
-   (for example `/protocol`).
+3. **Say how well each component is known, and from where.** Give every component its
+   `coverage`: `covered` when its own repository was read, `partial` when it is described from
+   elsewhere (the code of its callers, its contracts, documents; outside systems and managed
+   services are usually here), `uncovered` when it is only known to exist. Record one `source`
+   per repository and commit (`kind: repository`, `repositoryId`, `commit`, `capturedAt`), and
+   one per document or other material you used (`kind: document` or `other`, with
+   `capturedAt`), and name them in each component's `sourceIds`. When sources disagree, keep the
+   value the code gives and say so in `coverageNote`.
 4. **Describe the technical system only.** No teams, people or owners. A component that owns
    another, such as a service and its database, gets a relationship `owns`.
 5. **Copy no secrets.** No passwords, tokens, keys, connection strings with credentials or
@@ -52,7 +53,7 @@ repository`, `repositoryId`, `commit`, `capturedAt`), and one `discoveryRun` per
    example values and server addresses; remove what must not leave the organization before
    embedding them.
 6. **Keep the parts apart.** Each repository's part holds its own components, the interactions
-   they start, the contracts they offer, their data stores, deployments and evidence. Domains,
+   they start, the contracts they offer, their data stores, deployments and sources. Domains,
    environments, shared deployment resources, flows that cross repositories and shared sources
    belong in the main source. IDs are unique across all parts.
 
@@ -61,7 +62,7 @@ repository`, `repositoryId`, `commit`, `capturedAt`), and one `discoveryRun` per
 | In the repository                                                                   | In the dataset                                                                                                                     |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Build files and entry points (`package.json`, `pom.xml`, `go.mod`, a `Dockerfile`)  | One component per deployable unit, with `kind`, `technology` (language, runtime, framework, version) and `repositoryIds`           |
-| README, the documentation folder, decision records                                  | `purpose`, `description` and `responsibilities`; glossary terms; evidence with `basis: documented` for what only the documents say |
+| README, the documentation folder, decision records                                  | `purpose`, `description` and `responsibilities`; glossary terms; a `document` source for what only the documents say               |
 | HTTP and gRPC clients, generated clients, base URLs in configuration                | Interactions from the caller to the callee, with `protocol`, `pattern: request-response` and `targets` when the operation is known |
 | Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with `contentFile`, `documentation` on the component that offers them, the operations that `targets` point at            |
 | Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer     |
@@ -108,8 +109,8 @@ databases, caches, monoliths with modules and other common cases.
    domain-map validate <system>.dataset.yaml --previous <previous>.dataset.yaml
    ```
 
-6. **Report** what was added, changed and removed, the unresolved components, the facts of low
-   confidence, and what was not analyzed and why.
+6. **Report** what was added, changed and removed, the components that are only partially
+   covered or uncovered, and what was not analyzed and why.
 
 The [diagnostics reference](diagnostics.md) explains every code the validator reports.
 
@@ -123,8 +124,8 @@ dataset describes, so an update does not need to read everything again:
 2. Read the changed files again, and what depends on them: a changed client means its
    interactions, a new migration means the snapshot, a changed manifest means the deployments.
 3. Update the facts, keep every ID, and record renames in `formerIds`.
-4. Set the part's `revision` and the source's `commit` and `capturedAt` to the new commit, and
-   `observedAt` to today on the evidence the agent confirmed again.
+4. Set the part's `revision` and the source's `commit` and `capturedAt` to the new commit and
+   today, and raise the coverage of what the new reading covers.
 5. Run the loop from step 2 and compare with the previous bundle.
 
 A repository without changes keeps its part as it is.
@@ -137,7 +138,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.1/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.2/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

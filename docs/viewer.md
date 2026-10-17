@@ -10,19 +10,19 @@ Every view has an address in the URL fragment, so it can be bookmarked, saved an
 with others who have the same dataset. The address format is a public interface: it only
 changes in a way that keeps old links working, or with a major version.
 
-| Address                                  | View                                                         |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| `#/home`                                 | The home page: everything the dataset records, at a look     |
-| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs |
-| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)        |
-| `#/pair/<first>/<second>`                | Everything known between two components                      |
-| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                        |
-| `#/contracts`                            | Every contract document, and the calls without one           |
-| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document      |
-| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them            |
-| `#/deployment`                           | Where the components run in each environment                 |
-| `#/glossary`, `#/coverage`               | Business terms; coverage, evidence and uncertainty           |
-| `#/diagnostics`                          | The validation report                                        |
+| Address                                  | View                                                          |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| `#/home`                                 | The home page: everything the dataset records, at a look      |
+| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs  |
+| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)         |
+| `#/pair/<first>/<second>`                | Everything known between two components                       |
+| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                         |
+| `#/contracts`                            | Every contract document, and the calls without one            |
+| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document       |
+| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them             |
+| `#/deployment`                           | Where the components run in each environment                  |
+| `#/glossary`, `#/coverage`               | Business terms; how well each component is known, and sources |
+| `#/diagnostics`                          | The validation report                                         |
 
 A step inside a subflow that a flow view shows inline is addressed through the subflow step,
 with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
@@ -50,7 +50,7 @@ These parameters work on every view and are kept when moving between views:
 | `kind`       | Only components of this kind                                     |
 | `tech`       | Only components using this technology                            |
 | `protocol`   | Only interactions with this protocol                             |
-| `evidence`   | Only objects with this evidence status, for example `outdated`   |
+| `coverage`   | Only components that are `covered`, `partial` or `uncovered`     |
 | `graph`      | The graph renderer to use, when the build has more than one      |
 | `contracts`  | The contract renderer to use, when the build has more than one   |
 | `flows`      | The flow renderer to use, when the build has more than one       |
@@ -155,8 +155,8 @@ and what each snapshot of its store says differently; a store with its tables; o
 with the tables it uses. A search finds tables and fields by name.
 
 The filters narrow the data pages too. A read or a write counts when its interaction fits the
-`env`, `protocol` and `evidence` filters and the component or the store fits the `domain`,
-`kind` and `tech` filters, so `domain=accounting` shows the accounting databases with everyone
+`env` and `protocol` filters and the component or the store fits the `domain`, `kind`, `tech`
+and `coverage` filters, so `domain=accounting` shows the accounting databases with everyone
 who uses them and whatever the accounting components read or write elsewhere. The pages list
 the stores with such a read or write, and also the stores whose own component fits when no
 interaction filter is set; a line under the title says how many stores the filters leave. A
@@ -195,8 +195,8 @@ parameters, payloads and answers; a document; a component with what it offers an
 interaction that no document describes, with the reason the dataset gives.
 
 The filters narrow the contract pages the same way: a use of an operation, and a call without a
-contract, counts when its interaction fits the `env`, `protocol` and `evidence` filters and the
-user or the provider fits the `domain`, `kind` and `tech` filters. The pages list the documents
+contract, counts when its interaction fits the `env` and `protocol` filters and the user or the
+provider fits the `domain`, `kind`, `tech` and `coverage` filters. The pages list the documents
 with such a use, and also those offered by a fitting component when no interaction filter is
 set; an operation without a use that counts is listed as unused. A line under the title says
 how many documents the filters leave, and a document opened directly is shown whatever the

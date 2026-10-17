@@ -1,5 +1,5 @@
 import type { Component, Interaction } from '@domain-map/schema';
-import { evidenceStatus, type EvidenceFlag } from './evidence.ts';
+import type { Coverage } from './coverage.ts';
 import type { DatasetModel } from './model.ts';
 
 /** Criteria for narrowing what a view shows. Empty or missing criteria match everything. */
@@ -14,14 +14,14 @@ export interface ModelFilter {
   technologies?: readonly string[];
   /** Keep interactions with these protocols. */
   protocols?: readonly string[];
-  /** Keep objects whose evidence status has one of these flags. */
-  evidence?: readonly EvidenceFlag[];
+  /** Keep components with one of these coverage levels. */
+  coverage?: readonly Coverage[];
 }
 
 export interface FilterContext {
   model: DatasetModel;
   filter: ModelFilter;
-  /** The current time, for deciding whether evidence is outdated. */
+  /** The current time, for saying how long ago a source was read. */
   now: Date;
 }
 
@@ -34,6 +34,7 @@ export function interactionInEnvironment(
   return environments.length === 0 || environments.includes(environmentId);
 }
 
+/** Whether a component fits the domain, kind, technology and coverage criteria. */
 export function componentMatches(component: Component, context: FilterContext): boolean {
   const { filter } = context;
   if (filter.domainIds?.length && !filter.domainIds.includes(component.domainId ?? ''))
@@ -44,68 +45,48 @@ export function componentMatches(component: Component, context: FilterContext): 
     const wanted = filter.technologies.map((value) => value.toLowerCase());
     if (!wanted.some((value) => values.includes(value))) return false;
   }
-  return matchesEvidence(component.id, context);
+  if (filter.coverage?.length && !filter.coverage.some((level) => level === component.coverage))
+    return false;
+  return true;
+}
+
+/** Whether the component with this ID fits the component criteria. */
+export function componentFits(componentId: string, context: FilterContext): boolean {
+  const component = context.model.components.get(componentId);
+  return component !== undefined && componentMatches(component, context);
 }
 
 /**
- * An interaction is shown when it fits the environment and protocol criteria, its own
- * evidence criteria, and both of its components match the component criteria.
+ * An interaction is shown when it fits the environment and protocol criteria and both of its
+ * components fit the component criteria.
  */
 export function interactionMatches(interaction: Interaction, context: FilterContext): boolean {
-  const { model, filter } = context;
+  const { filter } = context;
   if (!interactionInEnvironment(interaction, filter.environmentId)) return false;
   if (filter.protocols?.length && !filter.protocols.includes(interaction.protocol)) return false;
-  const source = model.components.get(interaction.sourceId);
-  const target = model.components.get(interaction.targetId);
-  if (!source || !target) return false;
-  const componentContext = { ...context, filter: { ...filter, evidence: undefined } };
-  if (!componentMatches(source, componentContext) || !componentMatches(target, componentContext)) {
-    return false;
-  }
-  return matchesEvidence(interaction.id, context);
+  return (
+    componentFits(interaction.sourceId, context) && componentFits(interaction.targetId, context)
+  );
 }
 
-/** Whether the filter has criteria about interactions: an environment, protocols or evidence. */
+/** Whether the filter has criteria about interactions: an environment or protocols. */
 export function filtersInteractions(filter: ModelFilter): boolean {
-  return (
-    filter.environmentId !== undefined ||
-    Boolean(filter.protocols?.length) ||
-    Boolean(filter.evidence?.length)
-  );
+  return filter.environmentId !== undefined || Boolean(filter.protocols?.length);
 }
 
 /**
  * Whether an interaction counts on a page about something it uses, such as a table or a
- * contract: it fits the environment, protocol and evidence criteria, and at least one of the
- * given components (its ends, or the store it reads) fits the domain, kind and technology
- * criteria. A domain filter thus keeps what the domain's components use and who uses what
- * they hold.
+ * contract: it fits the environment and protocol criteria, and at least one of the given
+ * components (its ends, or the store it reads) fits the component criteria. A domain filter thus
+ * keeps what the domain's components use and who uses what they hold.
  */
 export function interactionTouches(
   interaction: Interaction,
   componentIds: readonly string[],
   context: FilterContext,
 ): boolean {
-  const { model, filter } = context;
+  const { filter } = context;
   if (!interactionInEnvironment(interaction, filter.environmentId)) return false;
   if (filter.protocols?.length && !filter.protocols.includes(interaction.protocol)) return false;
-  if (!matchesEvidence(interaction.id, context)) return false;
   return componentIds.some((id) => componentFits(id, context));
-}
-
-/** Whether a component fits the domain, kind and technology criteria, leaving out evidence. */
-export function componentFits(componentId: string, context: FilterContext): boolean {
-  const component = context.model.components.get(componentId);
-  if (!component) return false;
-  return componentMatches(component, {
-    ...context,
-    filter: { ...context.filter, evidence: undefined },
-  });
-}
-
-function matchesEvidence(subjectId: string, context: FilterContext): boolean {
-  const wanted = context.filter.evidence;
-  if (!wanted?.length) return true;
-  const status = evidenceStatus(context.model, subjectId, context.now);
-  return wanted.some((flag) => status.flags.includes(flag));
 }

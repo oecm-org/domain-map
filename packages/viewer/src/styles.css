@@ -648,12 +648,6 @@ button {
   margin: 0 0 0.5rem;
 }
 
-.contradiction {
-  border-left: 3px solid var(--danger);
-  padding-left: 0.75rem;
-  margin-top: 0.5rem;
-}
-
 .highlight {
   background: var(--warning-soft);
 }

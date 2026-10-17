@@ -7,7 +7,9 @@ import {
   channelConnections,
   componentLabel,
   createSearchIndex,
-  evidenceStatus,
+  componentMatches,
+  coverageStatus,
+  sourceAgeInDays,
   interactionMatches,
   interactionsBetween,
   neighborhood,
@@ -95,7 +97,7 @@ describe('filters', () => {
     ]);
   });
 
-  it('filters by protocol, domain and evidence', () => {
+  it('filters by protocol, domain and coverage', () => {
     const kafka = [...model.interactions.values()].filter((item) =>
       interactionMatches(item, context({ protocols: ['kafka'] })),
     );
@@ -104,10 +106,10 @@ describe('filters', () => {
       'ledger-receives-postings',
     ]);
 
-    const outdated = [...model.interactions.values()].filter((item) =>
-      interactionMatches(item, context({ evidence: ['outdated'] })),
+    const uncovered = [...model.components.values()].filter((item) =>
+      componentMatches(item, context({ coverage: ['uncovered'] })),
     );
-    expect(outdated.map((item) => item.id)).toEqual(['reconciliation-downloads-settlement']);
+    expect(uncovered.map((item) => item.id)).toEqual(['tax-reporting']);
   });
 });
 
@@ -169,19 +171,37 @@ describe('navigation', () => {
   });
 });
 
-describe('evidence status', () => {
-  it('separates confidence from freshness and flags contradictions', () => {
-    const settlement = evidenceStatus(model, 'reconciliation-downloads-settlement', now);
-    expect([settlement.confidence, settlement.outdated]).toEqual(['medium', true]);
+describe('coverage', () => {
+  it('states it on components and passes it on to what they declare', () => {
+    const broker = coverageStatus(model, 'onprem-broker');
+    expect(broker.coverage).toBe('covered');
+    expect(broker.note).toContain('RabbitMQ');
+    expect(broker.sources.map((source) => source.id)).toEqual([
+      'broker-configuration',
+      'old-wiki-page',
+    ]);
 
-    const broker = evidenceStatus(model, 'onprem-broker', now);
-    expect(broker.contradicted).toBe(true);
-    expect(broker.strongestBasis).toBe('declared');
+    const tax = coverageStatus(model, 'tax-reporting');
+    expect([tax.coverage, tax.note]).toEqual([
+      'uncovered',
+      'The ledger calls tax-report.example.invalid; nobody has claimed it yet.',
+    ]);
 
-    const tax = evidenceStatus(model, 'tax-reporting', now);
-    expect(tax.flags).toEqual(['inferred', 'unresolved']);
+    // An interaction is as well known as its better known end; a store as its component.
+    expect(coverageStatus(model, 'ledger-reports-tax')).toMatchObject({
+      coverage: 'covered',
+      from: 'ledger-service',
+    });
+    expect(coverageStatus(model, 'ledger-store')).toMatchObject({
+      coverage: 'partial',
+      from: 'ledger-db',
+    });
+  });
 
-    expect(evidenceStatus(model, 'web-wallet', now).flags).toEqual(['no-evidence']);
+  it('says how long ago a source was read', () => {
+    const source = model.sources.get('old-wiki-page');
+    if (!source) throw new Error('the demo has the old wiki page');
+    expect(sourceAgeInDays(source, new Date('2026-11-02T00:00:00Z'))).toBe(365);
   });
 });
 

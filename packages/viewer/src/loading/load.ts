@@ -44,7 +44,7 @@ export const DEMOS: readonly Demo[] = [
     name: 'Multi-currency wallet',
     level: 'Advanced',
     summary:
-      'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and evidence.',
+      'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and coverage.',
     file: 'wallet.dataset.yaml',
     url: walletUrl,
   },

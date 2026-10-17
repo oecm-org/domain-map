@@ -1,0 +1,11 @@
+# migrated-spec-version: a dataset of format 0.1 is read as 0.2; its evidence becomes coverage.
+specVersion: '0.1'
+dataset: { id: fixture, name: Migrated format, staleAfterDays: 180 }
+repositories:
+  - { id: api-repo, name: api }
+components:
+  - { id: api, name: API, kind: service, repositoryIds: [api-repo] }
+sources:
+  - { id: api-head, kind: repository, repositoryId: api-repo, commit: 1a2b3c4 }
+evidence:
+  - { id: api-from-code, subjectId: api, basis: declared, sourceId: api-head }

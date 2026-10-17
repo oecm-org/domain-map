@@ -1,5 +1,5 @@
 # Part: the catalog team's service, its database and its contract.
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Catalog
   description: Products, categories and prices.
@@ -9,6 +9,8 @@ components:
   - id: catalog-service
     name: Catalog service
     kind: service
+    coverage: covered
+    sourceIds: [catalog-head]
     purpose: Serves products, categories and prices.
     technology: { language: Java, framework: Spring Boot, runtime: JVM 21 }
     domainId: storefront
@@ -18,6 +20,9 @@ components:
   - id: catalog-db
     name: Catalog database
     kind: data-store
+    coverage: covered
+    coverageNote: 'Its tables come from the migrations in the catalog repository.'
+    sourceIds: [catalog-head]
     technology: { product: PostgreSQL, version: '16' }
     domainId: storefront
 
@@ -86,3 +91,10 @@ dataStores:
               - kind: foreign
                 fields: [category_id]
                 references: { entityId: categories-table, fields: [category_id] }
+
+sources:
+  - id: catalog-head
+    kind: repository
+    repositoryId: catalog-repo
+    commit: 2c77a10
+    capturedAt: '2026-10-15'

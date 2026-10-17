@@ -1,5 +1,5 @@
 # unknown-doc-target: the operation, message or fragment does not exist in the document.
-specVersion: '0.1'
+specVersion: '0.2'
 dataset: { id: fixture, name: Unknown documentation target }
 components:
   - { id: web, name: Web app, kind: web-client }
