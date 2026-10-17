@@ -15,6 +15,7 @@ import { PairView } from '../views/PairView.tsx';
 import { StartScreen } from '../views/StartScreen.tsx';
 import { demoById } from '../loading/load.ts';
 import { DatasetProvider, useDataset } from './dataset.tsx';
+import { PageBoundary } from './PageBoundary.tsx';
 import { buildHash, navigate, useRoute } from './router.ts';
 
 // A flow page and its renderers load when a flow is opened, as the first view does not need them.
@@ -38,8 +39,18 @@ const DataView = lazy(() =>
 export function App() {
   return (
     <DatasetProvider>
-      <Shell />
+      <Guarded />
     </DatasetProvider>
+  );
+}
+
+/** The whole viewer, with a last guard against a part that fails, such as the tree of pages. */
+function Guarded() {
+  useRoute();
+  return (
+    <PageBoundary address={window.location.hash}>
+      <Shell />
+    </PageBoundary>
   );
 }
 
@@ -178,7 +189,9 @@ function Shell() {
       )}
       {route.name === 'home' ? (
         <main className="page" id="main">
-          <Hub />
+          <PageBoundary address={window.location.hash}>
+            <Hub />
+          </PageBoundary>
         </main>
       ) : (
         <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
@@ -195,7 +208,9 @@ function Shell() {
                 {folded ? 'Show the pages' : 'Hide the pages'}
               </button>
             </div>
-            <Page />
+            <PageBoundary address={window.location.hash}>
+              <Page />
+            </PageBoundary>
           </main>
         </div>
       )}
