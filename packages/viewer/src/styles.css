@@ -294,10 +294,27 @@ button {
   font-size: 0.9rem;
   padding: 0.2rem;
   max-width: 12rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
 }
 
+/* No ring after a click; the keyboard still shows where it is, with a light halo. */
+.filter select:focus {
+  outline: none;
+}
+
+.filter select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* A filter in use is tinted rather than framed. */
 .filter-active select {
-  border: 2px solid var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .page {
