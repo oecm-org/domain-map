@@ -8,7 +8,10 @@ test('says so when a page cannot be loaded, and keeps the frame', async ({ page 
   // The files of the data page are gone, as they are after a new build replaced them.
   await page.route(/\/assets\/DataView-[^/]+\.js$/, (route) => route.abort('failed'));
   const reloaded = page.waitForEvent('load');
-  await page.getByRole('link', { name: 'Data', exact: true }).first().click();
+  await page
+    .getByRole('navigation', { name: 'All pages' })
+    .getByRole('treeitem', { name: 'Data', exact: true })
+    .click();
   // The page reloads once to get the new version; the part is still missing here.
   await reloaded;
   const alert = page.getByRole('alert');
