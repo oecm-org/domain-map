@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/apostx/domain-map/compare/v0.7.0...v0.7.1) (2026-10-17)
+
+
+### Bug Fixes
+
+* **viewer:** join the home page's boxes at their sides ([#37](https://github.com/apostx/domain-map/issues/37)) ([beb67c0](https://github.com/apostx/domain-map/commit/beb67c00ec3644d19cfc49ff3eb9e146dd5a5203))
+
 ## [0.7.0](https://github.com/apostx/domain-map/compare/v0.6.0...v0.7.0) (2026-10-17)
 
 
