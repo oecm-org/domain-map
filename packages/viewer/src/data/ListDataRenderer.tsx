@@ -1,5 +1,4 @@
 import {
-  componentDataAccess,
   compareStructures,
   entityStructures,
   entityUsage,
@@ -17,6 +16,19 @@ import {
   type DataRenderer,
   type DataRendererProps,
 } from './renderer.ts';
+import { useDataScope, type DataScope } from './scope.ts';
+
+/** The interactions that read or write an entity and count under the filters, in dataset order. */
+function usageOf(scope: DataScope, entityId: string) {
+  const counted = new Set(
+    (scope.entity(entityId)?.access ?? []).flatMap((item) =>
+      item.interactions.map((interaction) => interaction.id),
+    ),
+  );
+  return entityUsage(scope.model, entityId).filter(({ interaction }) =>
+    counted.has(interaction.id),
+  );
+}
 
 /**
  * The data as pages of lists and tables: the stores, a store with its tables, a table with its
@@ -41,12 +53,17 @@ function ListData({ selection }: DataRendererProps) {
 
 function DataStores() {
   const { model } = useModel();
+  const scope = useDataScope();
   const href = useHref();
-  const stores = [...model.dataStores.values()];
+  const stores = scope.stores.flatMap((facts) => model.dataStores.get(facts.id) ?? []);
   return (
     <section aria-label="Data stores">
       {stores.length === 0 ? (
-        <p className="empty">This dataset describes no data stores.</p>
+        <p className="empty">
+          {model.dataStores.size === 0
+            ? 'This dataset describes no data stores.'
+            : 'No data store matches the filters.'}
+        </p>
       ) : (
         <ul className="flow-list">
           {stores.map((store) => (
@@ -71,6 +88,7 @@ function DataStores() {
 
 function DataStore({ storeId }: { storeId: string }) {
   const { model } = useModel();
+  const scope = useDataScope();
   const href = useHref();
   const store = model.dataStores.get(storeId);
   if (!store) return <NotFound what={`data store '${storeId}'`} />;
@@ -107,7 +125,7 @@ function DataStore({ storeId }: { storeId: string }) {
                 </td>
                 <td>{entity.kind ?? ''}</td>
                 <td>{entity.description ?? ''}</td>
-                <td>{entityUsage(model, entity.id).length} interactions</td>
+                <td>{usageOf(scope, entity.id).length} interactions</td>
               </tr>
             ))}
           </tbody>
@@ -134,6 +152,7 @@ function DataStore({ storeId }: { storeId: string }) {
 
 function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }) {
   const { model } = useModel();
+  const scope = useDataScope();
   const route = useRoute();
   const href = useHref();
   const entry = model.dataEntities.get(entityId);
@@ -157,7 +176,7 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
       ...difference.indexesOnlyInFirst,
     ]),
   );
-  const usage = entityUsage(model, entityId);
+  const usage = usageOf(scope, entityId);
 
   return (
     <div>
@@ -350,9 +369,10 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
 /** What one component reads and writes. */
 function DataUser({ componentId }: { componentId: string }) {
   const { model } = useModel();
+  const scope = useDataScope();
   const component = model.components.get(componentId);
   if (!component) return <NotFound what={`component '${componentId}'`} />;
-  const used = componentDataAccess(model, componentId);
+  const used = scope.componentAccess(componentId);
   return (
     <div>
       <p className="label-line">

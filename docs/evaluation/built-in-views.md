@@ -216,9 +216,8 @@ flow's other way links back to the flow page. The viewer gains only the link on 
   its own.
 - The map does not draw the deployment perspective yet; the C4 chart draws it instead.
 - A dark theme is later work.
-- The data views do not apply the filters yet: they show every store, table and reader.
 - The data views have no dark theme yet; the prototypes had one.
-- The contract views do not apply the filters either, and the reference lists every document
-  on one page, which takes seconds on very large datasets.
+- The contract reference lists every document on one page, which takes seconds on very large
+  datasets; the filters narrow it.
 - The deployment views have no dark theme yet, like the other built-in views; the prototypes had
   one.

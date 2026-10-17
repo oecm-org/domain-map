@@ -8,9 +8,11 @@ import {
 import { useMemo } from 'react';
 import { stringify } from 'yaml';
 import { useModel } from '../app/dataset.tsx';
+import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
 import { NotFound } from '../views/NotFound.tsx';
 import { hasLocator } from './links.tsx';
+import { filteredContractScope } from './scope.ts';
 import {
   CONTRACT_RENDERER_API_VERSION,
   type ContractRenderer,
@@ -29,10 +31,20 @@ function RawContract({ documentId, target }: ContractRendererProps) {
 
 function DocumentList() {
   const { model } = useModel();
+  const context = useFilterContext();
   const href = useHref();
-  const documents = [...model.documents.values()];
+  // The facts behind the filters are worked out only when a filter asks for them.
+  const documents = hasActiveFilter(context.filter)
+    ? filteredContractScope(context).documents.flatMap((item) => model.documents.get(item.id) ?? [])
+    : [...model.documents.values()];
   if (documents.length === 0)
-    return <p className="empty">This dataset embeds no contract documents.</p>;
+    return (
+      <p className="empty">
+        {model.documents.size === 0
+          ? 'This dataset embeds no contract documents.'
+          : 'No contract document matches the filters.'}
+      </p>
+    );
   return (
     <ul className="flow-list">
       {documents.map((document) => (

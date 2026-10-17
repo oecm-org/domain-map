@@ -5,15 +5,16 @@ import {
   locateTarget,
   type DatasetModel,
   type DocTarget,
+  type FilterContext,
 } from '@domain-map/core';
 import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { useFilterContext } from '../app/filters.ts';
+import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, parseHash, routeHash, useRoute, type Route } from '../app/router.ts';
 import { contractRendererFor } from '../contracts/active.ts';
 import { hasLocator, targetFromParams, targetLabel } from '../contracts/links.tsx';
 import type { ContractSelection } from '../contracts/renderer.ts';
-import { contractScope } from '../contracts/scope.ts';
+import { ContractFilterProvider, contractScope, hiddenDocuments } from '../contracts/scope.ts';
 import { domContractTestApi, useContractTestApi } from '../contracts/testApi.ts';
 import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import {
@@ -137,6 +138,7 @@ function ContractPage({ documentId }: { documentId?: string }) {
             shown instead.
           </p>
         )}
+        {documentId === undefined && <FilteredNote context={context} />}
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -144,20 +146,22 @@ function ContractPage({ documentId }: { documentId?: string }) {
           instead.
         </p>
       )}
-      <ViewMenu renderers={available} current={renderer.id} param="contracts" label="Show as">
-        <div ref={root} className="ct-view" data-contract-renderer={renderer.id}>
-          <Renderer
-            context={context}
-            {...(documentId !== undefined ? { documentId } : {})}
-            {...(target !== undefined ? { target } : {})}
-            selection={selection}
-            selectionHref={selectionHref}
-            onSelect={select}
-            state={state}
-            onStateChange={setState}
-          />
-        </div>
-      </ViewMenu>
+      <ContractFilterProvider value={context}>
+        <ViewMenu renderers={available} current={renderer.id} param="contracts" label="Show as">
+          <div ref={root} className="ct-view" data-contract-renderer={renderer.id}>
+            <Renderer
+              context={context}
+              {...(documentId !== undefined ? { documentId } : {})}
+              {...(target !== undefined ? { target } : {})}
+              selection={selection}
+              selectionHref={selectionHref}
+              onSelect={select}
+              state={state}
+              onStateChange={setState}
+            />
+          </div>
+        </ViewMenu>
+      </ContractFilterProvider>
     </article>
   );
 }
@@ -219,4 +223,16 @@ function describeOrigin(hash: string): string {
     default:
       return 'the previous view';
   }
+}
+
+/** Says how many documents the filters leave, and that the uses are narrowed too. */
+function FilteredNote({ context }: { context: FilterContext }) {
+  if (!hasActiveFilter(context.filter)) return null;
+  const { shown, total } = hiddenDocuments(context);
+  return (
+    <p className="muted" role="status">
+      Filtered: {shown} of {total} documents, with the uses and the calls without a contract that
+      match the filters.
+    </p>
+  );
 }

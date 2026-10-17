@@ -152,6 +152,15 @@ beside the drawing: a table's fields, keys and links, who writes and reads it in
 and what each snapshot of its store says differently; a store with its tables; or a component
 with the tables it uses. A search finds tables and fields by name.
 
+The filters narrow the data pages too. A read or a write counts when its interaction fits the
+`env`, `protocol` and `evidence` filters and the component or the store fits the `domain`,
+`kind` and `tech` filters, so `domain=accounting` shows the accounting databases with everyone
+who uses them and whatever the accounting components read or write elsewhere. The pages list
+the stores with such a read or write, and also the stores whose own component fits when no
+interaction filter is set; a line under the title says how many stores the filters leave. A
+store or table opened directly is shown even when the filters hide it, with the reads and writes
+that count.
+
 - `er`, the default: an entity-relationship diagram. Each table with its fields sits inside a
   frame for its database, crow's foot lines run from field to field, solid for a foreign key
   and dashed for a relation nothing enforces, and the readers and writers stand beside the
@@ -182,6 +191,14 @@ The contract pages draw the documents of the dataset with the renderer named by 
 details show the same facts in each: an operation with who serves and who uses it, its
 parameters, payloads and answers; a document; a component with what it offers and uses; or an
 interaction that no document describes, with the reason the dataset gives.
+
+The filters narrow the contract pages the same way: a use of an operation, and a call without a
+contract, counts when its interaction fits the `env`, `protocol` and `evidence` filters and the
+user or the provider fits the `domain`, `kind` and `tech` filters. The pages list the documents
+with such a use, and also those offered by a fitting component when no interaction filter is
+set; an operation without a use that counts is listed as unused. A line under the title says
+how many documents the filters leave, and a document opened directly is shown whatever the
+filters, with the uses that count. The operation cards beside flow steps are not filtered.
 
 - `reference`, the default: API documentation. The page of every contract is an overview of the
   documents, who serves and who uses each one, and the calls without a contract; a document's

@@ -1,9 +1,11 @@
+import type { FilterContext } from '@domain-map/core';
 import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { useFilterContext } from '../app/filters.ts';
+import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
 import { dataRendererFor } from '../data/active.ts';
 import type { DataSelection } from '../data/renderer.ts';
+import { hiddenStores } from '../data/scope.ts';
 import { domDataTestApi, useDataTestApi } from '../data/testApi.ts';
 import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import {
@@ -106,6 +108,7 @@ function DataPage({
         {selection?.type === 'component' && (
           <p className="muted">What this component reads and writes.</p>
         )}
+        <FilteredNote context={context} />
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -158,4 +161,15 @@ function selectionChanges(
     // A snapshot belongs to one table's page in the list.
     ...(selection?.type === 'component' ? {} : { snapshot: undefined }),
   };
+}
+
+/** Says how many stores the filters leave, and what the readers and writers are narrowed to. */
+function FilteredNote({ context }: { context: FilterContext }) {
+  if (!hasActiveFilter(context.filter)) return null;
+  const { shown, total } = hiddenStores(context);
+  return (
+    <p className="muted" role="status">
+      Filtered: {shown} of {total} data stores, with the reads and writes that match the filters.
+    </p>
+  );
 }
