@@ -207,6 +207,33 @@ button {
   border-radius: 0;
 }
 
+/* A page that failed to load or to draw. */
+.page-error {
+  max-width: 44rem;
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.page-error h1 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.page-error pre {
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
 /* Layout */
 .topbar {
   display: flex;
