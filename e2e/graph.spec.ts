@@ -180,8 +180,8 @@ for (const renderer of graphRenderersUnderTest()) {
       await expect(page).toHaveURL(/#\/component\//);
       await drawnBy(page, id);
       await page
-        .getByRole('navigation', { name: 'Views' })
-        .getByRole('link', { name: 'Flows' })
+        .getByRole('navigation', { name: 'All pages' })
+        .getByRole('treeitem', { name: 'Flows', exact: true })
         .click();
       await expect(page).toHaveURL(new RegExp(`graph=${id}`));
       await page.goBack();

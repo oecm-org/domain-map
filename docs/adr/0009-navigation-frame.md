@@ -54,7 +54,9 @@ Chosen options: 2 and 4.
   fold away, and breadcrumbs from the home page down, which replace the breadcrumbs the pages had
   of their own. The palette opens with Ctrl+K or Cmd+K on every page, searches every page with
   the dataset's search index and the page titles, and with nothing typed lists the pages the
-  current one leads to. The top bar keeps its links to the sections and its search box.
+  current one leads to. The top bar keeps its search box, and its links to the sections where
+  the tree is not shown: on the home page and when the tree is folded away (changed on
+  2026-10-17, as the tree lists the same sections).
 - **Loading.** The home page, the tree, the breadcrumbs and the palette's dialog load with the
   page model when they are first shown; only the palette's button and the frame's layout are in
   the first load.
