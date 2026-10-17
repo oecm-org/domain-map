@@ -36,7 +36,8 @@ export function SourceList({
     <ul className="sources">
       {sources.map((source) => {
         const age = sourceAgeInDays(source, now);
-        const label = sourceLabel(model, source);
+        // The date follows the label, so a description's full stop goes.
+        const label = sourceLabel(model, source).replace(/\.$/, '');
         return (
           <li key={source.id}>
             {source.url ? <ExternalLink url={source.url}>{label}</ExternalLink> : label}
