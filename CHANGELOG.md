@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/apostx/domain-map/compare/v0.6.0...v0.7.0) (2026-10-17)
+
+
+### Features
+
+* **viewer:** apply the filters to the data and contract pages ([#35](https://github.com/apostx/domain-map/issues/35)) ([180a3e0](https://github.com/apostx/domain-map/commit/180a3e01a2c7399edc78f6f3de12c3ad7aee8dd5))
+
 ## [0.6.0](https://github.com/apostx/domain-map/compare/v0.5.0...v0.6.0) (2026-10-16)
 
 
