@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'reac
 import { useModel } from '../app/dataset.tsx';
 import { buildHash, useRoute } from '../app/router.ts';
 import { GRAPH_RENDERERS } from '../graph/active.ts';
+import { connector, type Box } from './connector.ts';
 import './hub.css';
 import { LineIcon, PageIcon } from './icons.tsx';
 import { pageHref, pageSlot, useSite } from './site.ts';
@@ -232,30 +233,30 @@ function useLines(
       return;
     }
     const origin = element.getBoundingClientRect();
-    const box = (key: string) =>
-      element
-        .querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)
-        ?.getBoundingClientRect();
-    const from = box(hover);
-    if (!from) return;
-    const start = {
-      x: from.left + from.width / 2 - origin.left,
-      y: from.top + from.height / 2 - origin.top,
-    };
-    const paths: string[] = [];
-    for (const key of new Set(relatedKeys(site, hover))) {
-      const to = box(key);
-      if (!to) continue;
-      const end = {
-        x: to.left + to.width / 2 - origin.left,
-        y: to.top + to.height / 2 - origin.top,
+    const find = (key: string) =>
+      element.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) ?? undefined;
+    const box = (target: HTMLElement): Box => {
+      const rect = target.getBoundingClientRect();
+      return {
+        left: rect.left - origin.left,
+        top: rect.top - origin.top,
+        right: rect.right - origin.left,
+        bottom: rect.bottom - origin.top,
       };
-      const across = Math.abs(end.x - start.x) > Math.abs(end.y - start.y);
-      const control = across
-        ? `C${(start.x + end.x) / 2},${start.y} ${(start.x + end.x) / 2},${end.y}`
-        : `C${start.x},${(start.y + end.y) / 2} ${end.x},${(start.y + end.y) / 2}`;
-      paths.push(`M${start.x},${start.y} ${control} ${end.x},${end.y}`);
-    }
+    };
+    /** The part of the board a page sits in: the architecture or one of the gates. */
+    const part = (target: HTMLElement) => target.closest('.hub-land, .hub-gate');
+    const pointed = find(hover);
+    if (!pointed) return;
+    const from = box(pointed);
+    // Lines cross from one part of the board to another. Within a part, such as a component and
+    // its domain or the components beside it, the pages are only lit.
+    const paths = [...new Set(relatedKeys(site, hover))].flatMap((key) => {
+      const target = find(key);
+      if (!target || part(target) === part(pointed)) return [];
+      const path = connector(from, box(target));
+      return path ? [path] : [];
+    });
     setLines(paths);
   }, [board, site, hover]);
   return lines;
