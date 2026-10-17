@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.2](https://github.com/apostx/domain-map/compare/v0.7.1...v0.7.2) (2026-10-17)
+
+
+### Bug Fixes
+
+* **viewer:** list the sections in one menu at a time ([#40](https://github.com/apostx/domain-map/issues/40)) ([cc52281](https://github.com/apostx/domain-map/commit/cc522817da4ed4d755f723edcb388fa60b1a791b))
+* **viewer:** show what went wrong instead of a blank page ([#39](https://github.com/apostx/domain-map/issues/39)) ([86c3ce6](https://github.com/apostx/domain-map/commit/86c3ce6a8ee4d4d1db1bdd1b3c572673b1bb2192))
+
 ## [0.7.1](https://github.com/apostx/domain-map/compare/v0.7.0...v0.7.1) (2026-10-17)
 
 
