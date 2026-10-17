@@ -105,6 +105,21 @@ for (const renderer of contractRenderersUnderTest()) {
         .toEqual([...DOCUMENTS].sort());
     });
 
+    test('shows only the documents the filters leave', async ({ page }) => {
+      await page.goto(address('/contracts', '&protocol=kafka'));
+      await drawnBy(page, id);
+      await expect(page.getByText(`Filtered: 1 of ${DOCUMENTS.length} documents`)).toBeVisible();
+      await expect
+        .poll(async () => [
+          ...new Set(
+            (await drawn(page))?.items
+              .filter((item) => item.type === 'document')
+              .map((item) => item.id),
+          ),
+        ])
+        .toEqual(['ledger-postings-asyncapi']);
+    });
+
     if (renderer.operations) {
       test('opens an operation when it is clicked', async ({ page }) => {
         await page.goto(address('/contract/provider-api'));

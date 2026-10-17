@@ -97,9 +97,12 @@ export {
   type EvidenceStatus,
 } from './evidence.ts';
 export {
+  componentFits,
   componentMatches,
+  filtersInteractions,
   interactionInEnvironment,
   interactionMatches,
+  interactionTouches,
   type FilterContext,
   type ModelFilter,
 } from './filter.ts';

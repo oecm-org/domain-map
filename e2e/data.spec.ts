@@ -90,6 +90,19 @@ for (const renderer of dataRenderersUnderTest()) {
           )
           .toEqual(['ledger-store', 'wallet-store']);
       });
+
+      test('shows only the stores the filters leave', async ({ page }) => {
+        await page.goto(address(PAGES.home, '&domain=accounting'));
+        await drawnBy(page, id);
+        await expect(page.getByText('Filtered: 1 of 2 data stores')).toBeVisible();
+        await expect
+          .poll(async () =>
+            (await drawn(page))?.items
+              .filter((item) => item.type === 'store')
+              .map((item) => item.id),
+          )
+          .toEqual(['ledger-store']);
+      });
     } else {
       test('leaves the data home to the default view and says so', async ({ page }) => {
         await page.goto(address(PAGES.home));
