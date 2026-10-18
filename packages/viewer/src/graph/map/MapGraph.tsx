@@ -258,6 +258,7 @@ function MapStage({
         style: styles.get(edge.key) ?? 'call',
         emphasis: near.has(edge.key) || hovered.has(edge.key) ? 'lit' : quiet ? 'dim' : 'normal',
         pinned: expanded,
+        labelChars: labelWidth(model, edge),
         label: (
           <EdgeLabel
             edge={edge}
@@ -746,6 +747,14 @@ function BandLabel({
       )}
     </div>
   );
+}
+
+/** How many characters wide an edge's label is: its names, or its protocols if longer. */
+function labelWidth(model: DatasetModel, edge: GraphEdge): number {
+  const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
+  const what =
+    names.slice(0, 2).join(', ') + (names.length > 2 ? `, +${names.length - 2} more` : '');
+  return Math.max(Math.min(what.length, 40), protocolSummary(edge.protocols).length);
 }
 
 /** Whether the pointer or the keyboard focus is on an element, with the handlers that tell. */

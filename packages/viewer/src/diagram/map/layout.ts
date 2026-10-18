@@ -441,6 +441,44 @@ export function cameraView(camera: Camera, pane: Size): Box {
   return { x: camera.x - width / 2, y: camera.y - height / 2, width, height };
 }
 
+/**
+ * Places the labels of arcs between cards so that they do not cover one another, nor a card when
+ * that can be helped: each takes the first point along its curve where it is clear, the lit ones
+ * first. A label is about 40 pixels high and hangs 16 above its point (see .map-arc-label).
+ */
+export function placeArcLabels(
+  labels: readonly { key: string; curve: Arc; chars: number }[],
+  cards: readonly Box[],
+  zoom: number,
+): Map<string, Point> {
+  const boxAt = (point: Point, width: number): Box => ({
+    x: point.x - width / 2 / zoom,
+    y: point.y - 16 / zoom,
+    width: width / zoom,
+    height: 40 / zoom,
+  });
+  const taken: Box[] = [];
+  const places = new Map<string, Point>();
+  for (const label of labels) {
+    const width = label.chars * 6.6 + 34;
+    const points = LABEL_POSITIONS.map((t) => pointOn(label.curve, t));
+    const clear = (point: Point, ofCards: boolean) => {
+      const box = boxAt(point, width);
+      return (
+        !taken.some((other) => overlaps(other, box)) &&
+        (!ofCards || !cards.some((card) => overlaps(card, box)))
+      );
+    };
+    const point =
+      points.find((item) => clear(item, true)) ??
+      points.find((item) => clear(item, false)) ??
+      label.curve.middle;
+    places.set(label.key, point);
+    taken.push(boxAt(point, width));
+  }
+  return places;
+}
+
 export function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }

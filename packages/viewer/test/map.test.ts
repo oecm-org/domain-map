@@ -10,6 +10,7 @@ import {
   focusCamera,
   layoutMap,
   NO_DOMAIN,
+  placeArcLabels,
   placeBandLabels,
   placeGraph,
   pointOn,
@@ -256,5 +257,41 @@ describe('the bend of an arc among other boxes', () => {
     const bend = clearBend(left, right, [left, right, blocker]);
     expect(bend).toBeGreaterThan(0.16);
     expect(passesUnder(bend, blocker)).toBe(false);
+  });
+});
+
+describe('the labels of lines between cards', () => {
+  it('keep clear of one another', () => {
+    // Two lines that cross in the middle would put their labels on the same spot.
+    const left = { x: 0, y: 270, width: 100, height: 60 };
+    const right = { x: 500, y: 270, width: 100, height: 60 };
+    const top = { x: 250, y: 0, width: 100, height: 60 };
+    const bottom = { x: 250, y: 540, width: 100, height: 60 };
+    const places = placeArcLabels(
+      [
+        { key: 'a', curve: arc(left, right, 0), chars: 20 },
+        { key: 'b', curve: arc(top, bottom, 0), chars: 20 },
+      ],
+      [left, right, top, bottom],
+      1,
+    );
+    const a = places.get('a');
+    const b = places.get('b');
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    if (!a || !b) return;
+    // A label 20 characters wide is 166 wide and 40 high, hanging 16 above its point.
+    const box = (point: { x: number; y: number }) => ({
+      x: point.x - 83,
+      y: point.y - 16,
+      width: 166,
+      height: 40,
+    });
+    const apart =
+      box(a).x + 166 <= box(b).x ||
+      box(b).x + 166 <= box(a).x ||
+      box(a).y + 40 <= box(b).y ||
+      box(b).y + 40 <= box(a).y;
+    expect(apart).toBe(true);
   });
 });
