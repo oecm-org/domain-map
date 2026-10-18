@@ -76,3 +76,20 @@ export function StartScreen({ message }: { message?: string }) {
     </main>
   );
 }
+
+/** What a deployed viewer shows when its dataset could not be read: no files, no demos. */
+export function Unavailable({ message, retry }: { message: string; retry: () => void }) {
+  return (
+    <main className="start">
+      <h1>DomainMap</h1>
+      <p className="notice" role="alert">
+        {message}
+      </p>
+      <p>
+        <button type="button" className="primary" onClick={retry}>
+          Try again
+        </button>
+      </p>
+    </main>
+  );
+}

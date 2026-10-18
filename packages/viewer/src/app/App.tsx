@@ -13,7 +13,7 @@ import { GlossaryView } from '../views/GlossaryView.tsx';
 import { NotFound } from '../views/NotFound.tsx';
 import { Overview } from '../views/Overview.tsx';
 import { PairView } from '../views/PairView.tsx';
-import { StartScreen } from '../views/StartScreen.tsx';
+import { StartScreen, Unavailable } from '../views/StartScreen.tsx';
 import { demoById } from '../loading/load.ts';
 import { DatasetProvider, useDataset } from './dataset.tsx';
 import { PageBoundary } from './PageBoundary.tsx';
@@ -56,9 +56,10 @@ function Guarded() {
 }
 
 function Shell() {
-  const { state, openDemo, openAnyway, close } = useDataset();
+  const { state, fixed, openDemo, openFixed, openAnyway, close } = useDataset();
   const route = useRoute();
-  const wanted = demoById(route.params.get('dataset'))?.id;
+  // A deployed viewer shows its own dataset, whatever demo an address names.
+  const wanted = fixed ? undefined : demoById(route.params.get('dataset'))?.id;
   // The demo named in the address opens, also in place of another demo.
   const open =
     state.status === 'ready' || state.status === 'invalid'
@@ -94,8 +95,14 @@ function Shell() {
           <p>Reading and checking {state.name}...</p>
         </main>
       );
-    case 'failed':
-      return <StartScreen message={`${state.name} could not be opened: ${state.message}`} />;
+    case 'failed': {
+      const message = `${state.name} could not be opened: ${state.message}`;
+      return fixed ? (
+        <Unavailable message={message} retry={openFixed} />
+      ) : (
+        <StartScreen message={message} />
+      );
+    }
     case 'invalid':
       return (
         <main className="page">
@@ -106,9 +113,11 @@ function Shell() {
                 Open anyway (some views may be incomplete)
               </button>
             )}{' '}
-            <button type="button" className="secondary" onClick={() => leave(close)}>
-              Open another dataset
-            </button>
+            {!fixed && (
+              <button type="button" className="secondary" onClick={() => leave(close)}>
+                Open another dataset
+              </button>
+            )}
           </p>
         </main>
       );
@@ -118,6 +127,8 @@ function Shell() {
 
   const { dataset } = state;
   const { errors, warnings } = dataset.result.summary;
+  // A deployed dataset is shown under its own name, as its file name tells the reader little.
+  const name = (fixed && dataset.result.dataset?.dataset.name) || dataset.name;
   const diagnosticsHref = buildHash(['diagnostics'], route.params);
   // One menu at a time: the tree of pages stands beside every page, the home page too, and the
   // top bar lists the sections only when the tree is hidden.
@@ -129,8 +140,8 @@ function Shell() {
         <a className="brand" href={buildHash(['home'], route.params)}>
           DomainMap
         </a>
-        <span className="dataset-name" title={dataset.name}>
-          {dataset.name}
+        <span className="dataset-name" title={name}>
+          {name}
         </span>
         {!tree && (
           <nav className="main-nav" aria-label="Views">
@@ -194,9 +205,11 @@ function Shell() {
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
         </a>
-        <button type="button" className="link-button" onClick={() => leave(close)}>
-          Open another
-        </button>
+        {!fixed && (
+          <button type="button" className="link-button" onClick={() => leave(close)}>
+            Open another
+          </button>
+        )}
       </header>
       {filtersOpen && <FilterBar />}
       {dataset.degraded && (

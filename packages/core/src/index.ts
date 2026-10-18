@@ -27,6 +27,7 @@ export {
   type LikeC4Manifest,
   type LikeC4Views,
 } from './export/likec4-index.ts';
+export { DATASET_META, pageWithDataset, ViewerPageError } from './export/viewer-page.ts';
 export { extensionsOf } from './extensions.ts';
 export {
   parseInline,

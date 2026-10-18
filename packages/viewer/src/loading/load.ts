@@ -1,4 +1,4 @@
-import { validateText, type ValidationResult } from '@domain-map/core';
+import { DATASET_META, validateText, type ValidationResult } from '@domain-map/core';
 import walletUrl from '../../../../examples/demo/wallet.dataset.yaml?url';
 import groceryUrl from '../../../../examples/grocery/grocery.dataset.yaml?url';
 import libraryUrl from '../../../../examples/library/library.dataset.yaml?url';
@@ -94,5 +94,35 @@ export async function readFile(file: File): Promise<string> {
 export async function readDemo(demo: Demo): Promise<string> {
   const response = await fetch(demo.url);
   if (!response.ok) throw new Error(`The demo dataset could not be loaded (${response.status}).`);
+  return response.text();
+}
+
+/**
+ * The dataset this copy of the viewer opens on its own, as a URL relative to the page, when it
+ * was deployed with one (`domain-map site`); such a copy has no start page and no demos.
+ */
+export function fixedDataset(page: Document = document): string | undefined {
+  const url = page.querySelector(`meta[name="${DATASET_META}"]`)?.getAttribute('content')?.trim();
+  return url ? url : undefined;
+}
+
+/** The name a dataset at a URL is shown under until it is read: its file name. */
+export function fileName(url: string): string {
+  return url.split(/[?#]/)[0]?.split('/').pop() || url;
+}
+
+/**
+ * Reads the dataset served next to the viewer. The browser asks the server again each time, so a
+ * new revision of the dataset shows on the next load.
+ */
+export async function readServed(url: string): Promise<string> {
+  const response = await fetch(url, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`the server answered ${response.status}.`);
+  const length = Number(response.headers.get('content-length') ?? 0);
+  if (length > MAX_DATASET_BYTES) {
+    throw new Error(
+      `it is ${Math.round(length / 1048576)} MB; the limit is ${MAX_DATASET_BYTES / 1048576} MB.`,
+    );
+  }
   return response.text();
 }

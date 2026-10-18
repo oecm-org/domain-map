@@ -5,8 +5,26 @@ import {
   type SearchIndex,
   type ValidationResult,
 } from '@domain-map/core';
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { demoById, demoLabel, readDemo, readFile, validate } from '../loading/load.ts';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  demoById,
+  demoLabel,
+  fileName,
+  fixedDataset,
+  readDemo,
+  readFile,
+  readServed,
+  validate,
+} from '../loading/load.ts';
 
 export interface OpenDataset {
   /** File name, or the demo label. */
@@ -31,6 +49,13 @@ export type DatasetState =
 
 interface DatasetActions {
   state: DatasetState;
+  /**
+   * True when this copy of the viewer was deployed with its dataset: it opens that one on its own
+   * and offers no other, neither files nor demos.
+   */
+  fixed: boolean;
+  /** Reads the deployed dataset again, after it could not be opened. */
+  openFixed(): void;
   openFile(file: File): void;
   /** Opens one of the bundled demos by its id. */
   openDemo(id: string): void;
@@ -40,8 +65,13 @@ interface DatasetActions {
 
 const DatasetContext = createContext<DatasetActions | undefined>(undefined);
 
+/** The deployed dataset's URL, read once from the page. */
+const FIXED = typeof document === 'undefined' ? undefined : fixedDataset();
+
 export function DatasetProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<DatasetState>({ status: 'empty' });
+  const [state, setState] = useState<DatasetState>(
+    FIXED ? { status: 'loading', name: fileName(FIXED) } : { status: 'empty' },
+  );
 
   const load = useCallback((name: string, read: () => Promise<string>, demo?: string) => {
     setState({ status: 'loading', name, ...(demo ? { demo } : {}) });
@@ -61,9 +91,22 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  const openFixed = useCallback(() => {
+    if (FIXED) load(fileName(FIXED), () => readServed(FIXED));
+  }, [load]);
+  // The deployed dataset opens at once, and only once.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    openFixed();
+  }, [openFixed]);
+
   const actions = useMemo<DatasetActions>(
     () => ({
       state,
+      fixed: FIXED !== undefined,
+      openFixed,
       openFile: (file) => load(file.name, () => readFile(file)),
       openDemo: (id) => {
         const demo = demoById(id);
@@ -75,7 +118,7 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
       },
       close: () => setState({ status: 'empty' }),
     }),
-    [state, load],
+    [state, load, openFixed],
   );
 
   return <DatasetContext.Provider value={actions}>{children}</DatasetContext.Provider>;

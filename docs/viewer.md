@@ -368,12 +368,45 @@ and the overview offer **Open in LikeC4**, which opens the matching LikeC4 view 
 landscape, the domain when one domain is chosen, the environment in the deployment perspective,
 or the dynamic view of the flow's usual way.
 
+## A site with your dataset
+
+The viewer usually starts with a choice: a dataset file from the disk, or one of the demos. A
+team that describes its own system gives its readers a site instead, which opens that system's
+dataset at once:
+
+```sh
+npm run viewer:build
+npx domain-map site my-system.dataset.yaml --output site
+```
+
+- The site holds the built viewer, the dataset as `dataset.json` and nothing else: no demos, no
+  start page and no **Open another**. The top bar shows the dataset's name.
+- The source is checked first, like `domain-map validate`; a dataset with errors writes no site.
+  A dataset in parts, or one whose contracts are separate files, is assembled as
+  `domain-map bundle` does.
+- Every address of the site shows the same dataset, so links can be shared as they are. An
+  address with a `dataset` parameter, such as a link to a demo, also shows it.
+- Run the command again to update the site. It writes only into an empty directory or over a
+  site it wrote before; entries starting with a dot, such as `.git`, stay. Replacing
+  `dataset.json` by hand works as well: the viewer asks the server for it on every load.
+- `--likec4 <directory>` adds a [LikeC4](likec4.md) page of the dataset under `likec4/`, and
+  `--viewer <directory>` takes the viewer from elsewhere than `packages/viewer/dist`.
+
+Serve the directory with any web server: `npm run viewer -- --dir site` on this computer, or an
+internal web server for a team. Opened from the disk, the page cannot read its dataset. On
+another server, send the headers of the local one (`packages/viewer/serve.ts`), above all the
+Content Security Policy in `packages/viewer/security.ts`; without it, the viewer works but the
+browser no longer enforces that it stays offline.
+
+How the viewer finds the dataset is in [ADR 0014](adr/0014-a-site-with-its-dataset.md).
+
 ## Privacy and offline use
 
 - The viewer makes no network requests except to the local server it was loaded from:
   no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
   dataset. External links open only when clicked. To offer LikeC4 links, the viewer reads
-  `likec4/views.json` from the server it was loaded from, once per page load.
+  `likec4/views.json` from the server it was loaded from, once per page load, and a
+  [site](#a-site-with-your-dataset) reads its dataset from there too.
 - A Content Security Policy enforces this in the browser, and the browser tests fail on
   any request outside the viewer.
 - Dataset text is shown as text; no markup or scripts from a dataset are executed.

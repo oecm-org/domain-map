@@ -1,4 +1,13 @@
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -8,9 +17,11 @@ import {
   exportLikeC4,
   hasParts,
   isPart,
+  pageWithDataset,
   parseText,
   summarize,
   validateText,
+  ViewerPageError,
   ViewerUrlError,
   type Dataset,
   type Diagnostic,
@@ -31,6 +42,7 @@ const USAGE = `Usage:
   domain-map validate <dataset> [--previous <dataset>] [--format text|json] [--strict]
   domain-map bundle <source> --output <dataset> [--format text|json] [--strict]
   domain-map export likec4 <dataset> --output <directory> [--viewer-url <url>]
+  domain-map site <source> --output <directory> [--viewer <directory>] [--likec4 <directory>]
 
 Commands:
   validate        Check a dataset (JSON or YAML) against the format and its semantic rules.
@@ -40,11 +52,18 @@ Commands:
                   contentFile read, relative to the file that names it.
   export likec4   Write a valid dataset as a LikeC4 model (<dataset id>.c4) with an index of
                   its views (views.json), from which LikeC4 builds a page of its own.
+  site            Write a static site that opens one dataset on its own: the built viewer and
+                  the dataset assembled from the source, without the start page and the demos.
+                  Any web server can serve the directory as it is.
 
 Options:
   --previous <file>   Previous revision of the dataset; warns about IDs that disappeared.
   --output <path>     bundle: the dataset to write (.yaml, .yml or .json).
                       export: the directory to write the model and the view index to.
+                      site: the directory to write the site to; it must be empty, missing or
+                      a site written before, which is then replaced.
+  --viewer <dir>      site: the built viewer (default: packages/viewer/dist).
+  --likec4 <dir>      site: a built LikeC4 page to serve under likec4/ next to the viewer.
   --viewer-url <url>  export: where the DomainMap viewer runs, as an http(s) URL or a path
                       starting with /, ./ or ../; LikeC4 elements then link to their viewer pages.
   --format <format>   How to print diagnostics: text (default) or json.
@@ -65,6 +84,8 @@ export function run(argv: string[], io: Io): number {
         previous: { type: 'string' },
         output: { type: 'string' },
         'viewer-url': { type: 'string' },
+        viewer: { type: 'string' },
+        likec4: { type: 'string' },
         format: { type: 'string', default: 'text' },
         strict: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
@@ -107,6 +128,14 @@ export function run(argv: string[], io: Io): number {
       case 'bundle':
         if (values.output === undefined) throw new UsageError('bundle needs --output <file>');
         return bundleCommand(io, file, { ...options, output: values.output });
+      case 'site':
+        if (values.output === undefined) throw new UsageError('site needs --output <directory>');
+        return siteCommand(io, file, {
+          ...options,
+          output: values.output,
+          viewer: values.viewer ?? DEFAULT_VIEWER,
+          likec4: values.likec4,
+        });
       default:
         throw new UsageError(`unknown command '${command}'`);
     }
@@ -244,6 +273,91 @@ function exportCommand(
     for (const note of exported.notes) io.stdout(`Note: ${note}\n`);
   }
   return EXIT.ok;
+}
+
+/** Where the viewer is built in this repository. */
+export const DEFAULT_VIEWER = resolve(import.meta.dirname, '..', '..', 'viewer', 'dist');
+
+/** The file of a site that holds its dataset, next to the viewer's page. */
+export const SITE_DATASET = 'dataset.json';
+
+/** The demo datasets of a viewer build, which a site leaves out. */
+const DEMO_FILE = /\.dataset-[\w-]+\.ya?ml$/;
+
+function siteCommand(
+  io: Io,
+  source: string,
+  options: CommonOptions & { output: string; viewer: string; likec4: string | undefined },
+): number {
+  const page = readViewerPage(options.viewer);
+  if (options.likec4 !== undefined && !existsSync(join(options.likec4, 'index.html')))
+    throw new UsageError(`--likec4: no LikeC4 page in ${options.likec4}`);
+  const previous = previousSite(options.output);
+
+  const assembled = assembleSource(source, readText(source), HOST);
+  io.stdout(formatDiagnostics(source, assembled.diagnostics, options.format));
+  const code = exitCode(assembled.diagnostics, options.strict);
+  if (code !== EXIT.ok || assembled.value === undefined)
+    return code === EXIT.ok ? EXIT.problems : code;
+
+  try {
+    // A site written before is replaced only once the new dataset passed its checks.
+    for (const name of previous) rmSync(join(options.output, name), { recursive: true });
+    cpSync(options.viewer, options.output, {
+      recursive: true,
+      filter: (path) => !DEMO_FILE.test(path),
+    });
+    if (options.likec4 !== undefined)
+      cpSync(options.likec4, join(options.output, 'likec4'), { recursive: true });
+  } catch (error) {
+    const reason = (error as NodeJS.ErrnoException).code ?? 'unwritable';
+    throw new FileError(`cannot write ${options.output} (${reason})`);
+  }
+  writeText(join(options.output, SITE_DATASET), JSON.stringify(assembled.value));
+  writeText(join(options.output, 'index.html'), pageWithDataset(page, SITE_DATASET));
+  if (options.format === 'text')
+    io.stdout(
+      `Wrote ${options.output}; serve it with a web server, since a page opened from the disk ` +
+        `cannot read its dataset\n`,
+    );
+  return EXIT.ok;
+}
+
+/** The page of a built viewer, checked to be one a site can be made from. */
+function readViewerPage(viewer: string): string {
+  let page: string;
+  try {
+    page = readFileSync(join(viewer, 'index.html'), 'utf8');
+  } catch {
+    throw new FileError(`no built viewer in ${viewer}; run "npm run viewer:build" first`);
+  }
+  try {
+    pageWithDataset(page, SITE_DATASET);
+  } catch (error) {
+    if (error instanceof ViewerPageError)
+      throw new FileError(`${viewer} holds no DomainMap viewer of this version (${error.message})`);
+    throw error;
+  }
+  return page;
+}
+
+/**
+ * The entries of a site written before, which a new one replaces; none for a missing or empty
+ * directory. Hidden entries, such as a Git checkout's .git, are kept. A directory holding
+ * anything else is refused rather than overwritten.
+ */
+function previousSite(output: string): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(output).filter((name) => !name.startsWith('.'));
+  } catch {
+    return [];
+  }
+  if (entries.length > 0 && !(entries.includes(SITE_DATASET) && entries.includes('index.html')))
+    throw new UsageError(
+      `--output ${output} holds other files; use an empty directory or a site written before`,
+    );
+  return entries;
 }
 
 /** The LikeC4 models in a directory and its subfolders, none when it does not exist. */

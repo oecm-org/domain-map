@@ -54,6 +54,19 @@ or as a list of steps. Every view has its own address, so links can be bookmarke
 dataset. The [viewer guide](docs/viewer.md) lists the addresses and the views, and describes
 saved views.
 
+To give a team the viewer with its own dataset, write a site: the viewer then opens that dataset
+at once, without the start page, the demos or the choice of a file, and links work for everyone
+who has the address. Any web server can serve the directory; the local one can too:
+
+```sh
+npm run viewer:build
+npx domain-map site my-system.dataset.yaml --output site
+npm run viewer -- --dir site
+```
+
+The source may also be a dataset in parts. Running the command again replaces the site; see
+[a site with your dataset](docs/viewer.md#a-site-with-your-dataset).
+
 ## Writing and checking a dataset
 
 The [producer guide](docs/producer-guide.md) explains how to describe a system, step by step
@@ -74,6 +87,7 @@ about IDs that disappeared since an earlier revision. `domain-map bundle` builds
 self-contained dataset from a source whose contract documents live in separate files, or from a
 dataset described in parts, one per project, which may live in the projects' own repositories
 ([a dataset in parts](docs/producer-guide.md#a-dataset-in-parts)).
+`domain-map site` writes the viewer with one dataset, as above.
 `domain-map export likec4` writes a dataset as a [LikeC4](docs/likec4.md) model, from which an
 offline LikeC4 page can be built and served next to the viewer.
 
