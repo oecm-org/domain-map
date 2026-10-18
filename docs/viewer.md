@@ -160,7 +160,8 @@ Components (`graph`):
   does not draw the deployment perspective; the C4 chart draws it instead, without a note. In
   the guided variant an arc bends further, always the same way, when that keeps it from
   passing under other cards, and a small dot marks where it starts, so that a line coming out
-  from under a card does not seem to start there.
+  from under a card does not seem to start there. The domains stand further apart, and the label
+  of a band shorter than itself goes beside the band, so that the arrow stays in sight.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.
