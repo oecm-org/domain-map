@@ -472,7 +472,7 @@ function MapStage({
         const edge = edgesByKey.get(key);
         if (!edge) return;
         if (large && !near.has(key)) setHoveredCard(edge.sourceId);
-        const middle = arcMiddle(layout, edge.sourceId, edge.targetId);
+        const middle = arcMiddle(layout, edge.sourceId, edge.targetId, false, shown);
         if (middle)
           void flow.setCenter(middle.x, middle.y, {
             zoom: Math.max(flow.getZoom(), 1.15),

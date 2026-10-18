@@ -306,6 +306,48 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
   };
 }
 
+/** Bends an arc tries, in order, to pass under no other box; all turn the same way. */
+const CLEAR_BENDS = [0.16, 0.3, 0.45, 0.6] as const;
+
+/**
+ * The bend at which an arc passes under the fewest boxes other than its two ends, the smallest of
+ * them when several do as well. Turning always the same way, the two directions between one pair
+ * still never overlap.
+ */
+export function clearBend(from: Box, to: Box, others: readonly Box[]): number {
+  let best: number = CLEAR_BENDS[0];
+  let fewest = Infinity;
+  for (const bend of CLEAR_BENDS) {
+    const curve = arc(from, to, bend);
+    const reach = {
+      left: Math.min(curve.start.x, curve.control.x, curve.end.x),
+      right: Math.max(curve.start.x, curve.control.x, curve.end.x),
+      top: Math.min(curve.start.y, curve.control.y, curve.end.y),
+      bottom: Math.max(curve.start.y, curve.control.y, curve.end.y),
+    };
+    let hits = 0;
+    for (const box of others) {
+      if (box === from || box === to) continue;
+      if (box.x > reach.right || box.x + box.width < reach.left) continue;
+      if (box.y > reach.bottom || box.y + box.height < reach.top) continue;
+      if (passesUnder(curve, box)) hits += 1;
+    }
+    if (hits < fewest) {
+      best = bend;
+      fewest = hits;
+    }
+    if (hits === 0) break;
+  }
+  return best;
+}
+
+function passesUnder(curve: Arc, box: Box): boolean {
+  const inner = { x: box.x + 2, y: box.y + 2, width: box.width - 4, height: box.height - 4 };
+  for (let step = 1; step < 24; step += 1)
+    if (inside(inner, pointOn(curve, step / 24))) return true;
+  return false;
+}
+
 function inside(box: Box, point: Point): boolean {
   return (
     point.x > box.x &&

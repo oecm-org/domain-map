@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { generateDataset } from '../../generator/src/generate.ts';
 import {
   arc,
+  clearBend,
   focusCamera,
   layoutMap,
   NO_DOMAIN,
@@ -224,5 +225,36 @@ describe('an arc between two boxes', () => {
     expect(Math.abs(curve.control.y - 30)).toBeGreaterThan(40);
     expect(curve.start.x).toBeGreaterThanOrEqual(100);
     expect(curve.end.x).toBeLessThanOrEqual(400);
+  });
+});
+
+describe('the bend of an arc among other boxes', () => {
+  const left = { x: 0, y: 0, width: 100, height: 60 };
+  const right = { x: 500, y: 0, width: 100, height: 60 };
+  const passesUnder = (bend: number, box: typeof left) => {
+    const curve = arc(left, right, bend);
+    return [0.25, 0.375, 0.5, 0.625, 0.75].some((t) => {
+      const point = pointOn(curve, t);
+      return (
+        point.x > box.x &&
+        point.x < box.x + box.width &&
+        point.y > box.y &&
+        point.y < box.y + box.height
+      );
+    });
+  };
+
+  it('stays as it is when nothing is in the way', () => {
+    expect(clearBend(left, right, [left, right])).toBe(0.16);
+  });
+
+  it('bends further, the same way, to go around a box in its way', () => {
+    // A box right where the usual curve passes.
+    const usual = arc(left, right).middle;
+    const blocker = { x: usual.x - 40, y: usual.y - 20, width: 80, height: 40 };
+    expect(passesUnder(0.16, blocker)).toBe(true);
+    const bend = clearBend(left, right, [left, right, blocker]);
+    expect(bend).toBeGreaterThan(0.16);
+    expect(passesUnder(bend, blocker)).toBe(false);
   });
 });

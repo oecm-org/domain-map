@@ -356,6 +356,10 @@ button.map-region-title:focus-visible,
   fill: var(--map-route);
 }
 
+.map-arc-tail {
+  fill: var(--map-route);
+}
+
 .map-arc-message .map-arc-line {
   stroke-dasharray: 7 5;
 }
