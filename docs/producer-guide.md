@@ -547,11 +547,10 @@ steps can mark an `asyncBoundary`, after which processing continues asynchronous
 several scenarios share, such as taking a payment, become flows of their own and run as
 subflows. Flows derived from code describe supported scenarios, not observed executions.
 
-### Phases (trial)
+### Phases
 
-The guided variant of the viewer tries out phases: the main stages of a flow's story, named so
-that a reader sees its outline before the steps. They are written in the extension `x-phases`,
-so a dataset with phases stays in format 0.2 and other viewers ignore them.
+Phases are the main stages of a flow's story, named so that a reader sees its outline before the
+steps. They are written in the extension `x-phases`.
 
 ```yaml
 flows:
@@ -680,8 +679,8 @@ sources:
 
 Every object accepts extra properties whose names start with `x-`, for example
 `x-runbook: https://runbooks.example.com/ledger`. Viewers ignore them; other tools can use them. Other unknown properties are
-errors, which catches typos. The one exception is on trial: the guided variant of the viewer
-shows the `x-phases` of flows (see [phases](#phases-trial)).
+errors, which catches typos. The one exception: the viewer shows the `x-phases` of flows (see
+[phases](#phases)).
 
 ## Versions and compatibility
 

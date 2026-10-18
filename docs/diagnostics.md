@@ -57,11 +57,11 @@ fixing structural errors can reveal further problems.
 | `invalid-part`            | error    | The main source lists a part that cannot be read or is not relative, or a part lacks its `part` header, names another `specVersion` or holds more than collections. |
 | `reference-in-other-part` | warning  | A part checked on its own refers to an ID it does not hold. Fine when the main source or another part holds it; the whole dataset is checked when it is bundled.    |
 
-## Phases (trial)
+## Phases
 
-The phases of a flow, in the extension `x-phases`, are a trial of the guided variant (see the
-[producer guide](producer-guide.md#phases-trial)). While one of these is found, the viewer shows
-no phases for that flow.
+The phases of a flow, in the extension `x-phases` (see the
+[producer guide](producer-guide.md#phases)). While one of these is found, the viewer shows no
+phases for that flow.
 
 | Code                 | Severity | Meaning and fix                                                                                                                                              |
 | -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

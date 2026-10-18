@@ -75,43 +75,36 @@ unreadable values fall back to the renderer's defaults.
 
 Every page, the home page too, sits in a frame (ADR 0009):
 
-- **The home page** (`#/home`) shows the architecture by domain in the middle and around it the
-  flows, the data stores with their tables, the contracts and the deployment resources. Pointing
-  at anything lights up the pages it leads to and draws a line to each; opening it goes there.
-  A dataset with more than 120 components shows its domains with a count instead of their
-  components, and each family lists its first pages with a link to the rest. A dataset opened
-  without an address, and the demo from the start screen, start here; the brand in the top bar
-  leads back. In the guided variant the home page is the map of the system instead (see
-  [map pages](#map-pages-guided-variant)). The flows page outlines each flow's phases and counts
-  the ways through it.
+- **The home page** (`#/home`) is the map of the system with the inspector beside it (see
+  [map pages](#map-pages)). A dataset opened without an address, and the demo from the start
+  screen, start here; the brand in the top bar leads back.
 - **The tree of pages** on the left holds every page, from the five sections down to the
   components of a domain, the tables of a store and the resources inside a resource, with the
   branch of the current page open. Arrow keys move between rows, Right and Left open and close
   a branch. **Hide the pages** folds it away, which this browser remembers. The links to the
   sections stand in the top bar only when the tree is folded away.
 - **The breadcrumbs** above a page lead from the home page down to it.
-- **The scope and its perspectives** (guided variant) stand beside the breadcrumbs: Map, Flows,
+- **The scope and its perspectives** stand beside the breadcrumbs: Map, Flows,
   Data, Contracts and Deployment, with how many of each the scope holds. The scope is the whole
   system, or one domain: the one the filter names, or the domain of the component in view
   ("In Payments", with × for the whole system). The perspectives keep it as the domain filter,
   so the flows page lists that domain's flows. With other filters set the counts are left out,
   as the pages would count otherwise.
-- **The filters** (guided variant) fold away behind **Filters** in the top bar, which shows how
+- **The filters** fold away behind **Filters** in the top bar, which shows how
   many are set; they stay open while one is set, so that a filtered page shows what filters it.
-- **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
-  alias, codename or identifier, and with nothing typed lists the pages the current one leads
-  to: a component's domain, what it calls and what calls it, its flows, data, contracts and
-  where it runs. In the guided variant it is the one search: the top bar shows it as a search
-  field, and it also finds the operations of the contracts by name, method and path, channel or
-  message (`createCharge`, `POST /charges`), each leading straight to its place in the contract
-  with a way back. A result says where it belongs: a component its domain, an operation its
-  document, an interaction its two ends.
+- **The search** is one palette: the top bar shows it as a search field, and Ctrl+K (Cmd+K)
+  opens it on every page. It searches every page by name, alias, codename or identifier, and the
+  operations of the contracts by name, method and path, channel or message (`createCharge`,
+  `POST /charges`), each leading straight to its place in the contract with a way back. A result
+  says where it belongs: a component its domain, an operation its document, an interaction its
+  two ends. With nothing typed it lists the pages the current one leads to: a component's
+  domain, what it calls and what calls it, its flows, data, contracts and where it runs.
 
 A domain's page is the architecture with that domain in the filter (`#/?domain=<id>`), and a
 deployment resource's page the deployment with the resource selected
 (`#/deployment?resource=<id>`).
 
-### Map pages (guided variant)
+### Map pages
 
 The home page, the architecture and a domain's page are one map page: the map of the system, or
 of one domain, with an **inspector** beside it in the same place on every map page. A click on
@@ -136,8 +129,7 @@ domain's page with its components, what it depends on and who uses it (grouped b
 domain, with the protocols and the number of interactions), the flows it takes part in, its data
 stores and contracts, and how well its components are known. A domain's page takes the domain's
 name and description. A domain stays a technical grouping; the dataset has no separate notion of
-a product. The board of the release's home page is not part of the guided variant: the map, the
-tree of pages, the perspectives and the search take its place.
+a product.
 
 ## How components and flows are drawn
 
@@ -157,8 +149,8 @@ Components (`graph`):
 - `map`, the default: one stable map by domain with semantic zoom: the domains and the
   traffic between them, then the components, then what each offers and the data it uses. A
   component page draws the same map around the component, with its neighborhood lit. The map
-  does not draw the deployment perspective; the C4 chart draws it instead, without a note. In
-  the guided variant an arc bends further, always the same way, when that keeps it from
+  does not draw the deployment perspective; the C4 chart draws it instead, without a note. An
+  arc bends further, always the same way, when that keeps it from
   passing under other cards, and a small dot marks where it starts, so that a line coming out
   from under a card does not seem to start there. The domains stand further apart, and the label
   of a band shorter than itself goes beside the band, so that the arrow stays in sight. Labels
@@ -192,8 +184,8 @@ Flows (`flows`):
   Home and End walk through the steps; the size buttons scale the drawing.
 - `list`: the steps as nested lists.
 
-Phases, a trial of the guided variant: a flow with phases (`x-phases`, see the
-[producer guide](producer-guide.md#phases-trial)) lists them above the drawing in every flow
+Phases: a flow with phases (`x-phases`, see the
+[producer guide](producer-guide.md#phases)) lists them above the drawing in every flow
 view, the current step's phase filled and its description below. A phase leads to its first step
 in the walkthrough; one that the way of the route does not reach is dashed and leads to a way
 that does. The walkthrough names the phase ("Phase 3 of 6"). The route, the swimlane and the sequence

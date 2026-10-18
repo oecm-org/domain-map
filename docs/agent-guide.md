@@ -76,8 +76,8 @@ The person who starts the agent prepares the ground:
 The [modeling recipes](producer-guide.md#modeling-recipes) cover gateways, callbacks, shared
 databases, caches, monoliths with modules and other common cases.
 
-For the guided variant of the viewer, give a long flow its main stages as phases in `x-phases`
-([phases](producer-guide.md#phases-trial)): a handful per flow, named in business terms, each
+Give a long flow its main stages as phases in `x-phases`
+([phases](producer-guide.md#phases)): a handful per flow, named in business terms, each
 starting with a step of the flow. The dataset stays in format 0.2, and other viewers ignore them.
 
 ## The loop

@@ -16,7 +16,7 @@ import {
 import { join, relative, resolve } from 'node:path';
 
 /** Where the site is served; links in its README point there. */
-export const SITE_URL = 'https://apostx.github.io/domain-map-guided-demo/';
+export const SITE_URL = 'https://apostx.github.io/domain-map-demo/';
 
 /** What must never reach a public build, by what it would give away. */
 export const FORBIDDEN: readonly { what: string; pattern: RegExp }[] = [
@@ -49,14 +49,12 @@ export function findTraces(
 
 export function readme(version: string): string {
   const demo = (id: string) => `${SITE_URL}#/home?dataset=${id}`;
-  return `# DomainMap guided demo
+  return `# DomainMap demo
 
 DomainMap turns one validated dataset into an offline, read-only explorer for the architecture,
 flows, contracts, data and deployment of a system. This repository holds a built copy of the
-guided variant of the viewer, version ${version}, with three fictional demo datasets. The guided
-variant is a trial line kept apart from the releases, which are at
-https://apostx.github.io/domain-map-demo/. It is published from each change to the variant; the
-source is not public yet.
+viewer, version ${version}, with three fictional demo datasets. It is published from each
+release; the source is not public yet.
 
 Try it at ${SITE_URL} with one of the demos:
 

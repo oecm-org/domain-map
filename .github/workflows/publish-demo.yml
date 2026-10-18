@@ -1,15 +1,12 @@
 name: Publish the demo site
 
-# On the branch variant/guided: builds the guided variant of the viewer and publishes it with the
-# demo datasets to the public repository apostx/domain-map-guided-demo, which GitHub Pages serves.
-# Each push to the branch calls it; it can also be run by hand. The released viewer goes to
-# apostx/domain-map-demo from main. Only the built viewer, the licenses and a README leave this
+# Builds the viewer and publishes it with the demo datasets to the public repository
+# apostx/domain-map-demo, which GitHub Pages serves. Release Please calls it after each release;
+# it can also be run by hand. Only the built viewer, the licenses and a README leave this
 # repository, and only after tools/release/site.ts found no trace of a private machine in them.
-# Needs the secret GUIDED_DEMO_DEPLOY_KEY: the private half of a deploy key with write access to
-# the public repository.
+# Needs the secret DEMO_DEPLOY_KEY: the private half of a deploy key with write access to the
+# public repository.
 on:
-  push:
-    branches: [variant/guided]
   workflow_call:
   workflow_dispatch:
 
@@ -17,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-guided-demo
+  group: publish-demo
   cancel-in-progress: false
 
 jobs:
@@ -35,15 +32,15 @@ jobs:
       - name: Check out the public site
         uses: actions/checkout@v7
         with:
-          repository: apostx/domain-map-guided-demo
-          ssh-key: ${{ secrets.GUIDED_DEMO_DEPLOY_KEY }}
+          repository: apostx/domain-map-demo
+          ssh-key: ${{ secrets.DEMO_DEPLOY_KEY }}
           path: site
       - name: Assemble the site and check it for private traces
-        run: node tools/release/site.ts packages/viewer/dist site "$(node -p "require('./package.json').version")-guided"
+        run: node tools/release/site.ts packages/viewer/dist site "$(node -p "require('./package.json').version")"
       - name: Publish
         working-directory: site
         run: |
-          version="$(node -p "require('../package.json').version")-guided"
+          version="$(node -p "require('../package.json').version")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --all
