@@ -62,9 +62,11 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
       <header className="view-header">
         <h1 id="flow-title">{flow.name}</h1>
         {flow.description && <p className="lead">{flow.description}</p>}
-        {flow.trigger && <p>Starts when: {flow.trigger}</p>}
-        <p className="muted">
-          A supported scenario derived from the dataset; it does not show a recorded execution.{' '}
+        <p>
+          {flow.trigger && <>Starts when: {flow.trigger} </>}
+          <span className="muted">
+            A supported scenario derived from the dataset; it does not show a recorded execution.
+          </span>{' '}
           <LikeC4Link target={{ kind: 'flow', id: flow.id }} />
         </p>
         <nav className="walkthrough" aria-label="Walkthrough">
