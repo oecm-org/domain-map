@@ -92,6 +92,10 @@ export interface MapCanvasProps {
   onSelectCard(id: string): void;
   /** Region names open their domain when this is given. */
   onOpenRegion?(id: string): void;
+  /** A region chosen, by zooming to it or by its name; given, its name selects instead of opening. */
+  onSelectRegion?(id: string): void;
+  /** The region drawn as selected. */
+  selectedRegion?: string;
   onHoverCard?(id: string | undefined): void;
   onHoverRegion?(id: string | undefined): void;
   /** Where the camera stands on the first frame, before onInit. */
@@ -173,6 +177,8 @@ export function MapCanvas({
   customizeCard,
   onSelectCard,
   onOpenRegion,
+  onSelectRegion,
+  selectedRegion,
   onHoverCard,
   onHoverRegion,
   defaultViewport,
@@ -232,6 +238,7 @@ export function MapCanvas({
       zoomToRegion: (id) => {
         const region = layout.regions.get(id);
         if (!region) return;
+        if (region.domain) onSelectRegion?.(id);
         // The overview button goes away when the components appear; its title takes the focus.
         const hadFocus = wrapper.current?.contains(document.activeElement) ?? false;
         const camera = fitCamera(region, pane(), { min: 0.7, max: 1.05 });
@@ -246,8 +253,9 @@ export function MapCanvas({
           });
       },
       ...(onOpenRegion ? { openRegion: onOpenRegion } : {}),
+      ...(onSelectRegion ? { selectRegion: onSelectRegion } : {}),
     };
-  }, [model, layout, flow, onSelectCard, onHoverCard, onHoverRegion, onOpenRegion]);
+  }, [model, layout, flow, onSelectCard, onHoverCard, onHoverRegion, onOpenRegion, onSelectRegion]);
 
   // Whatever takes the keyboard focus comes into view. The map pans to it without zooming, so
   // that the level of detail, and with it the focused control, stays.
@@ -290,6 +298,7 @@ export function MapCanvas({
           slot: domainSlot(model, region.domain ? region.id : undefined),
           shown: members,
           emphasis: 'normal',
+          selected: region.id === selectedRegion,
         },
         className: 'map-region-node',
         zIndex: 0,
@@ -326,7 +335,7 @@ export function MapCanvas({
       result.push(customizeCard ? customizeCard(node) : node);
     }
     return result;
-  }, [layout, shown, model, level, lit, active, outside, marks, customizeCard]);
+  }, [layout, shown, model, level, lit, active, outside, marks, customizeCard, selectedRegion]);
 
   const edges = useMemo<Edge[]>(() => {
     const result: Edge[] = [];

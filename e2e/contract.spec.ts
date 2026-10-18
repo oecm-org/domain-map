@@ -224,6 +224,8 @@ test.describe('@contract journeys', () => {
   });
 
   test('marks the contracts of each line on the component map', async ({ page }) => {
+    // Beside the inspector the map is narrower; on a desktop screen the marks fit in view.
+    await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('/#/?dataset=demo&graph=map');
     // The switch is kept in the address, so it shows as checked once the address changed.
     const toggle = page.getByRole('checkbox', { name: 'Contracts on the lines' });

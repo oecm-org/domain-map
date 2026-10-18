@@ -75,6 +75,7 @@ function scopeDomain(model: DatasetModel, route: Route): string | undefined {
 
 function perspectiveOf(route: Route): Perspective | undefined {
   switch (route.name) {
+    case 'home':
     case 'overview':
     case 'component':
     case 'pair':

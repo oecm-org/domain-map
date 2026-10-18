@@ -4,7 +4,7 @@ import { expect, test } from './guard.ts';
 test('a domain page says what the domain holds and how it connects', async ({ page }) => {
   await page.goto('/#/?dataset=demo&domain=payments');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments');
-  const summary = page.locator('details', { hasText: 'What Payments holds and how it connects' });
+  const summary = page.getByRole('region', { name: 'In Payments' });
   await expect(summary.getByRole('region', { name: 'Components' })).toContainText(
     'Transfer service',
   );
@@ -26,5 +26,5 @@ test('a domain page says what the domain holds and how it connects', async ({ pa
 test('the whole architecture keeps the dataset title and no domain summary', async ({ page }) => {
   await page.goto('/#/?dataset=demo');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Multi-currency wallet (demo)');
-  await expect(page.getByText(/holds and how it connects/)).toHaveCount(0);
+  await expect(page.getByRole('region', { name: /^In / })).toHaveCount(0);
 });

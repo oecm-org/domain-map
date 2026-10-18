@@ -1,16 +1,11 @@
-/* A domain's summary above its map: what it holds and how it connects, in small cards. */
+/* A domain's summary in the inspector beside its map: what it holds and how it connects. */
 .dom-summary {
-  margin: 0.75rem 0;
-  padding: 10px 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+  min-width: 0;
 }
 
-.dom-summary > summary {
-  font-size: 1.05rem;
-  font-weight: 650;
-  cursor: pointer;
+.dom-summary .dom-title {
+  margin: 0;
+  font-size: 1rem;
 }
 
 .dom-summary .dom-line {

@@ -1,6 +1,6 @@
 import { expect, test } from './guard.ts';
 
-const HUB = '/#/home?dataset=demo';
+const HOME = '/#/home?dataset=demo';
 
 test.describe('@navigation journeys', () => {
   test('opens the demo on the home page', async ({ page }) => {
@@ -10,8 +10,11 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Multi-currency wallet (demo)',
     );
-    for (const name of ['Architecture', 'Flows', 'Data', 'Contracts', 'Deployment'])
-      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+    // The home page is the map of the system, with its perspectives beside the breadcrumbs.
+    await expect(page.locator('[data-graph-renderer]')).toBeVisible();
+    const perspectives = page.getByRole('navigation', { name: 'Perspective' });
+    for (const name of ['Map', 'Flows', 'Data', 'Contracts', 'Deployment'])
+      await expect(perspectives.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   });
 
   test('offers the demos from the simplest and opens each one', async ({ page }) => {
@@ -36,27 +39,37 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByText(/13 components, 17 known interactions/)).toBeVisible();
   });
 
-  test('lights up where a component leads when it is pointed at', async ({ page }) => {
-    await page.goto(HUB);
-    const board = page.locator('.hub-board');
-    await board.getByRole('link', { name: 'Transfer service', exact: true }).hover();
-    await expect(board.getByRole('link', { name: 'Add money from a card' })).toHaveClass(/is-lit/);
-    await expect(board.getByRole('link', { name: 'Batch VM' })).toHaveClass(/is-dim/);
-    await expect.poll(() => board.locator('.hub-lines path').count()).toBeGreaterThan(3);
+  test('selects a domain on the home map, then focuses on it', async ({ page }) => {
+    await page.goto(HOME);
+    const inspector = page.getByRole('complementary', { name: 'Selection' });
+    await expect(inspector).toContainText('The whole system');
+    await page
+      .locator('[data-graph-renderer="map"]')
+      .getByRole('button', { name: 'Payments', exact: true })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/select=domain%3Apayments/);
+    await expect(inspector).toContainText('Selected · Domain');
+    await inspector.getByRole('link', { name: 'Focus on Payments →' }).click();
+    await expect(page).toHaveURL(/domain=payments/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments');
   });
 
-  test('leads from the home page to a component and back', async ({ page }) => {
-    await page.goto(HUB);
-    await page
-      .locator('.hub-board')
-      .getByRole('link', { name: 'Transfer service', exact: true })
-      .click();
+  test('leads from the home page to a component and back to the selection', async ({ page }) => {
+    await page.goto(`${HOME}&select=component:transfer-service`);
+    const inspector = page.getByRole('complementary', { name: 'Selection' });
+    await inspector.getByRole('link', { name: 'Open Transfer service →' }).click();
     await expect(page).toHaveURL(/#\/component\/transfer-service/);
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumbs' });
     await expect(crumbs.getByRole('link')).toHaveText(['Home', 'Architecture', 'Payments']);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Transfer service');
     await crumbs.getByRole('link', { name: 'Home' }).click();
     await expect(page).toHaveURL(/#\/home/);
+    // Back finds the map with the component still selected.
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/select=component(:|%3A)transfer-service/);
+    await expect(inspector).toContainText('Transfer service');
   });
 
   test('shows the current page in the tree and opens others from it', async ({ page }) => {

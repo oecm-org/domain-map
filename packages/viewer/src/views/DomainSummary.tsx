@@ -9,10 +9,10 @@ import './domain.css';
 const CARD_ITEMS = 8;
 
 /**
- * One domain as the anchor of a visit, above its map, whose page names it and says what it is
- * about: what it holds, what it depends on and who uses it, the flows it takes part in, its data
- * and contracts, and how well its components are known. The model stays technical: a domain, not
- * a product.
+ * One domain as the anchor of a visit, in the inspector beside its map, whose page names it and
+ * says what it is about: what it holds, what it depends on and who uses it, the flows it takes
+ * part in, its data and contracts, and how well its components are known. The model stays
+ * technical: a domain, not a product.
  */
 export default function DomainSummary({ domainId }: { domainId: string }) {
   const { model } = useModel();
@@ -31,8 +31,9 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
   );
 
   return (
-    <details className="dom-summary" open>
-      <summary>What {domain.name} holds and how it connects</summary>
+    <section className="dom-summary" aria-label={`In ${domain.name}`}>
+      <p className="inspector-eyebrow">In {domain.name}</p>
+      <h2 className="dom-title">What it holds and how it connects</h2>
       {(parent || subdomains.length > 0) && (
         <p className="dom-line">
           {parent && <>Part of {domainLink(parent.id)}. </>}
@@ -110,7 +111,7 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
           <a href={href(['coverage'])}>Coverage and sources →</a>
         </Card>
       </div>
-    </details>
+    </section>
   );
 }
 

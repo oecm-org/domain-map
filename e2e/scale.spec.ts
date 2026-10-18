@@ -239,9 +239,7 @@ test('@scale [navigation] draws the home page and the tree of a dataset with 2,0
   test.setTimeout(240_000);
   const measure = measurer('navigation');
   const started = await openLarge(page, '/');
-  await expect(page.getByRole('heading', { level: 2, name: 'Architecture' })).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(page.locator('[data-graph-renderer]')).toBeVisible({ timeout: 60_000 });
   const home = Date.now() - started;
   measure('home-drawn', home, 'ms');
   expect(home).toBeLessThan(OVERVIEW_LIMIT);
