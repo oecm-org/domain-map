@@ -991,6 +991,27 @@ flows:
     name: Send money with currency conversion
     description: A customer sends money from a wallet in one currency to a wallet in another.
     trigger: The customer confirms a transfer in the web wallet.
+    x-phases:
+      - id: quote
+        name: Quote
+        description: The customer asks for an exchange rate and gets a quote that holds for a while.
+        startStepId: request-quote
+      - id: request
+        name: Transfer request
+        description: The customer confirms the transfer, and the gateway passes it on.
+        startStepId: request-transfer
+      - id: risk
+        name: Risk check
+        description: The risk service decides whether the transfer may go ahead.
+        startStepId: assess-transfer-risk
+      - id: move
+        name: Money movement
+        description: The quote must still hold and the funds must be there; then the money moves between the wallets.
+        startStepId: confirm-quote
+      - id: completion
+        name: Completion
+        description: Bookkeeping and the announcement run side by side; then the customer sees it.
+        startStepId: after-transfer
     steps:
       - type: interaction
         id: request-quote

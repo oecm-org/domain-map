@@ -332,3 +332,8 @@
 .seq-end-label {
   font-weight: 600;
 }
+
+/* With phases: the steps of other phases than the selected step's fade into the background. */
+.seq-step.seq-out-of-phase {
+  opacity: 0.3;
+}

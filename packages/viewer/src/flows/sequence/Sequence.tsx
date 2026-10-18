@@ -1,4 +1,4 @@
-import { type StepFacts, type StepKey } from '@domain-map/core';
+import { flowPhases, type StepFacts, type StepKey } from '@domain-map/core';
 import {
   useEffect,
   useId,
@@ -43,6 +43,10 @@ export default function Sequence({
   const layout = useMemo(() => layoutSequence(model, flow), [model, flow]);
   const selectedId = shownStep(model, flow, key);
   const band = selectedId === undefined ? undefined : layout.bands.get(selectedId);
+  // With phases, the steps of other phases than the selected step's fade.
+  const phases = flowPhases(flow);
+  const phase = key === undefined ? undefined : phases?.phaseOf(key);
+  const faded = (stepKey: string) => phase !== undefined && phases?.phaseOf(stepKey) !== phase;
   const numbers = useMemo(
     () => new Map(walkthrough.keys.map((item, index) => [item, index + 1])),
     [walkthrough.keys],
@@ -160,6 +164,7 @@ export default function Sequence({
               selectedId={selectedId}
               focusable={focusable}
               numbers={numbers}
+              faded={faded}
               subflowName={(id) => model.flows.get(id)?.name ?? id}
               onSelect={(stepId) => onSelectStep(stepId)}
               onOpenFlow={(flowId) => navigate(flowHref(flowId))}
@@ -194,6 +199,8 @@ interface DiagramProps {
   selectedId: string | undefined;
   focusable: string | undefined;
   numbers: ReadonlyMap<string, number>;
+  /** Whether a step lies outside the selected step's phase. */
+  faded(key: string): boolean;
   subflowName(id: string): string;
   onSelect(stepId: string): void;
   onOpenFlow(flowId: string): void;
@@ -385,7 +392,7 @@ function Item({ item, prefix, ...props }: { item: SequenceItem; prefix: string }
   const number = props.numbers.get(item.key);
   const selected = item.key === props.selectedId;
   const common = {
-    className: `seq-step seq-${item.kind}${selected ? ' is-selected' : ''}`,
+    className: `seq-step seq-${item.kind}${selected ? ' is-selected' : ''}${props.faded(item.key) ? ' seq-out-of-phase' : ''}`,
     ...stepProps(item.key, facts, props),
   };
   switch (item.kind) {

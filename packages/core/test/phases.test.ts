@@ -70,7 +70,7 @@ describe('flow phases', () => {
   });
 
   it('has none for a flow without phases or with problems', () => {
-    expect(flowPhases(flow('transfer'))).toBeUndefined();
+    expect(flowPhases(flow('refund'))).toBeUndefined();
     const reversed: Flow = {
       ...topUp,
       'x-phases': [

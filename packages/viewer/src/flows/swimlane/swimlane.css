@@ -322,3 +322,9 @@
     scroll-behavior: auto;
   }
 }
+
+/* With phases: the steps of other phases than the selected step's fade into the background. */
+.swim-node.swim-out-of-phase,
+.swim-edge.swim-out-of-phase {
+  opacity: 0.3;
+}
