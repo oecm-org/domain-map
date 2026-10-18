@@ -7,6 +7,7 @@ import { connector, type Box } from './connector.ts';
 import './hub.css';
 import { LineIcon, PageIcon } from './icons.tsx';
 import { pageHref, pageSlot, useSite } from './site.ts';
+import { StartHere } from './Start.tsx';
 
 /** Above this many components the board shows the domains without their components. */
 const TILES_UP_TO = 120;
@@ -62,10 +63,12 @@ export function Hub() {
           {model.deploymentResources.size} deployment resources. Interactions are the ones recorded
           in this dataset, not a guaranteed complete inventory.
         </p>
-        <p className="muted">
-          Point at anything to see where it leads; open it to go there. Ctrl+K jumps to any page.
-        </p>
       </header>
+      <StartHere />
+      <p className="muted hub-hint">
+        Point at anything on the board to see where it leads; open it to go there. Ctrl+K jumps to
+        any page.
+      </p>
       <div className="hub-board" ref={board}>
         <svg className="hub-lines" aria-hidden="true">
           {lines.map((line, index) => (

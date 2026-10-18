@@ -81,7 +81,10 @@ Every page, the home page too, sits in a frame (ADR 0009):
   A dataset with more than 120 components shows its domains with a count instead of their
   components, and each family lists its first pages with a link to the rest. A dataset opened
   without an address, and the demo from the start screen, start here; the brand in the top bar
-  leads back.
+  leads back. In the guided variant, **Where to start** above the board offers three ways in for
+  a newcomer: a business process (the flows that tell a scenario of their own first, with their
+  phases and steps), one part of the system (the domains) or the whole map. The flows page
+  outlines each flow's phases and counts the ways through it.
 - **The tree of pages** on the left holds every page, from the five sections down to the
   components of a domain, the tables of a store and the resources inside a resource, with the
   branch of the current page open. Arrow keys move between rows, Right and Left open and close

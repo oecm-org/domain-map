@@ -1,4 +1,4 @@
-import { flattenSteps } from '@domain-map/core';
+import { flattenSteps, flowPhases, scenarios } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
 import { useHref } from '../components/links.tsx';
 
@@ -25,9 +25,18 @@ export function FlowsView() {
                 <a href={href(['flow', flow.id])}>{flow.name}</a>
               </h2>
               {flow.description && <p>{flow.description}</p>}
+              {flowPhases(flow) && (
+                <p>
+                  <span className="muted">Phases:</span>{' '}
+                  {flowPhases(flow)
+                    ?.phases.map((phase) => phase.name)
+                    .join(' › ')}
+                </p>
+              )}
               <p className="muted">
                 {flow.trigger ? `Starts when: ${flow.trigger} ` : ''}
                 {flattenSteps(flow.steps).length} steps
+                {waysText(scenarios(model, flow).length)}
               </p>
             </li>
           ))}
@@ -35,4 +44,10 @@ export function FlowsView() {
       )}
     </section>
   );
+}
+
+function waysText(count: number): string {
+  // The ways are counted up to the limit of scenarios().
+  if (count >= 64) return ', 64 or more ways through it';
+  return count > 1 ? `, ${count} ways through it` : '';
 }
