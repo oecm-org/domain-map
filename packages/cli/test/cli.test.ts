@@ -284,6 +284,107 @@ describe('domain-map export likec4', () => {
   });
 });
 
+describe('domain-map site', () => {
+  const work = mkdtempSync(join(tmpdir(), 'domain-map-site-'));
+  afterAll(() => rmSync(work, { recursive: true, force: true }));
+  const viewer = join(work, 'viewer');
+  mkdirSync(join(viewer, 'assets'), { recursive: true });
+  writeFileSync(
+    join(viewer, 'index.html'),
+    '<head><meta name="domainmap-dataset" content="" /></head><body>viewer</body>',
+  );
+  writeFileSync(join(viewer, 'assets', 'app.js'), 'console.log(1);');
+  writeFileSync(join(viewer, 'assets', 'wallet.dataset-AbC12_x.yaml'), 'a demo');
+  const minimal = example('minimal/minimal.dataset.yaml');
+  const site = (output: string, ...more: string[]) =>
+    cli('site', minimal, '--output', output, '--viewer', viewer, ...more);
+
+  it('writes the viewer with the dataset it opens, without the demos', () => {
+    const output = join(work, 'plain');
+    const result = site(output);
+    expect(result.code).toBe(EXIT.ok);
+    expect(result.stdout).toContain(`Wrote ${output}`);
+    expect(readFileSync(join(output, 'index.html'), 'utf8')).toContain(
+      '<meta name="domainmap-dataset" content="dataset.json" />',
+    );
+    const dataset = JSON.parse(readFileSync(join(output, 'dataset.json'), 'utf8'));
+    expect(dataset.dataset.id).toBeTruthy();
+    expect(existsSync(join(output, 'assets', 'app.js'))).toBe(true);
+    expect(existsSync(join(output, 'assets', 'wallet.dataset-AbC12_x.yaml'))).toBe(false);
+  });
+
+  it('assembles a source in parts with its contract files', () => {
+    const output = join(work, 'parts');
+    const result = cli('site', featureTourSource, '--output', output, '--viewer', viewer);
+    expect(result.code).toBe(EXIT.ok);
+    const dataset = JSON.parse(readFileSync(join(output, 'dataset.json'), 'utf8'));
+    expect(dataset.documents.some((document: object) => 'content' in document)).toBe(true);
+    expect(JSON.stringify(dataset)).not.toContain('contentFile');
+  });
+
+  it('replaces a site written before and keeps hidden entries', () => {
+    const output = join(work, 'again');
+    expect(site(output).code).toBe(EXIT.ok);
+    mkdirSync(join(output, '.git'));
+    writeFileSync(join(output, 'assets', 'stale.js'), 'old');
+    expect(site(output).code).toBe(EXIT.ok);
+    expect(existsSync(join(output, '.git'))).toBe(true);
+    expect(existsSync(join(output, 'assets', 'stale.js'))).toBe(false);
+    expect(existsSync(join(output, 'dataset.json'))).toBe(true);
+  });
+
+  it('keeps the site written before when the dataset has errors', () => {
+    const output = join(work, 'kept');
+    expect(site(output).code).toBe(EXIT.ok);
+    const result = cli(
+      'site',
+      example('diagnostics/duplicate-id.yaml'),
+      '--output',
+      output,
+      '--viewer',
+      viewer,
+    );
+    expect(result.code).toBe(EXIT.problems);
+    expect(existsSync(join(output, 'dataset.json'))).toBe(true);
+  });
+
+  it('refuses a directory with other files', () => {
+    const output = join(work, 'other');
+    mkdirSync(output);
+    writeFileSync(join(output, 'notes.txt'), 'mine');
+    const result = site(output);
+    expect(result.code).toBe(EXIT.usage);
+    expect(result.stderr).toContain('holds other files');
+    expect(readFileSync(join(output, 'notes.txt'), 'utf8')).toBe('mine');
+  });
+
+  it('refuses a viewer that is missing or cannot be given a dataset', () => {
+    expect(site(join(work, 'none'), '--viewer', join(work, 'missing')).stderr).toContain(
+      'no built viewer',
+    );
+    const old = join(work, 'old-viewer');
+    mkdirSync(old);
+    writeFileSync(join(old, 'index.html'), '<head></head>');
+    const result = cli('site', minimal, '--output', join(work, 'none'), '--viewer', old);
+    expect(result.code).toBe(EXIT.usage);
+    expect(result.stderr).toContain('no DomainMap viewer of this version');
+  });
+
+  it('serves a LikeC4 page next to the viewer', () => {
+    const likec4 = join(work, 'likec4-page');
+    mkdirSync(likec4);
+    writeFileSync(join(likec4, 'index.html'), 'likec4');
+    const output = join(work, 'with-likec4');
+    expect(site(output, '--likec4', likec4).code).toBe(EXIT.ok);
+    expect(readFileSync(join(output, 'likec4', 'index.html'), 'utf8')).toBe('likec4');
+    expect(site(join(work, 'no-likec4'), '--likec4', join(work, 'missing')).code).toBe(EXIT.usage);
+  });
+
+  it('needs --output', () => {
+    expect(cli('site', minimal, '--viewer', viewer).code).toBe(EXIT.usage);
+  });
+});
+
 describe('executable', () => {
   it('runs with plain node', () => {
     const result = spawnSync(

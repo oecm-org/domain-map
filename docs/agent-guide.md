@@ -117,7 +117,14 @@ with a step of the flow, in the order the steps are written.
    domain-map validate <system>.dataset.yaml --previous <previous>.dataset.yaml
    ```
 
-6. **Report** what was added, changed and removed, the components that are only partially
+6. **Publish** it, when the team reads it from a site; this checks it once more and replaces
+   the site written before:
+
+   ```sh
+   domain-map site <system>.source.yaml --output <site directory>
+   ```
+
+7. **Report** what was added, changed and removed, the components that are only partially
    covered or uncovered, and what was not analyzed and why.
 
 The [diagnostics reference](diagnostics.md) explains every code the validator reports.
