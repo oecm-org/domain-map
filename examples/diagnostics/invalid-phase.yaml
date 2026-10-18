@@ -1,0 +1,14 @@
+# invalid-phase: an entry of a flow's x-phases is not a phase, here a typo and an ID used twice.
+specVersion: '0.2'
+dataset: { id: fixture, name: Invalid phase }
+components:
+  - { id: shop, name: Shop, kind: service }
+flows:
+  - id: checkout
+    name: Checkout
+    x-phases:
+      - { id: order, name: Order, startStepId: take-order, title: Order }
+      - { id: order, name: Payment, startStepId: take-payment }
+    steps:
+      - { type: action, id: take-order, componentId: shop, description: Takes the order. }
+      - { type: action, id: take-payment, componentId: shop, description: Takes the payment. }

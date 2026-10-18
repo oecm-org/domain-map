@@ -141,6 +141,13 @@ Flows (`flows`):
   Home and End walk through the steps; the size buttons scale the drawing.
 - `list`: the steps as nested lists.
 
+Phases, a trial of the guided variant: a flow with phases (`x-phases`, see the
+[producer guide](producer-guide.md#phases-trial)) lists them above the drawing in every flow
+view, the current step's phase filled and its description below. A phase leads to its first step
+in the walkthrough; one that the way of the route does not reach is dashed and leads to a way
+that does. The walkthrough names the phase ("Phase 3 of 6"), and the route fades the steps of the
+other phases.
+
 The lists draw every page and stay available as the accessible views. The map does not draw
 the deployment perspective yet, and the radial graph needs a component; on those pages the
 C4 chart draws instead and says so. Diagram code loads only when a diagram is shown.

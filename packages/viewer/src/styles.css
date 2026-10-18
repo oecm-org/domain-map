@@ -766,6 +766,97 @@ th {
   margin-top: 0.5rem;
 }
 
+/* The phases of a flow: its main stages in a row above the drawing, the current one filled. */
+.phases {
+  margin-top: 0.75rem;
+}
+
+.phase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.phase + .phase::before {
+  content: '›';
+  color: var(--muted);
+}
+
+.phase a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.phase a:hover {
+  border-color: var(--accent);
+}
+
+.phase a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.phase-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.phase-past a {
+  color: var(--muted);
+}
+
+.phase-current a {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.phase-current .phase-number {
+  background: var(--surface);
+}
+
+/* Not on the way shown: choosing it changes the way. */
+.phase-elsewhere a {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.phase-elsewhere .phase-number {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.phase-note {
+  max-width: 60rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
 .steps {
   padding-left: 1.5rem;
 }

@@ -110,6 +110,13 @@ export {
 } from './filter.ts';
 export { buildModel, type DatasetModel } from './model.ts';
 export {
+  checkPhases,
+  flowPhases,
+  type FlowPhase,
+  type FlowPhases,
+  type PhaseProblem,
+} from './phases.ts';
+export {
   componentLabel,
   interactionsBetween,
   neighborhood,

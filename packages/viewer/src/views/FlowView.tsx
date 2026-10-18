@@ -1,9 +1,10 @@
-import { flattenSteps, type Flow, type StepKey } from '@domain-map/core';
+import { flattenSteps, flowPhases, type Flow, type StepKey } from '@domain-map/core';
 import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute, type Route } from '../app/router.ts';
 import { FLOW_RENDERERS } from '../flows/active.ts';
+import { PhaseStrip } from '../flows/Phases.tsx';
 import type { FlowRenderer } from '../flows/renderer.ts';
 import { domFlowTestApi, useFlowTestApi } from '../flows/testApi.ts';
 import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
@@ -52,6 +53,8 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
   const stepHref = (key: StepKey | undefined) => routeHash(stepRoute(route, flow.id, key), {});
   const select = (key: StepKey | undefined, options?: NavigateOptions) =>
     navigate(stepHref(key), options);
+  const phases = flowPhases(flow);
+  const phase = selected === undefined ? undefined : phases?.phaseOf(selected);
   const Renderer = renderer.Component;
 
   return (
@@ -75,6 +78,7 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
           </button>
           <span className="muted">
             {position >= 0 ? `Step ${position + 1} of ${keys.length}` : `${keys.length} steps`}
+            {phases && phase !== undefined && ` · Phase ${phase + 1} of ${phases.phases.length}`}
           </span>
           <button
             type="button"
@@ -85,6 +89,7 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
             {position >= 0 ? 'Next step' : 'Start walkthrough'}
           </button>
         </nav>
+        {phases && <PhaseStrip phases={phases} keys={keys} current={phase} stepHref={stepHref} />}
       </header>
       <ViewMenu renderers={FLOW_RENDERERS} current={renderer.id} param="flows" label="Show flow as">
         <div ref={root} data-flow-renderer={renderer.id}>

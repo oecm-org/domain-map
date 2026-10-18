@@ -1,5 +1,6 @@
 import type { Dataset, EntityStructure } from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
+import { checkPhases } from './model/phases.ts';
 import { joinPointer } from './pointer.ts';
 import type { Registry } from './registry.ts';
 import { walkSteps } from './steps.ts';
@@ -12,6 +13,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...parentCycles(dataset.deploymentResources, 'deploymentResources', 'deployment resource'),
     ...subflowCycles(dataset),
     ...stepIds(dataset),
+    ...phases(dataset),
     ...interactionHints(dataset),
     ...uncoveredComponents(dataset),
     ...dataStructures(dataset, registry),
@@ -123,6 +125,26 @@ function stepIds(dataset: Dataset): Diagnostic[] {
     });
   });
   return diagnostics;
+}
+
+/** The trial extension x-phases: each phase starts with a step of its flow, in story order. */
+function phases(dataset: Dataset): Diagnostic[] {
+  return (dataset.flows ?? []).flatMap((flow, index) =>
+    checkPhases(flow).problems.map((problem) =>
+      createDiagnostic(
+        problem.code,
+        joinPointer(
+          '',
+          'flows',
+          index,
+          'x-phases',
+          ...(problem.index === undefined ? [] : [problem.index]),
+          ...(problem.property === undefined ? [] : [problem.property]),
+        ),
+        problem.message,
+      ),
+    ),
+  );
 }
 
 function interactionHints(dataset: Dataset): Diagnostic[] {
