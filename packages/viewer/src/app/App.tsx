@@ -114,9 +114,9 @@ function Shell() {
   const { dataset } = state;
   const { errors, warnings } = dataset.result.summary;
   const diagnosticsHref = buildHash(['diagnostics'], route.params);
-  // One menu at a time: the top bar lists the sections only where the tree of pages, which
-  // lists them too, is not shown: on the home page and when the tree is hidden.
-  const tree = route.name !== 'home' && !folded;
+  // One menu at a time: the tree of pages stands beside every page, the home page too, and the
+  // top bar lists the sections only when the tree is hidden.
+  const tree = !folded;
 
   return (
     <div className="app">
@@ -192,33 +192,25 @@ function Shell() {
           <a href={diagnosticsHref}>See the report</a>.
         </p>
       )}
-      {route.name === 'home' ? (
-        <main className="page" id="main">
+      <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
+        {!folded && <Sidebar />}
+        <main className="page nav-main" id="main">
+          <div className="nav-top">
+            <Breadcrumbs />
+            <button
+              type="button"
+              className="link-button nav-fold"
+              aria-pressed={!folded}
+              onClick={() => setFolded(!folded)}
+            >
+              {folded ? 'Show the pages' : 'Hide the pages'}
+            </button>
+          </div>
           <PageBoundary address={window.location.hash}>
-            <Hub />
+            {route.name === 'home' ? <Hub /> : <Page />}
           </PageBoundary>
         </main>
-      ) : (
-        <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
-          {!folded && <Sidebar />}
-          <main className="page nav-main" id="main">
-            <div className="nav-top">
-              <Breadcrumbs />
-              <button
-                type="button"
-                className="link-button nav-fold"
-                aria-pressed={!folded}
-                onClick={() => setFolded(!folded)}
-              >
-                {folded ? 'Show the pages' : 'Hide the pages'}
-              </button>
-            </div>
-            <PageBoundary address={window.location.hash}>
-              <Page />
-            </PageBoundary>
-          </main>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

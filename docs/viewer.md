@@ -73,7 +73,7 @@ unreadable values fall back to the renderer's defaults.
 
 ## Moving around
 
-Every page but the home page sits in a frame (ADR 0009):
+Every page, the home page too, sits in a frame (ADR 0009):
 
 - **The home page** (`#/home`) shows the architecture by domain in the middle and around it the
   flows, the data stores with their tables, the contracts and the deployment resources. Pointing
@@ -86,8 +86,7 @@ Every page but the home page sits in a frame (ADR 0009):
   components of a domain, the tables of a store and the resources inside a resource, with the
   branch of the current page open. Arrow keys move between rows, Right and Left open and close
   a branch. **Hide the pages** folds it away, which this browser remembers. The links to the
-  sections stand in the top bar only where the tree is not shown: on the home page and when
-  the tree is folded away.
+  sections stand in the top bar only when the tree is folded away.
 - **The breadcrumbs** above a page lead from the home page down to it.
 - **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
   alias, codename or identifier, and with nothing typed lists the pages the current one leads
