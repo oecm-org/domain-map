@@ -190,7 +190,7 @@ export interface GlossaryTerm {
 export interface Domain {
   id: Id;
   /**
-   * Human-readable name.
+   * The business capability, as a short noun phrase in sentence case, such as "Payments" or "Customer accounts".
    */
   name: string;
   description?: Text;
@@ -247,15 +247,15 @@ export interface Repository {
 export interface Component {
   id: Id;
   /**
-   * Human-readable name used as the primary label.
+   * The name people use for it, in sentence case, without technical prefixes or suffixes, environment or version, such as "Transfer service" or "Order database". The primary label everywhere.
    */
   name: string;
   /**
-   * What the component is. Known values: web-client, mobile-client, service, function, job, gateway, data-store, cache, broker, channel, external-system, library, unknown. Other values are allowed and shown as given.
+   * What the component is. Known values: web-client and mobile-client (what users run), service (a long-running backend), function (serverless code run per event), job (runs on a schedule or by hand), gateway (routes calls from clients to services), data-store (a database or file store that keeps data), cache (keeps copies to answer faster), broker (a message broker itself), channel (a topic or queue in a broker), external-system (run by someone else), library (shared code not deployed on its own), unknown (known to exist, kind not identified). Other values are allowed and shown as given; prefer a known one.
    */
   kind: string;
   /**
-   * One sentence about what the component is for, shown next to its name.
+   * One sentence about what the component is for, starting with a verb in the third person and ending with a full stop, such as "Keeps each customer's wallets and balances." Shown next to its name.
    */
   purpose?: string;
   description?: Text;
@@ -410,7 +410,7 @@ export interface Interaction {
   sourceId: Id;
   targetId: Id;
   /**
-   * Short label, for example the operation or message name.
+   * A short label in sentence case: for a request, what it asks for as a verb phrase ("Reserve stock"); for a message, the event it carries ("Order placed"), the same on both sides of the channel. Not the operation ID, which belongs in targets.
    */
   name?: string;
   description?: Text;
@@ -436,7 +436,7 @@ export interface Interaction {
    */
   direction?: 'source-to-target' | 'bidirectional' | 'unknown';
   /**
-   * The operations or messages this interaction uses.
+   * The operations or messages this interaction uses. Give them whenever a document describes them, on every hop: from a client and from a gateway, from a producer and to a consumer. Who calls or receives an operation is read from them.
    */
   targets?: DocTarget[];
   environmentIds?: IdList;
@@ -488,12 +488,12 @@ export interface Relationship {
 export interface Flow {
   id: Id;
   /**
-   * Human-readable name of the scenario.
+   * What happens, as a phrase in sentence case starting with a verb, such as "Add money from a card".
    */
   name: string;
   description?: Text;
   /**
-   * What starts the flow.
+   * What starts the flow, in one sentence.
    */
   trigger?: string;
   /**
@@ -601,7 +601,7 @@ export interface ChoiceStep {
   branches: [
     {
       /**
-       * When this branch runs.
+       * When this branch runs, as a short statement such as "Approved" or "Rejected by risk rules". A business decision; a technical failure is the onFailure of its step.
        */
       condition: string;
       /**
@@ -611,7 +611,7 @@ export interface ChoiceStep {
     },
     ...{
       /**
-       * When this branch runs.
+       * When this branch runs, as a short statement such as "Approved" or "Rejected by risk rules". A business decision; a technical failure is the onFailure of its step.
        */
       condition: string;
       /**
