@@ -23,12 +23,14 @@ import '../diagram.css';
 import {
   arc,
   BAND_BEND,
+  clearBend,
   fitCamera,
   type Arc,
   type Camera,
   type MapLayout,
   type Size,
 } from './layout.ts';
+import type { Box } from '../paths.ts';
 import './map.css';
 import {
   CardView,
@@ -143,17 +145,36 @@ export function motion(duration: number): number {
     : duration;
 }
 
+/**
+ * The curve of an arc between two cards. On a map drawn whole it bends further when that keeps it
+ * from passing under the other cards shown.
+ */
+export function cardArc(
+  layout: MapLayout,
+  from: Box,
+  to: Box,
+  shown: ReadonlySet<string>,
+  bend?: number,
+): Arc {
+  if (bend !== undefined || layout.mode !== 'layered') return arc(from, to, bend);
+  const others = [...shown].flatMap((id) => layout.cards.get(id) ?? []);
+  return arc(from, to, clearBend(from, to, others));
+}
+
 /** The middle of an arc or band, where its label is, to bring it into view. */
 export function arcMiddle(
   layout: MapLayout,
   sourceId: string,
   targetId: string,
   band = false,
+  shown?: ReadonlySet<string>,
 ): { x: number; y: number } | undefined {
   const boxes = band ? layout.regions : layout.cards;
   const from = boxes.get(sourceId);
   const to = boxes.get(targetId);
-  return from && to ? arc(from, to, band ? BAND_BEND : undefined).middle : undefined;
+  if (!from || !to) return undefined;
+  if (band || !shown) return arc(from, to, band ? BAND_BEND : undefined).middle;
+  return cardArc(layout, from, to, shown).middle;
 }
 
 /**
@@ -355,7 +376,9 @@ export function MapCanvas({
         selectable: false,
         focusable: false,
         data: {
-          curve: arc(from, to, item.bend ?? (band ? BAND_BEND : undefined)),
+          curve: band
+            ? arc(from, to, item.bend ?? BAND_BEND)
+            : cardArc(layout, from, to, shown, item.bend),
           style: item.style,
           weight: item.weight ?? 1,
           emphasis: item.emphasis,
@@ -475,6 +498,16 @@ function ArcView({ data }: EdgeProps<ArcEdge>) {
       <g className={`map-arc map-arc-${style} map-is-${emphasis}`}>
         {title && <title>{title}</title>}
         <path d={curve.path} className="map-arc-line" style={{ strokeWidth: width }} />
+        {/* Where it starts, so that a line coming out from under a card does not seem to. */}
+        {!band && (
+          <circle
+            className="map-arc-tail"
+            r={3}
+            style={{
+              transform: `translate(${curve.start.x}px, ${curve.start.y}px) scale(var(--inv, 1))`,
+            }}
+          />
+        )}
         <path
           d="M0,0 L-11,-5.5 L-11,5.5 Z"
           className="map-arc-head"

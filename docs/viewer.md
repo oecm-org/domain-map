@@ -157,7 +157,10 @@ Components (`graph`):
 - `map`, the default: one stable map by domain with semantic zoom: the domains and the
   traffic between them, then the components, then what each offers and the data it uses. A
   component page draws the same map around the component, with its neighborhood lit. The map
-  does not draw the deployment perspective; the C4 chart draws it instead, without a note.
+  does not draw the deployment perspective; the C4 chart draws it instead, without a note. In
+  the guided variant an arc bends further, always the same way, when that keeps it from
+  passing under other cards, and a small dot marks where it starts, so that a line coming out
+  from under a card does not seem to start there.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.
