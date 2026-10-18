@@ -161,7 +161,12 @@ Components (`graph`):
   the guided variant an arc bends further, always the same way, when that keeps it from
   passing under other cards, and a small dot marks where it starts, so that a line coming out
   from under a card does not seem to start there. The domains stand further apart, and the label
-  of a band shorter than itself goes beside the band, so that the arrow stays in sight.
+  of a band shorter than itself goes beside the band, so that the arrow stays in sight. Labels
+  follow one rule: they show on the lines of the selected component or line (on a component page,
+  of its neighborhood), on every line at the details level, and on the one that is open; pointing
+  at a card only lights its lines. One label is open at a time, with its interactions, until it
+  is closed or another opens. The map has no Expand all and Collapse all; the other views keep
+  them.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.

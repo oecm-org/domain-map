@@ -63,6 +63,8 @@ export interface MapArc {
   compact?: boolean;
   /** About how many characters wide the label is, to keep labels clear of each other. */
   labelChars?: number;
+  /** Whether its label shows; without it, the label shows on lit arcs. */
+  labelled?: boolean;
   /** Shows the label at every level, as for an expanded edge. Band labels always show. */
   pinned?: boolean;
   /** How far the curve bends; repeated arcs between one pair can bend further. */
@@ -391,7 +393,11 @@ export function MapCanvas({
           ...(item.label !== undefined ? { label: item.label } : {}),
           ...(item.labelAt !== undefined ? { labelAt: item.labelAt } : {}),
           compact: item.compact === true,
-          labelShown: band || level === 2 || item.emphasis === 'lit' || item.pinned === true,
+          labelShown:
+            band ||
+            level === 2 ||
+            (item.labelled ?? item.emphasis === 'lit') ||
+            item.pinned === true,
           ...(item.title !== undefined ? { title: item.title } : {}),
         },
       };
