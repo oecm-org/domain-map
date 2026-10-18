@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.10.0](https://github.com/apostx/domain-map/compare/v0.9.0...v0.10.0) (2026-10-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.3; datasets of 0.1 and 0.2 are converted while they are read, with the note migrated-spec-version. The diagnostic invalid-phase is gone.
+
+### Features
+
+* **core:** check a dataset against the conventions of the producer guide ([#76](https://github.com/apostx/domain-map/issues/76)) ([f21c9d4](https://github.com/apostx/domain-map/commit/f21c9d42216fe9e9603b88abdfa5a052ad9f9f5e))
+* **schema:** give flows their phases in format 0.3 ([#74](https://github.com/apostx/domain-map/issues/74)) ([fc51477](https://github.com/apostx/domain-map/commit/fc51477689c4867bf329ac3b70a965daa24126a0))
+* **viewer:** add a dark theme ([#77](https://github.com/apostx/domain-map/issues/77)) ([927f8f5](https://github.com/apostx/domain-map/commit/927f8f54408ca25a49e5037f7b5ad00a5aa68954))
+* **viewer:** bend map arcs around other cards and mark where they start ([#65](https://github.com/apostx/domain-map/issues/65)) ([034a65d](https://github.com/apostx/domain-map/commit/034a65ddd25049533ade583d7831abbc66f599e0))
+* **viewer:** find the map where it was left on the way back ([#63](https://github.com/apostx/domain-map/issues/63)) ([bea27ab](https://github.com/apostx/domain-map/commit/bea27abbfa4cbc44d21de2582380774a26805cc9))
+* **viewer:** give a component page the inspector, and a pair its flow steps ([#62](https://github.com/apostx/domain-map/issues/62)) ([727ed9e](https://github.com/apostx/domain-map/commit/727ed9e24445846759d3a887d789e5041b64a5c7))
+* **viewer:** keep the arrows between neighbouring domains in sight ([#66](https://github.com/apostx/domain-map/issues/66)) ([9c590dd](https://github.com/apostx/domain-map/commit/9c590dd9e1a265fdc86296f302cf112b0ea35f9e))
+* **viewer:** make the palette the one search, with operations ([#59](https://github.com/apostx/domain-map/issues/59)) ([c300d9c](https://github.com/apostx/domain-map/commit/c300d9c671da20a5793d86d8cbe5c10061b87dc0))
+* **viewer:** offer newcomers three ways in from the home page ([#55](https://github.com/apostx/domain-map/issues/55)) ([648d96e](https://github.com/apostx/domain-map/commit/648d96e1fe8d3b7dbf6974321e4ee90c067850da))
+* **viewer:** open on the map, with an inspector beside it ([#61](https://github.com/apostx/domain-map/issues/61)) ([0358abb](https://github.com/apostx/domain-map/commit/0358abbc87c20478d98ee73d03d38877a3cba26a))
+* **viewer:** order step details from meaning to detail ([#56](https://github.com/apostx/domain-map/issues/56)) ([92aaf77](https://github.com/apostx/domain-map/commit/92aaf7746566259b424db99ece1d1b8cf981ace5))
+* **viewer:** show the phases in every flow view ([#54](https://github.com/apostx/domain-map/issues/54)) ([cdbf5d2](https://github.com/apostx/domain-map/commit/cdbf5d2696237e206c580fb83087c7b2a36a567d))
+* **viewer:** show the phases of a flow above its walkthrough ([#53](https://github.com/apostx/domain-map/issues/53)) ([6e862c1](https://github.com/apostx/domain-map/commit/6e862c166b259b4531553a2f3080b62455ef241b))
+* **viewer:** show the scope and its perspectives beside the breadcrumbs ([#60](https://github.com/apostx/domain-map/issues/60)) ([e3cfcab](https://github.com/apostx/domain-map/commit/e3cfcab336d449f04350a44776873eefcdae4f2e))
+* **viewer:** sum up a domain above its map ([#57](https://github.com/apostx/domain-map/issues/57)) ([f6fa18f](https://github.com/apostx/domain-map/commit/f6fa18f75cea7217b9cc5978ea60ee5f76667c1b))
+
+
+### Bug Fixes
+
+* **viewer:** keep an opened map label's toggle where it was ([#67](https://github.com/apostx/domain-map/issues/67)) ([444f0e3](https://github.com/apostx/domain-map/commit/444f0e368997d603964569b004494c0230bba1e2))
+* **viewer:** keep map arcs from hooking back between boxes side by side ([#64](https://github.com/apostx/domain-map/issues/64)) ([d716e57](https://github.com/apostx/domain-map/commit/d716e578b801a56ed150ae352ce8d654f5936af5))
+* **viewer:** keep map labels above the lines and clear of each other ([#69](https://github.com/apostx/domain-map/issues/69)) ([9396f00](https://github.com/apostx/domain-map/commit/9396f0034570861ab3041508186bc9f60f5b59f5))
+* **viewer:** open every line and band with Expand all ([#68](https://github.com/apostx/domain-map/issues/68)) ([9791824](https://github.com/apostx/domain-map/commit/97918242c753eb678898b6936dd469fada066c8a))
+* **viewer:** open one map label at a time, and show labels by selection ([#70](https://github.com/apostx/domain-map/issues/70)) ([3019920](https://github.com/apostx/domain-map/commit/3019920ebc94fd71086dbd146fc59d2fb79f1f2b))
+
 ## [0.9.0](https://github.com/apostx/domain-map/compare/v0.8.0...v0.9.0) (2026-10-18)
 
 
