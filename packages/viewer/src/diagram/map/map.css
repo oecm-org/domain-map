@@ -456,6 +456,22 @@ button.map-region-title:focus-visible,
   font-weight: 650;
 }
 
+/* An open label keeps its toggle where it was and hangs its list centred below it. */
+.map-arc-label .map-edge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-arc-label .map-edge .dm-interactions {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
 /* The toolbar above the map */
 .map-levels {
   margin-top: 0;
