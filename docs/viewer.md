@@ -160,7 +160,14 @@ Components (`graph`):
   of its neighborhood), on every line at the details level, and on the one that is open; pointing
   at a card only lights its lines. One label is open at a time, with its interactions, until it
   is closed or another opens. The map has no Expand all and Collapse all; the other views keep
-  them.
+  them. Between two domains, one band stands for both directions, with an arrowhead at each end
+  when the traffic goes both ways; its count and its list cover both.
+  A crowded map, with more than 150 lines between components (or more than 400 components),
+  draws its lines on demand, as drawn whole they would hide one another and the domains. At the
+  domains level it outlines how the domains hang together with the heaviest band of each, without
+  labels; pointing at a domain, or selecting it, draws all of its bands with their labels toward
+  the other domains. Between components it draws the lines of the component pointed at or
+  selected, and of the neighborhood on a component page. A note above the map says so.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.

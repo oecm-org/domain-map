@@ -63,9 +63,13 @@ export interface MapArc {
   compact?: boolean;
   /** About how many characters wide the label is, to keep labels clear of each other. */
   labelChars?: number;
-  /** Whether its label shows; without it, the label shows on lit arcs. */
+  /**
+   * Whether its label shows; without it, the label shows on lit arcs and on every band.
+   */
   labelled?: boolean;
-  /** Shows the label at every level, as for an expanded edge. Band labels always show. */
+  /** Arrowheads at both ends, for a band that stands for both directions. */
+  both?: boolean;
+  /** Shows the label at every level, as for an expanded edge. */
   pinned?: boolean;
   /** How far the curve bends; repeated arcs between one pair can bend further. */
   bend?: number;
@@ -113,6 +117,8 @@ export interface MapCanvasProps {
   zoomOnScroll?: boolean;
   /** Whether the overview of the whole map is drawn in a corner. */
   minimap?: boolean;
+  /** Whether only what is in view is drawn, for a large or crowded map; by default when large. */
+  cull?: boolean;
   /** More content on the map, such as marks placed with a ViewportPortal. */
   children?: ReactNode;
 }
@@ -127,6 +133,7 @@ type ArcEdge = Edge<
     labelAt?: { x: number; y: number };
     compact: boolean;
     labelShown: boolean;
+    both: boolean;
     title?: string;
   },
   'map-arc'
@@ -212,6 +219,7 @@ export function MapCanvas({
   onMoveEnd,
   zoomOnScroll = true,
   minimap = true,
+  cull,
   children,
 }: MapCanvasProps) {
   const { model } = useModel();
@@ -365,8 +373,20 @@ export function MapCanvas({
     return result;
   }, [layout, shown, model, level, lit, active, outside, marks, customizeCard, selectedRegion]);
 
+  // A curve depends only on the layout and the cards shown, so that pointing at a card or zooming
+  // redraws the lines without working out again how each one keeps clear of the cards.
+  const curves = useMemo(() => new Map<string, Arc>(), [layout, shown]);
   const edges = useMemo<Edge[]>(() => {
     const result: ArcEdge[] = [];
+    const curveOf = (from: Box, to: Box, item: MapArc) => {
+      const key = `${item.sourceId}>${item.targetId}>${item.bend ?? ''}`;
+      let curve = curves.get(key);
+      if (!curve) {
+        curve = cardArc(layout, from, to, shown, item.bend);
+        curves.set(key, curve);
+      }
+      return curve;
+    };
     const chars = new Map<string, number>();
     const add = (item: MapArc, band: boolean) => {
       const boxes = band ? layout.regions : layout.cards;
@@ -384,20 +404,19 @@ export function MapCanvas({
         selectable: false,
         focusable: false,
         data: {
-          curve: band
-            ? arc(from, to, item.bend ?? BAND_BEND)
-            : cardArc(layout, from, to, shown, item.bend),
+          curve: band ? arc(from, to, item.bend ?? BAND_BEND) : curveOf(from, to, item),
           style: item.style,
           weight: item.weight ?? 1,
           emphasis: item.emphasis,
           ...(item.label !== undefined ? { label: item.label } : {}),
           ...(item.labelAt !== undefined ? { labelAt: item.labelAt } : {}),
           compact: item.compact === true,
+          both: item.both === true,
           labelShown:
-            band ||
-            level === 2 ||
-            (item.labelled ?? item.emphasis === 'lit') ||
-            item.pinned === true,
+            item.pinned === true ||
+            (band
+              ? item.labelled !== false
+              : level === 2 || (item.labelled ?? item.emphasis === 'lit')),
           ...(item.title !== undefined ? { title: item.title } : {}),
         },
       };
@@ -434,7 +453,7 @@ export function MapCanvas({
     }
     for (const item of bands) add(item, true);
     return [...result, ...extraEdges];
-  }, [layout, shown, arcs, bands, extraEdges, level, labelZoom]);
+  }, [layout, shown, curves, arcs, bands, extraEdges, level, labelZoom]);
 
   const edgeTypes = useMemo(() => ({ ...extraEdgeTypes, ...arcTypes }), [extraEdgeTypes]);
   const allNodeTypes = useMemo(
@@ -479,7 +498,7 @@ export function MapCanvas({
           multiSelectionKeyCode={null}
           panActivationKeyCode={null}
           zoomActivationKeyCode={null}
-          onlyRenderVisibleElements={layout.mode === 'grid'}
+          onlyRenderVisibleElements={cull ?? layout.mode === 'grid'}
           // Hover handlers also give nodes pointer events, which their buttons need.
           onNodeMouseEnter={(_, node) => {
             if (node.type === 'map-card') onHoverCard?.((node as CardNode).data.componentId);
@@ -529,7 +548,7 @@ export function MapCanvas({
 
 function ArcView({ data }: EdgeProps<ArcEdge>) {
   if (!data) return null;
-  const { curve, style, weight, emphasis, label, labelAt, compact, labelShown, title } = data;
+  const { curve, style, weight, emphasis, label, labelAt, compact, labelShown, both, title } = data;
   const at = labelAt ?? curve.middle;
   const band = style === 'band';
   const width = band ? 2 + Math.sqrt(weight) * 2.2 : emphasis === 'lit' ? 2.4 : 1.6;
@@ -555,6 +574,15 @@ function ArcView({ data }: EdgeProps<ArcEdge>) {
             transform: `translate(${curve.end.x}px, ${curve.end.y}px) rotate(${curve.angle}deg) scale(calc(var(--inv, 1) * ${band ? 1.6 : 1}))`,
           }}
         />
+        {both && (
+          <path
+            d="M0,0 L-11,-5.5 L-11,5.5 Z"
+            className="map-arc-head"
+            style={{
+              transform: `translate(${curve.start.x}px, ${curve.start.y}px) rotate(${startAngle(curve)}deg) scale(calc(var(--inv, 1) * ${band ? 1.6 : 1}))`,
+            }}
+          />
+        )}
       </g>
       {/* Labels come after the cards in the document, so that the Tab key reaches cards first. */}
       {label !== undefined && labelShown && (
@@ -570,6 +598,13 @@ function ArcView({ data }: EdgeProps<ArcEdge>) {
         </ViewportPortal>
       )}
     </>
+  );
+}
+
+/** The direction out of a curve at its start, in degrees, for an arrowhead there. */
+function startAngle(curve: Arc): number {
+  return (
+    (Math.atan2(curve.start.y - curve.control.y, curve.start.x - curve.control.x) * 180) / Math.PI
   );
 }
 

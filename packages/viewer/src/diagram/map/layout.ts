@@ -21,6 +21,12 @@ export const NO_DOMAIN = 'no-domain';
  * interactions between them. Larger maps pack the cards of a region in a grid.
  */
 export const LAYERED_LIMIT = 400;
+/**
+ * Beyond this many lines between components, a map is crowded: drawn whole, its lines and bands
+ * hide one another and the regions, so it draws them on demand, like a map too large to lay out
+ * in layers.
+ */
+export const CROWDED_LINES = 150;
 
 /** One domain, or the components without a domain. */
 export interface MapRegion extends Box {
@@ -228,6 +234,11 @@ export interface MapBand {
   protocols: Count[];
   /** The edges between components behind it, which it expands into. */
   members: GraphEdge[];
+  /**
+   * When the band stands for both directions: the interactions the other way, from the target
+   * region to the source, which its count includes.
+   */
+  back?: number;
 }
 
 /** Groups the edges between components of different regions by the pair of regions. */
@@ -257,6 +268,52 @@ export function regionTraffic(
       .map(([value, count]) => ({ value, count }))
       .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
   }));
+}
+
+/**
+ * One band for each pair of regions: the two directions joined, running the way most of the
+ * interactions go and counting both, with the edges of both as its members.
+ */
+export function joinDirections(bands: readonly MapBand[]): MapBand[] {
+  const pairs = new Map<string, MapBand[]>();
+  for (const band of bands) {
+    const [first, second] = [band.sourceId, band.targetId].sort();
+    const key = `${first}|${second}`;
+    pairs.set(key, [...(pairs.get(key) ?? []), band]);
+  }
+  return [...pairs.values()].map((pair) => {
+    const [one, other] = pair;
+    if (!one || !other) return one as MapBand;
+    const [main, back] = other.count > one.count ? [other, one] : [one, other];
+    const totals = new Map<string, number>();
+    for (const item of [...main.protocols, ...back.protocols])
+      totals.set(item.value, (totals.get(item.value) ?? 0) + item.count);
+    return {
+      key: `region:${main.sourceId}↔${main.targetId}`,
+      sourceId: main.sourceId,
+      targetId: main.targetId,
+      count: main.count + back.count,
+      back: back.count,
+      protocols: [...totals]
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
+      members: [...main.members, ...back.members],
+    };
+  });
+}
+
+/**
+ * The heaviest band of each region, each once: what a crowded map draws while nothing is pointed
+ * at or selected, as an outline of how the regions hang together.
+ */
+export function outlineBands(bands: readonly MapBand[]): Set<string> {
+  const heaviest = new Map<string, MapBand>();
+  for (const band of bands)
+    for (const region of [band.sourceId, band.targetId]) {
+      const current = heaviest.get(region);
+      if (!current || band.count > current.count) heaviest.set(region, band);
+    }
+  return new Set([...heaviest.values()].map((band) => band.key));
 }
 
 export interface Arc {
@@ -502,6 +559,8 @@ export interface LabelPlace extends Point {
 
 /** Points along a band where its label may go, the middle first. */
 const LABEL_POSITIONS = [0.5, 0.38, 0.62, 0.26, 0.74];
+/** Points toward the end of a curve, nearest that end first but clear of its arrowhead. */
+const FAR_END_POSITIONS = [0.78, 0.68, 0.86, 0.58, 0.5];
 
 /**
  * Points for a label beside the middle of a short band, clear of the band: above or below a band
@@ -525,8 +584,9 @@ function besideBand(curve: Arc, width: number, zoom: number): Point[] {
 /**
  * Places the labels of the bands between regions so that they keep clear of each other and of
  * the regions' own text, the band with the most traffic first. Each label tries points along its
- * curve; when none is free, it takes the middle in its short form. Label sizes are in pixels on
- * screen, so the places depend on the zoom.
+ * curve, toward its other end when the band belongs to the region in `focus`; when none is free,
+ * it takes the middle in its short form. Label sizes are in pixels on screen, so the places depend
+ * on the zoom.
  */
 export function placeBandLabels(
   bands: readonly {
@@ -539,6 +599,7 @@ export function placeBandLabels(
   layout: MapLayout,
   zoom: number,
   regionText: (region: MapRegion) => { width: number; height: number },
+  focus?: string,
 ): Map<string, LabelPlace> {
   const taken: Box[] = [];
   for (const region of layout.regions.values()) {
@@ -568,9 +629,16 @@ export function placeBandLabels(
     const width = band.chars * 7 + 34;
     // A band shorter on screen than its label would vanish under it: the label goes beside it.
     const shown = Math.hypot(curve.end.x - curve.start.x, curve.end.y - curve.start.y) * zoom;
+    // The bands of a region in focus all meet at it; their labels keep to their other ends.
+    const positions =
+      band.sourceId === focus
+        ? FAR_END_POSITIONS
+        : band.targetId === focus
+          ? FAR_END_POSITIONS.map((t) => 1 - t)
+          : LABEL_POSITIONS;
     const candidates = [
       ...(shown < width + 40 ? besideBand(curve, width, zoom) : []),
-      ...LABEL_POSITIONS.map((t) => pointOn(curve, t)),
+      ...positions.map((t) => pointOn(curve, t)),
     ];
     const free = candidates.find(
       (point) => !taken.some((box) => overlaps(box, boxAt(point, width, 42))),

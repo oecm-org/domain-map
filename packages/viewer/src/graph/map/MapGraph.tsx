@@ -19,9 +19,12 @@ import { PairLink } from '../../components/links.tsx';
 import { useMapLayout } from '../../diagram/map/cache.ts';
 import {
   cameraView,
+  CROWDED_LINES,
   fitCamera,
   focusCamera,
+  joinDirections,
   LAYERED_LIMIT,
+  outlineBands,
   overlaps,
   placeBandLabels,
   placeGraph,
@@ -74,6 +77,7 @@ function MapDiagram(props: GraphRendererProps) {
 
   const large =
     state.status === 'ready' ? state.layout.mode === 'grid' : model.components.size > LAYERED_LIMIT;
+  const crowded = !large && graph.edges.length > CROWDED_LINES;
   return (
     <>
       <div className="dm-toolbar">
@@ -112,6 +116,12 @@ function MapDiagram(props: GraphRendererProps) {
           {model.components.size.toLocaleString('en')} components are too many to draw every
           relationship. Point at a component to see its relationships, or open it to see its
           neighborhood.
+        </p>
+      )}
+      {crowded && (
+        <p className="dm-note">
+          {graph.edges.length.toLocaleString('en')} connections are too many to draw at once. Point
+          at a domain or a component, or select one, to see its connections.
         </p>
       )}
       <div
@@ -162,7 +172,10 @@ function MapStage({
   const [hoveredCard, setHoveredCard] = useState<string>();
   const [hoveredRegion, setHoveredRegion] = useState<string>();
   const focusId = graph.focusId;
-  const large = layout.mode === 'grid';
+  // A map too large to lay out in layers, or with too many lines to follow, draws its lines on
+  // demand.
+  const sparse = layout.mode === 'grid' || graph.edges.length > CROWDED_LINES;
+  const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
 
   const shown = useMemo(() => new Set(graph.nodes.map((node) => node.id)), [graph.nodes]);
   const distances = useMemo(() => {
@@ -241,9 +254,15 @@ function MapStage({
 
   const arcs = useMemo<MapArc[]>(() => {
     const hovered = new Set(touching.map((edge) => edge.key));
-    // A large map draws only the arcs of the neighborhood and of the card under the pointer.
-    const drawn = large
-      ? [...new Set([...graph.edges.filter((edge) => near.has(edge.key)), ...touching])]
+    // A sparse map draws only the arcs of the neighborhood, of the card under the pointer and of
+    // what is selected.
+    const drawn = sparse
+      ? [
+          ...new Set([
+            ...graph.edges.filter((edge) => near.has(edge.key) || labelled.has(edge.key)),
+            ...touching,
+          ]),
+        ]
       : graph.edges;
     const quiet = focusId !== undefined || hoveredCard !== undefined;
     return drawn.map((edge) => {
@@ -271,7 +290,7 @@ function MapStage({
   }, [
     graph.edges,
     touching,
-    large,
+    sparse,
     near,
     focusId,
     hoveredCard,
@@ -290,34 +309,41 @@ function MapStage({
   }, [arcs, graph.edges]);
 
   const traffic = useMemo(
-    () => regionTraffic(graph.edges, (id) => layout.cards.get(id)?.regionId),
+    () => joinDirections(regionTraffic(graph.edges, (id) => layout.cards.get(id)?.regionId)),
     [graph.edges, layout],
   );
-  // A large map draws the bands of the region under the pointer or the focus, and expanded ones.
+  // A sparse map draws the bands of the region under the pointer, or else of the selected one;
+  // with neither, an outline of the heaviest bands without labels. An open band stays.
+  const focusRegion = hoveredRegion ?? selectedRegion;
+  const outline = useMemo(() => outlineBands(traffic), [traffic]);
+  const resting = sparse && focusRegion === undefined;
   const shownTraffic = useMemo(
     () =>
       traffic.filter(
         (band) =>
-          !large ||
-          band.sourceId === hoveredRegion ||
-          band.targetId === hoveredRegion ||
-          open === band.key,
+          !sparse ||
+          open === band.key ||
+          (focusRegion === undefined
+            ? outline.has(band.key)
+            : band.sourceId === focusRegion || band.targetId === focusRegion),
       ),
-    [traffic, large, hoveredRegion, open],
+    [traffic, sparse, focusRegion, outline, open],
   );
   const places = useMemo(
     () =>
       placeBandLabels(
-        shownTraffic.map((band) => ({
-          key: band.key,
-          sourceId: band.sourceId,
-          targetId: band.targetId,
-          count: band.count,
-          chars: Math.max(
-            `> ${band.count} interactions`.length,
-            protocolSummary(band.protocols).length,
-          ),
-        })),
+        shownTraffic
+          .filter((band) => !resting || open === band.key)
+          .map((band) => ({
+            key: band.key,
+            sourceId: band.sourceId,
+            targetId: band.targetId,
+            count: band.count,
+            chars: Math.max(
+              `> ${band.count} interactions`.length,
+              protocolSummary(band.protocols).length,
+            ),
+          })),
         layout,
         zoom,
         (region) => {
@@ -328,9 +354,13 @@ function MapStage({
               ? { width: width * 0.9, height: 48 }
               : { width: width * 0.9, height: 20 };
         },
+        sparse ? focusRegion : undefined,
       ),
-    [shownTraffic, layout, zoom],
+    [shownTraffic, resting, open, layout, zoom, sparse, focusRegion],
   );
+  // A sparse map lights the bands of the region in focus, pointed at or selected; another one
+  // lights those of the region under the pointer.
+  const litRegion = sparse ? focusRegion : hoveredRegion;
   const bands = useMemo<MapArc[]>(
     () =>
       shownTraffic.map((band) => ({
@@ -339,12 +369,15 @@ function MapStage({
         targetId: band.targetId,
         style: 'band',
         weight: band.count,
+        both: band.back !== undefined,
         emphasis:
-          hoveredRegion === undefined
+          litRegion === undefined
             ? 'normal'
-            : band.sourceId === hoveredRegion || band.targetId === hoveredRegion
+            : band.sourceId === litRegion || band.targetId === litRegion
               ? 'lit'
               : 'dim',
+        // The outline only shows where the weight is; its labels come with a region.
+        ...(resting && open !== band.key ? { labelled: false } : {}),
         ...(places.has(band.key)
           ? {
               labelAt: places.get(band.key),
@@ -362,7 +395,7 @@ function MapStage({
           />
         ),
       })),
-    [shownTraffic, hoveredRegion, open, layout, model, places, toggle],
+    [shownTraffic, litRegion, resting, open, layout, model, places, toggle],
   );
 
   const pane = useCallback((): Size => {
@@ -473,7 +506,7 @@ function MapStage({
         }
         const edge = edgesByKey.get(key);
         if (!edge) return;
-        if (large && !near.has(key)) setHoveredCard(edge.sourceId);
+        if (sparse && !near.has(key) && !labelled.has(key)) setHoveredCard(edge.sourceId);
         const middle = arcMiddle(layout, edge.sourceId, edge.targetId, false, shown);
         if (middle)
           void flow.setCenter(middle.x, middle.y, {
@@ -482,7 +515,7 @@ function MapStage({
           });
       },
     });
-  }, [container, layout, shown, traffic, edgesByKey, near, large, flow]);
+  }, [container, layout, shown, traffic, edgesByKey, near, labelled, sparse, flow]);
 
   const openRegion = useCallback((id: string) => {
     // The address at the time of the click, so that the callback stays the same.
@@ -493,7 +526,6 @@ function MapStage({
         : buildHash([], route.params, { domain: id }),
     );
   }, []);
-  const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
 
   return (
     <MapCanvas
@@ -514,6 +546,7 @@ function MapStage({
       onInit={onInit}
       onMoveEnd={onMoveEnd}
       zoomOnScroll={focusId === undefined}
+      cull={sparse}
     >
       {state['contracts'] === 'on' && <ContractChips edges={drawnEdges} layout={layout} />}
     </MapCanvas>
@@ -680,7 +713,10 @@ function BandLabel({
   onToggle(key: string): void;
 }) {
   const regionName = (id: string) => layout.regions.get(id)?.name ?? id;
-  const between = `from ${regionName(band.sourceId)} to ${regionName(band.targetId)}`;
+  const between =
+    band.back === undefined
+      ? `from ${regionName(band.sourceId)} to ${regionName(band.targetId)}`
+      : `between ${regionName(band.sourceId)} and ${regionName(band.targetId)}`;
   return (
     <div className={expanded ? 'map-edge map-is-expanded' : 'map-edge'} data-edge-key={band.key}>
       <button
