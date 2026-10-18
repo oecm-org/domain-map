@@ -121,6 +121,13 @@ or a line between two. The inspector previews the selection, with the link that 
 selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
 `select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was.
 
+A component's page works the same way on its neighborhood: a click on a neighbor or a line
+selects it, and with nothing selected the inspector sums up the component itself: whom it talks
+with and how many of them are outside its domain, the flows it takes part in with how many of
+their steps are its own, and the contracts it offers. The page of two components ends with
+**Where this happens**: the flow steps that use their interactions, with the phase of each and a
+link to the step.
+
 With nothing selected, the inspector sums up the scope: the whole system with its domains, or a
 domain's page with its components, what it depends on and who uses it (grouped by the other
 domain, with the protocols and the number of interactions), the flows it takes part in, its data

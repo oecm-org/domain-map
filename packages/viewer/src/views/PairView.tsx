@@ -1,5 +1,7 @@
 import {
   coverageStatus,
+  flattenSteps,
+  flowPhases,
   interactionsBetween,
   summarizeCounts,
   aggregateInteractions,
@@ -25,6 +27,16 @@ export function PairView({ first, second }: { first: string; second: string }) {
   const pair = interactionsBetween(context, first, second);
   const highlighted = route.params.get('interaction');
   const name = (id: string) => model.components.get(id)?.name ?? id;
+  // The flow steps that use these interactions, with the phase they belong to.
+  const ids = new Set([...pair.forward, ...pair.backward].map((interaction) => interaction.id));
+  const uses = [...model.flows.values()].flatMap((flow) => {
+    const phases = flowPhases(flow);
+    return flattenSteps(flow.steps).flatMap(({ step }) => {
+      if (step.type !== 'interaction' || !ids.has(step.interactionId)) return [];
+      const phase = phases?.phases[phases.phaseOf(step.id) ?? -1];
+      return [{ flow, step, phase }];
+    });
+  });
 
   return (
     <article aria-labelledby="pair-title">
@@ -49,6 +61,23 @@ export function PairView({ first, second }: { first: string; second: string }) {
         interactions={pair.backward}
         highlighted={highlighted}
       />
+      <section className="card" aria-labelledby="where-title">
+        <h2 id="where-title">Where this happens</h2>
+        {uses.length === 0 ? (
+          <p className="empty">No flow uses these interactions.</p>
+        ) : (
+          <ul>
+            {uses.map(({ flow, step, phase }) => (
+              <li key={`${flow.id}/${step.id}`}>
+                <a href={href(['flow', flow.id, 'step', step.id])}>{flow.name}</a>:{' '}
+                {model.interactions.get(step.interactionId)?.name ?? step.interactionId}
+                {step.leg === 'response' ? ' (the answer)' : ''}
+                {phase && <span className="muted"> · phase {phase.name}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {pair.viaChannels.length > 0 && (
         <section className="card" aria-labelledby="via-title">
           <h2 id="via-title">Through channels (derived)</h2>
