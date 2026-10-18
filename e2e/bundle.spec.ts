@@ -15,8 +15,10 @@ async function lazyFiles(page: Page, requested: readonly string[]): Promise<stri
   return requested.filter(
     (name) =>
       !initial.has(name) &&
-      !/^(worker|FlowView|walks|DataView|Sidebar|site|kinds|colors)-[\w-]+\.js$/.test(name) &&
-      !/^nav-[\w-]+\.css$/.test(name),
+      !/^(worker|FlowView|walks|DataView|Sidebar|site|kinds|colors|Inspector)-[\w-]+\.js$/.test(
+        name,
+      ) &&
+      !/^(nav|site)-[\w-]+\.css$/.test(name),
   );
 }
 

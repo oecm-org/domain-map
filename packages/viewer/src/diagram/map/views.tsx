@@ -34,6 +34,8 @@ export interface MapActions {
   zoomToRegion(id: string): void;
   /** Opens a domain; regions offer it only when it is given. */
   openRegion?(id: string): void;
+  /** Selects a domain; given, a region's name selects it instead of opening it. */
+  selectRegion?(id: string): void;
 }
 
 export const MapActionsContext = createContext<MapActions | undefined>(undefined);
@@ -45,7 +47,14 @@ function useMapActions(): MapActions {
 }
 
 export type RegionNode = Node<
-  { region: MapRegion; slot: number; shown: readonly string[]; emphasis: Emphasis },
+  {
+    region: MapRegion;
+    slot: number;
+    shown: readonly string[];
+    emphasis: Emphasis;
+    /** The region the page has selected. */
+    selected?: boolean;
+  },
   'map-region'
 >;
 
@@ -71,9 +80,9 @@ export type CardNode = Node<
 export function RegionView({ data }: NodeProps<RegionNode>) {
   const actions = useMapActions();
   const { model } = actions;
-  const { region, slot, shown, emphasis } = data;
+  const { region, slot, shown, emphasis, selected } = data;
   const stats = useMemo(() => kindCounts(model, shown), [model, shown]);
-  const open = region.domain ? actions.openRegion : undefined;
+  const open = region.domain ? (actions.selectRegion ?? actions.openRegion) : undefined;
   // Zoomed out, a region says as much as fits: name, description and counts on a large region,
   // the name and how many components on a smaller one, only the name on a small one.
   const room = useStore((state) => {
@@ -81,7 +90,9 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
     return width > 260 ? 2 : width > 120 ? 1 : 0;
   });
   return (
-    <div className={`map-region map-slot-${slot} map-is-${emphasis}`}>
+    <div
+      className={`map-region map-slot-${slot} map-is-${emphasis}${selected ? ' map-region-selected' : ''}`}
+    >
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
         type="button"
@@ -104,7 +115,7 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
         <button
           type="button"
           className="map-region-title"
-          title={`Show only ${region.name}`}
+          title={actions.selectRegion ? `Select ${region.name}` : `Show only ${region.name}`}
           onClick={() => open(region.id)}
         >
           {region.name}

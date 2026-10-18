@@ -70,6 +70,20 @@ async function clickComponent(page: Page, id: string): Promise<void> {
   await page.mouse.click(node.x + node.width / 2, node.y + node.height / 2);
 }
 
+/**
+ * Opens a component from a map page: a click selects it and the inspector opens it, or, in a
+ * renderer of links, the click opens it at once.
+ */
+async function openByClick(page: Page, id: string, name: string): Promise<void> {
+  await clickComponent(page, id);
+  await expect(page).toHaveURL(new RegExp(`component/${id}|select=component(:|%3A)${id}`));
+  if (!page.url().includes(`component/${id}`))
+    await page
+      .getByRole('complementary', { name: 'Selection' })
+      .getByRole('link', { name: `Open ${name} →` })
+      .click();
+}
+
 /** A page the renderer draws, to start journeys that work on either page. */
 function start(renderer: GraphRendererUnderTest): string {
   return renderer.pages.includes('overview')
@@ -95,7 +109,7 @@ for (const renderer of graphRenderersUnderTest()) {
       test('opens a component when it is clicked', async ({ page }) => {
         await page.goto(`/#/?dataset=demo&graph=${id}`);
         await drawnBy(page, id);
-        await clickComponent(page, 'ledger-service');
+        await openByClick(page, 'ledger-service', 'Ledger service');
         await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
       });
     } else {
@@ -111,7 +125,7 @@ for (const renderer of graphRenderersUnderTest()) {
       test('opens a neighbor when it is clicked', async ({ page }) => {
         await page.goto(`/#/component/transfer-service?dataset=demo&graph=${id}`);
         await drawnBy(page, id);
-        await clickComponent(page, 'risk-service');
+        await openByClick(page, 'risk-service', 'Risk service');
         await expect(page.getByRole('heading', { level: 1, name: 'Risk service' })).toBeVisible();
         await drawnBy(page, id);
       });
@@ -176,7 +190,8 @@ for (const renderer of graphRenderersUnderTest()) {
     test('keeps the chart style while navigating', async ({ page }) => {
       await page.goto(start(renderer));
       await drawnBy(page, id);
-      await clickComponent(page, overview ? 'ledger-service' : 'risk-service');
+      if (overview) await openByClick(page, 'ledger-service', 'Ledger service');
+      else await openByClick(page, 'risk-service', 'Risk service');
       await expect(page).toHaveURL(/#\/component\//);
       await drawnBy(page, id);
       await page

@@ -818,6 +818,31 @@ flows:
     name: Add money from a card
     description: A customer tops up a wallet from a card. The card charge is confirmed later by the provider's callback, which can be delayed and can arrive more than once.
     trigger: The customer confirms a top-up in the web wallet.
+    x-phases:
+      - id: request
+        name: Customer request
+        description: The customer asks for the top-up; the gateway checks access and passes it on.
+        startStepId: request-top-up
+      - id: risk
+        name: Risk check
+        description: The risk service decides whether the top-up may go ahead.
+        startStepId: assess-risk
+      - id: payment
+        name: Payment initiation
+        description: The top-up is stored as pending and the provider is asked to charge the card; the customer sees it as pending at once.
+        startStepId: store-pending
+      - id: callback
+        name: Provider callback
+        description: The provider reports the result later, or not at all within the time allowed.
+        startStepId: await-payment-result
+      - id: result
+        name: Apply the result
+        description: Duplicate results are ignored, a declined payment fails the top-up, and an approved one credits the wallet exactly once.
+        startStepId: duplicate-check
+      - id: completion
+        name: Completion
+        description: Bookkeeping and the customer's notification run side by side.
+        startStepId: after-credit
     steps:
       - type: interaction
         id: request-top-up
@@ -966,6 +991,27 @@ flows:
     name: Send money with currency conversion
     description: A customer sends money from a wallet in one currency to a wallet in another.
     trigger: The customer confirms a transfer in the web wallet.
+    x-phases:
+      - id: quote
+        name: Quote
+        description: The customer asks for an exchange rate and gets a quote that holds for a while.
+        startStepId: request-quote
+      - id: request
+        name: Transfer request
+        description: The customer confirms the transfer, and the gateway passes it on.
+        startStepId: request-transfer
+      - id: risk
+        name: Risk check
+        description: The risk service decides whether the transfer may go ahead.
+        startStepId: assess-transfer-risk
+      - id: move
+        name: Money movement
+        description: The quote must still hold and the funds must be there; then the money moves between the wallets.
+        startStepId: confirm-quote
+      - id: completion
+        name: Completion
+        description: Bookkeeping and the announcement run side by side; then the customer sees it.
+        startStepId: after-transfer
     steps:
       - type: interaction
         id: request-quote

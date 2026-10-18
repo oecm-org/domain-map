@@ -96,3 +96,9 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+/* How well the step is known, when it is not fully covered. */
+.flow-details p.flow-details-coverage {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

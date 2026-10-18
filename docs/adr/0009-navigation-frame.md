@@ -5,6 +5,10 @@ date: 2026-10-15
 
 # A frame around every page: a home page, a tree of pages and a palette
 
+> The board as the home page was replaced by the map with an inspector
+> ([ADR 0012](0012-map-first-navigation.md)); the tree of pages, the breadcrumbs and the palette
+> stay.
+
 ## Context and problem statement
 
 Visual iteration F compared four frames around the same pages: a hub board as the home page, a

@@ -34,10 +34,14 @@
   white-space: nowrap;
 }
 
+/* The one search: it looks like a search field and opens the palette. */
 .nav-trigger {
   display: inline-flex;
+  flex: 1 1 280px;
+  max-width: 520px;
   gap: 6px;
   align-items: center;
+  min-height: 2rem;
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -49,14 +53,15 @@
   white-space: nowrap;
 }
 
-/* On a narrow bar the button keeps its icon and its shortcut. */
-@media (max-width: 1400px) {
+/* On a narrow bar the field keeps its icon and its shortcut. */
+@media (max-width: 700px) {
   .nav-trigger .nav-trigger-label {
     display: none;
   }
 }
 
 .nav-trigger kbd {
+  margin-left: auto;
   padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -68,4 +73,56 @@
   .nav-frame {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* The scope in view and its perspectives, beside the breadcrumbs. */
+.nav-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.nav-scope-chip {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.85rem;
+}
+
+.nav-scope-chip a {
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.nav-perspectives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.nav-perspectives a {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.nav-perspectives a:hover {
+  background: var(--surface-2);
+}
+
+.nav-perspectives a[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-count {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-size: 0.75rem;
 }

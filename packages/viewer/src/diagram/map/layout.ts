@@ -9,6 +9,11 @@ export const CARD = { width: 240, height: 164 };
 export const REGION_PADDING = { top: 92, side: 48, bottom: 48 };
 /** Space between cards, and between regions. */
 const GAP = 40;
+/**
+ * The room between regions: zoomed out to the domains, the arrows between neighbours and their
+ * labels need it to be seen at all.
+ */
+const REGION_GAP = 140;
 /** The group that buildGraph puts components without a domain in. */
 export const NO_DOMAIN = 'no-domain';
 /**
@@ -119,7 +124,7 @@ export async function layoutMap(
     layoutOptions: {
       'elk.algorithm': 'rectpacking',
       'elk.aspectRatio': '1.7',
-      'elk.spacing.nodeNode': String(GAP),
+      'elk.spacing.nodeNode': String(REGION_GAP),
       'elk.expandNodes': 'true',
       'elk.padding': '[top=0,left=0,bottom=0,right=0]',
     },
@@ -274,12 +279,23 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
   const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
   const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const normal = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length };
-  const control = {
+  let control = {
     x: (a.x + b.x) / 2 + normal.x * length * bend,
     y: (a.y + b.y) / 2 + normal.y * length * bend,
   };
-  const start = borderPoint(from, control);
-  const end = borderPoint(to, control, 6);
+  let start = borderPoint(from, control);
+  let end = borderPoint(to, control, 6);
+  // Between boxes close beside each other, a large one puts that point inside itself and the
+  // curve would hook back. The curve then joins the borders that face each other.
+  if (inside(from, control) || inside(to, control)) {
+    start = borderPoint(from, b);
+    end = borderPoint(to, a, 6);
+    const span = Math.hypot(end.x - start.x, end.y - start.y);
+    control = {
+      x: (start.x + end.x) / 2 + normal.x * span * bend,
+      y: (start.y + end.y) / 2 + normal.y * span * bend,
+    };
+  }
   const middle = {
     x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x,
     y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y,
@@ -293,6 +309,57 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
     end,
     angle,
   };
+}
+
+/** Bends an arc tries, in order, to pass under no other box; all turn the same way. */
+const CLEAR_BENDS = [0.16, 0.3, 0.45, 0.6] as const;
+
+/**
+ * The bend at which an arc passes under the fewest boxes other than its two ends, the smallest of
+ * them when several do as well. Turning always the same way, the two directions between one pair
+ * still never overlap.
+ */
+export function clearBend(from: Box, to: Box, others: readonly Box[]): number {
+  let best: number = CLEAR_BENDS[0];
+  let fewest = Infinity;
+  for (const bend of CLEAR_BENDS) {
+    const curve = arc(from, to, bend);
+    const reach = {
+      left: Math.min(curve.start.x, curve.control.x, curve.end.x),
+      right: Math.max(curve.start.x, curve.control.x, curve.end.x),
+      top: Math.min(curve.start.y, curve.control.y, curve.end.y),
+      bottom: Math.max(curve.start.y, curve.control.y, curve.end.y),
+    };
+    let hits = 0;
+    for (const box of others) {
+      if (box === from || box === to) continue;
+      if (box.x > reach.right || box.x + box.width < reach.left) continue;
+      if (box.y > reach.bottom || box.y + box.height < reach.top) continue;
+      if (passesUnder(curve, box)) hits += 1;
+    }
+    if (hits < fewest) {
+      best = bend;
+      fewest = hits;
+    }
+    if (hits === 0) break;
+  }
+  return best;
+}
+
+function passesUnder(curve: Arc, box: Box): boolean {
+  const inner = { x: box.x + 2, y: box.y + 2, width: box.width - 4, height: box.height - 4 };
+  for (let step = 1; step < 24; step += 1)
+    if (inside(inner, pointOn(curve, step / 24))) return true;
+  return false;
+}
+
+function inside(box: Box, point: Point): boolean {
+  return (
+    point.x > box.x &&
+    point.x < box.x + box.width &&
+    point.y > box.y &&
+    point.y < box.y + box.height
+  );
 }
 
 /** Where the line from the box's center towards a point leaves the box, kept a gap away. */
@@ -374,6 +441,44 @@ export function cameraView(camera: Camera, pane: Size): Box {
   return { x: camera.x - width / 2, y: camera.y - height / 2, width, height };
 }
 
+/**
+ * Places the labels of arcs between cards so that they do not cover one another, nor a card when
+ * that can be helped: each takes the first point along its curve where it is clear, the lit ones
+ * first. A label is about 40 pixels high and hangs 16 above its point (see .map-arc-label).
+ */
+export function placeArcLabels(
+  labels: readonly { key: string; curve: Arc; chars: number }[],
+  cards: readonly Box[],
+  zoom: number,
+): Map<string, Point> {
+  const boxAt = (point: Point, width: number): Box => ({
+    x: point.x - width / 2 / zoom,
+    y: point.y - 16 / zoom,
+    width: width / zoom,
+    height: 40 / zoom,
+  });
+  const taken: Box[] = [];
+  const places = new Map<string, Point>();
+  for (const label of labels) {
+    const width = label.chars * 6.6 + 34;
+    const points = LABEL_POSITIONS.map((t) => pointOn(label.curve, t));
+    const clear = (point: Point, ofCards: boolean) => {
+      const box = boxAt(point, width);
+      return (
+        !taken.some((other) => overlaps(other, box)) &&
+        (!ofCards || !cards.some((card) => overlaps(card, box)))
+      );
+    };
+    const point =
+      points.find((item) => clear(item, true)) ??
+      points.find((item) => clear(item, false)) ??
+      label.curve.middle;
+    places.set(label.key, point);
+    taken.push(boxAt(point, width));
+  }
+  return places;
+}
+
 export function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
@@ -397,6 +502,25 @@ export interface LabelPlace extends Point {
 
 /** Points along a band where its label may go, the middle first. */
 const LABEL_POSITIONS = [0.5, 0.38, 0.62, 0.26, 0.74];
+
+/**
+ * Points for a label beside the middle of a short band, clear of the band: above or below a band
+ * that runs across, left or right of one that runs down. A label hangs 16 pixels above its point
+ * and is 42 high (see .map-arc-label).
+ */
+function besideBand(curve: Arc, width: number, zoom: number): Point[] {
+  const { middle } = curve;
+  const across = Math.abs(curve.end.x - curve.start.x) >= Math.abs(curve.end.y - curve.start.y);
+  if (across)
+    return [
+      { x: middle.x, y: middle.y - 32 / zoom },
+      { x: middle.x, y: middle.y + 22 / zoom },
+    ];
+  return [
+    { x: middle.x + (width / 2 + 8) / zoom, y: middle.y },
+    { x: middle.x - (width / 2 + 8) / zoom, y: middle.y },
+  ];
+}
 
 /**
  * Places the labels of the bands between regions so that they keep clear of each other and of
@@ -442,7 +566,13 @@ export function placeBandLabels(
     if (!from || !to) continue;
     const curve = arc(from, to, BAND_BEND);
     const width = band.chars * 7 + 34;
-    const free = LABEL_POSITIONS.map((t) => pointOn(curve, t)).find(
+    // A band shorter on screen than its label would vanish under it: the label goes beside it.
+    const shown = Math.hypot(curve.end.x - curve.start.x, curve.end.y - curve.start.y) * zoom;
+    const candidates = [
+      ...(shown < width + 40 ? besideBand(curve, width, zoom) : []),
+      ...LABEL_POSITIONS.map((t) => pointOn(curve, t)),
+    ];
+    const free = candidates.find(
       (point) => !taken.some((box) => overlaps(box, boxAt(point, width, 42))),
     );
     if (free) {

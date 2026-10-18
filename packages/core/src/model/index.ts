@@ -88,6 +88,7 @@ export {
   type DeploymentSite,
   type EnvironmentDeployment,
 } from './deployfacts.ts';
+export { describeDomain, type DomainFacts, type DomainLink } from './domainfacts.ts';
 export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
   componentCoverage,
@@ -109,6 +110,13 @@ export {
   type ModelFilter,
 } from './filter.ts';
 export { buildModel, type DatasetModel } from './model.ts';
+export {
+  checkPhases,
+  flowPhases,
+  type FlowPhase,
+  type FlowPhases,
+  type PhaseProblem,
+} from './phases.ts';
 export {
   componentLabel,
   interactionsBetween,

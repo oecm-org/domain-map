@@ -33,8 +33,8 @@ const PREFIXES: Record<string, string> = {
   'deployment/hosting/hosting.css': 'hm-',
   'nav/nav.css': 'nav-',
   'nav/frame.css': 'nav-',
-  'nav/hub.css': 'hub-',
   'renderers/view-menu.css': 'vm-',
+  'views/domain.css': 'dom-',
 };
 
 function styleSheets(directory: string): string[] {

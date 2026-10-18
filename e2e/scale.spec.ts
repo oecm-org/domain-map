@@ -86,7 +86,11 @@ for (const renderer of GRAPH_RENDERERS_UNDER_TEST) {
     // The overview has a level-one heading too: wait until the component's heading replaces it.
     const overviewTitle = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
     const searchStarted = Date.now();
-    await page.getByRole('combobox', { name: 'Search' }).fill('service 0042');
+    await page.getByRole('button', { name: /Search or jump to/ }).click();
+    await page
+      .getByRole('dialog', { name: 'Search or jump to' })
+      .getByRole('combobox')
+      .fill('service 0042');
     await page.getByRole('option').first().click();
     await expect(page).toHaveURL(/#\/component\//);
     await expect(page).toHaveURL(new RegExp(`graph=${renderer.id}`));
@@ -235,9 +239,7 @@ test('@scale [navigation] draws the home page and the tree of a dataset with 2,0
   test.setTimeout(240_000);
   const measure = measurer('navigation');
   const started = await openLarge(page, '/');
-  await expect(page.getByRole('heading', { level: 2, name: 'Architecture' })).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(page.locator('[data-graph-renderer]')).toBeVisible({ timeout: 60_000 });
   const home = Date.now() - started;
   measure('home-drawn', home, 'ms');
   expect(home).toBeLessThan(OVERVIEW_LIMIT);

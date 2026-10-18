@@ -356,6 +356,10 @@ button.map-region-title:focus-visible,
   fill: var(--map-route);
 }
 
+.map-arc-tail {
+  fill: var(--map-route);
+}
+
 .map-arc-message .map-arc-line {
   stroke-dasharray: 7 5;
 }
@@ -386,7 +390,8 @@ button.map-region-title:focus-visible,
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
+  /* Above the cards (2) and the lit lines (3), so that no line runs over a label's text. */
+  z-index: 4;
   transform-origin: 0 0;
   font-size: 12px;
   line-height: 1.3;
@@ -395,7 +400,7 @@ button.map-region-title:focus-visible,
 }
 
 .map-arc-label.map-is-lit {
-  z-index: 2;
+  z-index: 5;
   color: var(--accent);
 }
 
@@ -405,8 +410,8 @@ button.map-region-title:focus-visible,
 
 .map-arc-label:hover,
 .map-arc-label:focus-within,
-.map-arc-label.map-is-expanded {
-  z-index: 3;
+.map-arc-label:has(.map-is-expanded) {
+  z-index: 6;
   opacity: 1;
 }
 
@@ -450,6 +455,32 @@ button.map-region-title:focus-visible,
 .map-arc-label-band .map-edge-toggle {
   font-size: 13px;
   font-weight: 650;
+}
+
+/* An open label keeps its toggle where it was and hangs its list centred below it. */
+.map-arc-label .map-edge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-arc-label .map-edge .dm-interactions {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+/* The pointer crosses the gap between the toggle and its list without leaving the label. */
+.map-arc-label .map-edge .dm-interactions::before {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  height: 8px;
+  content: '';
 }
 
 /* The toolbar above the map */
@@ -536,4 +567,11 @@ button.map-region-title:focus-visible,
   gap: 0.35rem;
   align-items: center;
   font-size: 0.9rem;
+}
+
+/* The region a page has selected, before it is opened. */
+.map-region.map-region-selected {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 8px var(--accent-soft);
 }

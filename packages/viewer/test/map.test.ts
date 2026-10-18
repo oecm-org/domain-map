@@ -6,11 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { generateDataset } from '../../generator/src/generate.ts';
 import {
   arc,
+  clearBend,
   focusCamera,
   layoutMap,
   NO_DOMAIN,
+  placeArcLabels,
   placeBandLabels,
   placeGraph,
+  pointOn,
   regionTraffic,
   type MapLayout,
 } from '../src/diagram/map/layout.ts';
@@ -191,5 +194,104 @@ describe('the map', () => {
     expect(offers.length).toBeGreaterThan(0);
     expect(data.every((item) => /\((read|write|read-write)\)$/.test(item))).toBe(true);
     expect(holds.length).toBeGreaterThan(0);
+  });
+});
+
+describe('an arc between two boxes', () => {
+  const inside = (
+    box: { x: number; y: number; width: number; height: number },
+    x: number,
+    y: number,
+  ) => x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
+
+  it('does not hook back between a wide box and a narrow one beside it', () => {
+    // A wide region with a narrow one close to its right, as on the grocery demo.
+    const wide = { x: 0, y: 0, width: 400, height: 220 };
+    const narrow = { x: 410, y: 0, width: 140, height: 220 };
+    const curve = arc(wide, narrow);
+    expect(inside(wide, curve.control.x, curve.control.y)).toBe(false);
+    expect(inside(narrow, curve.control.x, curve.control.y)).toBe(false);
+    // It leaves the wide box on the side that faces the narrow one, and moves on rightwards.
+    expect(curve.start.x).toBeGreaterThanOrEqual(wide.x + wide.width);
+    expect(curve.end.x).toBeLessThanOrEqual(narrow.x);
+    for (const t of [0.25, 0.5, 0.75])
+      expect(pointOn(curve, t).x).toBeGreaterThan(pointOn(curve, t - 0.25).x);
+  });
+
+  it('keeps its usual bend between boxes far apart', () => {
+    const left = { x: 0, y: 0, width: 100, height: 60 };
+    const right = { x: 400, y: 0, width: 100, height: 60 };
+    const curve = arc(left, right);
+    // The curve bends away from the straight line between the centers, and joins the borders.
+    expect(Math.abs(curve.control.y - 30)).toBeGreaterThan(40);
+    expect(curve.start.x).toBeGreaterThanOrEqual(100);
+    expect(curve.end.x).toBeLessThanOrEqual(400);
+  });
+});
+
+describe('the bend of an arc among other boxes', () => {
+  const left = { x: 0, y: 0, width: 100, height: 60 };
+  const right = { x: 500, y: 0, width: 100, height: 60 };
+  const passesUnder = (bend: number, box: typeof left) => {
+    const curve = arc(left, right, bend);
+    return [0.25, 0.375, 0.5, 0.625, 0.75].some((t) => {
+      const point = pointOn(curve, t);
+      return (
+        point.x > box.x &&
+        point.x < box.x + box.width &&
+        point.y > box.y &&
+        point.y < box.y + box.height
+      );
+    });
+  };
+
+  it('stays as it is when nothing is in the way', () => {
+    expect(clearBend(left, right, [left, right])).toBe(0.16);
+  });
+
+  it('bends further, the same way, to go around a box in its way', () => {
+    // A box right where the usual curve passes.
+    const usual = arc(left, right).middle;
+    const blocker = { x: usual.x - 40, y: usual.y - 20, width: 80, height: 40 };
+    expect(passesUnder(0.16, blocker)).toBe(true);
+    const bend = clearBend(left, right, [left, right, blocker]);
+    expect(bend).toBeGreaterThan(0.16);
+    expect(passesUnder(bend, blocker)).toBe(false);
+  });
+});
+
+describe('the labels of lines between cards', () => {
+  it('keep clear of one another', () => {
+    // Two lines that cross in the middle would put their labels on the same spot.
+    const left = { x: 0, y: 270, width: 100, height: 60 };
+    const right = { x: 500, y: 270, width: 100, height: 60 };
+    const top = { x: 250, y: 0, width: 100, height: 60 };
+    const bottom = { x: 250, y: 540, width: 100, height: 60 };
+    const places = placeArcLabels(
+      [
+        { key: 'a', curve: arc(left, right, 0), chars: 20 },
+        { key: 'b', curve: arc(top, bottom, 0), chars: 20 },
+      ],
+      [left, right, top, bottom],
+      1,
+    );
+    const a = places.get('a');
+    const b = places.get('b');
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    if (!a || !b) return;
+    // A label 20 characters wide is 166 wide and 40 high, hanging 16 above its point.
+    const box = (point: { x: number; y: number }) => ({
+      x: point.x - 83,
+      y: point.y - 16,
+      width: 166,
+      height: 40,
+    });
+    const apart =
+      box(a).x + 166 <= box(b).x ||
+      box(b).x + 166 <= box(a).x ||
+      box(a).y + 40 <= box(b).y ||
+      box(b).y + 40 <= box(a).y;
+    expect(apart).toBe(true);
   });
 });

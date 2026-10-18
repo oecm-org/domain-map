@@ -1,4 +1,5 @@
 import {
+  flowPhases,
   scenarios,
   walk,
   type Decision,
@@ -45,7 +46,7 @@ import './route.css';
 /** Before, at, or after the selected step; "all" when no step is selected. */
 type StepState = 'all' | 'past' | 'current' | 'future';
 
-type StepEdge = Edge<{ curve: Arc; state: StepState }, 'route-step'>;
+type StepEdge = Edge<{ curve: Arc; state: StepState; faded: boolean }, 'route-step'>;
 
 const edgeTypes = { 'route-step': StepEdgeView };
 /** The zoom when the camera frames the whole route, and when it follows one step; the cards stay. */
@@ -83,6 +84,13 @@ function RouteView({
   const caption = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [follow, setFollow] = useState(true);
+  // With phases, the steps of the selected step's phase stand out and the others fade.
+  const phases = flowPhases(flow);
+  const phase = selected === undefined ? undefined : phases?.phaseOf(selected);
+  const inPhase = useCallback(
+    (key: StepKey) => phase === undefined || phases?.phaseOf(key) === phase,
+    [phases, phase],
+  );
 
   // An old link to a step on another way gets the way that leads there, and every address
   // names only the choices that differ from the usual way.
@@ -219,6 +227,7 @@ function RouteView({
               keys={keys}
               position={position}
               follow={follow}
+              inPhase={inPhase}
               container={container}
               caption={caption}
               onSelectStep={onSelectStep}
@@ -255,6 +264,7 @@ interface StageProps {
   keys: readonly StepKey[];
   position: number;
   follow: boolean;
+  inPhase(key: StepKey): boolean;
   container: RefObject<HTMLDivElement | null>;
   caption: RefObject<HTMLDivElement | null>;
   onSelectStep(key: StepKey): void;
@@ -267,6 +277,7 @@ function RouteStage({
   keys,
   position,
   follow,
+  inPhase,
   container,
   caption,
   onSelectStep,
@@ -310,11 +321,11 @@ function RouteStage({
             zIndex: state === 'current' ? 3 : 1,
             selectable: false,
             focusable: false,
-            data: { curve: place.curve, state },
+            data: { curve: place.curve, state, faded: !inPhase(place.key) },
           },
         ];
       }),
-    [places, stateOf],
+    [places, stateOf, inPhase],
   );
 
   const pane = useCallback((): Size => {
@@ -435,6 +446,7 @@ function RouteStage({
           layout={layout}
           places={places}
           stateOf={stateOf}
+          inPhase={inPhase}
           focusable={focusable}
           onSelect={onSelectStep}
         />
@@ -446,9 +458,9 @@ function RouteStage({
 /** The arrow of a step between two components; the current one carries a travelling dot. */
 function StepEdgeView({ data }: EdgeProps<StepEdge>) {
   if (!data) return null;
-  const { curve, state } = data;
+  const { curve, state, faded } = data;
   return (
-    <g className={`route-step route-is-${state}`}>
+    <g className={`route-step route-is-${state}${faded ? ' route-out-of-phase' : ''}`}>
       <path d={curve.path} className="route-step-line" />
       <path
         d="M0,0 L-11,-5.5 L-11,5.5 Z"
@@ -495,12 +507,14 @@ function StepMarks({
   layout,
   places,
   stateOf,
+  inPhase,
   focusable,
   onSelect,
 }: {
   layout: MapLayout;
   places: readonly Place[];
   stateOf(place: Place): StepState;
+  inPhase(key: StepKey): boolean;
   focusable: StepKey | undefined;
   onSelect(key: StepKey): void;
 }) {
@@ -519,6 +533,7 @@ function StepMarks({
       key={place.key}
       place={place}
       state={stateOf(place)}
+      faded={!inPhase(place.key)}
       focusable={place.key === focusable}
       onSelect={onSelect}
     />
@@ -560,11 +575,13 @@ function StepMarks({
 function Mark({
   place,
   state,
+  faded,
   focusable,
   onSelect,
 }: {
   place: Place;
   state: StepState;
+  faded: boolean;
   focusable: boolean;
   onSelect(key: StepKey): void;
 }) {
@@ -574,7 +591,7 @@ function Mark({
   return (
     <button
       type="button"
-      className={`route-mark route-mark-${facts.type}${outcome} route-is-${state}`}
+      className={`route-mark route-mark-${facts.type}${outcome} route-is-${state}${faded ? ' route-out-of-phase' : ''}`}
       data-step-key={entry.key}
       aria-current={state === 'current' ? 'step' : undefined}
       aria-label={`Step ${number}: ${facts.title}, ${stepKind(facts).toLowerCase()}`}

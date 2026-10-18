@@ -5,9 +5,9 @@ import { useRoute } from '../app/router.ts';
 const PaletteDialog = lazy(() => import('./PaletteDialog.tsx'));
 
 /**
- * A search over every page, opened with Ctrl+K (or Cmd+K) on every page: names, codenames and
- * identifiers through the dataset's index, and the titles of the pages it does not cover. With
- * nothing typed it lists the pages the current one leads to.
+ * The one search, in the top bar and on Ctrl+K (or Cmd+K) on every page: names, codenames and
+ * identifiers through the dataset's index, the operations of the contracts, and the titles of the
+ * pages the index does not cover. With nothing typed it lists the pages the current one leads to.
  */
 export function Palette() {
   const [open, setOpen] = useState(false);
@@ -29,7 +29,7 @@ export function Palette() {
       <button
         type="button"
         className="nav-trigger"
-        aria-label="Jump to a page (Ctrl+K)"
+        aria-label="Search or jump to (Ctrl+K)"
         onClick={() => setOpen(true)}
       >
         <svg
@@ -45,7 +45,7 @@ export function Palette() {
           <circle cx="10.5" cy="10.5" r="6" />
           <path d="m15 15 5 5" />
         </svg>
-        <span className="nav-trigger-label">Jump to…</span>
+        <span className="nav-trigger-label">Search components, flows, operations…</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open && (

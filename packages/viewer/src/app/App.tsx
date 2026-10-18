@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
-import { SearchBox } from '../components/SearchBox.tsx';
-import { Breadcrumbs, Hub, Sidebar } from '../nav/Frame.tsx';
+import { Breadcrumbs, Sidebar } from '../nav/Frame.tsx';
 import { Palette } from '../nav/Palette.tsx';
+import { ScopeBar } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
@@ -16,7 +16,7 @@ import { StartScreen } from '../views/StartScreen.tsx';
 import { demoById } from '../loading/load.ts';
 import { DatasetProvider, useDataset } from './dataset.tsx';
 import { PageBoundary } from './PageBoundary.tsx';
-import { buildHash, navigate, useRoute } from './router.ts';
+import { buildHash, FILTER_PARAMS, navigate, useRoute } from './router.ts';
 
 // A flow page and its renderers load when a flow is opened, as the first view does not need them.
 const FlowView = lazy(() =>
@@ -79,6 +79,10 @@ function Shell() {
     if (['', '#', '#/'].includes(window.location.hash)) navigate('#/home', { replace: true });
   }, [state.status]);
   const [folded, setFolded] = useFolded();
+  // The filters fold away behind a button; active ones keep them open until folded by hand.
+  const activeFilters = FILTER_PARAMS.filter((key) => route.params.getAll(key).length > 0).length;
+  const [filtersToggled, setFiltersToggled] = useState<boolean>();
+  const filtersOpen = filtersToggled ?? activeFilters > 0;
 
   switch (state.status) {
     case 'empty':
@@ -175,8 +179,15 @@ function Shell() {
             </a>
           </nav>
         )}
-        <SearchBox />
         <Palette />
+        <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersToggled(!filtersOpen)}
+        >
+          Filters{activeFilters > 0 && <span className="filters-count">{activeFilters}</span>}
+        </button>
         <SavedViews />
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
@@ -185,7 +196,7 @@ function Shell() {
           Open another
         </button>
       </header>
-      <FilterBar />
+      {filtersOpen && <FilterBar />}
       {dataset.degraded && (
         <p className="notice banner" role="status">
           This dataset has validation errors, so some views may be incomplete.{' '}
@@ -197,6 +208,7 @@ function Shell() {
         <main className="page nav-main" id="main">
           <div className="nav-top">
             <Breadcrumbs />
+            <ScopeBar />
             <button
               type="button"
               className="link-button nav-fold"
@@ -207,7 +219,7 @@ function Shell() {
             </button>
           </div>
           <PageBoundary address={window.location.hash}>
-            {route.name === 'home' ? <Hub /> : <Page />}
+            <Page />
           </PageBoundary>
         </main>
       </div>
@@ -223,7 +235,7 @@ function Page() {
   const { dataset } = state;
   return (
     <>
-      {route.name === 'overview' && <Overview />}
+      {(route.name === 'overview' || route.name === 'home') && <Overview />}
       {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
       {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
       {route.name === 'flows' && <FlowsView />}

@@ -26,7 +26,11 @@ test.describe('@shared journeys', () => {
 
   test('finds a component by codename and shows what it does', async ({ page }) => {
     await open(page, '/#/?dataset=demo');
-    await page.getByRole('combobox', { name: 'Search' }).fill('purse');
+    await page.getByRole('button', { name: /Search or jump to/ }).click();
+    await page
+      .getByRole('dialog', { name: 'Search or jump to' })
+      .getByRole('combobox')
+      .fill('purse');
     await page.getByRole('option', { name: /Wallet service/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Wallet service' })).toBeVisible();
     await expect(
@@ -68,6 +72,7 @@ test.describe('@shared journeys', () => {
 
   test('keeps environments apart', async ({ page }) => {
     await open(page, '/#/component/transfer-service?dataset=demo');
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByLabel('Environment').selectOption('staging');
     const sends = page.getByRole('region', { name: 'Sends to', exact: true });
     await expect(sends.getByRole('link', { name: 'Payment sandbox' })).toBeVisible();

@@ -1,5 +1,6 @@
-import type { Flow, StepFacts } from '@domain-map/core';
+import { componentCoverage, coverageStatus, type Flow, type StepFacts } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
+import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
 import { ContractLink } from '../contracts/links.tsx';
 import './flows.css';
@@ -37,9 +38,10 @@ export function stepKind(facts: StepFacts): string {
 }
 
 /**
- * The selected step of a flow, with the same facts in every flow view: who talks to whom, how,
- * what can go wrong, and links to the documented operations, to everything between the two
- * components and to a subflow. Without a selection it says where the flow starts.
+ * The selected step of a flow, with the same facts in every flow view, from the meaning to the
+ * detail: what happens, who talks to whom and how, how well that is known, what can go wrong, and
+ * links to the documented operations, to everything between the two components and to a subflow.
+ * Without a selection it says where the flow starts.
  */
 export function StepDetails({
   flow,
@@ -79,6 +81,12 @@ export function StepDetails({
   }
 
   const subflow = facts.subflowId === undefined ? undefined : model.flows.get(facts.subflowId);
+  // A step is only as certain as what it rests on: its interaction, or the acting component.
+  const coverage = facts.interactionId
+    ? coverageStatus(model, facts.interactionId).coverage
+    : facts.actor
+      ? componentCoverage(model, facts.actor)
+      : undefined;
   const notes = [
     facts.type === 'interaction' && !facts.response && facts.synchronous
       ? 'Waits for the answer.'
@@ -111,6 +119,7 @@ export function StepDetails({
         )}
       </p>
       <p className="flow-details-title">{facts.title}</p>
+      {facts.description && facts.description !== `${facts.title}.` && <p>{facts.description}</p>}
       {(facts.from || facts.actor) && (
         <p className="flow-details-parties">
           <ComponentLink id={facts.from ?? facts.actor ?? ''} />
@@ -122,7 +131,11 @@ export function StepDetails({
           )}
         </p>
       )}
-      {facts.description && facts.description !== `${facts.title}.` && <p>{facts.description}</p>}
+      {coverage && coverage !== 'covered' && (
+        <p className="flow-details-coverage">
+          <CoverageBadge status={{ coverage }} /> {COVERAGE_TEXT[coverage].title}.
+        </p>
+      )}
       {facts.branches && (
         <>
           <h3>{facts.type === 'choice' ? 'Ways it can go' : 'Branches'}</h3>
