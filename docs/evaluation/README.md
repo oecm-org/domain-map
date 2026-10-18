@@ -130,6 +130,10 @@ round are in [built-in views](built-in-views.md).
   ([ADR 0007](../adr/0007-switchable-contract-views.md)); see [built-in views](built-in-views.md).
 - **Visual iteration F, navigation:** done; see the [report](iteration-f.md). The hub as the
   home page, the sidebar's tree around every other page and the search palette everywhere.
+- **Visual iteration G, a guided line:** done; see the [report](iteration-g.md). Two outside
+  reviews tried on a separate line; it became the main line: the map as the home page, an
+  inspector beside every map, one search, and phases in flows
+  ([ADR 0012](../adr/0012-map-first-navigation.md)).
 - **Visual iteration E, deployment:** done; see the [report](iteration-e.md). All four
   approaches are kept as switchable views of a deployment page, and are built in
   ([ADR 0008](../adr/0008-switchable-deployment-views.md)); see
