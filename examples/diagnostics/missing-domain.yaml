@@ -1,0 +1,9 @@
+# missing-domain: a service outside every domain, in a dataset that has domains.
+specVersion: '0.3'
+dataset: { id: fixture, name: Missing domain }
+domains:
+  - { id: shop, name: Shop }
+components:
+  - { id: shop-api, name: Shop API, kind: service, domainId: shop }
+  - { id: label-worker, name: Label worker, kind: service }
+  - { id: payment-provider, name: Payment provider, kind: external-system }

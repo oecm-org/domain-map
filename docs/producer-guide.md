@@ -266,7 +266,8 @@ functions, jobs, gateways, data stores and caches. Leave it out only for:
 - an external system;
 - a dependency that is not identified yet (`unknown`).
 
-The views group the components without a domain together, so nothing else should be there.
+The views group the components without a domain together, so nothing else should be there. The
+validator warns about any other component without a domain (`missing-domain`).
 
 ### Interactions
 
@@ -275,7 +276,9 @@ The views group the components without a domain together, so nothing else should
 - **`targets` on every hop.** Whenever a document describes the operation or the message, every
   interaction that uses it points at it: from a client and from the gateway it goes through,
   from a producer to the channel and from the channel to each consumer. Who calls or receives an
-  operation is read from these targets, and is incomplete where one is missing.
+  operation is read from these targets, and is incomplete where one is missing. The validator
+  warns where it can tell (`missing-targets`): on one side of a channel whose other side names
+  the message, and on a call to a component that documents its API.
 - **No interaction for an answer.** A `request-response` interaction covers the answer; a flow
   step shows it with `leg: response`. A callback is its own interaction, with
   `pattern: callback` and `correlatesWith` pointing at the request.
@@ -293,7 +296,8 @@ The views group the components without a domain together, so nothing else should
 - Steps that several flows share become a flow of their own, run as a `subflow`.
 - Every branch and failure path that ends the scenario ends with an `end` step and its
   `outcome`.
-- A flow of more than about ten steps gets three to seven [phases](#phases).
+- A flow of more than about ten steps gets three to seven [phases](#phases); the validator notes
+  one without them (`flow-without-phases`).
 
 ## Sections
 

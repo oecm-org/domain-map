@@ -1,0 +1,31 @@
+# missing-targets: a call to a documented API, and a consumer, without the targets they use.
+specVersion: '0.3'
+dataset: { id: fixture, name: Missing targets }
+components:
+  - { id: web, name: Web shop, kind: web-client }
+  - id: shop-api
+    name: Shop API
+    kind: service
+    documentation:
+      - { documentId: shop-openapi }
+  - { id: bus, name: Event bus, kind: broker }
+  - { id: order-events, name: Order events, kind: channel, parentId: bus }
+  - { id: label-worker, name: Label worker, kind: service }
+interactions:
+  - { id: web-lists-products, sourceId: web, targetId: shop-api, protocol: http, pattern: request-response }
+  - id: shop-api-announces-orders
+    sourceId: shop-api
+    targetId: order-events
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - { documentId: shop-openapi }
+  - { id: label-worker-reads-orders, sourceId: order-events, targetId: label-worker, protocol: kafka, pattern: publish-subscribe }
+documents:
+  - id: shop-openapi
+    name: Shop API
+    format: openapi
+    content: |
+      openapi: 3.1.0
+      info: { title: Shop, version: '1' }
+      paths: {}

@@ -16,6 +16,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...phases(dataset),
     ...interactionHints(dataset),
     ...uncoveredComponents(dataset),
+    ...conventions(dataset),
     ...dataStructures(dataset, registry),
   ];
 }
@@ -167,6 +168,87 @@ function uncoveredComponents(dataset: Dataset): Diagnostic[] {
         `component '${component.id}' is known to exist but not covered yet${note}`,
       ),
     );
+  });
+  return diagnostics;
+}
+
+/** Kinds that may stand outside every domain: shared messaging, outside systems, the unknown. */
+const WITHOUT_DOMAIN = new Set(['broker', 'channel', 'external-system', 'unknown']);
+/** Document formats that describe operations or messages an interaction can point at. */
+const API_FORMATS = new Set(['openapi', 'asyncapi', 'graphql', 'protobuf']);
+/** Flows longer than this many steps get phases, for an outline before the steps. */
+const PHASES_FROM = 10;
+
+/**
+ * The conventions of the producer guide that a dataset can be checked against: which components
+ * have a domain, interactions that point at the operations or messages a document describes, and
+ * phases for long flows.
+ */
+function conventions(dataset: Dataset): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const components = new Map((dataset.components ?? []).map((item) => [item.id, item]));
+  const documents = new Map((dataset.documents ?? []).map((item) => [item.id, item]));
+
+  if ((dataset.domains ?? []).length > 0)
+    dataset.components?.forEach((component, index) => {
+      if (component.domainId !== undefined || WITHOUT_DOMAIN.has(component.kind)) return;
+      diagnostics.push(
+        createDiagnostic(
+          'missing-domain',
+          joinPointer('', 'components', index),
+          `component '${component.id}' (${component.kind}) has no domain; only brokers, shared channels, external systems and unknown dependencies stand outside every domain`,
+        ),
+      );
+    });
+
+  const interactions = dataset.interactions ?? [];
+  const isChannel = (id: string) => components.get(id)?.kind === 'channel';
+  const targeted = (predicate: (item: (typeof interactions)[number]) => boolean) =>
+    interactions.some((item) => predicate(item) && (item.targets ?? []).length > 0);
+  interactions.forEach((interaction, index) => {
+    if ((interaction.targets ?? []).length > 0) return;
+    let reason: string | undefined;
+    if (
+      isChannel(interaction.sourceId) &&
+      targeted((item) => item.targetId === interaction.sourceId)
+    )
+      reason = `what is sent to channel '${interaction.sourceId}' names its message; name it here too`;
+    else if (
+      isChannel(interaction.targetId) &&
+      targeted((item) => item.sourceId === interaction.targetId)
+    )
+      reason = `what is received from channel '${interaction.targetId}' names its message; name it here too`;
+    else if (interaction.pattern === 'request-response' && interaction.protocol !== 'sql') {
+      const documented = (components.get(interaction.targetId)?.documentation ?? []).find((item) =>
+        API_FORMATS.has(documents.get(item.documentId)?.format ?? ''),
+      );
+      if (documented)
+        reason = `component '${interaction.targetId}' documents its API in '${documented.documentId}'; point at the operation it uses`;
+    }
+    if (reason)
+      diagnostics.push(
+        createDiagnostic(
+          'missing-targets',
+          joinPointer('', 'interactions', index),
+          `interaction '${interaction.id}' has no targets: ${reason}`,
+        ),
+      );
+  });
+
+  dataset.flows?.forEach((flow, index) => {
+    if (flow.phases?.length) return;
+    let steps = 0;
+    walkSteps(flow.steps, '', () => {
+      steps += 1;
+    });
+    if (steps > PHASES_FROM)
+      diagnostics.push(
+        createDiagnostic(
+          'flow-without-phases',
+          joinPointer('', 'flows', index),
+          `flow '${flow.id}' has ${steps} steps and no phases; name its main stages for an outline`,
+        ),
+      );
   });
   return diagnostics;
 }

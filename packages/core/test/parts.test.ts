@@ -104,7 +104,7 @@ describe('a dataset in parts', () => {
     '../stock/domainmap.yaml': yaml({
       specVersion: '0.3',
       part: { name: 'Stock' },
-      components: [{ id: 'stock-api', name: 'Stock API', kind: 'service' }],
+      components: [{ id: 'stock-api', name: 'Stock API', kind: 'service', domainId: 'sales' }],
     }),
   };
 
@@ -126,7 +126,7 @@ describe('a dataset in parts', () => {
         "specVersion: '0.3'",
         'part: { name: Stock }',
         'components:',
-        '  - { id: stock-api, name: Stock API, kind: service }',
+        '  - { id: stock-api, name: Stock API, kind: service, domainId: sales }',
         '  - { id: orders-api, name: Copy, kind: service, domainId: nowhere }',
         '',
       ].join('\n'),

@@ -31,13 +31,16 @@ fixing structural errors can reveal further problems.
 
 ## Model rules
 
-| Code                  | Severity | Meaning and fix                                                                                                      |
-| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `parent-cycle`        | error    | Following `parentId` leads back to the start (domains, components, deployment resources).                            |
-| `subflow-cycle`       | error    | Flows run each other in a loop through subflow steps.                                                                |
-| `unknown-field`       | error    | A key, index or relation names a field that the structure does not define.                                           |
-| `self-interaction`    | warning  | An interaction starts and ends at the same component. Describe internal work as an action step.                      |
-| `uncovered-component` | note     | A component is declared as uncovered: known to exist, but nothing specific enough is known yet. Shown for awareness. |
+| Code                  | Severity | Meaning and fix                                                                                                                                                                                                                                                           |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parent-cycle`        | error    | Following `parentId` leads back to the start (domains, components, deployment resources).                                                                                                                                                                                 |
+| `subflow-cycle`       | error    | Flows run each other in a loop through subflow steps.                                                                                                                                                                                                                     |
+| `unknown-field`       | error    | A key, index or relation names a field that the structure does not define.                                                                                                                                                                                                |
+| `self-interaction`    | warning  | An interaction starts and ends at the same component. Describe internal work as an action step.                                                                                                                                                                           |
+| `uncovered-component` | note     | A component is declared as uncovered: known to exist, but nothing specific enough is known yet. Shown for awareness.                                                                                                                                                      |
+| `missing-domain`      | warning  | A component has no domain in a dataset that has domains. Only brokers, channels that several domains share, external systems and unknown dependencies stand outside every domain; give the others their `domainId`.                                                       |
+| `missing-targets`     | warning  | An interaction has no `targets` although the operation or message is described: the other side of its channel names the message, or the component it calls documents its API. Point it at what it uses, so that the callers and receivers of each operation are complete. |
+| `flow-without-phases` | note     | A flow of more than ten steps has no phases. Name its main stages in `phases`, for an outline before the steps.                                                                                                                                                           |
 
 ## Documents
 

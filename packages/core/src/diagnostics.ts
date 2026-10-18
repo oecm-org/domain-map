@@ -26,7 +26,10 @@ export const DIAGNOSTIC_SEVERITY = {
   'removed-id': 'warning',
   'reference-in-other-part': 'warning',
   'phase-order': 'warning',
+  'missing-domain': 'warning',
+  'missing-targets': 'warning',
   'uncovered-component': 'info',
+  'flow-without-phases': 'info',
   'migrated-spec-version': 'info',
 } as const satisfies Record<string, Severity>;
 
