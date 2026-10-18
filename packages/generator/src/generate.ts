@@ -15,6 +15,8 @@ export interface GeneratorOptions {
   components: number;
   interactions: number;
   seed: number;
+  /** How many domains the components are spread over; one per 50 components by default. */
+  domains?: number;
 }
 
 type Kind =
@@ -54,7 +56,7 @@ export function generateDataset(options: GeneratorOptions): Dataset {
   const chance = (probability: number) => random() < probability;
   const pad = (value: number, width = 4) => String(value).padStart(width, '0');
 
-  const domainCount = Math.max(3, Math.round(options.components / 50));
+  const domainCount = options.domains ?? Math.max(3, Math.round(options.components / 50));
   const domains = Array.from({ length: domainCount }, (_, index) => ({
     id: `domain-${pad(index + 1, 3)}`,
     name: `Domain ${pad(index + 1, 3)}`,

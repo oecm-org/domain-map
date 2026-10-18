@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "generate:large": "node packages/generator/src/main.ts --components 2000 --interactions 20000 --output generated/large.dataset.json",
     "generate:medium": "node packages/generator/src/main.ts --components 300 --interactions 3000 --output generated/medium.dataset.json",
+    "generate:domains": "node packages/generator/src/main.ts --components 250 --interactions 650 --domains 12 --output generated/domains.dataset.json",
     "hooks:install": "lefthook install",
     "likec4:build": "node tools/likec4/build.ts",
     "likec4:check": "node tools/likec4/check.ts",

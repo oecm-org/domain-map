@@ -6,10 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { generateDataset } from '../../generator/src/generate.ts';
 import {
   arc,
+  BAND_BEND,
   clearBend,
   focusCamera,
+  joinDirections,
   layoutMap,
   NO_DOMAIN,
+  outlineBands,
   placeArcLabels,
   placeBandLabels,
   placeGraph,
@@ -170,6 +173,93 @@ describe('the map', () => {
           expect(apart, `at ${zoom}`).toBe(true);
         }
     }
+  });
+
+  describe('a crowded map', () => {
+    const crowded = buildModel(
+      generateDataset({ components: 120, interactions: 300, seed: 3, domains: 8 }),
+    );
+    const graph = buildGraph(
+      { model: crowded, filter: {}, now: new Date('2026-10-11') },
+      { perspective: 'logical' },
+    );
+    const mapped = layoutMap(graph, layout);
+    const trafficOf = async () => {
+      const map = await mapped;
+      return { map, bands: regionTraffic(graph.edges, (id) => map.cards.get(id)?.regionId) };
+    };
+
+    it('joins the two directions between a pair of regions into one band', async () => {
+      const { bands } = await trafficOf();
+      const joined = joinDirections(bands);
+      const pairs = new Set(bands.map((band) => [band.sourceId, band.targetId].sort().join('|')));
+      expect(joined).toHaveLength(pairs.size);
+      expect(joined.length).toBeLessThan(bands.length);
+      const total = (items: typeof bands) => items.reduce((sum, band) => sum + band.count, 0);
+      expect(total(joined)).toBe(total(bands));
+      for (const band of joined) {
+        const forth = bands.find(
+          (b) => b.sourceId === band.sourceId && b.targetId === band.targetId,
+        );
+        const back = bands.find(
+          (b) => b.sourceId === band.targetId && b.targetId === band.sourceId,
+        );
+        if (back && forth) {
+          expect(band.key).toBe(`region:${band.sourceId}↔${band.targetId}`);
+          expect(band.back).toBe(back.count);
+          expect(forth.count).toBeGreaterThanOrEqual(back.count);
+          expect(band.members).toHaveLength(forth.members.length + back.members.length);
+        } else {
+          expect(band).toBe(forth);
+          expect(band.back).toBeUndefined();
+        }
+      }
+    });
+
+    it('outlines the regions with the heaviest band of each', async () => {
+      const { map, bands } = await trafficOf();
+      const joined = joinDirections(bands);
+      const outline = outlineBands(joined);
+      expect(outline.size).toBeGreaterThan(0);
+      expect(outline.size).toBeLessThanOrEqual(map.regions.size);
+      for (const region of map.regions.keys()) {
+        const own = joined.filter((band) => band.sourceId === region || band.targetId === region);
+        if (own.length === 0) continue;
+        const heaviest = Math.max(...own.map((band) => band.count));
+        expect(own.some((band) => outline.has(band.key) && band.count === heaviest)).toBe(true);
+      }
+    });
+
+    it('keeps the labels of a region in focus toward the other ends of its bands', async () => {
+      const { map, bands } = await trafficOf();
+      const joined = joinDirections(bands);
+      const focus = joined[0]?.sourceId ?? '';
+      const own = joined.filter((band) => band.sourceId === focus || band.targetId === focus);
+      const places = placeBandLabels(
+        own.map((band) => ({ ...band, chars: 8 })),
+        map,
+        0.3,
+        () => ({ width: 120, height: 40 }),
+        focus,
+      );
+      const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+        Math.hypot(a.x - b.x, a.y - b.y);
+      let checked = 0;
+      for (const band of own) {
+        const place = places.get(band.key);
+        const from = map.regions.get(band.sourceId);
+        const to = map.regions.get(band.targetId);
+        if (!place || place.compact || !from || !to) continue;
+        const curve = arc(from, to, BAND_BEND);
+        // A band too short for its label has it beside its middle instead.
+        if (distance(curve.start, curve.end) * 0.3 < 8 * 7 + 34 + 40) continue;
+        const [here, other] =
+          band.sourceId === focus ? [curve.start, curve.end] : [curve.end, curve.start];
+        expect(distance(place, other)).toBeLessThan(distance(place, here));
+        checked += 1;
+      }
+      expect(checked).toBeGreaterThan(0);
+    });
   });
 
   it('bends the two directions between a pair apart', () => {
