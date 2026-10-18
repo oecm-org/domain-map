@@ -57,7 +57,8 @@ Chosen options: 2, 4 and 8, because the maintainer wants to compare the views on
 the product, xyflow with ELK passed every gate in iterations 0 and 1, and shared flow logic keeps
 every flow view telling the same story.
 
-- Component views are `graph=c4` (the default), `graph=map`, `graph=radial` and `graph=list`.
+- Component views are `graph=map` (the default since 2026-10-18; the C4 chart draws the
+  deployment perspective), `graph=c4`, `graph=radial` and `graph=list`.
   Flow views are `flows=route` (the default since 2026-10-18), `flows=swimlane`, `flows=sequence`
   and `flows=list`.
   `flows` joins the parameters kept across views. Defaults are never written into addresses;

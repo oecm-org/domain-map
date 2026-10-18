@@ -12,8 +12,8 @@ export interface GraphRendererUnderTest {
 }
 
 export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
-  { id: 'c4', pages: ['overview', 'component'] },
   { id: 'map', pages: ['overview', 'component'] },
+  { id: 'c4', pages: ['overview', 'component'] },
   { id: 'radial', pages: ['component'] },
   { id: 'list', pages: ['overview', 'component'] },
 ];

@@ -9,8 +9,8 @@ import type { GraphRenderer, GraphTarget } from './renderer.ts';
  * branch puts its renderer first here. The list stays available as the accessible view.
  */
 export const GRAPH_RENDERERS: readonly GraphRenderer[] = [
-  c4Renderer,
   mapRenderer,
+  c4Renderer,
   radialRenderer,
   listRenderer,
 ];

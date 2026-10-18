@@ -15,7 +15,7 @@ import { DEPLOYMENT_RENDERERS } from '../src/deployment/active.ts';
 import { DEPLOYMENT_RENDERER_API_VERSION } from '../src/deployment/renderer.ts';
 import { FLOW_RENDERERS } from '../src/flows/active.ts';
 import { FLOW_RENDERER_API_VERSION } from '../src/flows/renderer.ts';
-import { GRAPH_RENDERERS } from '../src/graph/active.ts';
+import { GRAPH_RENDERERS, graphRendererFor } from '../src/graph/active.ts';
 import { GRAPH_RENDERER_API_VERSION } from '../src/graph/renderer.ts';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -43,13 +43,14 @@ describe('the graph renderers', () => {
     }
   });
 
-  it('let the default draw every page', () => {
-    const fallback = GRAPH_RENDERERS[0];
+  it('draw every page: the default the logical ones, another the deployment perspective', () => {
     for (const page of ['overview', 'component'] as const) {
+      expect(GRAPH_RENDERERS[0]?.draws?.({ page, perspective: 'logical' }) ?? true, page).toBe(
+        true,
+      );
       for (const perspective of ['logical', 'deployment'] as const) {
-        expect(fallback?.draws?.({ page, perspective }) ?? true, `${page} ${perspective}`).toBe(
-          true,
-        );
+        const target = { page, perspective };
+        expect(graphRendererFor(null, target).renderer.draws?.(target) ?? true).toBe(true);
       }
     }
   });

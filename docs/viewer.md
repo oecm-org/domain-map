@@ -101,7 +101,7 @@ deployment resource's page the deployment with the resource selected
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow
-pages draw a flow with the one named by `flows` (ADR 0004): C4 chart, Map, Radial and List, and
+pages draw a flow with the one named by `flows` (ADR 0004): Map, C4 chart, Radial and List, and
 on a flow page Route, Swimlane, Sequence and List. Every renderer shows the same facts; only the
 drawing and the way around it differ.
 
@@ -113,13 +113,13 @@ view other than the default says so in one line above the drawing.
 
 Components (`graph`):
 
-- `c4`, the default: C4-style boxes inside their domains, or where they run in the
-  deployment perspective. A component page shows its context: callers above, what it calls
-  below, data and channels to the right, outside systems to the left. `c4.level=landscape`
-  shows each domain as one box.
-- `map`: one stable map by domain with semantic zoom: the domains and the traffic between
-  them, then the components, then what each offers and the data it uses. A component page
-  draws the same map around the component, with its neighborhood lit.
+- `map`, the default: one stable map by domain with semantic zoom: the domains and the
+  traffic between them, then the components, then what each offers and the data it uses. A
+  component page draws the same map around the component, with its neighborhood lit. The map
+  does not draw the deployment perspective; the C4 chart draws it instead, without a note.
+- `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
+  A component page shows its context: callers above, what it calls below, data and channels to
+  the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.
 - `radial`: rings around one component, its callers on the left and what it calls on the
   right; on component pages only.
 - `list`: nested lists with every edge as an entry that expands into its interactions.
