@@ -34,10 +34,14 @@
   white-space: nowrap;
 }
 
+/* The one search: it looks like a search field and opens the palette. */
 .nav-trigger {
   display: inline-flex;
+  flex: 1 1 280px;
+  max-width: 520px;
   gap: 6px;
   align-items: center;
+  min-height: 2rem;
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -49,14 +53,15 @@
   white-space: nowrap;
 }
 
-/* On a narrow bar the button keeps its icon and its shortcut. */
-@media (max-width: 1400px) {
+/* On a narrow bar the field keeps its icon and its shortcut. */
+@media (max-width: 700px) {
   .nav-trigger .nav-trigger-label {
     display: none;
   }
 }
 
 .nav-trigger kbd {
+  margin-left: auto;
   padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 4px;

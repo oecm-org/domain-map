@@ -86,7 +86,11 @@ for (const renderer of GRAPH_RENDERERS_UNDER_TEST) {
     // The overview has a level-one heading too: wait until the component's heading replaces it.
     const overviewTitle = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
     const searchStarted = Date.now();
-    await page.getByRole('combobox', { name: 'Search' }).fill('service 0042');
+    await page.getByRole('button', { name: /Search or jump to/ }).click();
+    await page
+      .getByRole('dialog', { name: 'Search or jump to' })
+      .getByRole('combobox')
+      .fill('service 0042');
     await page.getByRole('option').first().click();
     await expect(page).toHaveURL(/#\/component\//);
     await expect(page).toHaveURL(new RegExp(`graph=${renderer.id}`));

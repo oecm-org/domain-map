@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
-import { SearchBox } from '../components/SearchBox.tsx';
 import { Breadcrumbs, Hub, Sidebar } from '../nav/Frame.tsx';
 import { Palette } from '../nav/Palette.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
@@ -175,7 +174,6 @@ function Shell() {
             </a>
           </nav>
         )}
-        <SearchBox />
         <Palette />
         <SavedViews />
         <a className="diagnostics-link" href={diagnosticsHref}>
