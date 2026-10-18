@@ -274,12 +274,23 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
   const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
   const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const normal = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length };
-  const control = {
+  let control = {
     x: (a.x + b.x) / 2 + normal.x * length * bend,
     y: (a.y + b.y) / 2 + normal.y * length * bend,
   };
-  const start = borderPoint(from, control);
-  const end = borderPoint(to, control, 6);
+  let start = borderPoint(from, control);
+  let end = borderPoint(to, control, 6);
+  // Between boxes close beside each other, a large one puts that point inside itself and the
+  // curve would hook back. The curve then joins the borders that face each other.
+  if (inside(from, control) || inside(to, control)) {
+    start = borderPoint(from, b);
+    end = borderPoint(to, a, 6);
+    const span = Math.hypot(end.x - start.x, end.y - start.y);
+    control = {
+      x: (start.x + end.x) / 2 + normal.x * span * bend,
+      y: (start.y + end.y) / 2 + normal.y * span * bend,
+    };
+  }
   const middle = {
     x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x,
     y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y,
@@ -293,6 +304,15 @@ export function arc(from: Box, to: Box, bend = 0.16): Arc {
     end,
     angle,
   };
+}
+
+function inside(box: Box, point: Point): boolean {
+  return (
+    point.x > box.x &&
+    point.x < box.x + box.width &&
+    point.y > box.y &&
+    point.y < box.y + box.height
+  );
 }
 
 /** Where the line from the box's center towards a point leaves the box, kept a gap away. */

@@ -11,6 +11,7 @@ import {
   NO_DOMAIN,
   placeBandLabels,
   placeGraph,
+  pointOn,
   regionTraffic,
   type MapLayout,
 } from '../src/diagram/map/layout.ts';
@@ -191,5 +192,37 @@ describe('the map', () => {
     expect(offers.length).toBeGreaterThan(0);
     expect(data.every((item) => /\((read|write|read-write)\)$/.test(item))).toBe(true);
     expect(holds.length).toBeGreaterThan(0);
+  });
+});
+
+describe('an arc between two boxes', () => {
+  const inside = (
+    box: { x: number; y: number; width: number; height: number },
+    x: number,
+    y: number,
+  ) => x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
+
+  it('does not hook back between a wide box and a narrow one beside it', () => {
+    // A wide region with a narrow one close to its right, as on the grocery demo.
+    const wide = { x: 0, y: 0, width: 400, height: 220 };
+    const narrow = { x: 410, y: 0, width: 140, height: 220 };
+    const curve = arc(wide, narrow);
+    expect(inside(wide, curve.control.x, curve.control.y)).toBe(false);
+    expect(inside(narrow, curve.control.x, curve.control.y)).toBe(false);
+    // It leaves the wide box on the side that faces the narrow one, and moves on rightwards.
+    expect(curve.start.x).toBeGreaterThanOrEqual(wide.x + wide.width);
+    expect(curve.end.x).toBeLessThanOrEqual(narrow.x);
+    for (const t of [0.25, 0.5, 0.75])
+      expect(pointOn(curve, t).x).toBeGreaterThan(pointOn(curve, t - 0.25).x);
+  });
+
+  it('keeps its usual bend between boxes far apart', () => {
+    const left = { x: 0, y: 0, width: 100, height: 60 };
+    const right = { x: 400, y: 0, width: 100, height: 60 };
+    const curve = arc(left, right);
+    // The curve bends away from the straight line between the centers, and joins the borders.
+    expect(Math.abs(curve.control.y - 30)).toBeGreaterThan(40);
+    expect(curve.start.x).toBeGreaterThanOrEqual(100);
+    expect(curve.end.x).toBeLessThanOrEqual(400);
   });
 });
