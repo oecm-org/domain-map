@@ -56,26 +56,43 @@ test('a crowded map outlines its domains and draws a domain’s bands on demand'
 
 test('a crowded map draws the lines of the component pointed at', async ({ page }) => {
   await openCrowded(page);
-  await page.getByRole('button', { name: 'Components', exact: true }).click();
+  const components = page.getByRole('button', { name: 'Components', exact: true });
+  await components.click();
+  await expect(components).toHaveAttribute('aria-pressed', 'true');
   const lines = page.locator('.map-arc:not(.map-arc-band)');
   await expect(lines).toHaveCount(0);
 
-  // A card well inside the map, where nothing else covers it.
+  // Cards well inside the map, where nothing else covers them, once the zoom has drawn them.
   await page.locator('.react-flow').scrollIntoViewIfNeeded();
-  const point = await page.locator('.react-flow').evaluate((map) => {
-    const area = map.getBoundingClientRect();
-    for (const card of map.querySelectorAll('.map-card-node')) {
-      const box = card.getBoundingClientRect();
-      const x = box.left + box.width / 2;
-      const y = box.top + box.height / 2;
-      if (x > area.left + 80 && x < area.right - 260 && y > area.top + 80 && y < area.bottom - 80)
-        return { x, y };
-    }
-    return undefined;
-  });
-  if (!point) throw new Error('no card in view');
-  await page.mouse.move(point.x, point.y);
-  await expect(lines.first()).toBeAttached();
+  const cardsInView = () =>
+    page.locator('.react-flow').evaluate((map) => {
+      const area = map.getBoundingClientRect();
+      const points: { x: number; y: number }[] = [];
+      for (const card of map.querySelectorAll('.map-card-node')) {
+        const box = card.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        if (box.width === 0) continue;
+        if (x > area.left + 80 && x < area.right - 260 && y > area.top + 80 && y < area.bottom - 80)
+          points.push({ x, y });
+      }
+      return points;
+    });
+  await expect
+    .poll(async () => (await cardsInView()).length, { timeout: 10_000 })
+    .toBeGreaterThan(0);
+  // Not every component has a connection; the first one that has shows its lines.
+  let drawn = false;
+  for (const point of (await cardsInView()).slice(0, 8)) {
+    await page.mouse.move(point.x, point.y);
+    drawn = await lines
+      .first()
+      .waitFor({ state: 'attached', timeout: 1_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (drawn) break;
+  }
+  expect(drawn, 'a card pointed at draws its lines').toBe(true);
   await page.mouse.move(2, 2);
   await expect(lines).toHaveCount(0);
 });
