@@ -60,14 +60,20 @@ export function startServer(options: {
 }): Promise<Server> {
   const root = resolve(options.root);
   const likec4 = options.likec4 === undefined ? undefined : resolve(options.likec4);
+  // The port is read once: a closing server has no address, while the requests of connections
+  // still open are answered.
+  let port = 0;
   const server = createServer((request, response) => {
-    handle(request, response, root, likec4, (server.address() as AddressInfo).port).catch(() => {
+    handle(request, response, root, likec4, port).catch(() => {
       send(response, 500, 'Internal error');
     });
   });
   return new Promise((resolvePromise, reject) => {
     server.once('error', reject);
-    server.listen(options.port, HOST, () => resolvePromise(server));
+    server.listen(options.port, HOST, () => {
+      port = (server.address() as AddressInfo).port;
+      resolvePromise(server);
+    });
   });
 }
 

@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -123,6 +123,27 @@ describe('loopback server without a LikeC4 page', () => {
       expect((await get('/likec4/', { port: other })).status).toBe(404);
     } finally {
       server.close();
+    }
+  });
+
+  it('still answers a request that was arriving while it closed', async () => {
+    const server = await startServer({ port: 0, root: join(root, 'site') });
+    const other = (server.address() as AddressInfo).port;
+    const socket = connect(other, HOST);
+    try {
+      await new Promise<void>((resolve) => socket.once('connect', () => resolve()));
+      let answer = '';
+      socket.on('data', (chunk) => (answer += chunk));
+      // Half a request, then the server closes, then the rest of the request.
+      socket.write(`GET / HTTP/1.1\r\nHost: ${HOST}:${other}\r\n`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      server.close();
+      socket.write('Connection: close\r\n\r\n');
+      await new Promise((resolve) => socket.once('close', resolve));
+      expect(answer).toMatch(/^HTTP\/1\.1 200 /);
+    } finally {
+      socket.destroy();
+      server.closeAllConnections();
     }
   });
 });
