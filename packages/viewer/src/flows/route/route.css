@@ -151,6 +151,15 @@
   outline-offset: 2px;
 }
 
+/* With phases: the steps of other phases than the selected step's fade into the background. */
+.route-step.route-out-of-phase {
+  opacity: 0.2;
+}
+
+.route-mark.route-out-of-phase {
+  opacity: 0.35;
+}
+
 /* The caption over the bottom of the map */
 .route-caption {
   position: absolute;

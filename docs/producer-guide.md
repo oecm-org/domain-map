@@ -547,6 +547,36 @@ steps can mark an `asyncBoundary`, after which processing continues asynchronous
 several scenarios share, such as taking a payment, become flows of their own and run as
 subflows. Flows derived from code describe supported scenarios, not observed executions.
 
+### Phases (trial)
+
+The guided variant of the viewer tries out phases: the main stages of a flow's story, named so
+that a reader sees its outline before the steps. They are written in the extension `x-phases`,
+so a dataset with phases stays in format 0.2 and other viewers ignore them.
+
+```yaml
+flows:
+  - id: top-up
+    name: Add money from a card
+    x-phases:
+      - id: request
+        name: Customer request
+        description: The customer asks for the top-up; the gateway checks access.
+        startStepId: request-top-up
+      - { id: risk, name: Risk check, startStepId: assess-risk }
+      - { id: payment, name: Payment initiation, startStepId: store-pending }
+```
+
+A phase starts with the step that `startStepId` names, at any depth of the flow, and lasts
+until the next phase starts. Each step belongs to the last phase that starts at or before it in
+the order the steps are written, branches and failure paths included; the steps of a subflow
+belong to the phase of the subflow step. The first phase starts with the first step, and each
+phase starts after the one before it. One way through a flow can pass only some of its phases:
+a rejected top-up never reaches the payment.
+
+Name the phases in business terms, a handful per flow; they do not replace the descriptions of
+the steps. `invalid-phase`, `unknown-phase-step` and `phase-order` report mistakes, and while
+one is found, the viewer shows no phases for that flow.
+
 ## Coverage and sources
 
 Every component says how well it is known, with `coverage`:
@@ -650,7 +680,8 @@ sources:
 
 Every object accepts extra properties whose names start with `x-`, for example
 `x-runbook: https://runbooks.example.com/ledger`. Viewers ignore them; other tools can use them. Other unknown properties are
-errors, which catches typos.
+errors, which catches typos. The one exception is on trial: the guided variant of the viewer
+shows the `x-phases` of flows (see [phases](#phases-trial)).
 
 ## Versions and compatibility
 

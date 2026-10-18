@@ -24,6 +24,9 @@ export const DIAGNOSTIC_SEVERITY = {
   'self-interaction': 'warning',
   'removed-id': 'warning',
   'reference-in-other-part': 'warning',
+  'invalid-phase': 'warning',
+  'unknown-phase-step': 'warning',
+  'phase-order': 'warning',
   'uncovered-component': 'info',
   'migrated-spec-version': 'info',
 } as const satisfies Record<string, Severity>;

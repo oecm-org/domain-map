@@ -56,3 +56,15 @@ fixing structural errors can reveal further problems.
 | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invalid-part`            | error    | The main source lists a part that cannot be read or is not relative, or a part lacks its `part` header, names another `specVersion` or holds more than collections. |
 | `reference-in-other-part` | warning  | A part checked on its own refers to an ID it does not hold. Fine when the main source or another part holds it; the whole dataset is checked when it is bundled.    |
+
+## Phases (trial)
+
+The phases of a flow, in the extension `x-phases`, are a trial of the guided variant (see the
+[producer guide](producer-guide.md#phases-trial)). While one of these is found, the viewer shows
+no phases for that flow.
+
+| Code                 | Severity | Meaning and fix                                                                                                                                              |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalid-phase`      | warning  | An entry of `x-phases` is not a phase. A phase has an `id`, used once in its flow, a `name` and a `startStepId`, and may have a `description`; nothing else. |
+| `unknown-phase-step` | warning  | A phase starts with a step that its flow does not have.                                                                                                      |
+| `phase-order`        | warning  | The first phase does not start with the first step of the flow, or a phase does not start after the one before it, in the order the steps are written.       |
