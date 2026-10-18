@@ -94,7 +94,11 @@ Every page, the home page too, sits in a frame (ADR 0009):
 - **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
   alias, codename or identifier, and with nothing typed lists the pages the current one leads
   to: a component's domain, what it calls and what calls it, its flows, data, contracts and
-  where it runs.
+  where it runs. In the guided variant it is the one search: the top bar shows it as a search
+  field, and it also finds the operations of the contracts by name, method and path, channel or
+  message (`createCharge`, `POST /charges`), each leading straight to its place in the contract
+  with a way back. A result says where it belongs: a component its domain, an operation its
+  document, an interaction its two ends.
 
 A domain's page is the architecture with that domain in the filter (`#/?domain=<id>`), and a
 deployment resource's page the deployment with the resource selected

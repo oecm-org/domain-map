@@ -96,7 +96,7 @@ test.describe('@navigation journeys', () => {
     await page.goto('/#/component/transfer-service?dataset=demo');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transfer service');
     await page.keyboard.press('Control+K');
-    const palette = page.getByRole('dialog', { name: 'Jump to a page' });
+    const palette = page.getByRole('dialog', { name: 'Search or jump to' });
     await expect(palette).toBeVisible();
     // With nothing typed it lists where the current page leads.
     await expect(palette.getByRole('option', { name: /Payment provider/ }).first()).toBeVisible();
@@ -107,11 +107,39 @@ test.describe('@navigation journeys', () => {
     await expect(page).toHaveURL(/#\/(component\/wallet-db|data\/wallet-store)/);
   });
 
+  test('finds an API operation by its name or its path, with where it belongs', async ({
+    page,
+  }) => {
+    await page.goto('/#/home?dataset=demo');
+    await page.getByRole('button', { name: /Search or jump to/ }).click();
+    const palette = page.getByRole('dialog', { name: 'Search or jump to' });
+    await palette.getByRole('combobox').fill('createCharge');
+    const first = palette.getByRole('option').first();
+    await expect(first).toContainText('POST /charges');
+    await expect(first).toContainText('Operation in Payment provider API');
+    await palette.getByRole('combobox').fill('post charges');
+    await expect(palette.getByRole('option').first()).toContainText('POST /charges');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'POST /charges (createCharge)' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Back to / })).toBeVisible();
+  });
+
+  test('says which domain a component found by search is in', async ({ page }) => {
+    await page.goto('/#/home?dataset=demo');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.keyboard.press('Control+K');
+    const palette = page.getByRole('dialog', { name: 'Search or jump to' });
+    await palette.getByRole('combobox').fill('transfer service');
+    await expect(palette.getByRole('option').first()).toContainText('in Payments');
+  });
+
   test('closes the palette with Escape and gives the focus back', async ({ page }) => {
     await page.goto('/#/flows?dataset=demo');
-    const trigger = page.getByRole('button', { name: /Jump to/ });
+    const trigger = page.getByRole('button', { name: /Search or jump to/ });
     await trigger.click();
-    const palette = page.getByRole('dialog', { name: 'Jump to a page' });
+    const palette = page.getByRole('dialog', { name: 'Search or jump to' });
     await expect(palette.getByRole('combobox')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(palette).toBeHidden();

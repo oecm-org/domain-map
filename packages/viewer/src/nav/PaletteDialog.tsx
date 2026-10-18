@@ -1,4 +1,11 @@
-import type { SearchResult, SitePage } from '@domain-map/core';
+import {
+  componentLabel,
+  contractTargetOf,
+  describeContracts,
+  type ContractOperation,
+  type SearchResult,
+  type SitePage,
+} from '@domain-map/core';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { buildHash, navigate, useRoute } from '../app/router.ts';
@@ -35,6 +42,35 @@ function pageKeyOf(result: SearchResult): string | undefined {
   }
 }
 
+/** How an operation is known: its method and path, its channel, or its name. */
+function operationTitle(operation: ContractOperation): string {
+  if (operation.method && operation.path)
+    return `${operation.method.toUpperCase()} ${operation.path}`;
+  return operation.channel ?? operation.name;
+}
+
+/** How well the query words match an operation: every word must match one of its names. */
+function operationScore(operation: ContractOperation, words: readonly string[]): number {
+  const fields: [number, string | undefined][] = [
+    [10, operation.name],
+    [9, operationTitle(operation)],
+    [8, operation.path],
+    [6, operation.channel],
+    [6, operation.message],
+    [3, operation.title],
+    [1, operation.summary],
+  ];
+  let score = 0;
+  for (const word of words) {
+    const best = Math.max(
+      ...fields.map(([weight, text]) => (text ? weight * quality(text, word) : 0)),
+    );
+    if (best === 0) return 0;
+    score += best;
+  }
+  return score;
+}
+
 function quality(text: string, word: string): number {
   const lower = text.toLowerCase();
   if (lower === word) return 4;
@@ -63,15 +99,26 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
     };
   }, []);
 
+  // A component says which domain it is in, so that a result shows where it belongs.
   const row = (page: SitePage, group: string, note?: string): Row => ({
     key: `${group}:${page.key}`,
     href: pageHref(page, model, route.params),
     title: page.title,
-    label: pageLabel(page),
+    label:
+      page.kind === 'component' && page.domainId
+        ? `${pageLabel(page)} in ${model.domains.get(page.domainId)?.name ?? page.domainId}`
+        : pageLabel(page),
     page,
     group,
     ...(note ? { note } : {}),
   });
+  // The operations of the contracts, read when the palette first searches.
+  const operations = useMemo(
+    () => (query.trim() === '' ? [] : [...describeContracts(model).operations.values()]),
+    // The list depends on the model only, and on whether anything is typed yet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [model, query.trim() === ''],
+  );
 
   const rows = useMemo((): Row[] => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -117,7 +164,7 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
               interaction: result.id,
             }),
             title: result.label,
-            label: 'Interaction',
+            label: `Interaction, ${componentLabel(model, interaction.sourceId).name} → ${componentLabel(model, interaction.targetId).name}`,
             group: 'Results',
           });
       }
@@ -139,17 +186,45 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
       }
       if (score > 0) add(page.key, score);
     }
-    const found = [...scores]
-      .sort((a, b) => b[1].score - a[1].score || a[0].localeCompare(b[0]))
-      .slice(0, 30)
-      .flatMap(([key, hit]) => {
-        const page = site.page(key);
-        return page ? [row(page, 'Results', hit.note)] : [];
+    const scored: { row: Row; score: number }[] = [...scores].flatMap(([key, hit]) => {
+      const page = site.page(key);
+      return page ? [{ row: row(page, 'Results', hit.note), score: hit.score }] : [];
+    });
+    // An operation leads straight to its place in the contract, for those who want one call.
+    const from = window.location.hash.replace(/^#/, '');
+    for (const operation of operations) {
+      const score = operationScore(operation, words);
+      if (score === 0) continue;
+      const target = contractTargetOf(model, operation);
+      const title = operationTitle(operation);
+      scored.push({
+        score,
+        row: {
+          key: `operation:${operation.key}`,
+          href: buildHash(['contract', operation.documentId], route.params, {
+            op: target.operationId,
+            method: target.method,
+            path: target.path,
+            channel: target.channel,
+            message: target.message,
+            label: target.label,
+            from,
+          }),
+          title,
+          label: `Operation in ${model.documents.get(operation.documentId)?.name ?? operation.documentId}`,
+          group: 'Results',
+          ...(operation.name !== title ? { note: operation.name } : {}),
+        },
       });
+    }
+    const found = scored
+      .sort((a, b) => b.score - a.score || a.row.title.localeCompare(b.row.title))
+      .slice(0, 30)
+      .map((item) => item.row);
     return [...found, ...extra.slice(0, 10)];
     // The rows depend on the query and the page only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, current, site, search]);
+  }, [query, current, site, search, operations]);
 
   const go = (target: Row | undefined) => {
     if (!target) return;
@@ -172,7 +247,7 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
         className="nav-palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Jump to a page"
+        aria-label="Search or jump to"
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKey}
       >
@@ -183,8 +258,8 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
           aria-expanded="true"
           aria-controls={listId}
           aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
-          aria-label="Search the pages"
-          placeholder="Search components, flows, tables, contracts, resources…"
+          aria-label="Search"
+          placeholder="Search components, flows, operations, tables, contracts…"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);

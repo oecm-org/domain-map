@@ -200,7 +200,8 @@ if (flowRenderersUnderTest().includes('swimlane')) {
     test('typing in the search box does not move the walkthrough', async ({ page }) => {
       await page.goto(address('/flow/top-up/step/check-token'));
       await drawnBy(page, 'swimlane');
-      const search = page.getByRole('combobox', { name: 'Search' });
+      await page.getByRole('button', { name: /Search or jump to/ }).click();
+      const search = page.getByRole('dialog', { name: 'Search or jump to' }).getByRole('combobox');
       await search.fill('wallet');
       await search.press('ArrowRight');
       await search.press('ArrowLeft');
