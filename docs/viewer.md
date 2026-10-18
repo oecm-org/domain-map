@@ -92,6 +92,8 @@ Every page, the home page too, sits in a frame (ADR 0009):
   as the pages would count otherwise.
 - **The filters** fold away behind **Filters** in the top bar, which shows how
   many are set; they stay open while one is set, so that a filtered page shows what filters it.
+- **The theme** follows the system's light or dark setting. The **Auto** button in the top bar
+  steps through Auto, Light and Dark; this browser remembers a pick.
 - **The search** is one palette: the top bar shows it as a search field, and Ctrl+K (Cmd+K)
   opens it on every page. It searches every page by name, alias, codename or identifier, and the
   operations of the contracts by name, method and path, channel or message (`createCharge`,

@@ -4,6 +4,7 @@ import { Breadcrumbs, Sidebar } from '../nav/Frame.tsx';
 import { Palette } from '../nav/Palette.tsx';
 import { ScopeBar } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
+import { ThemeToggle } from './ThemeToggle.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
 import { CoverageView } from '../views/CoverageView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
@@ -189,6 +190,7 @@ function Shell() {
           Filters{activeFilters > 0 && <span className="filters-count">{activeFilters}</span>}
         </button>
         <SavedViews />
+        <ThemeToggle />
         <a className="diagnostics-link" href={diagnosticsHref}>
           {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
         </a>

@@ -8,6 +8,8 @@
   --border: #d8dce3;
   --accent: #1f5fbf;
   --accent-soft: #e6eefb;
+  /* Text on the accent color. */
+  --on-accent: #ffffff;
   --warning: #8a5a00;
   --warning-soft: #fff4dc;
   --danger: #a12a2a;
@@ -48,6 +50,7 @@
   --box-queue: #24788a;
   --box-client: #1c4f96;
   --box-external: #7b8696;
+  color-scheme: light;
   font-family:
     system-ui,
     -apple-system,
@@ -59,6 +62,98 @@
   color: var(--text);
   background: var(--background);
   line-height: 1.45;
+}
+
+/* The dark theme: the system's choice unless the reader picked the light one, or the reader's
+   pick (see app/theme.ts). The two blocks hold the same values. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --text: #e3e8ef;
+    --muted: #9ca7b7;
+    --background: #0f141b;
+    --surface: #171e28;
+    --surface-2: #1f2834;
+    --border: #323d4d;
+    --accent: #79afff;
+    --accent-soft: #1c2c47;
+    --on-accent: #0f141b;
+    --warning: #e6b450;
+    --warning-soft: #34290f;
+    --danger: #f28b82;
+    --danger-soft: #3b1c1c;
+    --info: #67d4a2;
+    --info-soft: #14301f;
+    --domain-0: #a3aec0;
+    --domain-0-soft: #1d2430;
+    --domain-0-fill: #4f5b6d;
+    --domain-1: #45c7c9;
+    --domain-1-soft: #102a2c;
+    --domain-1-fill: #0f6e70;
+    --domain-2: #98a3ff;
+    --domain-2-soft: #1d2142;
+    --domain-2-fill: #4450c2;
+    --domain-3: #e6a94f;
+    --domain-3-soft: #2f2514;
+    --domain-3-fill: #8a5a12;
+    --domain-4: #f08aac;
+    --domain-4-soft: #35192b;
+    --domain-4-fill: #a63659;
+    --read: #79afff;
+    --read-soft: #18294a;
+    --write: #f49d55;
+    --write-soft: #3a2513;
+    --key: #e6b450;
+    --box-container: #2f64ad;
+    --box-store: #234f86;
+    --box-queue: #22717f;
+    --box-client: #1e4a8a;
+    --box-external: #5f6a7a;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text: #e3e8ef;
+  --muted: #9ca7b7;
+  --background: #0f141b;
+  --surface: #171e28;
+  --surface-2: #1f2834;
+  --border: #323d4d;
+  --accent: #79afff;
+  --accent-soft: #1c2c47;
+  --on-accent: #0f141b;
+  --warning: #e6b450;
+  --warning-soft: #34290f;
+  --danger: #f28b82;
+  --danger-soft: #3b1c1c;
+  --info: #67d4a2;
+  --info-soft: #14301f;
+  --domain-0: #a3aec0;
+  --domain-0-soft: #1d2430;
+  --domain-0-fill: #4f5b6d;
+  --domain-1: #45c7c9;
+  --domain-1-soft: #102a2c;
+  --domain-1-fill: #0f6e70;
+  --domain-2: #98a3ff;
+  --domain-2-soft: #1d2142;
+  --domain-2-fill: #4450c2;
+  --domain-3: #e6a94f;
+  --domain-3-soft: #2f2514;
+  --domain-3-fill: #8a5a12;
+  --domain-4: #f08aac;
+  --domain-4-soft: #35192b;
+  --domain-4-fill: #a63659;
+  --read: #79afff;
+  --read-soft: #18294a;
+  --write: #f49d55;
+  --write-soft: #3a2513;
+  --key: #e6b450;
+  --box-container: #2f64ad;
+  --box-store: #234f86;
+  --box-queue: #22717f;
+  --box-client: #1e4a8a;
+  --box-external: #5f6a7a;
 }
 
 * {
@@ -112,7 +207,7 @@ button {
 
 .primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .secondary {
@@ -368,7 +463,7 @@ button {
 .segmented a[aria-current='page'],
 .segmented button[aria-pressed='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .toolbar {
@@ -387,7 +482,7 @@ button {
 
 .chip[aria-current='page'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -486,6 +581,22 @@ button {
 
 .inspector-list li {
   margin: 0.15rem 0;
+}
+
+/* The theme switch in the top bar. */
+.theme-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 /* The button the filters fold away behind, with the number of active ones. */
