@@ -19,8 +19,8 @@ export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
 ];
 
 export const FLOW_RENDERERS_UNDER_TEST: readonly string[] = [
-  'swimlane',
   'route',
+  'swimlane',
   'sequence',
   'list',
 ];

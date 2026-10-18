@@ -102,7 +102,7 @@ deployment resource's page the deployment with the resource selected
 
 The overview and component pages draw components with the renderer named by `graph`; flow
 pages draw a flow with the one named by `flows` (ADR 0004): C4 chart, Map, Radial and List, and
-on a flow page Swimlane, Route, Sequence and List. Every renderer shows the same facts; only the
+on a flow page Route, Swimlane, Sequence and List. Every renderer shows the same facts; only the
 drawing and the way around it differ.
 
 The views are kept for trying them on real data, so the pages show no switch between them. A
@@ -126,15 +126,15 @@ Components (`graph`):
 
 Flows (`flows`):
 
-- `swimlane`, the default: a flowchart from left to right with a lane per component, or per
-  domain with `swimlane.lanes=domain`.
-- `route`: one way through the flow played on the component map, subflows inline, with a
-  choice at each decision. `route.way` names the choices that differ from the usual way, as
-  `<step>.<option>` joined by `_`, for example `duplicate-check.1`. A link to a step that the
-  way does not reach gets the way that leads there, in place of the old address. **Play**
-  moves through the steps by itself within one history entry: started from no step or from
-  the last one, it adds the first step once, and the steps after it replace each other. Any
+- `route`, the default: one way through the flow played on the component map, subflows
+  inline, with a choice at each decision. `route.way` names the choices that differ from the
+  usual way, as `<step>.<option>` joined by `_`, for example `duplicate-check.1`. A link to a
+  step that the way does not reach gets the way that leads there, in place of the old address.
+  **Play** moves through the steps by itself within one history entry: started from no step or
+  from the last one, it adds the first step once, and the steps after it replace each other. Any
   other move stops it. **Follow the steps** keeps the current step in view.
+- `swimlane`: a flowchart from left to right with a lane per component, or per domain with
+  `swimlane.lanes=domain`.
 - `sequence`: a sequence diagram, the components that take part across the top and time
   running down. A request is a solid arrow, a message sent on an open one, an answer a dashed
   one. A choice is an alt fragment, parallel branches a par fragment, a retry a loop, a failure

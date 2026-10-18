@@ -17,8 +17,8 @@ test.describe('the view menu', () => {
     await page.goto(FLOW);
     const menu = await openViewMenu(page, 'flows');
     await expect(menu).toHaveAccessibleName('Show flow as');
-    await expect(viewEntry(menu, 'Swimlane')).toHaveAttribute('aria-checked', 'true');
-    await expect(viewEntry(menu, 'Swimlane')).toBeFocused();
+    await expect(viewEntry(menu, 'Route')).toHaveAttribute('aria-checked', 'true');
+    await expect(viewEntry(menu, 'Route')).toBeFocused();
     await viewEntry(menu, 'Sequence').click();
     await expect(page).toHaveURL(/flows=sequence/);
     await expect(menu).toHaveCount(0);
@@ -26,7 +26,7 @@ test.describe('the view menu', () => {
 
     const again = await openViewMenu(page, 'flows');
     await expect(viewEntry(again, 'Sequence')).toHaveAttribute('aria-checked', 'true');
-    await viewEntry(again, 'Swimlane').click();
+    await viewEntry(again, 'Route').click();
     await expect(page).not.toHaveURL(/flows=/);
     await expect(page.getByText(/Trial view/)).toHaveCount(0);
   });
@@ -35,7 +35,7 @@ test.describe('the view menu', () => {
     await page.goto(FLOW);
     const menu = await openViewMenu(page, 'flows');
     await page.keyboard.press('ArrowDown');
-    await expect(viewEntry(menu, 'Route')).toBeFocused();
+    await expect(viewEntry(menu, 'Swimlane')).toBeFocused();
     await page.keyboard.press('End');
     await expect(viewEntry(menu, 'List')).toBeFocused();
     await page.keyboard.press('Escape');
