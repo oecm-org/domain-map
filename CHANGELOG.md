@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.0](https://github.com/apostx/domain-map/compare/v0.7.2...v0.8.0) (2026-10-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.2; evidence, discoveryRuns, contradictions, resolution, resolutionHint and staleAfterDays are replaced by coverage, coverageNote and sourceIds. Format 0.1 is still read and converted.
+
+### Features
+
+* **schema:** say how well each component is known, in format 0.2 ([#45](https://github.com/apostx/domain-map/issues/45)) ([f6496f2](https://github.com/apostx/domain-map/commit/f6496f2c4bcd8e9469d3cf90b0e296a8f6aefb3c))
+* **viewer:** open a flow as a route on the map by default ([#46](https://github.com/apostx/domain-map/issues/46)) ([b2b65e3](https://github.com/apostx/domain-map/commit/b2b65e32feab28af31a0911d0a6c1a0b2ac66472))
+
+
+### Bug Fixes
+
+* **viewer:** drop the heavy ring around the filter dropdowns ([#43](https://github.com/apostx/domain-map/issues/43)) ([c933481](https://github.com/apostx/domain-map/commit/c933481fdcb30cdd79e99c2bd83a02eecc019773))
+* **viewer:** start the maps where they look, without a jump ([#47](https://github.com/apostx/domain-map/issues/47)) ([7a2a512](https://github.com/apostx/domain-map/commit/7a2a512273f84a128283c143bf87eda074c26e66))
+
 ## [0.7.2](https://github.com/apostx/domain-map/compare/v0.7.1...v0.7.2) (2026-10-17)
 
 
