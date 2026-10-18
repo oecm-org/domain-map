@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, useRoute } from '../app/router.ts';
@@ -6,6 +6,9 @@ import { useHref } from '../components/links.tsx';
 import { buildGraph, type Perspective } from '../graph/graph.ts';
 import { GraphPanel } from '../graph/GraphPanel.tsx';
 import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
+
+// A domain's summary loads only when one domain is shown.
+const DomainSummary = lazy(() => import('./DomainSummary.tsx'));
 
 export function Overview() {
   const { model } = useModel();
@@ -18,6 +21,9 @@ export function Overview() {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const info = model.dataset.dataset;
   const domains = context.filter.domainIds ?? [];
+  // One domain shown: the page is that domain's.
+  const shownDomain =
+    domains.length === 1 && domains[0] !== undefined ? model.domains.get(domains[0]) : undefined;
   const environment = context.filter.environmentId;
   const likec4: LikeC4Target =
     perspective === 'deployment' && environment !== undefined
@@ -30,8 +36,10 @@ export function Overview() {
   return (
     <section aria-labelledby="overview-title">
       <header className="view-header">
-        <h1 id="overview-title">{info.name}</h1>
-        {info.description && <p className="lead">{info.description}</p>}
+        <h1 id="overview-title">{shownDomain?.name ?? info.name}</h1>
+        {shownDomain
+          ? shownDomain.description && <p className="lead">{shownDomain.description}</p>
+          : info.description && <p className="lead">{info.description}</p>}
         <p className="counts">
           {graph.nodes.length} components, {interactionCount} known interactions
           {hasActiveFilter(context.filter) ? ' match the filters' : ''}. Interactions are the ones
@@ -58,6 +66,11 @@ export function Overview() {
         )}
         <LikeC4Link target={likec4} />
       </header>
+      {shownDomain && (
+        <Suspense fallback={null}>
+          <DomainSummary domainId={shownDomain.id} />
+        </Suspense>
+      )}
       <div className="toolbar">
         <button
           type="button"

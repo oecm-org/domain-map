@@ -88,6 +88,7 @@ export {
   type DeploymentSite,
   type EnvironmentDeployment,
 } from './deployfacts.ts';
+export { describeDomain, type DomainFacts, type DomainLink } from './domainfacts.ts';
 export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
   componentCoverage,

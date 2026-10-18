@@ -35,6 +35,7 @@ const PREFIXES: Record<string, string> = {
   'nav/frame.css': 'nav-',
   'nav/hub.css': 'hub-',
   'renderers/view-menu.css': 'vm-',
+  'views/domain.css': 'dom-',
 };
 
 function styleSheets(directory: string): string[] {

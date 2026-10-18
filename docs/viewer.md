@@ -100,6 +100,13 @@ A domain's page is the architecture with that domain in the filter (`#/?domain=<
 deployment resource's page the deployment with the resource selected
 (`#/deployment?resource=<id>`).
 
+In the guided variant a domain's page is also an anchor for a newcomer: it takes the domain's
+name and description, and above the map it sums the domain up in small cards, which fold away:
+its components, what it depends on and who uses it (grouped by the other domain, with the
+protocols and the number of interactions), the flows it takes part in, its data stores and
+contracts, and how well its components are known. A domain stays a technical grouping; the
+dataset has no separate notion of a product.
+
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow

@@ -1,0 +1,62 @@
+/* A domain's summary above its map: what it holds and how it connects, in small cards. */
+.dom-summary {
+  margin: 0.75rem 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.dom-summary > summary {
+  font-size: 1.05rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dom-summary .dom-line {
+  margin: 0.4rem 0 0;
+}
+
+.dom-summary .dom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+
+.dom-summary .dom-card {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.dom-summary .dom-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.dom-summary .dom-card p {
+  margin: 0 0 0.35rem;
+}
+
+.dom-summary .dom-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dom-summary .dom-card li {
+  margin: 0.15rem 0;
+}
+
+.dom-summary .dom-card .dom-parts {
+  padding-left: 0.9rem;
+}
+
+.dom-summary .dom-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
