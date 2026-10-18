@@ -114,7 +114,11 @@ for (const renderer of graphRenderersUnderTest()) {
         if (renderer.grouped) {
           const closed = page.getByRole('button', { name: /^Show the \d+ components of / });
           await expect(closed.first()).toBeVisible();
-          while ((await closed.count()) > 0) await closed.first().click();
+          // Each row opens through the address, so the next click waits for it to be open.
+          for (let left = await closed.count(); left > 0; left -= 1) {
+            await closed.first().click();
+            await expect(closed).toHaveCount(left - 1);
+          }
         }
         await expect.poll(async () => (await drawn(page))?.nodes.length).toBe(names.size);
         for (const node of (await drawn(page))?.nodes ?? []) {
