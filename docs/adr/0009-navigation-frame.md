@@ -50,13 +50,13 @@ Chosen options: 2 and 4.
   domains, components, flows, data stores and tables, contracts, deployment resources) and, for
   any page, the pages it leads to, grouped by why. Who offers and uses each document and who
   reads and writes each table are indexed in one pass.
-- **The frame.** Every page but the home page has the tree on the left, which the reader can
-  fold away, and breadcrumbs from the home page down, which replace the breadcrumbs the pages had
-  of their own. The palette opens with Ctrl+K or Cmd+K on every page, searches every page with
+- **The frame.** Every page has the tree on the left, the home page too since 2026-10-18, which
+  the reader can fold away, and breadcrumbs from the home page down, which replace the
+  breadcrumbs the pages had of their own. The palette opens with Ctrl+K or Cmd+K on every page, searches every page with
   the dataset's search index and the page titles, and with nothing typed lists the pages the
-  current one leads to. The top bar keeps its search box, and its links to the sections where
-  the tree is not shown: on the home page and when the tree is folded away (changed on
-  2026-10-17, as the tree lists the same sections).
+  current one leads to. The top bar keeps its search box, and its links to the sections only
+  when the tree is folded away (changed on 2026-10-17 and 2026-10-18, as the tree lists the same
+  sections).
 - **Loading.** The home page, the tree, the breadcrumbs and the palette's dialog load with the
   page model when they are first shown; only the palette's button and the frame's layout are in
   the first load.

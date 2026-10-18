@@ -1,4 +1,4 @@
-/* The tree of pages on the left of every page but the home page, the breadcrumbs, and the
+/* The tree of pages on the left of every page, the breadcrumbs, and the
    palette that jumps to any page. */
 .nav-side {
   position: sticky;
