@@ -4,7 +4,7 @@ import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { useHref } from '../components/links.tsx';
 import { buildGraph, type Perspective } from '../graph/graph.ts';
-import { GraphPanel } from '../graph/GraphPanel.tsx';
+import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
 import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
 import { formatSelection, parseSelection } from './selection.ts';
@@ -24,6 +24,9 @@ export function Overview() {
   const perspective: Perspective =
     route.params.get('view') === 'deployment' ? 'deployment' : 'logical';
   const graph = useMemo(() => buildGraph(context, { perspective }), [context, perspective]);
+  // The map opens one label at a time in place; the other views list interactions under lines.
+  const { renderer } = useGraphRenderer({ page: 'overview', perspective });
+  const expandable = renderer.id !== 'map';
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const info = model.dataset.dataset;
   const domains = context.filter.domainIds ?? [];
@@ -65,16 +68,20 @@ export function Overview() {
               Deployment (where it runs)
             </a>
           </nav>
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => setExpanded(new Set(graph.edges.map((edge) => edge.key)))}
-          >
-            Expand all interactions
-          </button>
-          <button type="button" className="link-button" onClick={() => setExpanded(new Set())}>
-            Collapse all
-          </button>
+          {expandable && (
+            <>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => setExpanded(new Set(graph.edges.map((edge) => edge.key)))}
+              >
+                Expand all interactions
+              </button>
+              <button type="button" className="link-button" onClick={() => setExpanded(new Set())}>
+                Collapse all
+              </button>
+            </>
+          )}
           {perspective === 'deployment' && (
             <a href={href(['deployment'])}>Environments, places and hosting</a>
           )}
