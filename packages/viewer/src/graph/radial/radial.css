@@ -130,7 +130,7 @@
 }
 
 .rd-spot.is-focus .rd-spot-icon {
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .rd-ring-2 .rd-spot-circle {

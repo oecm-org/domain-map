@@ -20,6 +20,41 @@
   line-height: 1.45;
 }
 
+/* The same colors on the dark theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dp-view {
+    --dp-cloud: #7aa2ff;
+    --dp-cloud-soft: #1b2847;
+    --dp-datacenter: #e6a94f;
+    --dp-datacenter-soft: #2f2514;
+    --dp-outside: #a3aec0;
+    --dp-outside-soft: #1d2430;
+    --dp-unplaced: #f28b82;
+    --dp-unplaced-soft: #3b1c1c;
+    --dp-host-cluster: #7aa2ff;
+    --dp-host-managed: #45c7c9;
+    --dp-host-machine: #e6a94f;
+    --dp-host-outside: #a3aec0;
+    --dp-host-unplaced: #f28b82;
+  }
+}
+
+:root[data-theme='dark'] .dp-view {
+  --dp-cloud: #7aa2ff;
+  --dp-cloud-soft: #1b2847;
+  --dp-datacenter: #e6a94f;
+  --dp-datacenter-soft: #2f2514;
+  --dp-outside: #a3aec0;
+  --dp-outside-soft: #1d2430;
+  --dp-unplaced: #f28b82;
+  --dp-unplaced-soft: #3b1c1c;
+  --dp-host-cluster: #7aa2ff;
+  --dp-host-managed: #45c7c9;
+  --dp-host-machine: #e6a94f;
+  --dp-host-outside: #a3aec0;
+  --dp-host-unplaced: #f28b82;
+}
+
 .dp-view .dp-site-cloud {
   --site: var(--dp-cloud);
   --site-soft: var(--dp-cloud-soft);

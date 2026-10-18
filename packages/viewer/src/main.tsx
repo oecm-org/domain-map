@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App.tsx';
+import { applyTheme, readTheme } from './app/theme.ts';
 import './styles.css';
 
 // After a new version is published, the files of the old build are gone, and a tab opened before
@@ -18,6 +19,9 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+// The reader's theme applies before anything is drawn.
+applyTheme(readTheme());
 
 const root = document.getElementById('root');
 if (root) {

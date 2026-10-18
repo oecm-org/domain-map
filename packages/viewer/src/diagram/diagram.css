@@ -11,6 +11,8 @@
   --xy-controls-button-background-color-default: var(--surface);
   --xy-controls-button-color-default: var(--text);
   --xy-controls-button-border-color-default: var(--border);
+  --xy-controls-button-background-color-hover-default: var(--surface-2);
+  --xy-controls-button-color-hover-default: var(--text);
 }
 
 .dm-diagram.dm-focus {
