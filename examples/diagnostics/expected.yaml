@@ -26,6 +26,8 @@ invalid-part.source.yaml:
 invalid-doc-target.yaml:
   - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
   - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
+migrated-spec-version.yaml:
+  - { code: migrated-spec-version, line: 2, path: /specVersion }
 parent-cycle.yaml:
   - { code: parent-cycle, line: 6, path: /domains/1/parentId }
 parse-error.yaml:
@@ -44,6 +46,8 @@ self-interaction.yaml:
   - { code: self-interaction, line: 7, path: /interactions/0/targetId }
 subflow-cycle.yaml:
   - { code: subflow-cycle, line: 12, path: /flows/1/steps/0/flowId }
+uncovered-component.yaml:
+  - { code: uncovered-component, line: 6, path: /components/1 }
 unknown-doc-target.yaml:
   - { code: unknown-doc-target, line: 15, path: /interactions/0/targets/0/operationId }
   - { code: unknown-doc-target, line: 16, path: /interactions/0/targets/1/path }
@@ -59,8 +63,6 @@ unknown-field.yaml:
 unknown-reference.yaml:
   - { code: unknown-reference, line: 8, path: /interactions/0/targetId }
   - { code: unknown-reference, line: 9, path: /interactions/1/targetId }
-unresolved-entity.yaml:
-  - { code: unresolved-entity, line: 6, path: /components/1 }
 unsupported-spec-version.yaml:
   - { code: unsupported-spec-version, line: 2, path: /specVersion }
 wrong-reference-type.yaml:

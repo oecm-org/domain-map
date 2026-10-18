@@ -34,7 +34,6 @@ const TITLES: Record<string, string> = {
   dataSnapshot: 'Data snapshot',
   dataEntity: 'Data entity',
   dataStore: 'Data store',
-  discoveryRun: 'Discovery run',
   deploymentResource: 'Deployment resource',
   glossaryTerm: 'Glossary term',
 };

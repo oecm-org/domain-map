@@ -106,8 +106,8 @@ const filtered = new WeakMap<FilterContext, DataScope>();
 
 /**
  * The data scope narrowed by the filters. An access counts when one of its interactions fits the
- * environment, protocol and evidence criteria and the component or the store fits the domain,
- * kind and technology criteria. The lists hold the stores with such an access, and those whose
+ * environment and protocol criteria and the component or the store fits the domain, kind,
+ * technology and coverage criteria. The lists hold the stores with such an access, and those whose
  * own component fits when the filter says nothing about interactions; the lookups answer for
  * every store and table, with only the accesses that count. Without a filter it is the whole
  * scope.

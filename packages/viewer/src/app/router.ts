@@ -27,7 +27,7 @@ export const FILTER_PARAMS: readonly string[] = [
   'kind',
   'tech',
   'protocol',
-  'evidence',
+  'coverage',
 ];
 
 /** Parameters that choose how views are drawn. They are not filters. */

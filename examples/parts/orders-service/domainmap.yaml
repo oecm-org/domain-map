@@ -1,6 +1,6 @@
 # One part of the shop: the orders service describes itself, its contract and the calls it makes.
 # Check it on its own with: domain-map validate examples/parts/orders-service/domainmap.yaml
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Orders service
   revision: '2026-10-16'
@@ -9,6 +9,7 @@ components:
   - id: orders-api
     name: Orders API
     kind: service
+    coverage: covered
     purpose: Accepts orders and reserves their products.
     technology: { language: Kotlin, framework: Spring Boot }
     domainId: sales

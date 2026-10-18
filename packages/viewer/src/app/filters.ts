@@ -1,4 +1,9 @@
-import type { EvidenceFlag, FilterContext, ModelFilter } from '@domain-map/core';
+import {
+  COVERAGE_LEVELS,
+  type Coverage,
+  type FilterContext,
+  type ModelFilter,
+} from '@domain-map/core';
 import { useMemo } from 'react';
 import { useModel } from './dataset.tsx';
 import { FILTER_PARAMS, useRoute } from './router.ts';
@@ -27,8 +32,9 @@ export function useFilterContext(): FilterContext {
     if (technologies) filter.technologies = technologies;
     const protocols = list('protocol');
     if (protocols) filter.protocols = protocols;
-    const evidence = value('evidence') as EvidenceFlag | undefined;
-    if (evidence) filter.evidence = [evidence];
+    const coverage = value('coverage');
+    if (coverage && COVERAGE_LEVELS.includes(coverage as Coverage))
+      filter.coverage = [coverage as Coverage];
     return { model, filter, now: new Date() };
   }, [model, key]);
 }

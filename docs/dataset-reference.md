@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.1, as the
-[schema](../packages/schema/spec/0.1/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.2, as the
+[schema](../packages/schema/spec/0.2/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -14,11 +14,11 @@ error.
 
 ## The dataset
 
-A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, and the evidence behind each fact.
+A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, how well each component is covered and the sources it rests on.
 
 | Field                 | Type                                                | Required | Description                                                                                                                                    |
 | --------------------- | --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.1` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
+| `specVersion`         | `0.2` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
 | `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                |
 | `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                     |
 | `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                               |
@@ -32,10 +32,7 @@ A self-contained description of a software system: its components, where they ru
 | `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                        |
 | `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                      |
 | `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                               |
-| `sources`             | list of [Source](#source)                           |          | Where facts come from: repositories and commits, documents, exports and interviews.                                                            |
-| `discoveryRuns`       | list of [Discovery run](#discovery-run)             |          | The activities that collected the facts, and what they covered.                                                                                |
-| `evidence`            | list of [Evidence](#evidence)                       |          | Which source supports which fact, how, how confidently and when.                                                                               |
-| `contradictions`      | list of [Contradiction](#contradiction)             |          | Attributes that sources disagree about.                                                                                                        |
+| `sources`             | list of [Source](#source)                           |          | Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.                              |
 
 ## Dataset information
 
@@ -43,15 +40,14 @@ What the dataset is: its identity, revision and the tool that produced it.
 
 Used in: top level `dataset`.
 
-| Field            | Type                                     | Required | Description                                                                                                            |
-| ---------------- | ---------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `id`             | ID                                       | yes      | Stable identifier of the dataset; viewers keep saved views per dataset ID.                                             |
-| `name`           | string                                   | yes      | Human-readable name of the system, or of the part of it the dataset describes.                                         |
-| `description`    | Markdown text                            |          | What the dataset covers and what it leaves out.                                                                        |
-| `revision`       | string                                   |          | Producer-defined revision label, for example a commit hash or a date.                                                  |
-| `generatedAt`    | date or date-time                        |          | When the dataset was produced.                                                                                         |
-| `generator`      | [object](#dataset-information-generator) |          | The tool that produced the dataset, if any.                                                                            |
-| `staleAfterDays` | integer                                  |          | Evidence older than this many days is shown as outdated. Viewers default to 180 days when this is missing. At least 1. |
+| Field         | Type                                     | Required | Description                                                                    |
+| ------------- | ---------------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| `id`          | ID                                       | yes      | Stable identifier of the dataset; viewers keep saved views per dataset ID.     |
+| `name`        | string                                   | yes      | Human-readable name of the system, or of the part of it the dataset describes. |
+| `description` | Markdown text                            |          | What the dataset covers and what it leaves out.                                |
+| `revision`    | string                                   |          | Producer-defined revision label, for example a commit hash or a date.          |
+| `generatedAt` | date or date-time                        |          | When the dataset was produced.                                                 |
+| `generator`   | [object](#dataset-information-generator) |          | The tool that produced the dataset, if any.                                    |
 
 ### Dataset information generator
 
@@ -126,27 +122,28 @@ Anything that can be addressed in the architecture: a client, a service, a funct
 
 Used in: top level `components`.
 
-| Field               | Type                                                  | Required | Description                                                                                                                                                                                                          |
-| ------------------- | ----------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | ID                                                    | yes      |                                                                                                                                                                                                                      |
-| `name`              | string                                                | yes      | Human-readable name used as the primary label.                                                                                                                                                                       |
-| `kind`              | string                                                | yes      | What the component is. Known values: web-client, mobile-client, service, function, job, gateway, data-store, cache, broker, channel, external-system, library, unknown. Other values are allowed and shown as given. |
-| `purpose`           | string                                                |          | One sentence about what the component is for, shown next to its name.                                                                                                                                                |
-| `description`       | Markdown text                                         |          | More than the purpose: what the component does, how and why.                                                                                                                                                         |
-| `responsibilities`  | list of strings                                       |          | What the component is responsible for, one short item each.                                                                                                                                                          |
-| `technology`        | [Technology](#technology)                             |          | What the component is built with or runs on.                                                                                                                                                                         |
-| `domainId`          | ID                                                    |          | The domain the component belongs to.                                                                                                                                                                                 |
-| `parentId`          | ID                                                    |          | Logical parent component, for example the application a module belongs to or the broker a channel lives in.                                                                                                          |
-| `repositoryIds`     | list of IDs                                           |          | Repositories that hold its code or configuration.                                                                                                                                                                    |
-| `aliases`           | list of strings                                       |          | Other names people use for it, found by search.                                                                                                                                                                      |
-| `codenames`         | list of strings                                       |          | Internal code names, found by search.                                                                                                                                                                                |
-| `infrastructureIds` | list of strings                                       |          | Identifiers used by infrastructure, such as resource or service account names.                                                                                                                                       |
-| `resolution`        | one of `resolved`, `unresolved`                       |          | unresolved marks a dependency that is known to exist but could not be identified. Default `resolved`.                                                                                                                |
-| `resolutionHint`    | string                                                |          | What is known about an unresolved component, for example a host pattern.                                                                                                                                             |
-| `documentation`     | list of [Documentation target](#documentation-target) |          | Contract documents, or parts of them, that describe what the component offers.                                                                                                                                       |
-| `links`             | list of [Link](#link)                                 |          | Links to further documentation, opened only when clicked.                                                                                                                                                            |
-| `tags`              | list of strings                                       |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                                                                           |
-| `formerIds`         | list of IDs                                           |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                  |
+| Field               | Type                                                  | Required | Description                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------- | ----------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | ID                                                    | yes      |                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `name`              | string                                                | yes      | Human-readable name used as the primary label.                                                                                                                                                                                                                                                                                                                                                     |
+| `kind`              | string                                                | yes      | What the component is. Known values: web-client, mobile-client, service, function, job, gateway, data-store, cache, broker, channel, external-system, library, unknown. Other values are allowed and shown as given.                                                                                                                                                                               |
+| `purpose`           | string                                                |          | One sentence about what the component is for, shown next to its name.                                                                                                                                                                                                                                                                                                                              |
+| `description`       | Markdown text                                         |          | More than the purpose: what the component does, how and why.                                                                                                                                                                                                                                                                                                                                       |
+| `responsibilities`  | list of strings                                       |          | What the component is responsible for, one short item each.                                                                                                                                                                                                                                                                                                                                        |
+| `technology`        | [Technology](#technology)                             |          | What the component is built with or runs on.                                                                                                                                                                                                                                                                                                                                                       |
+| `domainId`          | ID                                                    |          | The domain the component belongs to.                                                                                                                                                                                                                                                                                                                                                               |
+| `parentId`          | ID                                                    |          | Logical parent component, for example the application a module belongs to or the broker a channel lives in.                                                                                                                                                                                                                                                                                        |
+| `repositoryIds`     | list of IDs                                           |          | Repositories that hold its code or configuration.                                                                                                                                                                                                                                                                                                                                                  |
+| `aliases`           | list of strings                                       |          | Other names people use for it, found by search.                                                                                                                                                                                                                                                                                                                                                    |
+| `codenames`         | list of strings                                       |          | Internal code names, found by search.                                                                                                                                                                                                                                                                                                                                                              |
+| `infrastructureIds` | list of strings                                       |          | Identifiers used by infrastructure, such as resource or service account names.                                                                                                                                                                                                                                                                                                                     |
+| `coverage`          | [Coverage](#coverage)                                 |          | How well a component is known. covered: its own code or configuration was analyzed. partial: it is described well enough, but from indirect sources such as its callers, its contracts or documents. uncovered: it is known to exist, but nothing specific enough is known yet. Its interactions, data stores and contracts take their coverage from it. One of `covered`, `partial`, `uncovered`. |
+| `coverageNote`      | Markdown text                                         |          | What the coverage rests on or what is missing, for example the host name a dependency was seen under, or two sources that disagree.                                                                                                                                                                                                                                                                |
+| `sourceIds`         | list of IDs                                           |          | The sources the component's description rests on.                                                                                                                                                                                                                                                                                                                                                  |
+| `documentation`     | list of [Documentation target](#documentation-target) |          | Contract documents, or parts of them, that describe what the component offers.                                                                                                                                                                                                                                                                                                                     |
+| `links`             | list of [Link](#link)                                 |          | Links to further documentation, opened only when clicked.                                                                                                                                                                                                                                                                                                                                          |
+| `tags`              | list of strings                                       |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                                                                                                                                                                                                                                                         |
+| `formerIds`         | list of IDs                                           |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                                                                                                                                                                                                |
 
 ## Technology
 
@@ -161,6 +158,12 @@ Used in: [Component](#component) `technology`.
 | `framework` | string |          | Main framework, for example Spring Boot or FastAPI.                      |
 | `product`   | string |          | A product or managed service, for example a database engine or a broker. |
 | `version`   | string |          | Version of the product, or of the runtime when there is no product.      |
+
+## Coverage
+
+How well a component is known. covered: its own code or configuration was analyzed. partial: it is described well enough, but from indirect sources such as its callers, its contracts or documents. uncovered: it is known to exist, but nothing specific enough is known yet. Its interactions, data stores and contracts take their coverage from it.
+
+Used in: [Component](#component) `coverage`.
 
 ## Documentation target
 
@@ -587,86 +590,21 @@ Used in: [Entity structure](#entity-structure) `relations`.
 
 ## Source
 
-Where facts come from. URLs are informational and never fetched.
+Where facts come from, with the date it was read and, for a repository, the commit. URLs are informational and never fetched.
 
 Used in: top level `sources`.
 
-| Field          | Type                                                                                   | Required | Description                                           |
-| -------------- | -------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------- |
-| `id`           | ID                                                                                     | yes      |                                                       |
-| `kind`         | one of `repository`, `document`, `database-export`, `log-export`, `interview`, `other` | yes      | What kind of source.                                  |
-| `repositoryId` | ID                                                                                     |          | The repository, for code and configuration.           |
-| `commit`       | string                                                                                 |          | The commit the facts were read at.                    |
-| `path`         | string                                                                                 |          | A file or folder within the repository or the export. |
-| `documentId`   | ID                                                                                     |          | The embedded document, for document sources.          |
-| `version`      | string                                                                                 |          | Version of the source, for example of a document.     |
-| `url`          | URL                                                                                    |          | Where people can see the source.                      |
-| `capturedAt`   | date or date-time                                                                      |          | When the source was read.                             |
-| `description`  | Markdown text                                                                          |          | What the source is.                                   |
-
-## Discovery run
-
-One discovery activity and what it covered.
-
-Used in: top level `discoveryRuns`.
-
-| Field         | Type                                                                                    | Required | Description                                               |
-| ------------- | --------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------- |
-| `id`          | ID                                                                                      | yes      |                                                           |
-| `method`      | one of `manual`, `static-analysis`, `ai-assisted`, `log-correlation`, `import`, `other` | yes      | How the facts were collected.                             |
-| `tool`        | [object](#discovery-run-tool)                                                           |          | The tool used, if any.                                    |
-| `startedAt`   | date or date-time                                                                       |          | When the run started.                                     |
-| `completedAt` | date or date-time                                                                       |          | When it finished.                                         |
-| `analyzedIds` | list of IDs                                                                             |          | Repositories, components or documents that were analyzed. |
-| `excludedIds` | list of IDs                                                                             |          | Known objects that were deliberately not analyzed.        |
-| `notes`       | Markdown text                                                                           |          | Limits and remarks, such as what could not be analyzed.   |
-
-### Discovery run tool
-
-| Field     | Type   | Required | Description          |
-| --------- | ------ | -------- | -------------------- |
-| `name`    | string | yes      | Name of the tool.    |
-| `version` | string |          | Version of the tool. |
-
-## Evidence
-
-Links a fact to where it comes from: the subject, optionally one of its fields, how it is known, how confidently and when.
-
-Used in: top level `evidence`.
-
-| Field            | Type                                      | Required | Description                                                                                 |
-| ---------------- | ----------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| `id`             | ID                                        | yes      |                                                                                             |
-| `subjectId`      | ID                                        | yes      | The object the evidence is about.                                                           |
-| `field`          | string                                    |          | JSON Pointer of the attribute within the subject, for example /protocol. Matches `^/`.      |
-| `basis`          | [Basis](#basis)                           | yes      | How the fact is known. One of `documented`, `declared`, `observed`, `inferred`, `asserted`. |
-| `confidence`     | one of `high`, `medium`, `low`, `unknown` |          | How certain the producer is. Kept separate from how recent the evidence is.                 |
-| `observedAt`     | date or date-time                         |          | When the fact was last confirmed by this evidence.                                          |
-| `sourceId`       | ID                                        |          | Where the fact comes from.                                                                  |
-| `discoveryRunId` | ID                                        |          | The discovery run that found it.                                                            |
-| `note`           | Markdown text                             |          | Anything a reader should know about this evidence.                                          |
-
-## Contradiction
-
-Sources disagree about one attribute. The value on the subject itself is the producer's primary choice; viewers show every claim.
-
-Used in: top level `contradictions`.
-
-| Field         | Type                                    | Required | Description                                                     |
-| ------------- | --------------------------------------- | -------- | --------------------------------------------------------------- |
-| `id`          | ID                                      | yes      |                                                                 |
-| `subjectId`   | ID                                      | yes      |                                                                 |
-| `field`       | string                                  | yes      | JSON Pointer of the attribute within the subject. Matches `^/`. |
-| `description` | Markdown text                           |          | Details of the disagreement.                                    |
-| `claims`      | list of [object](#contradiction-claims) | yes      | What each source says. At least 2 items.                        |
-
-### Contradiction claims
-
-| Field         | Type          | Required | Description             |
-| ------------- | ------------- | -------- | ----------------------- |
-| `value`       | any value     | yes      | The claimed value.      |
-| `evidenceIds` | list of IDs   |          | Evidence for the claim. |
-| `note`        | Markdown text |          | Remarks on the claim.   |
+| Field          | Type                                     | Required | Description                                                                                                                                              |
+| -------------- | ---------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | ID                                       | yes      |                                                                                                                                                          |
+| `kind`         | one of `repository`, `document`, `other` | yes      | repository: code or configuration at a commit. document: documentation or a contract. other: anything else, such as a database export or a conversation. |
+| `repositoryId` | ID                                       |          | The repository, for code and configuration.                                                                                                              |
+| `commit`       | string                                   |          | The commit the facts were read at, so that an update can tell what changed.                                                                              |
+| `path`         | string                                   |          | A file or folder within the repository.                                                                                                                  |
+| `documentId`   | ID                                       |          | The embedded document, for a document source.                                                                                                            |
+| `url`          | URL                                      |          | Where people can see the source.                                                                                                                         |
+| `capturedAt`   | date or date-time                        |          | When the source was read.                                                                                                                                |
+| `description`  | Markdown text                            |          | What the source is.                                                                                                                                      |
 
 ## Value types
 

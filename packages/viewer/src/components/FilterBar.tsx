@@ -2,19 +2,13 @@ import { useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { buildHash, FILTER_PARAMS, navigate, useRoute, type Route } from '../app/router.ts';
 
-const EVIDENCE_OPTIONS = [
-  ['observed', 'Observed'],
-  ['declared', 'Declared in code'],
-  ['documented', 'Documented'],
-  ['inferred', 'Inferred'],
-  ['asserted', 'Asserted'],
-  ['no-evidence', 'No evidence'],
-  ['outdated', 'Outdated'],
-  ['contradicted', 'Contradicted'],
-  ['unresolved', 'Unresolved'],
+const COVERAGE_OPTIONS = [
+  ['covered', 'Covered'],
+  ['partial', 'Partially covered'],
+  ['uncovered', 'Uncovered'],
 ] as const;
 
-/** Filters by environment, domain, kind, technology, protocol and evidence status. */
+/** Filters by environment, domain, kind, technology, protocol and coverage. */
 export function FilterBar() {
   const { model } = useModel();
   const route = useRoute();
@@ -66,10 +60,10 @@ export function FilterBar() {
         onChange={set}
       />
       <Select
-        label="Evidence"
-        name="evidence"
+        label="Coverage"
+        name="coverage"
         route={route}
-        options={EVIDENCE_OPTIONS}
+        options={COVERAGE_OPTIONS}
         onChange={set}
       />
       {active && (

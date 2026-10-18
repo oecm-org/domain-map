@@ -24,7 +24,8 @@ export const DIAGNOSTIC_SEVERITY = {
   'self-interaction': 'warning',
   'removed-id': 'warning',
   'reference-in-other-part': 'warning',
-  'unresolved-entity': 'info',
+  'uncovered-component': 'info',
+  'migrated-spec-version': 'info',
 } as const satisfies Record<string, Severity>;
 
 export type DiagnosticCode = keyof typeof DIAGNOSTIC_SEVERITY;

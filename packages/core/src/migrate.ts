@@ -1,0 +1,82 @@
+import { isRecord } from './guards.ts';
+
+/** The format a dataset of an older version is converted to while it is read. */
+const CURRENT = '0.2';
+
+const STRONG_BASES = new Set(['observed', 'declared']);
+const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
+
+/**
+ * Converts a parsed dataset of format 0.1 to 0.2, leaving the input untouched. The evidence of
+ * each fact, the discovery runs and the contradictions give way to a coverage level per
+ * component: an unresolved component is uncovered, with its hint as the note; one with evidence
+ * from code, configuration or a running system is covered; one with only other evidence is
+ * partly covered; one without evidence keeps no level. Contradictions about a component join its
+ * note. Anything that is not a 0.1 dataset comes back as it is.
+ */
+export function migrateDataset(value: unknown): { value: unknown; migrated: boolean } {
+  if (!isRecord(value) || value['specVersion'] !== '0.1') return { value, migrated: false };
+  const dataset = structuredClone(value) as Record<string, unknown>;
+  const list = (key: string) =>
+    Array.isArray(dataset[key]) ? (dataset[key] as unknown[]).filter(isRecord) : [];
+
+  const evidence = new Map<string, Record<string, unknown>[]>();
+  for (const item of list('evidence')) {
+    const subject = String(item['subjectId'] ?? '');
+    evidence.set(subject, [...(evidence.get(subject) ?? []), item]);
+  }
+  const disagreements = new Map<string, string[]>();
+  for (const item of list('contradictions')) {
+    const subject = String(item['subjectId'] ?? '');
+    const claims = Array.isArray(item['claims'])
+      ? item['claims'].filter(isRecord).map((claim) => JSON.stringify(claim['value']))
+      : [];
+    const text =
+      typeof item['description'] === 'string'
+        ? item['description']
+        : `Sources disagree about ${String(item['field'] ?? 'it')}: ${claims.join(' or ')}.`;
+    disagreements.set(subject, [...(disagreements.get(subject) ?? []), text]);
+  }
+
+  for (const component of list('components')) {
+    const id = String(component['id'] ?? '');
+    const notes: string[] = [];
+    const found = evidence.get(id) ?? [];
+    if (component['resolution'] === 'unresolved') {
+      component['coverage'] = 'uncovered';
+      if (typeof component['resolutionHint'] === 'string') notes.push(component['resolutionHint']);
+    } else if (found.length > 0) {
+      component['coverage'] = found.some((item) => STRONG_BASES.has(String(item['basis'])))
+        ? 'covered'
+        : 'partial';
+    }
+    notes.push(...(disagreements.get(id) ?? []));
+    if (notes.length > 0) component['coverageNote'] = notes.join(' ');
+    const sources = [
+      ...new Set(found.map((item) => item['sourceId']).filter((item) => typeof item === 'string')),
+    ];
+    if (sources.length > 0) component['sourceIds'] = sources;
+    delete component['resolution'];
+    delete component['resolutionHint'];
+  }
+
+  for (const source of list('sources')) {
+    const kind = String(source['kind'] ?? 'other');
+    const words: string[] = [];
+    if (!SOURCE_KINDS.has(kind)) {
+      source['kind'] = 'other';
+      words.push(`A ${kind.replace(/-/g, ' ')}.`);
+    }
+    if (typeof source['version'] === 'string') words.push(`Version ${source['version']}.`);
+    if (typeof source['description'] === 'string') words.push(source['description']);
+    if (words.length > 0) source['description'] = words.join(' ');
+    delete source['version'];
+  }
+
+  if (isRecord(dataset['dataset'])) delete dataset['dataset']['staleAfterDays'];
+  delete dataset['evidence'];
+  delete dataset['discoveryRuns'];
+  delete dataset['contradictions'];
+  dataset['specVersion'] = CURRENT;
+  return { value: dataset, migrated: true };
+}

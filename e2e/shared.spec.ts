@@ -83,12 +83,14 @@ test.describe('@shared journeys', () => {
     await expect(cloud.locator('[data-component-id="transfer-service"]')).toBeVisible();
   });
 
-  test('shows uncertainty as text', async ({ page }) => {
+  test('shows how well a component is known, as text', async ({ page }) => {
     await open(page, '/#/component/onprem-broker?dataset=demo');
-    await expect(page.locator('.view-header .badge', { hasText: 'contradicted' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Evidence' })).toContainText('Sources disagree');
+    await expect(page.locator('.view-header .badge', { hasText: 'covered' })).toBeVisible();
+    const coverage = page.getByRole('region', { name: 'Coverage' });
+    await expect(coverage).toContainText('RabbitMQ');
+    await expect(coverage).toContainText('e03b9f2');
     await open(page, '/#/component/tax-reporting?dataset=demo');
-    await expect(page.getByText(/Unresolved:/)).toBeVisible();
+    await expect(page.getByText(/Uncovered:/)).toBeVisible();
   });
 
   test('opens a dataset file', async ({ page }) => {
@@ -174,18 +176,18 @@ test.describe('@shared journeys', () => {
     );
   });
 
-  test('summarizes coverage and uncertainty', async ({ page }) => {
+  test('summarizes the coverage and the sources', async ({ page }) => {
     await open(page, '/#/coverage?dataset=demo');
-    await expect(page.getByText('It is not a guaranteed complete inventory.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Unresolved' })).toContainText(
+    await expect(page.getByText('it is not a guaranteed complete inventory.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Uncovered' })).toContainText(
       'Unidentified tax reporting endpoint',
     );
-    await expect(page.getByRole('region', { name: 'Outdated' })).toContainText(
-      'Download settlement file',
+    await expect(page.getByRole('region', { name: 'Partially covered' })).toContainText(
+      'Ledger database',
     );
-    await expect(page.getByRole('region', { name: 'Contradictions' })).toContainText(
-      'Data center message broker',
-    );
+    await expect(page.getByRole('region', { name: 'Sources' })).toContainText('7c1e5aa');
+    await page.getByRole('link', { name: '1 uncovered' }).click();
+    await expect(page).toHaveURL(/coverage=uncovered/);
   });
 
   test('explains business terms and links to what they relate to', async ({ page }) => {

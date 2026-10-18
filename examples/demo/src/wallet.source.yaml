@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.1'
+specVersion: '0.2'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -15,7 +15,6 @@ dataset:
   generatedAt: '2026-10-11T09:00:00Z'
   generator:
     name: hand-written
-  staleAfterDays: 180
 
 glossary:
   - id: term-wallet
@@ -89,6 +88,8 @@ components:
   - id: web-wallet
     name: Web wallet
     kind: web-client
+    coverage: covered
+    sourceIds: [web-wallet-head]
     purpose: Lets customers see balances, add money and send transfers.
     technology: { language: TypeScript, framework: React }
     domainId: customer-experience
@@ -96,6 +97,8 @@ components:
   - id: api-gateway
     name: API gateway
     kind: gateway
+    coverage: partial
+    coverageNote: 'A managed gateway, known from the services behind it and the public API document; its own configuration was not read.'
     purpose: Single entry point for client requests; checks access tokens and routes calls.
     technology: { product: Managed API gateway }
     domainId: customer-experience
@@ -105,6 +108,8 @@ components:
   - id: identity-service
     name: Identity service
     kind: service
+    coverage: covered
+    sourceIds: [identity-head]
     purpose: Signs customers in and issues access tokens.
     technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
     domainId: customer-experience
@@ -114,6 +119,8 @@ components:
   - id: wallet-service
     name: Wallet service
     kind: service
+    coverage: covered
+    sourceIds: [wallet-platform-head]
     purpose: Keeps each customer's wallets and balances per currency.
     responsibilities:
       - Open wallets in new currencies
@@ -129,6 +136,8 @@ components:
   - id: transfer-service
     name: Transfer service
     kind: service
+    coverage: covered
+    sourceIds: [wallet-platform-head]
     purpose: Runs top-ups, transfers and refunds from request to completion.
     responsibilities:
       - Ask for a risk decision before moving money
@@ -144,6 +153,8 @@ components:
   - id: risk-service
     name: Risk service
     kind: service
+    coverage: covered
+    sourceIds: [wallet-platform-head]
     purpose: Approves or rejects money movements using risk rules.
     technology: { language: Python, runtime: CPython 3.12, framework: FastAPI }
     domainId: payments
@@ -151,6 +162,8 @@ components:
   - id: fx-quote-service
     name: Exchange quote service
     kind: service
+    coverage: covered
+    sourceIds: [wallet-platform-head]
     purpose: Provides exchange rates and short-lived quotes for currency conversion.
     technology: { language: TypeScript, runtime: Node.js 22 }
     domainId: payments
@@ -161,6 +174,8 @@ components:
   - id: notification-function
     name: Notification function
     kind: function
+    coverage: covered
+    sourceIds: [notifications-head]
     purpose: Sends e-mail and push messages when a transfer changes status.
     technology: { language: Python, runtime: python3.12, product: AWS Lambda }
     domainId: customer-experience
@@ -168,6 +183,8 @@ components:
   - id: transfer-events
     name: Transfer events
     kind: channel
+    coverage: partial
+    coverageNote: 'A managed topic, known from the code that publishes to it and the code that subscribes.'
     purpose: Announces every status change of a top-up, transfer or refund.
     technology: { product: Amazon SNS topic }
     infrastructureIds: [transfer-status-topic]
@@ -176,6 +193,8 @@ components:
   - id: wallet-db
     name: Wallet database
     kind: data-store
+    coverage: covered
+    sourceIds: [wallet-migrations, production-wallet-schema-export]
     purpose: Stores wallets, balances and transfer records.
     technology: { product: PostgreSQL, version: '16' }
     domainId: payments
@@ -184,11 +203,16 @@ components:
   - id: onprem-broker
     name: Data center message broker
     kind: broker
+    coverage: covered
+    coverageNote: 'The deployment configuration names Apache Kafka; an old wiki page says RabbitMQ, from before a migration.'
+    sourceIds: [broker-configuration, old-wiki-page]
     purpose: Carries messages from the cloud to the accounting systems.
     technology: { product: Apache Kafka }
   - id: ledger-postings
     name: Ledger postings
     kind: channel
+    coverage: covered
+    sourceIds: [broker-configuration]
     purpose: Posting requests sent to the ledger.
     parentId: onprem-broker
     infrastructureIds: [ledger.postings.v1]
@@ -197,6 +221,8 @@ components:
   - id: ledger-service
     name: Ledger service
     kind: service
+    coverage: covered
+    sourceIds: [ledger-head]
     purpose: Books every money movement as balanced double-entry postings.
     technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
     domainId: accounting
@@ -206,6 +232,8 @@ components:
   - id: reconciliation-job
     name: Reconciliation job
     kind: job
+    coverage: covered
+    sourceIds: [ledger-head]
     purpose: Every night, compares the provider's settlement file with the ledger.
     technology: { language: Java, runtime: JVM 21 }
     domainId: accounting
@@ -215,6 +243,9 @@ components:
   - id: ledger-db
     name: Ledger database
     kind: data-store
+    coverage: partial
+    coverageNote: "Known from the ledger's data model page; its migrations were not read."
+    sourceIds: [ledger-data-model]
     purpose: Stores accounts and journal entries.
     technology: { product: PostgreSQL, version: '15' }
     domainId: accounting
@@ -223,19 +254,25 @@ components:
   - id: payment-provider
     name: Payment provider
     kind: external-system
+    coverage: partial
+    coverageNote: 'An outside service, known from its integration guide and the calls made to it.'
+    sourceIds: [provider-integration-guide]
     purpose: Simulated card payment provider for top-ups and refunds.
     documentation:
       - { documentId: provider-api }
   - id: payment-sandbox
     name: Payment sandbox
     kind: external-system
+    coverage: partial
+    coverageNote: "The provider's test environment, known from its integration guide."
+    sourceIds: [provider-integration-guide]
     purpose: Test double of the payment provider, used in staging.
   - id: tax-reporting
     name: Unidentified tax reporting endpoint
     kind: unknown
+    coverage: uncovered
+    coverageNote: 'The ledger calls tax-report.example.invalid; nobody has claimed it yet.'
     purpose: Receives reports of taxable events.
-    resolution: unresolved
-    resolutionHint: The ledger calls tax-report.example.invalid; nobody has claimed it yet.
 
 deploymentResources:
   # Cloud
@@ -1379,95 +1416,56 @@ dataStores:
               - { name: postings_by_account, fields: [account_id, entry_id], method: btree }
 
 sources:
+  - id: web-wallet-head
+    kind: repository
+    repositoryId: web-wallet-repo
+    commit: 41d07c2
+    capturedAt: '2026-10-08'
+  - id: identity-head
+    kind: repository
+    repositoryId: identity-repo
+    commit: 9b3e1f0
+    capturedAt: '2026-10-08'
   - id: wallet-platform-head
     kind: repository
     repositoryId: wallet-platform-repo
     commit: 7c1e5aa
+    capturedAt: '2026-10-08'
+  - id: notifications-head
+    kind: repository
+    repositoryId: notifications-repo
+    commit: 2f8c6d4
+    capturedAt: '2026-10-08'
   - id: ledger-head
     kind: repository
     repositoryId: ledger-repo
     commit: e03b9f2
+    capturedAt: '2026-10-08'
   - id: broker-configuration
     kind: repository
     repositoryId: ledger-repo
     commit: e03b9f2
     path: deploy/broker
+    capturedAt: '2026-10-08'
   - id: wallet-migrations
     kind: repository
     repositoryId: wallet-platform-repo
     commit: 7c1e5aa
     path: db/migrations
+    capturedAt: '2026-10-08'
   - id: production-wallet-schema-export
-    kind: database-export
-    capturedAt: '2026-10-05T02:00:00Z'
+    kind: other
+    capturedAt: '2026-10-05'
     description: Schema-only export of the production wallet database; contains no data.
   - id: ledger-data-model
     kind: document
-    version: '1.4'
-    description: The ledger team's data model page (fictional).
+    capturedAt: '2026-10-08'
+    description: The ledger team's data model page, version 1.4 (fictional).
   - id: provider-integration-guide
     kind: document
-    version: '2.3'
-    description: The provider's (fictional) integration guide.
+    capturedAt: '2026-02-14'
+    description: The provider's integration guide, version 2.3 (fictional).
   - id: old-wiki-page
     kind: other
     capturedAt: '2025-11-02'
     description: An outdated wiki page (fictional).
-
-discoveryRuns:
-  - id: initial-review
-    method: manual
-    startedAt: '2026-10-07'
-    completedAt: '2026-10-09'
-    analyzedIds:
-      [web-wallet-repo, wallet-platform-repo, identity-repo, ledger-repo, notifications-repo]
-    notes: The tax reporting endpoint was only seen from the ledger side.
-
-evidence:
-  - id: evidence-postings
-    subjectId: transfer-sends-postings
-    basis: declared
-    confidence: high
-    observedAt: '2026-10-08'
-    sourceId: wallet-platform-head
-    discoveryRunId: initial-review
-  - id: evidence-settlement-download
-    subjectId: reconciliation-downloads-settlement
-    basis: documented
-    confidence: medium
-    observedAt: '2026-02-14'
-    sourceId: provider-integration-guide
-    note: Based on the provider's guide; older than the stale threshold.
-  - id: evidence-tax-reporting
-    subjectId: tax-reporting
-    basis: inferred
-    confidence: low
-    observedAt: '2026-10-08'
-    sourceId: ledger-head
-    discoveryRunId: initial-review
-  - id: evidence-broker-kafka
-    subjectId: onprem-broker
-    field: /technology/product
-    basis: declared
-    confidence: high
-    observedAt: '2026-10-08'
-    sourceId: broker-configuration
-  - id: evidence-broker-rabbitmq
-    subjectId: onprem-broker
-    field: /technology/product
-    basis: documented
-    confidence: low
-    observedAt: '2025-11-02'
-    sourceId: old-wiki-page
-
-contradictions:
-  - id: broker-product
-    subjectId: onprem-broker
-    field: /technology/product
-    description: The deployment configuration and an old wiki page disagree about the broker.
-    claims:
-      - value: Apache Kafka
-        evidenceIds: [evidence-broker-kafka]
-      - value: RabbitMQ
-        evidenceIds: [evidence-broker-rabbitmq]
-        note: The page predates a migration.

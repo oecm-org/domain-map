@@ -90,12 +90,14 @@ export {
 } from './deployfacts.ts';
 export { flattenSteps, flowsInvolving, stepComponents, type FlowStepEntry } from './flows.ts';
 export {
-  DEFAULT_STALE_AFTER_DAYS,
-  evidenceStatus,
-  type Confidence,
-  type EvidenceFlag,
-  type EvidenceStatus,
-} from './evidence.ts';
+  componentCoverage,
+  COVERAGE_LEVELS,
+  coverageStatus,
+  interactionCoverage,
+  sourceAgeInDays,
+  type Coverage,
+  type CoverageStatus,
+} from './coverage.ts';
 export {
   componentFits,
   componentMatches,

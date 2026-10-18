@@ -5,9 +5,9 @@ import type {
   Deployment,
   DeploymentResource,
   Document,
-  Evidence,
   Flow,
   Interaction,
+  Source,
   Step,
 } from '@domain-map/schema';
 
@@ -42,8 +42,6 @@ const KIND_WEIGHTS: [Kind, number][] = [
 ];
 
 const CALLER_KINDS: readonly Kind[] = ['service', 'web-client', 'gateway', 'function', 'job'];
-const BASES = ['observed', 'declared', 'documented', 'inferred', 'asserted'] as const;
-const CONFIDENCES = ['high', 'medium', 'low'] as const;
 const BASE_DATE = Date.parse('2026-10-01T00:00:00Z');
 
 /**
@@ -150,7 +148,13 @@ export function generateDataset(options: GeneratorOptions): Dataset {
     };
     const technology = technologyFor(kind, pick);
     if (technology) component.technology = technology;
-    if (CALLER_KINDS.includes(kind)) component.repositoryIds = [pick(repositories).id];
+    if (CALLER_KINDS.includes(kind)) {
+      const repository = pick(repositories);
+      component.repositoryIds = [repository.id];
+      // Code that was read covers the component; the rest is known from those who use it.
+      component.coverage = 'covered';
+      component.sourceIds = [`${repository.id}-source`];
+    } else component.coverage = 'partial';
     components.push(component);
     byKind.set(kind, [...(byKind.get(kind) ?? []), component]);
   }
@@ -164,8 +168,8 @@ export function generateDataset(options: GeneratorOptions): Dataset {
       id: `unresolved-${pad(index)}`,
       name: `Unidentified dependency ${pad(index)}`,
       kind: 'unknown',
-      resolution: 'unresolved',
-      resolutionHint: `Calls host-${pad(index)}.example.invalid.`,
+      coverage: 'uncovered',
+      coverageNote: `Called as host-${pad(index)}.example.invalid; nobody has identified it yet.`,
     });
   }
 
@@ -205,7 +209,7 @@ export function generateDataset(options: GeneratorOptions): Dataset {
   const callers = components.filter((component) => CALLER_KINDS.includes(component.kind as Kind));
   const services = byKind.get('service') ?? callers;
   const interactions: Interaction[] = [];
-  const unresolved = components.filter((component) => component.resolution === 'unresolved');
+  const unresolved = components.filter((component) => component.coverage === 'uncovered');
   for (let index = 1; index <= options.interactions; index++) {
     const id = `interaction-${pad(index, 6)}`;
     const roll = random();
@@ -262,17 +266,14 @@ export function generateDataset(options: GeneratorOptions): Dataset {
     interactions.push(interaction);
   }
 
-  const evidence: Evidence[] = interactions
-    .filter(() => chance(0.2))
-    .map((interaction, index) => ({
-      id: `evidence-${pad(index + 1, 6)}`,
-      subjectId: interaction.id,
-      basis: pick(BASES),
-      confidence: pick(CONFIDENCES),
-      observedAt: new Date(BASE_DATE - Math.floor(random() * 400) * 86_400_000)
-        .toISOString()
-        .slice(0, 10),
-    }));
+  // One source per repository, read at a commit on one day.
+  const sources: Source[] = repositories.map((repository, index) => ({
+    id: `${repository.id}-source`,
+    kind: 'repository',
+    repositoryId: repository.id,
+    commit: (0x1000000 + index * 7919).toString(16).slice(-7),
+    capturedAt: new Date(BASE_DATE).toISOString().slice(0, 10),
+  }));
 
   const flows: Flow[] = Array.from(
     { length: Math.max(1, Math.round(options.components / 100)) },
@@ -300,7 +301,7 @@ export function generateDataset(options: GeneratorOptions): Dataset {
   );
 
   return {
-    specVersion: '0.1',
+    specVersion: '0.2',
     dataset: {
       id: `synthetic-${options.components}-${options.interactions}-${options.seed}`,
       name: `Synthetic dataset (${options.components} components, ${options.interactions} interactions)`,
@@ -326,7 +327,7 @@ export function generateDataset(options: GeneratorOptions): Dataset {
     flows,
     dataStores,
     documents: documentServices(services, interactions),
-    evidence,
+    sources,
   };
 }
 

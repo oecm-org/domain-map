@@ -7,7 +7,7 @@ import { SPEC_VERSION, validateStructure } from '../src/index.ts';
 const specDir = join(import.meta.dirname, '..', 'spec', SPEC_VERSION);
 
 const minimal = {
-  specVersion: '0.1',
+  specVersion: '0.2',
   dataset: { id: 'example', name: 'Example' },
   components: [{ id: 'api', name: 'API', kind: 'service' }],
 };

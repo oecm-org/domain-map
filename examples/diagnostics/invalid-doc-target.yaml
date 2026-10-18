@@ -1,5 +1,5 @@
 # invalid-doc-target: a documentation target mixes targeting styles or does not fit the format.
-specVersion: '0.1'
+specVersion: '0.2'
 dataset: { id: fixture, name: Invalid documentation target }
 components:
   - id: orders-api

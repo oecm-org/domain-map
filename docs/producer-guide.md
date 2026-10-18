@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.1/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.2/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -17,11 +17,11 @@ part. Four other pages complete it:
 
 ## Principles
 
-- **Record what is known, and how it is known.** A dataset describes the components,
-  interactions and data that someone found, not a guaranteed complete inventory. Mark what is
-  uncertain instead of guessing silently: an unidentified dependency is an unresolved
-  component, a fact read from an old wiki page has evidence with its date, and disagreeing
-  sources are a contradiction.
+- **Record what is known, and how well.** A dataset describes the components, interactions
+  and data that someone found, not a guaranteed complete inventory. Say how well each component
+  is known instead of guessing silently: covered when its own code was read, partially covered
+  when it is known from elsewhere, uncovered when it is only known to exist. Name the sources,
+  with the date they were read and, for a repository, the commit.
 - **One fact in one place.** A component is described once, and everything else points at it
   by ID. Viewers derive the rest: the traffic between domains, who uses a table, which flows
   touch a component.
@@ -38,7 +38,7 @@ part. Four other pages complete it:
 ## Documenting a system step by step
 
 Work in rounds. A first round of components and interactions is already useful; each later
-round adds contracts, data, deployment, flows and evidence. Validate after every round and
+round adds contracts, data, deployment, flows and coverage. Validate after every round and
 look at the result in the viewer: gaps are easier to see in a drawing than in a file.
 
 1. **Set the frame.** Fill in `dataset` (an `id`, a `name`, what the dataset covers in
@@ -71,19 +71,19 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
    signs up, money is added, a refund is made. Each step uses a recorded interaction or
    describes work inside one component; decisions, parallel work, waits and subflows have
    their own step types.
-8. **Record where facts come from.** Add the [sources](#evidence-and-uncertainty) you used
-   (repositories at a commit, documents, exports, interviews) and evidence for the facts that
-   matter or that are uncertain, with the `basis`, the `confidence` and when they were seen.
+8. **Say how well each component is known.** Give every component its
+   [coverage](#coverage-and-sources) and list the sources you read (repositories at a commit,
+   documents, anything else), each with the date it was read.
 9. **Check and look.** Run the validator, fix every error, read every warning, and open the
-   dataset in the viewer. The coverage page lists unresolved components, outdated evidence and
-   contradictions; the diagnostics page lists what the validator found.
+   dataset in the viewer. The coverage page lists what is only partially covered or uncovered
+   and every source with its age; the diagnostics page lists what the validator found.
 
 ## The dataset file
 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.1'
+specVersion: '0.2'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.1/dataset.schema.json](../packages/schema/spec/0.1/dataset.schema.json):
+[packages/schema/spec/0.2/dataset.schema.json](../packages/schema/spec/0.2/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.1'
+specVersion: '0.2'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -161,12 +161,12 @@ documents:
 
 What usually goes where:
 
-| Main source                                              | Each part                                                            |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| The dataset header and the list of parts                 | Its components, with their technology and repositories               |
-| Domains, environments, the glossary                      | The interactions its components start                                |
-| Shared deployment resources: accounts, regions, clusters | The contracts it offers, with `contentFile` beside the part          |
-| Flows that cross projects, sources used by several parts | Its data stores, its deployments, the evidence about its own objects |
+| Main source                                              | Each part                                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| The dataset header and the list of parts                 | Its components, with their technology and repositories           |
+| Domains, environments, the glossary                      | The interactions its components start                            |
+| Shared deployment resources: accounts, regions, clusters | The contracts it offers, with `contentFile` beside the part      |
+| Flows that cross projects, sources used by several parts | Its data stores, its deployments, the sources about its own code |
 
 The collections are joined in the order of the main source and then the parts, and the result
 is checked as one dataset. IDs must be unique across all parts; a duplicate is reported in the
@@ -231,10 +231,7 @@ checks that each one points at an existing object of the right kind.
 | `flows`               | Business scenarios as steps                                             |
 | `documents`           | Embedded contract documents: OpenAPI, AsyncAPI, JSON Schema, ...        |
 | `dataStores`          | Tables or collections, and their structure as known from each source    |
-| `sources`             | Where facts come from: repositories and commits, exports, interviews    |
-| `discoveryRuns`       | Discovery activities and what they covered                              |
-| `evidence`            | Which source supports which fact, how confidently, and when it was seen |
-| `contradictions`      | Facts that sources disagree about                                       |
+| `sources`             | Where facts come from: repositories at a commit, documents, the rest    |
 
 All sections except `specVersion` and `dataset` are optional, and their order does not matter.
 
@@ -276,9 +273,9 @@ components:
 broker. Keep other names in their own searchable fields: `aliases`, `codenames`,
 `repositoryIds` and `infrastructureIds`.
 
-A dependency that is known to exist but could not be identified is still a component, marked
-with `resolution: unresolved` and a `resolutionHint` with what is known, such as a host name
-pattern. This is different from a reference to an ID that does not exist, which is an error.
+A dependency that is known to exist but could not be identified is still a component, with
+`coverage: uncovered` and what is known in `coverageNote`, such as a host name pattern. This is
+different from a reference to an ID that does not exist, which is an error.
 
 ## Interactions
 
@@ -550,50 +547,56 @@ steps can mark an `asyncBoundary`, after which processing continues asynchronous
 several scenarios share, such as taking a payment, become flows of their own and run as
 subflows. Flows derived from code describe supported scenarios, not observed executions.
 
-## Evidence and uncertainty
+## Coverage and sources
 
-- `sources` say where facts come from: a repository and commit, a document version, a
-  database export, an interview.
-- `discoveryRuns` say how facts were collected (`manual`, `static-analysis`, `ai-assisted`,
-  `log-correlation`, `import`, `other`) and which objects were analyzed or deliberately
-  excluded. Datasets describe the interactions that are known, not a guaranteed complete
-  inventory.
-- `evidence` links a subject (and optionally one `field`, as a JSON Pointer) to a source, with
-  a `basis`, a `confidence` and the `observedAt` date. Confidence and freshness are kept
-  apart: evidence older than `dataset.staleAfterDays` (180 by default) is shown as outdated,
-  however confident it was.
-- `contradictions` record attributes that sources disagree about. Keep your best value on the
-  object itself and list every claim with its evidence; viewers show all of them.
+Every component says how well it is known, with `coverage`:
+
+- `covered`: its own code or configuration was analyzed;
+- `partial`: it is described well enough, but from indirect sources, such as the code of its
+  callers, its contracts or documents; outside systems and managed services are usually here;
+- `uncovered`: it is known to exist, but nothing specific enough is known yet, such as a host
+  name seen in a call.
+
+`coverageNote` says what the coverage rests on or what is missing, in a sentence; it is also the
+place for sources that disagree. `sourceIds` names the sources the component's description
+rests on. Interactions, data stores and contracts state no coverage of their own: an interaction
+is as well known as the better known of its two components, whose code shows it; a data store
+as its component; a contract as the component it documents.
+
+`sources` lists what was read: a repository at a `commit`, a `document`, or anything `other`,
+such as a database export or a conversation, each with `capturedAt`, the date it was read. The
+commit is what an update starts from: it tells which state of a repository the dataset
+describes, so that only what changed since needs reading again. Viewers show how long ago each
+source was read.
 
 ```yaml
+components:
+  - id: orders-api
+    name: Orders API
+    kind: service
+    coverage: covered
+    sourceIds: [orders-repo-at-release]
+  - id: stock-api
+    name: Stock API
+    kind: service
+    coverage: partial
+    coverageNote: Known from the calls the orders API makes and its OpenAPI document.
+  - id: shipping-labels
+    name: Shipping labels
+    kind: unknown
+    coverage: uncovered
+    coverageNote: Called as labels.example.invalid; nobody has identified it yet.
 sources:
   - id: orders-repo-at-release
     kind: repository
     repositoryId: orders-repo
     commit: 4f2a9c1
     capturedAt: '2026-10-01'
-  - id: ops-interview
-    kind: interview
-    description: Interview with the operations team.
+  - id: ops-conversation
+    kind: other
+    description: Conversation with the operations team.
     capturedAt: '2026-09-12'
-evidence:
-  - id: orders-api-reserves-stock-from-code
-    subjectId: orders-api-reserves-stock
-    basis: declared
-    confidence: high
-    observedAt: '2026-10-01'
-    sourceId: orders-repo-at-release
-contradictions:
-  - id: stock-api-protocol
-    subjectId: stock-api-reads-stock
-    field: /protocol
-    claims:
-      - { value: http, evidenceIds: [stock-from-code] }
-      - { value: grpc, evidenceIds: [stock-from-interview] }
 ```
-
-Not every fact needs evidence. Record it for what readers might doubt: inferred
-connections, facts taken from people rather than code, and anything that is old.
 
 ## Modeling recipes
 
@@ -607,13 +610,13 @@ connections, facts taken from people rather than code, and anything that is old.
 | A database shared by two services                | One data-store component and one data store; an interaction from each service with its own `dataAccess`. The data views then show both as readers or writers of each table.                         |
 | A cache in front of a database                   | The cache as a component of kind `cache`, with interactions from its users; the database stays its own component.                                                                                   |
 | A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                    |
-| A dependency found only as a host name           | A component with `resolution: unresolved` and the host pattern in `resolutionHint`.                                                                                                                 |
+| A dependency found only as a host name           | A component with `coverage: uncovered` and the host pattern in `coverageNote`.                                                                                                                      |
 | A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                 |
 | A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                  |
 | A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                 |
 | A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, and the old one's interactions limited to the environments where it still runs.                                             |
-| A fact from an outdated wiki page                | A source of kind `document` with its `capturedAt`, and evidence with `basis: documented` and the date the page was written as `observedAt`; it shows as outdated when old.                          |
-| Two sources disagree                             | The value you trust most on the object, a contradiction with every claim and its evidence.                                                                                                          |
+| A fact from an old wiki page                     | A source of kind `document` with the date it was read as `capturedAt`, named in the component's `sourceIds`; the viewer shows its age.                                                              |
+| Two sources disagree                             | The value you trust most on the object, and the disagreement in a sentence in `coverageNote`.                                                                                                       |
 
 ## What the viewer shows from each part
 
@@ -627,7 +630,7 @@ connections, facts taken from people rather than code, and anything that is old.
 | Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views |
 | Flows                                                 | The flow pages: swimlane, route on the map, sequence diagram and lists                                                                                      |
 | Glossary                                              | The glossary page and search                                                                                                                                |
-| Sources, discovery runs, evidence, contradictions     | The evidence badges, the coverage page and the details of each object                                                                                       |
+| Coverage and sources                                  | The coverage badges, the coverage filter, the coverage page and the details of each component                                                               |
 
 ## Checklist before sharing a dataset
 
@@ -635,7 +638,8 @@ connections, facts taken from people rather than code, and anything that is old.
 - Every component has a human-readable `name`, a `purpose`, a `kind` from the known list
   where one fits, and its `domainId`.
 - Every interaction has a `name`, and `unknown` only where it truly is unknown.
-- External systems and unresolved dependencies are marked as such.
+- Every component has its `coverage`, and the sources name their commit and the date they were
+  read.
 - IDs of objects that existed in the previous revision are unchanged, or listed in
   `formerIds`; `--previous` confirms it.
 - `dataset.revision` and `generatedAt` say which state of the system the dataset describes.
@@ -654,6 +658,13 @@ errors, which catches typos.
 version is a separate format: tools either migrate a dataset or refuse it with a clear
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
+
+The current format is 0.2. A dataset of format 0.1 is still read: it is converted while it is
+read, and a note (`migrated-spec-version`) says so. Its per-fact evidence becomes a coverage per
+component: an unresolved component becomes uncovered, with its hint as the note; one with
+evidence from code, configuration or a running system becomes covered, one with other evidence
+partially covered; contradictions join the note; discovery runs are dropped. Write new datasets
+in 0.2.
 
 ## Privacy
 

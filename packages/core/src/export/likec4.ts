@@ -369,7 +369,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     );
     if (tech) write(depth + 1, `technology ${text(tech)}`);
     if (component.purpose) write(depth + 1, `description ${text(component.purpose)}`);
-    if (component.resolution === 'unresolved') {
+    if (component.coverage === 'uncovered') {
       write(depth + 1, 'style {');
       write(depth + 2, 'border dashed');
       write(depth + 1, '}');

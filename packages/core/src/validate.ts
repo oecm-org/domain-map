@@ -9,6 +9,7 @@ import {
 } from './diagnostics.ts';
 import { documentDiagnostics } from './documents.ts';
 import { isRecord } from './guards.ts';
+import { migrateDataset } from './migrate.ts';
 import { parseText, type ParsedText } from './parse.ts';
 import { referenceDiagnostics } from './references.ts';
 import { buildRegistry } from './registry.ts';
@@ -40,14 +41,26 @@ export function validateText(text: string, options: ValidationOptions = {}): Val
  * Semantic rules only run on structurally valid data.
  */
 export function validateDataset(value: unknown, options: ValidationOptions = {}): ValidationResult {
-  const version = specVersionDiagnostic(value);
+  // A dataset of an older format is converted first, and says so.
+  const migration = migrateDataset(value);
+  const notes = migration.migrated
+    ? [
+        createDiagnostic(
+          'migrated-spec-version',
+          '/specVersion',
+          `the dataset is written in format 0.1 and was read as ${SPEC_VERSION}: a coverage level per component replaces the evidence of each fact`,
+        ),
+      ]
+    : [];
+  const version = specVersionDiagnostic(migration.value);
   if (version) return result([version]);
 
-  const structural = structuralDiagnostics(value);
-  if (structural.length > 0) return result(structural);
+  const structural = structuralDiagnostics(migration.value);
+  if (structural.length > 0) return result([...notes, ...structural]);
 
-  const dataset = value as Dataset;
+  const dataset = migration.value as Dataset;
   const { registry, diagnostics } = buildRegistry(dataset);
+  diagnostics.push(...notes);
   diagnostics.push(
     ...referenceDiagnostics(dataset, registry),
     ...ruleDiagnostics(dataset, registry),

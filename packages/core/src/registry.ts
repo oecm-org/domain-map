@@ -17,9 +17,6 @@ export const COLLECTIONS = {
   documents: 'document',
   dataStores: 'dataStore',
   sources: 'source',
-  discoveryRuns: 'discoveryRun',
-  evidence: 'evidence',
-  contradictions: 'contradiction',
 } as const;
 
 export type CollectionKey = keyof typeof COLLECTIONS;
@@ -45,9 +42,6 @@ const LABELS: Record<EntityType, string> = {
   dataEntity: 'data entity',
   dataSnapshot: 'data snapshot',
   source: 'source',
-  discoveryRun: 'discovery run',
-  evidence: 'evidence record',
-  contradiction: 'contradiction',
 };
 
 export function entityLabel(type: EntityType): string {

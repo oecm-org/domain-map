@@ -1,4 +1,4 @@
-// Generated from spec/0.1/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.2/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -46,6 +46,13 @@ export type FormerIds = Id[];
  */
 export type Url = string;
 /**
+ * How well a component is known. covered: its own code or configuration was analyzed. partial: it is described well enough, but from indirect sources such as its callers, its contracts or documents. uncovered: it is known to exist, but nothing specific enough is known yet. Its interactions, data stores and contracts take their coverage from it.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "coverage".
+ */
+export type Coverage = 'covered' | 'partial' | 'uncovered';
+/**
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "step".
  */
@@ -60,7 +67,7 @@ export type Step =
 export type Basis = 'documented' | 'declared' | 'observed' | 'inferred' | 'asserted';
 
 /**
- * A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, and the evidence behind each fact.
+ * A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, how well each component is covered and the sources it rests on.
  */
 export interface Dataset {
   /**
@@ -70,7 +77,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.1';
+  specVersion: '0.2';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -121,21 +128,9 @@ export interface Dataset {
    */
   dataStores?: DataStore[];
   /**
-   * Where facts come from: repositories and commits, documents, exports and interviews.
+   * Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.
    */
   sources?: Source[];
-  /**
-   * The activities that collected the facts, and what they covered.
-   */
-  discoveryRuns?: DiscoveryRun[];
-  /**
-   * Which source supports which fact, how, how confidently and when.
-   */
-  evidence?: Evidence[];
-  /**
-   * Attributes that sources disagree about.
-   */
-  contradictions?: Contradiction[];
 }
 /**
  * What the dataset is: its identity, revision and the tool that produced it.
@@ -168,10 +163,6 @@ export interface DatasetInfo {
      */
     version?: string;
   };
-  /**
-   * Evidence older than this many days is shown as outdated. Viewers default to 180 days when this is missing.
-   */
-  staleAfterDays?: number;
 }
 /**
  * A business term, so that readers understand the words used in names and flows.
@@ -276,14 +267,9 @@ export interface Component {
   aliases?: StringList;
   codenames?: StringList;
   infrastructureIds?: StringList;
-  /**
-   * unresolved marks a dependency that is known to exist but could not be identified.
-   */
-  resolution?: 'resolved' | 'unresolved';
-  /**
-   * What is known about an unresolved component, for example a host pattern.
-   */
-  resolutionHint?: string;
+  coverage?: Coverage;
+  coverageNote?: Text;
+  sourceIds?: IdList;
   /**
    * Contract documents, or parts of them, that describe what the component offers.
    */
@@ -978,7 +964,7 @@ export interface Relation {
   description?: Text;
 }
 /**
- * Where facts come from. URLs are informational and never fetched.
+ * Where facts come from, with the date it was read and, for a repository, the commit. URLs are informational and never fetched.
  *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "source".
@@ -986,130 +972,20 @@ export interface Relation {
 export interface Source {
   id: Id;
   /**
-   * What kind of source.
+   * repository: code or configuration at a commit. document: documentation or a contract. other: anything else, such as a database export or a conversation.
    */
-  kind: 'repository' | 'document' | 'database-export' | 'log-export' | 'interview' | 'other';
+  kind: 'repository' | 'document' | 'other';
   repositoryId?: Id;
   /**
-   * The commit the facts were read at.
+   * The commit the facts were read at, so that an update can tell what changed.
    */
   commit?: string;
   /**
-   * A file or folder within the repository or the export.
+   * A file or folder within the repository.
    */
   path?: string;
   documentId?: Id;
-  /**
-   * Version of the source, for example of a document.
-   */
-  version?: string;
   url?: Url;
   capturedAt?: DateTime;
   description?: Text;
-}
-/**
- * One discovery activity and what it covered.
- *
- * This interface was referenced by `Dataset`'s JSON-Schema
- * via the `definition` "discoveryRun".
- */
-export interface DiscoveryRun {
-  id: Id;
-  /**
-   * How the facts were collected.
-   */
-  method: 'manual' | 'static-analysis' | 'ai-assisted' | 'log-correlation' | 'import' | 'other';
-  /**
-   * The tool used, if any.
-   */
-  tool?: {
-    /**
-     * Name of the tool.
-     */
-    name: string;
-    /**
-     * Version of the tool.
-     */
-    version?: string;
-  };
-  startedAt?: DateTime;
-  completedAt?: DateTime;
-  analyzedIds?: IdList;
-  excludedIds?: IdList;
-  notes?: Text;
-}
-/**
- * Links a fact to where it comes from: the subject, optionally one of its fields, how it is known, how confidently and when.
- *
- * This interface was referenced by `Dataset`'s JSON-Schema
- * via the `definition` "evidence".
- */
-export interface Evidence {
-  id: Id;
-  subjectId: Id;
-  /**
-   * JSON Pointer of the attribute within the subject, for example /protocol.
-   */
-  field?: string;
-  basis: Basis;
-  /**
-   * How certain the producer is. Kept separate from how recent the evidence is.
-   */
-  confidence?: 'high' | 'medium' | 'low' | 'unknown';
-  observedAt?: DateTime;
-  sourceId?: Id;
-  discoveryRunId?: Id;
-  note?: Text;
-}
-/**
- * Sources disagree about one attribute. The value on the subject itself is the producer's primary choice; viewers show every claim.
- *
- * This interface was referenced by `Dataset`'s JSON-Schema
- * via the `definition` "contradiction".
- */
-export interface Contradiction {
-  id: Id;
-  subjectId: Id;
-  /**
-   * JSON Pointer of the attribute within the subject.
-   */
-  field: string;
-  description?: Text;
-  /**
-   * What each source says.
-   *
-   * @minItems 2
-   */
-  claims: [
-    {
-      /**
-       * The claimed value.
-       */
-      value: {
-        [k: string]: unknown;
-      };
-      evidenceIds?: IdList;
-      note?: Text;
-    },
-    {
-      /**
-       * The claimed value.
-       */
-      value: {
-        [k: string]: unknown;
-      };
-      evidenceIds?: IdList;
-      note?: Text;
-    },
-    ...{
-      /**
-       * The claimed value.
-       */
-      value: {
-        [k: string]: unknown;
-      };
-      evidenceIds?: IdList;
-      note?: Text;
-    }[]
-  ];
 }

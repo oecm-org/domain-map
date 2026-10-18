@@ -383,7 +383,7 @@ function gapReason(model: DatasetModel, interaction: Interaction): string {
   const id = fromChannel(model, interaction) ? interaction.sourceId : interaction.targetId;
   const subject = model.components.get(id);
   const name = subject?.name ?? id;
-  if (subject?.kind === 'unknown' || subject?.resolution === 'unresolved')
+  if (subject?.kind === 'unknown' || subject?.coverage === 'uncovered')
     return `Nobody has identified ${name} yet.`;
   if (!subject?.documentation || subject.documentation.length === 0)
     return `${name} has no documented contract.`;
@@ -509,7 +509,7 @@ function familyOf(format: Document['format']): ContractFamily {
 }
 
 function sourceText(model: DatasetModel, sourceId: string | undefined): string | undefined {
-  const source = model.dataset.sources?.find((item) => item.id === sourceId);
+  const source = sourceId === undefined ? undefined : model.sources.get(sourceId);
   if (!source) return undefined;
   if (source.repositoryId) {
     const name = model.repositories.get(source.repositoryId)?.name ?? source.repositoryId;

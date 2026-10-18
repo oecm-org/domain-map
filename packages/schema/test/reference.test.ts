@@ -11,9 +11,9 @@ const page = join(root, 'docs', 'dataset-reference.md');
 describe('the dataset reference', () => {
   it('is generated from the current schema (npm run build:schema)', async () => {
     const schema = parse(
-      readFileSync(join(root, 'packages', 'schema', 'spec', '0.1', 'dataset.schema.yaml'), 'utf8'),
+      readFileSync(join(root, 'packages', 'schema', 'spec', '0.2', 'dataset.schema.yaml'), 'utf8'),
     ) as Record<string, unknown>;
-    const expected = await format(renderReference(schema, '0.1'), {
+    const expected = await format(renderReference(schema, '0.2'), {
       ...(await resolveConfig(page)),
       parser: 'markdown',
     });
@@ -22,7 +22,7 @@ describe('the dataset reference', () => {
 
   it('describes every object of the format', () => {
     const text = readFileSync(page, 'utf8');
-    for (const heading of ['Component', 'Interaction', 'Flow', 'Data store', 'Evidence'])
+    for (const heading of ['Component', 'Interaction', 'Flow', 'Data store', 'Coverage', 'Source'])
       expect(text).toContain(`## ${heading}\n`);
   });
 });

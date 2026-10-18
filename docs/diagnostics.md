@@ -10,12 +10,13 @@ fixing structural errors can reveal further problems.
 
 ## Reading and structure
 
-| Code                       | Severity | Meaning and fix                                                                                    |
-| -------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `parse-error`              | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax. |
-| `duplicate-key`            | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.         |
-| `unsupported-spec-version` | error    | `specVersion` names a format this version of DomainMap does not read. Convert the dataset.         |
-| `schema-violation`         | error    | The dataset does not match the schema: missing or unknown properties, wrong types or values.       |
+| Code                       | Severity | Meaning and fix                                                                                                                                                             |
+| -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parse-error`              | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax.                                                                          |
+| `duplicate-key`            | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.                                                                                  |
+| `unsupported-spec-version` | error    | `specVersion` names a format this version of DomainMap does not read. Convert the dataset.                                                                                  |
+| `migrated-spec-version`    | note     | The dataset is written in format 0.1 and was converted to 0.2 while it was read: a coverage per component replaces the evidence of each fact. Write it in 0.2 when you can. |
+| `schema-violation`         | error    | The dataset does not match the schema: missing or unknown properties, wrong types or values.                                                                                |
 
 ## Identifiers and references
 
@@ -30,13 +31,13 @@ fixing structural errors can reveal further problems.
 
 ## Model rules
 
-| Code                | Severity | Meaning and fix                                                                                 |
-| ------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `parent-cycle`      | error    | Following `parentId` leads back to the start (domains, components, deployment resources).       |
-| `subflow-cycle`     | error    | Flows run each other in a loop through subflow steps.                                           |
-| `unknown-field`     | error    | A key, index or relation names a field that the structure does not define.                      |
-| `self-interaction`  | warning  | An interaction starts and ends at the same component. Describe internal work as an action step. |
-| `unresolved-entity` | note     | A component is declared as unresolved: known to exist, but not identified. Shown for awareness. |
+| Code                  | Severity | Meaning and fix                                                                                                      |
+| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `parent-cycle`        | error    | Following `parentId` leads back to the start (domains, components, deployment resources).                            |
+| `subflow-cycle`       | error    | Flows run each other in a loop through subflow steps.                                                                |
+| `unknown-field`       | error    | A key, index or relation names a field that the structure does not define.                                           |
+| `self-interaction`    | warning  | An interaction starts and ends at the same component. Describe internal work as an action step.                      |
+| `uncovered-component` | note     | A component is declared as uncovered: known to exist, but nothing specific enough is known yet. Shown for awareness. |
 
 ## Documents
 

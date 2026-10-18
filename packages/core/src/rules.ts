@@ -13,7 +13,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...subflowCycles(dataset),
     ...stepIds(dataset),
     ...interactionHints(dataset),
-    ...unresolvedComponents(dataset),
+    ...uncoveredComponents(dataset),
     ...dataStructures(dataset, registry),
   ];
 }
@@ -140,16 +140,16 @@ function interactionHints(dataset: Dataset): Diagnostic[] {
   return diagnostics;
 }
 
-function unresolvedComponents(dataset: Dataset): Diagnostic[] {
+function uncoveredComponents(dataset: Dataset): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   dataset.components?.forEach((component, index) => {
-    if (component.resolution !== 'unresolved') return;
-    const hint = component.resolutionHint ? `: ${component.resolutionHint}` : '';
+    if (component.coverage !== 'uncovered') return;
+    const note = component.coverageNote ? `: ${component.coverageNote}` : '';
     diagnostics.push(
       createDiagnostic(
-        'unresolved-entity',
+        'uncovered-component',
         joinPointer('', 'components', index),
-        `component '${component.id}' is declared as unresolved${hint}`,
+        `component '${component.id}' is known to exist but not covered yet${note}`,
       ),
     );
   });

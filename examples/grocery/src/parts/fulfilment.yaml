@@ -1,5 +1,5 @@
 # Part: the fulfilment team's inventory service, its stock table and the customer notifications.
-specVersion: '0.1'
+specVersion: '0.2'
 part:
   name: Fulfilment
   description: Stock, pick lists and order notifications.
@@ -9,6 +9,8 @@ components:
   - id: inventory-service
     name: Inventory service
     kind: service
+    coverage: covered
+    sourceIds: [fulfilment-head]
     purpose: Keeps the stock of every product, holds it for orders and makes pick lists.
     technology: { language: Rust }
     domainId: fulfilment
@@ -18,11 +20,15 @@ components:
   - id: inventory-db
     name: Stock table
     kind: data-store
+    coverage: covered
+    sourceIds: [fulfilment-head]
     technology: { product: Amazon DynamoDB }
     domainId: fulfilment
   - id: notification-function
     name: Notification function
     kind: function
+    coverage: covered
+    sourceIds: [fulfilment-head]
     purpose: Sends order confirmations by email and push message.
     technology: { language: Python, runtime: python3.12 }
     domainId: fulfilment
@@ -101,3 +107,10 @@ dataStores:
               - { name: held, type: number, nullable: false }
             keys:
               - { kind: primary, fields: [sku, warehouse] }
+
+sources:
+  - id: fulfilment-head
+    kind: repository
+    repositoryId: fulfilment-repo
+    commit: 0aa3c58
+    capturedAt: '2026-10-15'

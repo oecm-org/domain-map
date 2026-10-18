@@ -23,9 +23,9 @@ each release publishes.
   operation or message, and a database explorer.
 - **Draw only what is recorded.** Every edge on a diagram comes from a record in the
   dataset. Grouped edges can always be expanded into the records behind them.
-- **Be explicit about confidence.** Each fact can point to where it came from and when
-  it was last confirmed. Guesses, gaps, stale entries and disagreements between sources
-  are marked in the interface; when sources disagree, every version is shown.
+- **Say how well things are known.** Each component says whether its own code was read, it is
+  known from elsewhere, or it is only known to exist, and names its sources with the commit and
+  the date they were read. What is not covered stays visible instead of being hidden.
 - **Stay private.** Everything runs locally: no telemetry, no remote fonts or scripts,
   and no automatic requests to URLs found in a dataset.
 

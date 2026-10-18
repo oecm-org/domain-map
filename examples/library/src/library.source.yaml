@@ -2,7 +2,7 @@
 # and a database. Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/library/src/library.source.yaml --output examples/library/library.dataset.yaml
-specVersion: '0.1'
+specVersion: '0.2'
 dataset:
   id: library-demo
   name: Town library (demo)
@@ -14,7 +14,6 @@ dataset:
   revision: '2026-10-16'
   generatedAt: '2026-10-16T09:00:00Z'
   generator: { name: hand-written }
-  staleAfterDays: 365
 
 glossary:
   - id: term-loan
@@ -44,6 +43,8 @@ components:
   - id: library-web
     name: Library web
     kind: web-client
+    coverage: covered
+    sourceIds: [library-head]
     purpose: Lets members search the catalog and borrow and return books.
     technology: { language: TypeScript, framework: Vue }
     domainId: lending
@@ -51,6 +52,8 @@ components:
   - id: library-api
     name: Library API
     kind: service
+    coverage: covered
+    sourceIds: [library-head]
     purpose: Applies the lending rules and keeps track of loans.
     technology: { language: Python, framework: Django, runtime: Python 3.12 }
     domainId: lending
@@ -60,6 +63,9 @@ components:
   - id: library-db
     name: Library database
     kind: data-store
+    coverage: covered
+    coverageNote: "Its tables come from the API's migrations."
+    sourceIds: [library-head]
     purpose: Keeps the catalog, the members and the loans.
     technology: { product: PostgreSQL, version: '16' }
     domainId: lending
@@ -242,3 +248,10 @@ dataStores:
               - kind: foreign
                 fields: [member_id]
                 references: { entityId: members-table, fields: [member_id] }
+
+sources:
+  - id: library-head
+    kind: repository
+    repositoryId: library-repo
+    commit: 5d2a9e1
+    capturedAt: '2026-10-14'
