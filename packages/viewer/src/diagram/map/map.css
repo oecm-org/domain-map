@@ -537,3 +537,10 @@ button.map-region-title:focus-visible,
   align-items: center;
   font-size: 0.9rem;
 }
+
+/* The region a page has selected, before it is opened. */
+.map-region.map-region-selected {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 8px var(--accent-soft);
+}

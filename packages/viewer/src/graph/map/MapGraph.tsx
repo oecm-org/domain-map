@@ -162,6 +162,8 @@ function MapStage({
   onToggleEdge,
   onSelectComponent,
   onOpenPair,
+  selection,
+  onSelectDomain,
   state,
 }: StageProps) {
   const { model } = useModel();
@@ -184,31 +186,37 @@ function MapStage({
   );
   const styles = useMemo(() => edgeStyles(model, graph.edges), [model, graph.edges]);
   const near = useMemo(() => neighborhoodEdges(graph, distances), [graph, distances]);
+  // The card under the pointer, or else the one the page has selected, lights its arcs.
+  const selectedCard = selection?.kind === 'component' ? selection.id : undefined;
+  const pointed = hoveredCard ?? selectedCard;
   const touching = useMemo(
     () =>
-      hoveredCard === undefined
+      pointed === undefined
         ? []
-        : graph.edges.filter(
-            (edge) => edge.sourceId === hoveredCard || edge.targetId === hoveredCard,
-          ),
-    [graph.edges, hoveredCard],
+        : graph.edges.filter((edge) => edge.sourceId === pointed || edge.targetId === pointed),
+    [graph.edges, pointed],
   );
 
   // A component page lights the neighborhood and dims the rest; pointing at a card lights the
   // cards at the other ends of its arcs.
   const lit = useMemo(() => {
-    if (focusId === undefined && hoveredCard === undefined) return undefined;
+    if (focusId === undefined && pointed === undefined) return undefined;
     const result = new Set<string>(distances.keys());
-    if (hoveredCard !== undefined) {
-      result.add(hoveredCard);
+    if (pointed !== undefined) {
+      result.add(pointed);
       for (const edge of touching) {
         result.add(edge.sourceId);
         result.add(edge.targetId);
       }
     }
     return result;
-  }, [focusId, hoveredCard, distances, touching]);
-  const active = useMemo(() => (focusId === undefined ? undefined : new Set([focusId])), [focusId]);
+  }, [focusId, pointed, distances, touching]);
+  const active = useMemo(() => {
+    if (focusId !== undefined) return new Set([focusId]);
+    if (selection?.kind === 'component') return new Set([selection.id]);
+    if (selection?.kind === 'pair') return new Set([selection.sourceId, selection.targetId]);
+    return undefined;
+  }, [focusId, selection]);
   // On a component page the rest of the map is only the surroundings of the neighborhood.
   const outside = useMemo(
     () =>
@@ -469,6 +477,7 @@ function MapStage({
         : buildHash([], route.params, { domain: id }),
     );
   }, []);
+  const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
 
   return (
     <MapCanvas
@@ -481,6 +490,8 @@ function MapStage({
       bands={bands}
       onSelectCard={onSelectComponent}
       onOpenRegion={openRegion}
+      {...(onSelectDomain ? { onSelectRegion: onSelectDomain } : {})}
+      {...(selectedRegion ? { selectedRegion } : {})}
       onHoverCard={setHoveredCard}
       onHoverRegion={setHoveredRegion}
       defaultViewport={initialViewport}

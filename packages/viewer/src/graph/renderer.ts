@@ -10,6 +10,12 @@ import type { GraphTestApi } from './testApi.ts';
  */
 export const GRAPH_RENDERER_API_VERSION = 2;
 
+/** What a page has selected on its drawing, before opening it. */
+export type GraphSelection =
+  | { kind: 'component'; id: string }
+  | { kind: 'domain'; id: string }
+  | { kind: 'pair'; sourceId: string; targetId: string };
+
 export interface GraphRendererProps {
   graph: GraphData;
   /** The model, the active filter and the reference time, for facts beyond the graph. */
@@ -20,6 +26,10 @@ export interface GraphRendererProps {
   onSelectComponent(id: string): void;
   /** Opens the list of everything known between two components. */
   onOpenPair(sourceId: string, targetId: string): void;
+  /** What the page has selected, for renderers that mark it. Optional. */
+  selection?: GraphSelection;
+  /** A domain chosen on the drawing; without it, renderers open the domain's page. */
+  onSelectDomain?(id: string): void;
   /** The renderer's own address parameters (see `params`). */
   state: RendererState;
   onStateChange(next: RendererState, options?: NavigateOptions): void;

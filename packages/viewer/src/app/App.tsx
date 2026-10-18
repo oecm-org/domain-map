@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
-import { Breadcrumbs, Hub, Sidebar } from '../nav/Frame.tsx';
+import { Breadcrumbs, Sidebar } from '../nav/Frame.tsx';
 import { Palette } from '../nav/Palette.tsx';
 import { ScopeBar } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
@@ -219,7 +219,7 @@ function Shell() {
             </button>
           </div>
           <PageBoundary address={window.location.hash}>
-            {route.name === 'home' ? <Hub /> : <Page />}
+            <Page />
           </PageBoundary>
         </main>
       </div>
@@ -235,7 +235,7 @@ function Page() {
   const { dataset } = state;
   return (
     <>
-      {route.name === 'overview' && <Overview />}
+      {(route.name === 'overview' || route.name === 'home') && <Overview />}
       {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
       {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
       {route.name === 'flows' && <FlowsView />}

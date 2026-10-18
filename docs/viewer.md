@@ -81,10 +81,9 @@ Every page, the home page too, sits in a frame (ADR 0009):
   A dataset with more than 120 components shows its domains with a count instead of their
   components, and each family lists its first pages with a link to the rest. A dataset opened
   without an address, and the demo from the start screen, start here; the brand in the top bar
-  leads back. In the guided variant, **Where to start** above the board offers three ways in for
-  a newcomer: a business process (the flows that tell a scenario of their own first, with their
-  phases and steps), one part of the system (the domains) or the whole map. The flows page
-  outlines each flow's phases and counts the ways through it.
+  leads back. In the guided variant the home page is the map of the system instead (see
+  [map pages](#map-pages-guided-variant)). The flows page outlines each flow's phases and counts
+  the ways through it.
 - **The tree of pages** on the left holds every page, from the five sections down to the
   components of a domain, the tables of a store and the resources inside a resource, with the
   branch of the current page open. Arrow keys move between rows, Right and Left open and close
@@ -112,12 +111,23 @@ A domain's page is the architecture with that domain in the filter (`#/?domain=<
 deployment resource's page the deployment with the resource selected
 (`#/deployment?resource=<id>`).
 
-In the guided variant a domain's page is also an anchor for a newcomer: it takes the domain's
-name and description, and above the map it sums the domain up in small cards, which fold away:
-its components, what it depends on and who uses it (grouped by the other domain, with the
-protocols and the number of interactions), the flows it takes part in, its data stores and
-contracts, and how well its components are known. A domain stays a technical grouping; the
-dataset has no separate notion of a product.
+### Map pages (guided variant)
+
+The home page, the architecture and a domain's page are one map page: the map of the system, or
+of one domain, with an **inspector** beside it in the same place on every map page. A click on
+the map selects and does not leave the page: a domain (zooming to it, or its name), a component
+or a line between two. The inspector previews the selection, with the link that opens it:
+"Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
+selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
+`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was.
+
+With nothing selected, the inspector sums up the scope: the whole system with its domains, or a
+domain's page with its components, what it depends on and who uses it (grouped by the other
+domain, with the protocols and the number of interactions), the flows it takes part in, its data
+stores and contracts, and how well its components are known. A domain's page takes the domain's
+name and description. A domain stays a technical grouping; the dataset has no separate notion of
+a product. The board of the release's home page is not part of the guided variant: the map, the
+tree of pages, the perspectives and the search take its place.
 
 ## How components and flows are drawn
 
