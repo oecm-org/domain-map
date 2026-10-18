@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/apostx/domain-map/compare/v0.10.0...v0.11.0) (2026-10-18)
+
+
+### Features
+
+* **cli:** write a site that opens one dataset on its own ([#78](https://github.com/apostx/domain-map/issues/78)) ([00eac07](https://github.com/apostx/domain-map/commit/00eac071f1b18109b1470bef31a4ec8788e7b2c1))
+* **viewer:** draw the lines of a crowded map on demand ([#80](https://github.com/apostx/domain-map/issues/80)) ([3e7d908](https://github.com/apostx/domain-map/commit/3e7d908baee2ef7c574be7cdb94d5b6b7248534e))
+
+
+### Bug Fixes
+
+* **viewer:** answer the requests that arrive while the local server closes ([#81](https://github.com/apostx/domain-map/issues/81)) ([35c32ab](https://github.com/apostx/domain-map/commit/35c32abf11f75a78ad20798530b9fe461057ab84))
+
 ## [0.10.0](https://github.com/apostx/domain-map/compare/v0.9.0...v0.10.0) (2026-10-18)
 
 
