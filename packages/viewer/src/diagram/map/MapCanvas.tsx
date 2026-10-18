@@ -25,6 +25,7 @@ import {
   BAND_BEND,
   clearBend,
   fitCamera,
+  placeArcLabels,
   type Arc,
   type Camera,
   type MapLayout,
@@ -60,6 +61,8 @@ export interface MapArc {
   labelAt?: { x: number; y: number };
   /** A short label, when the full one does not fit. */
   compact?: boolean;
+  /** About how many characters wide the label is, to keep labels clear of each other. */
+  labelChars?: number;
   /** Shows the label at every level, as for an expanded edge. Band labels always show. */
   pinned?: boolean;
   /** How far the curve bends; repeated arcs between one pair can bend further. */
@@ -213,6 +216,8 @@ export function MapCanvas({
   const flow = useReactFlow();
   const store = useStoreApi();
   const level = useStore((state) => levelOf(state.transform[2]));
+  // Labels keep their size on screen, so where they fit depends on the zoom, in coarse steps.
+  const labelZoom = useStore((state) => Math.max(0.02, Math.round(state.transform[2] * 20) / 20));
   const wrapper = useRef<HTMLDivElement>(null);
   // Until the camera stands where the view wants it, the drawing stays hidden, so that the first
   // frame never shows the corner of the map at another level of detail.
@@ -359,7 +364,8 @@ export function MapCanvas({
   }, [layout, shown, model, level, lit, active, outside, marks, customizeCard, selectedRegion]);
 
   const edges = useMemo<Edge[]>(() => {
-    const result: Edge[] = [];
+    const result: ArcEdge[] = [];
+    const chars = new Map<string, number>();
     const add = (item: MapArc, band: boolean) => {
       const boxes = band ? layout.regions : layout.cards;
       const from = boxes.get(item.sourceId);
@@ -389,12 +395,40 @@ export function MapCanvas({
           ...(item.title !== undefined ? { title: item.title } : {}),
         },
       };
+      if (item.labelChars !== undefined) chars.set(edge.id, item.labelChars);
       result.push(edge);
     };
     for (const item of arcs) add(item, false);
+    // The labels shown on lines between cards keep clear of one another, and of the cards when
+    // they can; the lit ones choose first.
+    const labelled = result.filter(
+      (edge) =>
+        edge.data?.style !== 'band' &&
+        edge.data?.labelShown === true &&
+        edge.data.label !== undefined &&
+        edge.data.labelAt === undefined,
+    );
+    if (labelled.length > 1) {
+      const lit = (edge: ArcEdge) => (edge.data?.emphasis === 'lit' ? 0 : 1);
+      const places = placeArcLabels(
+        [...labelled]
+          .sort((a, b) => lit(a) - lit(b))
+          .flatMap((edge) =>
+            edge.data
+              ? [{ key: edge.id, curve: edge.data.curve, chars: chars.get(edge.id) ?? 24 }]
+              : [],
+          ),
+        [...shown].flatMap((id) => layout.cards.get(id) ?? []),
+        labelZoom,
+      );
+      for (const edge of labelled) {
+        const at = places.get(edge.id);
+        if (at && edge.data) edge.data = { ...edge.data, labelAt: at };
+      }
+    }
     for (const item of bands) add(item, true);
     return [...result, ...extraEdges];
-  }, [layout, shown, arcs, bands, extraEdges, level]);
+  }, [layout, shown, arcs, bands, extraEdges, level, labelZoom]);
 
   const edgeTypes = useMemo(() => ({ ...extraEdgeTypes, ...arcTypes }), [extraEdgeTypes]);
   const allNodeTypes = useMemo(

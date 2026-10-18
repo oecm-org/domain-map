@@ -390,7 +390,8 @@ button.map-region-title:focus-visible,
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
+  /* Above the cards (2) and the lit lines (3), so that no line runs over a label's text. */
+  z-index: 4;
   transform-origin: 0 0;
   font-size: 12px;
   line-height: 1.3;
@@ -399,7 +400,7 @@ button.map-region-title:focus-visible,
 }
 
 .map-arc-label.map-is-lit {
-  z-index: 2;
+  z-index: 5;
   color: var(--accent);
 }
 
@@ -409,8 +410,8 @@ button.map-region-title:focus-visible,
 
 .map-arc-label:hover,
 .map-arc-label:focus-within,
-.map-arc-label.map-is-expanded {
-  z-index: 3;
+.map-arc-label:has(.map-is-expanded) {
+  z-index: 6;
   opacity: 1;
 }
 
@@ -470,6 +471,16 @@ button.map-region-title:focus-visible,
   left: 50%;
   width: max-content;
   transform: translateX(-50%);
+}
+
+/* The pointer crosses the gap between the toggle and its list without leaving the label. */
+.map-arc-label .map-edge .dm-interactions::before {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  height: 8px;
+  content: '';
 }
 
 /* The toolbar above the map */
