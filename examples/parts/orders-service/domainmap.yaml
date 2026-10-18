@@ -1,6 +1,6 @@
 # One part of the shop: the orders service describes itself, its contract and the calls it makes.
 # Check it on its own with: domain-map validate examples/parts/orders-service/domainmap.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 part:
   name: Orders service
   revision: '2026-10-16'

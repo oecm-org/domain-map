@@ -1,4 +1,4 @@
-// Generated from spec/0.2/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.3/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -77,7 +77,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.2';
+  specVersion: '0.3';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -502,6 +502,12 @@ export interface Flow {
    * @minItems 1
    */
   steps: [Step, ...Step[]];
+  /**
+   * The main stages of the flow's story, in order, for an outline before the steps. Each starts with a step and lasts until the next one starts; the first starts with the first step. Optional; worth giving a flow of more than about ten steps.
+   *
+   * @minItems 1
+   */
+  phases?: [Phase, ...Phase[]];
   tags?: StringList;
   formerIds?: FormerIds;
 }
@@ -711,6 +717,21 @@ export interface EndStep {
    */
   outcome: 'success' | 'failure' | 'cancelled';
   description?: Text;
+}
+/**
+ * A main stage of a flow. A step belongs to the last phase that starts at or before it in the order the steps are written, branches and failure paths included; the steps of a subflow belong to the phase of the subflow step.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "phase".
+ */
+export interface Phase {
+  id: Id;
+  /**
+   * A few words in business terms, such as "Payment initiation".
+   */
+  name: string;
+  description?: Text;
+  startStepId: Id;
 }
 /**
  * A contract document embedded as text, such as an OpenAPI or AsyncAPI document.

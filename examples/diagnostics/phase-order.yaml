@@ -1,12 +1,12 @@
 # phase-order: the first phase does not start with the first step, and the next one starts earlier.
-specVersion: '0.2'
+specVersion: '0.3'
 dataset: { id: fixture, name: Phase order }
 components:
   - { id: shop, name: Shop, kind: service }
 flows:
   - id: checkout
     name: Checkout
-    x-phases:
+    phases:
       - { id: payment, name: Payment, startStepId: take-payment }
       - { id: order, name: Order, startStepId: take-order }
     steps:

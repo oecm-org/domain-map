@@ -43,12 +43,17 @@ export function validateText(text: string, options: ValidationOptions = {}): Val
 export function validateDataset(value: unknown, options: ValidationOptions = {}): ValidationResult {
   // A dataset of an older format is converted first, and says so.
   const migration = migrateDataset(value);
+  const written = isRecord(value) ? String(value['specVersion']) : '';
+  const changes =
+    written === '0.1'
+      ? 'a coverage level per component replaces the evidence of each fact, and flows have phases'
+      : 'the phases of flows are read from x-phases';
   const notes = migration.migrated
     ? [
         createDiagnostic(
           'migrated-spec-version',
           '/specVersion',
-          `the dataset is written in format 0.1 and was read as ${SPEC_VERSION}: a coverage level per component replaces the evidence of each fact`,
+          `the dataset is written in format ${written} and was read as ${SPEC_VERSION}: ${changes}`,
         ),
       ]
     : [];

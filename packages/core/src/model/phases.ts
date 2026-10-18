@@ -1,12 +1,8 @@
 import type { Flow } from '@domain-map/schema';
-import { extensionsOf } from '../extensions.ts';
 import { flattenSteps } from './flows.ts';
 import type { StepKey } from './steps.ts';
 
-/**
- * A named stage of a flow's story, from the trial extension `x-phases` of a flow. A phase starts
- * with a step of the flow and lasts until the next phase starts.
- */
+/** A main stage of a flow's story: it starts with a step and lasts until the next one starts. */
 export interface FlowPhase {
   id: string;
   name: string;
@@ -16,11 +12,11 @@ export interface FlowPhase {
 
 /** Something wrong with the phases of a flow; the phases are not shown while any is found. */
 export interface PhaseProblem {
-  code: 'invalid-phase' | 'unknown-phase-step' | 'phase-order';
-  /** The entry of `x-phases` it is about, or none for the list as a whole. */
-  index?: number;
-  /** The property of the entry it is about. */
-  property?: string;
+  code: 'duplicate-id' | 'unknown-phase-step' | 'phase-order';
+  /** The phase it is about. */
+  index: number;
+  /** The property of the phase it is about. */
+  property: 'id' | 'startStepId';
   message: string;
 }
 
@@ -34,53 +30,30 @@ export interface FlowPhases {
   phaseOf(key: StepKey): number | undefined;
 }
 
-const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-/** Reads the phases of a flow and lists what is wrong with them. */
+/**
+ * Reads the phases of a flow and lists what the schema cannot check: an ID used twice, a start
+ * that is not a step of the flow, and phases out of the order of their steps.
+ */
 export function checkPhases(flow: Flow): { phases: FlowPhase[]; problems: PhaseProblem[] } {
-  const value = extensionsOf(flow)['x-phases'];
-  const phases: FlowPhase[] = [];
+  const phases: FlowPhase[] = (flow.phases ?? []).map(({ id, name, description, startStepId }) => ({
+    id,
+    name,
+    ...(description ? { description } : {}),
+    startStepId,
+  }));
   const problems: PhaseProblem[] = [];
-  if (value === undefined) return { phases, problems };
-  if (!Array.isArray(value)) {
-    problems.push({
-      code: 'invalid-phase',
-      message: `x-phases of flow '${flow.id}' must be a list of phases`,
-    });
-    return { phases, problems };
-  }
-
   const ids = new Set<string>();
-  value.forEach((item: unknown, index) => {
-    const problem = (message: string, property?: string) =>
-      problems.push({ code: 'invalid-phase', index, ...(property ? { property } : {}), message });
-    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
-      problem(`phase ${index + 1} of flow '${flow.id}' must be an object`);
-      return;
-    }
-    const { id, name, description, startStepId, ...rest } = item as Record<string, unknown>;
-    if (typeof id !== 'string' || !ID.test(id)) {
-      problem('a phase needs an id in lowercase letters, digits and hyphens', 'id');
-      return;
-    }
-    if (ids.has(id)) {
-      problem(`phase ID '${id}' is used more than once in flow '${flow.id}'`, 'id');
-      return;
-    }
-    ids.add(id);
-    const unknown = Object.keys(rest)[0];
-    if (unknown !== undefined) problem(`a phase has no property '${unknown}'`, unknown);
-    else if (typeof name !== 'string' || name.trim() === '')
-      problem(`phase '${id}' needs a name`, 'name');
-    else if (description !== undefined && typeof description !== 'string')
-      problem(`the description of phase '${id}' must be text`, 'description');
-    else if (typeof startStepId !== 'string')
-      problem(`phase '${id}' needs a startStepId`, 'startStepId');
-    else phases.push({ id, name, ...(description ? { description } : {}), startStepId });
+  phases.forEach((phase, index) => {
+    if (ids.has(phase.id))
+      problems.push({
+        code: 'duplicate-id',
+        index,
+        property: 'id',
+        message: `phase ID '${phase.id}' is used more than once in flow '${flow.id}'`,
+      });
+    ids.add(phase.id);
   });
-  if (problems.length > 0) return { phases: [], problems };
 
-  // Only whole phases are placed among the steps.
   const order = new Map(flattenSteps(flow.steps).map((entry, index) => [entry.step.id, index]));
   let last: number | undefined;
   phases.forEach((phase, index) => {

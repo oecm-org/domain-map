@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.2, as the
-[schema](../packages/schema/spec/0.2/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.3, as the
+[schema](../packages/schema/spec/0.3/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -18,7 +18,7 @@ A self-contained description of a software system: its components, where they ru
 
 | Field                 | Type                                                | Required | Description                                                                                                                                    |
 | --------------------- | --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.2` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
+| `specVersion`         | `0.3` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
 | `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                |
 | `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                     |
 | `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                               |
@@ -286,15 +286,16 @@ A named business scenario. Flows derived from code describe supported scenarios,
 
 Used in: top level `flows`.
 
-| Field         | Type                  | Required | Description                                                                         |
-| ------------- | --------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `id`          | ID                    | yes      |                                                                                     |
-| `name`        | string                | yes      | Human-readable name of the scenario.                                                |
-| `description` | Markdown text         |          |                                                                                     |
-| `trigger`     | string                |          | What starts the flow.                                                               |
-| `steps`       | list of [Step](#step) | yes      | The steps, in order. At least 1 item.                                               |
-| `tags`        | list of strings       |          | Free labels for grouping and for other tools; viewers do not use them yet.          |
-| `formerIds`   | list of IDs           |          | Identifiers this object had before a rename, so links and saved views keep working. |
+| Field         | Type                    | Required | Description                                                                                                                                                                                                                                                     |
+| ------------- | ----------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | ID                      | yes      |                                                                                                                                                                                                                                                                 |
+| `name`        | string                  | yes      | Human-readable name of the scenario.                                                                                                                                                                                                                            |
+| `description` | Markdown text           |          |                                                                                                                                                                                                                                                                 |
+| `trigger`     | string                  |          | What starts the flow.                                                                                                                                                                                                                                           |
+| `steps`       | list of [Step](#step)   | yes      | The steps, in order. At least 1 item.                                                                                                                                                                                                                           |
+| `phases`      | list of [Phase](#phase) |          | The main stages of the flow's story, in order, for an outline before the steps. Each starts with a step and lasts until the next one starts; the first starts with the first step. Optional; worth giving a flow of more than about ten steps. At least 1 item. |
+| `tags`        | list of strings         |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                                                                                                                      |
+| `formerIds`   | list of IDs             |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                                                             |
 
 ## Step
 
@@ -437,6 +438,19 @@ Used in: [Step](#step) ``.
 | `id`          | ID                                       | yes      |                              |
 | `outcome`     | one of `success`, `failure`, `cancelled` | yes      | How the flow ends.           |
 | `description` | Markdown text                            |          | What the outcome means here. |
+
+## Phase
+
+A main stage of a flow. A step belongs to the last phase that starts at or before it in the order the steps are written, branches and failure paths included; the steps of a subflow belong to the phase of the subflow step.
+
+Used in: [Flow](#flow) `phases`.
+
+| Field         | Type          | Required | Description                                                                                                |
+| ------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`          | ID            | yes      | Unique within the flow.                                                                                    |
+| `name`        | string        | yes      | A few words in business terms, such as "Payment initiation".                                               |
+| `description` | Markdown text |          | What the stage achieves, in one or two sentences.                                                          |
+| `startStepId` | ID            | yes      | The step the phase starts with, at any depth of the flow. Phases start in the order the steps are written. |
 
 ## Document
 

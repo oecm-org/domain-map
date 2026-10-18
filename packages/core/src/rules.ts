@@ -127,20 +127,13 @@ function stepIds(dataset: Dataset): Diagnostic[] {
   return diagnostics;
 }
 
-/** The trial extension x-phases: each phase starts with a step of its flow, in story order. */
+/** The phases of a flow: unique IDs, each starting with a step of its flow, in story order. */
 function phases(dataset: Dataset): Diagnostic[] {
   return (dataset.flows ?? []).flatMap((flow, index) =>
     checkPhases(flow).problems.map((problem) =>
       createDiagnostic(
         problem.code,
-        joinPointer(
-          '',
-          'flows',
-          index,
-          'x-phases',
-          ...(problem.index === undefined ? [] : [problem.index]),
-          ...(problem.property === undefined ? [] : [problem.property]),
-        ),
+        joinPointer('', 'flows', index, 'phases', problem.index, problem.property),
         problem.message,
       ),
     ),

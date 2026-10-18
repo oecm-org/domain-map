@@ -1,6 +1,6 @@
 # reference-in-other-part: a part checked on its own refers to an object that another part holds.
 # Check with: domain-map validate reference-in-other-part.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 part: { name: Orders }
 components:
   - { id: orders-api, name: Orders API, kind: service }

@@ -1,13 +1,13 @@
-# invalid-phase: an entry of a flow's x-phases is not a phase, here a typo and an ID used twice.
-specVersion: '0.2'
-dataset: { id: fixture, name: Invalid phase }
+# duplicate-id: two phases of one flow share an ID.
+specVersion: '0.3'
+dataset: { id: fixture, name: Duplicate phase ID }
 components:
   - { id: shop, name: Shop, kind: service }
 flows:
   - id: checkout
     name: Checkout
-    x-phases:
-      - { id: order, name: Order, startStepId: take-order, title: Order }
+    phases:
+      - { id: order, name: Order, startStepId: take-order }
       - { id: order, name: Payment, startStepId: take-payment }
     steps:
       - { type: action, id: take-order, componentId: shop, description: Takes the order. }

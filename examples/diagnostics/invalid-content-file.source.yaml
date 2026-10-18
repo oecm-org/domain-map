@@ -1,6 +1,6 @@
 # invalid-content-file: a dataset source names a contentFile that cannot be bundled.
 # Bundle with: domain-map bundle invalid-content-file.source.yaml --output bundled.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset: { id: fixture, name: Invalid content file }
 documents:
   - { id: outside, name: Outside the source directory, format: openapi, contentFile: ../private/api.yaml }
