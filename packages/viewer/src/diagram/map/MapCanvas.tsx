@@ -16,7 +16,7 @@ import {
   type Viewport,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useModel } from '../../app/dataset.tsx';
 import { domainSlot } from '../colors.ts';
 import '../diagram.css';
@@ -94,6 +94,8 @@ export interface MapCanvasProps {
   onOpenRegion?(id: string): void;
   onHoverCard?(id: string | undefined): void;
   onHoverRegion?(id: string | undefined): void;
+  /** Where the camera stands on the first frame, before onInit. */
+  defaultViewport?: Viewport;
   onInit?(flow: ReactFlowInstance): void;
   onMoveEnd?(viewport: Viewport): void;
   /** Whether the wheel zooms; otherwise it scrolls the page and zooms with Ctrl held. */
@@ -173,6 +175,7 @@ export function MapCanvas({
   onOpenRegion,
   onHoverCard,
   onHoverRegion,
+  defaultViewport,
   onInit,
   onMoveEnd,
   zoomOnScroll = true,
@@ -184,6 +187,9 @@ export function MapCanvas({
   const store = useStoreApi();
   const level = useStore((state) => levelOf(state.transform[2]));
   const wrapper = useRef<HTMLDivElement>(null);
+  // Until the camera stands where the view wants it, the drawing stays hidden, so that the first
+  // frame never shows the corner of the map at another level of detail.
+  const [placed, setPlaced] = useState(false);
 
   // Text and arrowheads divide their size by the zoom, through --inv.
   useEffect(() => {
@@ -368,7 +374,7 @@ export function MapCanvas({
     <MapActionsContext.Provider value={actions}>
       <div
         ref={wrapper}
-        className={`map-canvas map-level-${level}`}
+        className={`map-canvas map-level-${level}${placed ? '' : ' map-unplaced'}`}
         onFocus={(event) => bringIntoView(event.target)}
         onBlur={(event) => {
           const next = event.relatedTarget;
@@ -380,7 +386,11 @@ export function MapCanvas({
           edges={edges}
           nodeTypes={allNodeTypes}
           edgeTypes={edgeTypes}
-          onInit={onInit}
+          {...(defaultViewport ? { defaultViewport } : {})}
+          onInit={(instance) => {
+            onInit?.(instance);
+            requestAnimationFrame(() => setPlaced(true));
+          }}
           onMoveEnd={(_, viewport) => onMoveEnd?.(viewport)}
           minZoom={0.05}
           maxZoom={2.4}

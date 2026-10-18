@@ -10,6 +10,12 @@
   --xy-minimap-mask-stroke-width: 2;
 }
 
+/* Hidden until the camera has moved to where the view starts. */
+.map-canvas.map-unplaced .react-flow__viewport,
+.map-canvas.map-unplaced .react-flow__minimap {
+  visibility: hidden;
+}
+
 .map-canvas .react-flow__minimap {
   border: 1px solid var(--border);
   border-radius: var(--radius);

@@ -48,7 +48,6 @@ import {
   type MapArc,
 } from '../../diagram/map/MapCanvas.tsx';
 import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
-import { recall, remember } from '../../diagram/memory.ts';
 import { boundsOf } from '../../diagram/paths.ts';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import type { GraphData, GraphEdge } from '../graph.ts';
@@ -56,7 +55,6 @@ import type { GraphRendererProps } from '../renderer.ts';
 import { ContractChips } from './ContractChips.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
-const CAMERA = 'map.camera';
 /** The zoom of a component page, which fits the neighborhood within these limits. */
 const FOCUS_ZOOM = { min: 0.8, max: 1.35 };
 /** The overview starts with the components drawn, so at the components level at least. */
@@ -369,42 +367,35 @@ function MapStage({
     [layout, graph],
   );
 
-  // A component page starts where the map was looked at last and moves to the component, so
-  // that moving between components pans instead of jumping. The overview starts whole, or at
-  // the components level when it is too large to be seen whole.
+  // Where the camera stands: on a component page around the component and its neighborhood, on
+  // the overview over the whole map, or at the components level when it is too large to be seen
+  // whole. The map starts there from its first frame, so that it never shows another place or
+  // another level of detail on the way.
+  const cameraFor = useCallback(
+    (size: Size): Camera => {
+      const card = focusId === undefined ? undefined : layout.cards.get(focusId);
+      if (!card) return overviewCamera(size);
+      const around = [...distances.keys()].flatMap((id) => layout.cards.get(id) ?? []);
+      return focusCamera(card, around, size, FOCUS_ZOOM);
+    },
+    [focusId, layout, distances, overviewCamera],
+  );
+  const [initialViewport] = useState<Viewport>(() => {
+    const size = pane();
+    const camera = cameraFor(size);
+    return {
+      x: size.width / 2 - camera.x * camera.zoom,
+      y: size.height / 2 - camera.y * camera.zoom,
+      zoom: camera.zoom,
+    };
+  });
+  // Once the pane has its final size, the camera settles there without moving.
   const onInit = useCallback(
     (instance: ReactFlowInstance) => {
-      const size = pane();
-      const card = focusId === undefined ? undefined : layout.cards.get(focusId);
-      if (!card) {
-        const camera = overviewCamera(size);
-        void instance.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 0 });
-        return;
-      }
-      const around = [...distances.keys()].flatMap((id) => layout.cards.get(id) ?? []);
-      const target = focusCamera(card, around, size, FOCUS_ZOOM);
-      const start = recall<Camera>(model, CAMERA);
-      const duration = motion(600);
-      if (start && duration > 0)
-        void instance.setCenter(start.x, start.y, { zoom: start.zoom, duration: 0 });
-      void instance.setCenter(target.x, target.y, {
-        zoom: target.zoom,
-        duration: start ? duration : 0,
-      });
+      const camera = cameraFor(pane());
+      void instance.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 0 });
     },
-    [pane, focusId, layout, distances, model, overviewCamera],
-  );
-
-  const onMoveEnd = useCallback(
-    (viewport: Viewport) => {
-      const size = pane();
-      remember<Camera>(model, CAMERA, {
-        x: (size.width / 2 - viewport.x) / viewport.zoom,
-        y: (size.height / 2 - viewport.y) / viewport.zoom,
-        zoom: viewport.zoom,
-      });
-    },
-    [pane, model],
+    [pane, cameraFor],
   );
 
   // Filters only hide cards. When none of the remaining ones is in view, the map shows them.
@@ -492,8 +483,8 @@ function MapStage({
       onOpenRegion={openRegion}
       onHoverCard={setHoveredCard}
       onHoverRegion={setHoveredRegion}
+      defaultViewport={initialViewport}
       onInit={onInit}
-      onMoveEnd={onMoveEnd}
       zoomOnScroll={focusId === undefined}
     >
       {state['contracts'] === 'on' && <ContractChips edges={drawnEdges} layout={layout} />}
