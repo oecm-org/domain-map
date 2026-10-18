@@ -299,3 +299,61 @@
     transition: none;
   }
 }
+
+/* Where to start: three ways in for someone who does not know the system yet. */
+.hub-view .hub-start h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.hub-view .hub-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.hub-view .hub-task {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.hub-view .hub-task h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.hub-view .hub-task p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hub-view .hub-task ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-view .hub-task li {
+  margin: 0.2rem 0;
+}
+
+.hub-view .hub-task-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.hub-view .hub-task-more {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-weight: 600;
+}
+
+.hub-view .hub-hint {
+  margin: 0;
+}
