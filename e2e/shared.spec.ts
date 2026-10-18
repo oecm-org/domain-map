@@ -72,6 +72,7 @@ test.describe('@shared journeys', () => {
 
   test('keeps environments apart', async ({ page }) => {
     await open(page, '/#/component/transfer-service?dataset=demo');
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByLabel('Environment').selectOption('staging');
     const sends = page.getByRole('region', { name: 'Sends to', exact: true });
     await expect(sends.getByRole('link', { name: 'Payment sandbox' })).toBeVisible();
