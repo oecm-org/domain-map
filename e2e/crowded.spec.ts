@@ -47,10 +47,16 @@ test('a crowded map outlines its domains and draws a domain’s bands on demand'
   await expect(page.locator('.map-arc-band.map-is-lit')).toHaveCount(shown);
   await expect(bandLabels(page)).toHaveCount(shown);
 
-  // Selected, it keeps them when the pointer leaves.
+  // Selected, it keeps them when the pointer leaves. Selecting zooms into the domain, so the
+  // journey goes back to the domains level.
   await region.getByRole('button').first().click();
   await expect(page).toHaveURL(/select=domain/);
+  const domains = page.getByRole('button', { name: 'Domains', exact: true });
+  await expect(domains).toHaveAttribute('aria-pressed', 'false');
+  await domains.click();
+  await expect(domains).toHaveAttribute('aria-pressed', 'true');
   await page.mouse.move(2, 2);
+  await expect(page).toHaveURL(/select=domain/);
   await expect(bandLabels(page)).toHaveCount(shown);
 });
 
@@ -62,37 +68,17 @@ test('a crowded map draws the lines of the component pointed at', async ({ page 
   const lines = page.locator('.map-arc:not(.map-arc-band)');
   await expect(lines).toHaveCount(0);
 
-  // Cards well inside the map, where nothing else covers them, once the zoom has drawn them.
-  await page.locator('.react-flow').scrollIntoViewIfNeeded();
-  const cardsInView = () =>
-    page.locator('.react-flow').evaluate((map) => {
-      const area = map.getBoundingClientRect();
-      const points: { x: number; y: number }[] = [];
-      for (const card of map.querySelectorAll('.map-card-node')) {
-        const box = card.getBoundingClientRect();
-        const x = box.left + box.width / 2;
-        const y = box.top + box.height / 2;
-        if (box.width === 0) continue;
-        if (x > area.left + 80 && x < area.right - 260 && y > area.top + 80 && y < area.bottom - 80)
-          points.push({ x, y });
-      }
-      return points;
-    });
-  await expect
-    .poll(async () => (await cardsInView()).length, { timeout: 10_000 })
-    .toBeGreaterThan(0);
-  // Not every component has a connection; the first one that has shows its lines.
-  let drawn = false;
-  for (const point of (await cardsInView()).slice(0, 8)) {
-    await page.mouse.move(point.x, point.y);
-    drawn = await lines
-      .first()
-      .waitFor({ state: 'attached', timeout: 1_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (drawn) break;
-  }
-  expect(drawn, 'a card pointed at draws its lines').toBe(true);
+  // A component known to have a connection, brought into view by the test API.
+  const componentId = dataset.interactions?.[0]?.sourceId ?? '';
+  await page.evaluate((id) => {
+    (
+      window as unknown as { __domainMapTest?: { reveal(id: string): void } }
+    ).__domainMapTest?.reveal(id);
+  }, componentId);
+  const card = page.locator(`.react-flow__node[data-id="card:${componentId}"]`);
+  await expect(card).toBeVisible();
+  await card.hover();
+  await expect(lines.first()).toBeAttached();
   await page.mouse.move(2, 2);
   await expect(lines).toHaveCount(0);
 });
