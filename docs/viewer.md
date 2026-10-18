@@ -91,6 +91,14 @@ Every page, the home page too, sits in a frame (ADR 0009):
   a branch. **Hide the pages** folds it away, which this browser remembers. The links to the
   sections stand in the top bar only when the tree is folded away.
 - **The breadcrumbs** above a page lead from the home page down to it.
+- **The scope and its perspectives** (guided variant) stand beside the breadcrumbs: Map, Flows,
+  Data, Contracts and Deployment, with how many of each the scope holds. The scope is the whole
+  system, or one domain: the one the filter names, or the domain of the component in view
+  ("In Payments", with × for the whole system). The perspectives keep it as the domain filter,
+  so the flows page lists that domain's flows. With other filters set the counts are left out,
+  as the pages would count otherwise.
+- **The filters** (guided variant) fold away behind **Filters** in the top bar, which shows how
+  many are set; they stay open while one is set, so that a filtered page shows what filters it.
 - **The palette** (Ctrl+K, Cmd+K, or **Jump to…** in the top bar) searches every page by name,
   alias, codename or identifier, and with nothing typed lists the pages the current one leads
   to: a component's domain, what it calls and what calls it, its flows, data, contracts and
