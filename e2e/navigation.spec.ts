@@ -139,6 +139,25 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByRole('link', { name: /^Back to / })).toBeVisible();
   });
 
+  test('selects a neighbor on a component page, and shows where a pair meets in flows', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/#/component/transfer-service?dataset=demo&select=pair:transfer-service:payment-provider',
+    );
+    const inspector = page.getByRole('complementary', { name: 'Selection' });
+    await expect(inspector).toContainText('Selected · Interactions');
+    await expect(inspector.getByRole('region', { name: 'About Transfer service' })).toContainText(
+      'Flows it takes part in',
+    );
+    await inspector.getByRole('link', { name: 'Open what passes between them →' }).click();
+    await expect(page).toHaveURL(/#\/pair\/transfer-service\/payment-provider/);
+    const where = page.getByRole('region', { name: 'Where this happens' });
+    await expect(where).toContainText('Charge card · phase Payment initiation');
+    await where.getByRole('link', { name: 'Add money from a card' }).click();
+    await expect(page).toHaveURL(/#\/flow\/top-up\/step\/charge-card/);
+  });
+
   test('says which domain a component found by search is in', async ({ page }) => {
     await page.goto('/#/home?dataset=demo');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

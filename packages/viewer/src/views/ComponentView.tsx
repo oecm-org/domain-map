@@ -11,19 +11,22 @@ import {
   type AggregatedEdge,
 } from '@domain-map/core';
 import { ContractLink } from '../contracts/links.tsx';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
-import { navigate, useRoute } from '../app/router.ts';
+import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { SourceList } from '../components/Sources.tsx';
 import { buildGraph } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
-import type { GraphTarget } from '../graph/renderer.ts';
+import type { GraphSelection, GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
+import { formatSelection, parseSelection } from './selection.ts';
+
+const Inspector = lazy(() => import('./Inspector.tsx'));
 
 export function ComponentView({ id }: { id: string }) {
   const { model } = useModel();
@@ -74,6 +77,17 @@ export function ComponentView({ id }: { id: string }) {
       ?.step.id,
   }));
 
+  // A click on the neighborhood selects; the inspector opens the selection. The component itself
+  // is the page, so selecting it clears the selection.
+  const selection = parseSelection(model, route.params.get('select'));
+  const select = (next: GraphSelection) =>
+    navigate(
+      routeHash(route, {
+        select: next.kind === 'component' && next.id === id ? undefined : formatSelection(next),
+      }),
+      { replace: true },
+    );
+
   const neighborhood = (
     <section aria-labelledby="neighborhood-title" className="neighborhood">
       <h2 id="neighborhood-title">Neighborhood</h2>
@@ -92,15 +106,29 @@ export function ComponentView({ id }: { id: string }) {
           </a>
         ))}
       </p>
-      <GraphPanel
-        target={GRAPH_TARGET}
-        graph={graph}
-        context={context}
-        expandedEdges={expanded}
-        onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
-        onSelectComponent={(target) => navigate(href(['component', target]))}
-        onOpenPair={(source, target) => navigate(href(['pair', source, target]))}
-      />
+      <div className="map-page">
+        <div className="map-page-main">
+          <GraphPanel
+            target={GRAPH_TARGET}
+            graph={graph}
+            context={context}
+            expandedEdges={expanded}
+            onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
+            onSelectComponent={(target) => select({ kind: 'component', id: target })}
+            onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
+            {...(selection ? { selection } : {})}
+          />
+        </div>
+        <Suspense fallback={<aside className="inspector" aria-label="Selection" />}>
+          <Inspector
+            context={context}
+            selection={selection}
+            domainId={undefined}
+            componentId={id}
+            onSelect={select}
+          />
+        </Suspense>
+      </div>
     </section>
   );
 

@@ -1,7 +1,9 @@
 import {
   coverageStatus,
   describeDomain,
+  flattenSteps,
   flowsInvolving,
+  stepComponents,
   type FilterContext,
 } from '@domain-map/core';
 import { lazy, Suspense, type ReactNode } from 'react';
@@ -18,25 +20,30 @@ const PREVIEW_ITEMS = 3;
 
 /**
  * Beside the map, in the same place on every map page: what is selected, with the step that
- * opens it, and below it the scope in view, the whole system or one domain. A click on the map
- * selects; opening is a step of its own.
+ * opens it, and below it the scope in view, the whole system, one domain or one component. A
+ * click on the map selects; opening is a step of its own.
  */
 export default function Inspector({
   context,
   selection,
   domainId,
+  componentId,
   onSelect,
 }: {
   context: FilterContext;
   selection: GraphSelection | undefined;
   /** The domain in scope, if one. */
   domainId: string | undefined;
+  /** The component a page is about, if one. */
+  componentId?: string;
   onSelect(selection: GraphSelection): void;
 }) {
   return (
     <aside className="inspector" aria-label="Selection">
       {selection && <Preview context={context} selection={selection} />}
-      {domainId ? (
+      {componentId ? (
+        <ComponentSummary id={componentId} />
+      ) : domainId ? (
         <Suspense fallback={null}>
           <DomainSummary domainId={domainId} />
         </Suspense>
@@ -44,6 +51,61 @@ export default function Inspector({
         <SystemSummary onSelect={onSelect} />
       )}
     </aside>
+  );
+}
+
+/** The component a page is about: whom it talks with, its flows and the contracts it offers. */
+function ComponentSummary({ id }: { id: string }) {
+  const { model } = useModel();
+  const href = useHref();
+  const component = model.components.get(id);
+  if (!component) return null;
+  const others = new Set([
+    ...(model.incoming.get(id) ?? []).map((item) => item.sourceId),
+    ...(model.outgoing.get(id) ?? []).map((item) => item.targetId),
+  ]);
+  const outside = [...others].filter(
+    (other) => model.components.get(other)?.domainId !== component.domainId,
+  ).length;
+  const domain = component.domainId ? model.domains.get(component.domainId)?.name : undefined;
+  const flows = flowsInvolving(model, id).map((flow) => {
+    const steps = flattenSteps(flow.steps);
+    const own = steps.filter(({ step }) => stepComponents(model, step).includes(id)).length;
+    return { flow, own, all: steps.length };
+  });
+  const documents = [...model.documents.values()].filter((document) =>
+    (model.documentedBy.get(document.id) ?? []).includes(id),
+  );
+  return (
+    <section className="inspector-scope" aria-label={`About ${component.name}`}>
+      <p className="inspector-eyebrow">{component.name}</p>
+      <div>
+        <h3>Talks with</h3>
+        <p>
+          {count(others.size, 'component')}
+          {domain && outside > 0 ? `, ${outside} of them outside ${domain}` : ''}
+        </p>
+      </div>
+      <Listed
+        title="Flows it takes part in"
+        items={flows.map(({ flow, own, all }) => (
+          <span key={flow.id}>
+            <a href={href(['flow', flow.id])}>{flow.name}</a>{' '}
+            <span className="muted">
+              {own} of {all} steps
+            </span>
+          </span>
+        ))}
+      />
+      <Listed
+        title="Contracts it offers"
+        items={documents.map((document) => (
+          <a key={document.id} href={href(['contract', document.id])}>
+            {document.name}
+          </a>
+        ))}
+      />
+    </section>
   );
 }
 
