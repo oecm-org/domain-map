@@ -26,6 +26,7 @@ async function serveSite(): Promise<{ origin: string; directory: string; stop: (
     origin: `http://${HOST}:${port}`,
     directory,
     stop: () => {
+      server.closeAllConnections();
       server.close();
       rmSync(join(directory, '..'), { recursive: true, force: true });
     },
