@@ -10,6 +10,7 @@ const PREFIXES: Record<string, string> = {
   'diagram/map/map.css': 'map-',
   'graph/c4/c4.css': 'c4-',
   'graph/map/map.css': 'map-',
+  'graph/matrix/matrix.css': 'gmx-',
   'graph/radial/radial.css': 'rd-',
   'flows/flows.css': 'flow-',
   'flows/swimlane/swimlane.css': 'swim-',

@@ -168,6 +168,12 @@ Components (`graph`):
   labels; pointing at a domain, or selecting it, draws all of its bands with their labels toward
   the other domains. Between components it draws the lines of the component pointed at or
   selected, and of the neighborhood on a component page. A note above the map says so.
+- `matrix`, on trial: the domains against each other in a table, on the architecture overview
+  only. A row for each domain that calls, sends to or uses, a column for each domain on the other
+  end, and in each cell how many interactions run that way, shaded by how many; a domain's
+  traffic within itself is hatched apart. A row opens into its components, a cell into the
+  connections behind it, each opening into its interactions. `matrix.open` lists the open rows
+  and `matrix.cell` the open cell. See [iteration H](evaluation/iteration-h.md).
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.

@@ -9,10 +9,16 @@ export interface GraphRendererUnderTest {
   id: string;
   /** The pages the renderer draws; on the others, the default renderer draws instead. */
   pages: readonly GraphPage[];
+  /**
+   * Whether it draws the overview by domain, each domain opening into its components, instead
+   * of drawing every component at once.
+   */
+  grouped?: boolean;
 }
 
 export const GRAPH_RENDERERS_UNDER_TEST: readonly GraphRendererUnderTest[] = [
   { id: 'map', pages: ['overview', 'component'] },
+  { id: 'matrix', pages: ['overview'], grouped: true },
   { id: 'c4', pages: ['overview', 'component'] },
   { id: 'radial', pages: ['component'] },
   { id: 'list', pages: ['overview', 'component'] },

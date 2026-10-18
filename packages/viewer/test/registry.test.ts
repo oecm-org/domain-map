@@ -29,7 +29,7 @@ describe('the graph renderers', () => {
           (page) => renderer.draws?.({ page, perspective: 'logical' }) ?? true,
         ),
       })),
-    ).toEqual(GRAPH_RENDERERS_UNDER_TEST);
+    ).toEqual(GRAPH_RENDERERS_UNDER_TEST.map(({ id, pages }) => ({ id, pages })));
   });
 
   it('have distinct IDs that fit into addresses, on the current interface version', () => {

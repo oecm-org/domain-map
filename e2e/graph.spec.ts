@@ -17,6 +17,9 @@ const names = new Map(demo.components.map((component) => [component.id, componen
 
 /** The renderer that draws a page when the chosen one cannot: the first that can. */
 const DEFAULT_OVERVIEW = GRAPH_RENDERERS_UNDER_TEST.find((item) => item.pages.includes('overview'));
+const DEFAULT_COMPONENT = GRAPH_RENDERERS_UNDER_TEST.find((item) =>
+  item.pages.includes('component'),
+);
 
 interface Snapshot {
   renderer: string;
@@ -59,10 +62,16 @@ async function drawnBy(page: Page, id: string): Promise<void> {
   await expect.poll(async () => (await drawn(page))?.renderer).toBe(id);
 }
 
-/** Clicks the middle of a drawn component, after bringing it into view. */
+/**
+ * Clicks the middle of a drawn component, after bringing it into view; a renderer that draws
+ * domains first opens the component's domain to draw it.
+ */
 async function clickComponent(page: Page, id: string): Promise<void> {
   await expect
-    .poll(async () => (await drawn(page))?.nodes.some((node) => node.id === id))
+    .poll(async () => {
+      await reveal(page, id);
+      return (await drawn(page))?.nodes.some((node) => node.id === id);
+    })
     .toBe(true);
   await reveal(page, id);
   const node = (await drawn(page))?.nodes.find((item) => item.id === id);
@@ -94,12 +103,19 @@ function start(renderer: GraphRendererUnderTest): string {
 for (const renderer of graphRenderersUnderTest()) {
   const { id } = renderer;
   const overview = renderer.pages.includes('overview');
+  const component = renderer.pages.includes('component');
 
   test.describe(`@graph journeys [${id}]`, () => {
     if (overview) {
       test('labels every component with its name', async ({ page }) => {
         await page.goto(`/#/?dataset=demo&graph=${id}`);
         await drawnBy(page, id);
+        // A renderer that draws domains shows every component once its domains are open.
+        if (renderer.grouped) {
+          const closed = page.getByRole('button', { name: /^Show the \d+ components of / });
+          await expect(closed.first()).toBeVisible();
+          while ((await closed.count()) > 0) await closed.first().click();
+        }
         await expect.poll(async () => (await drawn(page))?.nodes.length).toBe(names.size);
         for (const node of (await drawn(page))?.nodes ?? []) {
           expect(node.label, node.id).toContain(names.get(node.id));
@@ -137,6 +153,19 @@ for (const renderer of graphRenderersUnderTest()) {
         await expect(page).toHaveURL(new RegExp(`graph=${id}`));
       });
     }
+
+    if (!component) {
+      test('leaves a component page to the default chart and says so', async ({ page }) => {
+        await page.goto(`/#/component/transfer-service?dataset=demo&graph=${id}`);
+        if (DEFAULT_COMPONENT) await drawnBy(page, DEFAULT_COMPONENT.id);
+        await expect(page.getByRole('status').filter({ hasText: 'instead' })).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`graph=${id}`));
+      });
+    }
+  });
+
+  test.describe(`@graph journeys [${id}] on component pages`, () => {
+    test.skip(!component, 'the renderer does not draw component pages');
 
     test('collapses and expands interactions without losing them', async ({ page }) => {
       await page.goto(`/#/component/web-wallet?dataset=demo&graph=${id}`);
@@ -186,20 +215,29 @@ for (const renderer of graphRenderersUnderTest()) {
       expect(ids).not.toContain('reconciliation-job');
       expect(ids).not.toContain('tax-reporting');
     });
+  });
 
+  test.describe(`@graph journeys [${id}] around pages`, () => {
     test('keeps the chart style while navigating', async ({ page }) => {
       await page.goto(start(renderer));
       await drawnBy(page, id);
       if (overview) await openByClick(page, 'ledger-service', 'Ledger service');
       else await openByClick(page, 'risk-service', 'Risk service');
       await expect(page).toHaveURL(/#\/component\//);
-      await drawnBy(page, id);
+      // A renderer that does not draw component pages keeps its place in the address.
+      if (component) await drawnBy(page, id);
+      else await expect(page).toHaveURL(new RegExp(`graph=${id}`));
       await page
         .getByRole('navigation', { name: 'All pages' })
         .getByRole('treeitem', { name: 'Flows', exact: true })
         .click();
       await expect(page).toHaveURL(new RegExp(`graph=${id}`));
       await page.goBack();
+      // Back on the overview, where a renderer that does not draw component pages draws again.
+      if (!component) {
+        await expect(page).toHaveURL(/#\/component\//);
+        await page.goBack();
+      }
       await drawnBy(page, id);
     });
 
@@ -225,14 +263,23 @@ for (const renderer of graphRenderersUnderTest()) {
     });
 
     test('a saved view keeps the chart style', async ({ page }) => {
-      await page.goto(`/#/component/ledger-service?dataset=demo&graph=${id}`);
+      await page.goto(
+        component
+          ? `/#/component/ledger-service?dataset=demo&graph=${id}`
+          : `/#/?dataset=demo&graph=${id}`,
+      );
       await drawnBy(page, id);
       await page.getByRole('button', { name: 'Saved views (0)' }).click();
       await page.getByLabel('Name for this view').fill('Ledger drawn');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await page.goto('/#/flows?dataset=demo');
       await page.getByRole('link', { name: 'Ledger drawn' }).click();
-      await expect(page.getByRole('heading', { level: 1, name: 'Ledger service' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', {
+          level: 1,
+          name: component ? 'Ledger service' : 'Multi-currency wallet (demo)',
+        }),
+      ).toBeVisible();
       await drawnBy(page, id);
     });
   });

@@ -1,0 +1,190 @@
+.gmx-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* The table grows with its rows, unlike the drawings of fixed height it shares a class with. */
+.dm-diagram.gmx-graph {
+  height: auto;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.gmx-scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.gmx-table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+/* Read by screen readers only. */
+.gmx-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gmx-table th,
+.gmx-table td {
+  border: 1px solid var(--border);
+  padding: 0;
+  vertical-align: middle;
+}
+
+.gmx-table tbody th,
+.gmx-table tfoot th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--surface);
+}
+
+.gmx-table .gmx-corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  padding: 0.25rem 0.5rem;
+  vertical-align: bottom;
+  text-align: left;
+  font-weight: 400;
+  background: var(--surface);
+}
+
+/* Column names run upward, so that long names keep the columns narrow. */
+.gmx-table .gmx-column {
+  min-width: 2.75rem;
+  padding: 0.5rem 0.25rem;
+  vertical-align: bottom;
+  font-weight: 600;
+}
+
+.gmx-column span {
+  display: inline-block;
+  max-height: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.gmx-component th {
+  padding-left: 2rem;
+  font-weight: 400;
+}
+
+.gmx-domain th {
+  font-weight: 600;
+}
+
+.gmx-domain-name {
+  font-weight: 600;
+}
+
+.gmx-is-selected > th,
+th.gmx-is-selected {
+  background: var(--accent-soft);
+}
+
+.gmx-total {
+  padding: 0.25rem 0.5rem;
+  text-align: right;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+/* A domain's traffic within itself, set apart from what crosses domains. */
+.gmx-own {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-2),
+    var(--surface-2) 4px,
+    var(--surface) 4px,
+    var(--surface) 8px
+  );
+}
+
+.gmx-cell {
+  display: block;
+  width: 100%;
+  min-width: 2.75rem;
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.gmx-cell:hover,
+.gmx-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.gmx-cell[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+
+.gmx-heat-0 {
+  color: var(--muted);
+}
+
+.gmx-heat-1 {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.gmx-heat-2 {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.gmx-heat-3 {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.gmx-heat-4 {
+  background: color-mix(in srgb, var(--accent) 58%, transparent);
+  color: var(--on-accent);
+}
+
+.gmx-heat-5 {
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+  color: var(--on-accent);
+}
+
+.gmx-details {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.gmx-details header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gmx-details h3 {
+  margin: 0;
+  font-size: 1rem;
+}

@@ -134,6 +134,8 @@ round are in [built-in views](built-in-views.md).
   reviews tried on a separate line; it became the main line: the map as the home page, an
   inspector beside every map, one search, and phases in flows
   ([ADR 0012](../adr/0012-map-first-navigation.md)).
+- **Visual iteration H, the domain matrix:** on trial; see the [report](iteration-h.md). The
+  domains against each other in a table, for systems with too many domains for the map's bands.
 - **Visual iteration E, deployment:** done; see the [report](iteration-e.md). All four
   approaches are kept as switchable views of a deployment page, and are built in
   ([ADR 0008](../adr/0008-switchable-deployment-views.md)); see

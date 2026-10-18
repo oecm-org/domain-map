@@ -1,6 +1,7 @@
 import { c4Renderer } from './c4/index.tsx';
 import { listRenderer } from './ListRenderer.tsx';
 import { mapRenderer } from './map/index.tsx';
+import { matrixRenderer } from './matrix/index.tsx';
 import { radialRenderer } from './radial/index.tsx';
 import type { GraphRenderer, GraphTarget } from './renderer.ts';
 
@@ -10,6 +11,7 @@ import type { GraphRenderer, GraphTarget } from './renderer.ts';
  */
 export const GRAPH_RENDERERS: readonly GraphRenderer[] = [
   mapRenderer,
+  matrixRenderer,
   c4Renderer,
   radialRenderer,
   listRenderer,
