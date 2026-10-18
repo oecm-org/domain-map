@@ -65,11 +65,19 @@ export function ViewMenu({
   };
 
   const shown = renderers.find((item) => item.id === current);
+  const hrefOf = (id: string | undefined) =>
+    routeHash(route, {
+      ...rendererChanges(route.params, id ?? '', {}, { others: true }),
+      [param]: id === fallback ? undefined : id,
+    });
   return (
     <div className="vm-area" data-view-menu={param} onContextMenu={onContextMenu}>
       {switchable && current !== fallback && shown && (
         <p className="vm-note">
-          Trial view: {shown.label}. Right-click the drawing to switch views.
+          Trial view: {shown.label}.{' '}
+          {/* A drawing made of links, such as the list, leaves the right click to the browser. */}
+          <a href={hrefOf(fallback)}>Back to {renderers[0]?.label}</a>; right-click the drawing for
+          the other views.
         </p>
       )}
       {children}
@@ -78,13 +86,7 @@ export function ViewMenu({
           <Menu
             label={label}
             at={opened}
-            items={renderers.map((item) => ({
-              ...item,
-              href: routeHash(route, {
-                ...rendererChanges(route.params, item.id, {}, { others: true }),
-                [param]: item.id === fallback ? undefined : item.id,
-              }),
-            }))}
+            items={renderers.map((item) => ({ ...item, href: hrefOf(item.id) }))}
             current={current}
             fallback={fallback}
             onClose={(restore) => {
