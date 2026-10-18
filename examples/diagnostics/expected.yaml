@@ -10,6 +10,8 @@ duplicate-entry.yaml:
 duplicate-id.yaml:
   - { code: duplicate-id, line: 8, path: /environments/0/id }
   - { code: duplicate-id, line: 14, path: /flows/0/steps/1/id }
+duplicate-id-phase.yaml:
+  - { code: duplicate-id, line: 11, path: /flows/0/phases/1/id }
 duplicate-key.yaml:
   - { code: duplicate-key, line: 6, path: '' }
 external-reference.yaml:
@@ -26,9 +28,6 @@ invalid-part.source.yaml:
 invalid-doc-target.yaml:
   - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
   - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
-invalid-phase.yaml:
-  - { code: invalid-phase, line: 10, path: /flows/0/x-phases/0/title }
-  - { code: invalid-phase, line: 11, path: /flows/0/x-phases/1/id }
 migrated-spec-version.yaml:
   - { code: migrated-spec-version, line: 2, path: /specVersion }
 parent-cycle.yaml:
@@ -36,8 +35,8 @@ parent-cycle.yaml:
 parse-error.yaml:
   - { code: parse-error, line: 4, path: '' }
 phase-order.yaml:
-  - { code: phase-order, line: 10, path: /flows/0/x-phases/0/startStepId }
-  - { code: phase-order, line: 11, path: /flows/0/x-phases/1/startStepId }
+  - { code: phase-order, line: 10, path: /flows/0/phases/0/startStepId }
+  - { code: phase-order, line: 11, path: /flows/0/phases/1/startStepId }
 reference-in-other-part.yaml:
   - { code: reference-in-other-part, line: 8, path: /interactions/0/targetId }
 removed-id.yaml:
@@ -67,7 +66,7 @@ unknown-field.yaml:
       path: /dataStores/0/snapshots/0/structures/1/keys/0/references/fields/0,
     }
 unknown-phase-step.yaml:
-  - { code: unknown-phase-step, line: 11, path: /flows/0/x-phases/1/startStepId }
+  - { code: unknown-phase-step, line: 11, path: /flows/0/phases/1/startStepId }
 unknown-reference.yaml:
   - { code: unknown-reference, line: 8, path: /interactions/0/targetId }
   - { code: unknown-reference, line: 9, path: /interactions/1/targetId }

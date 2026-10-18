@@ -4,7 +4,7 @@
 # Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/grocery/src/grocery.source.yaml --output examples/grocery/grocery.dataset.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset:
   id: grocery-demo
   name: Online grocery (demo)
@@ -173,7 +173,7 @@ flows:
     name: Place an order
     description: A customer pays for the basket; stock is reserved first and released if the card is declined.
     trigger: The customer chooses Pay in the web shop or the app.
-    x-phases:
+    phases:
       - id: order
         name: Order request
         description: The shop sends the basket, and the gateway passes it to the order service.

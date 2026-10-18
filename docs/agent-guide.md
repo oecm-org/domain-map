@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.2/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.3/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -76,9 +76,9 @@ The person who starts the agent prepares the ground:
 The [modeling recipes](producer-guide.md#modeling-recipes) cover gateways, callbacks, shared
 databases, caches, monoliths with modules and other common cases.
 
-Give a long flow its main stages as phases in `x-phases`
-([phases](producer-guide.md#phases)): a handful per flow, named in business terms, each
-starting with a step of the flow. The dataset stays in format 0.2, and other viewers ignore them.
+Give a flow of more than about ten steps its main stages as `phases`
+([phases](producer-guide.md#phases)): three to seven, named in business terms, each starting
+with a step of the flow, in the order the steps are written.
 
 ## The loop
 
@@ -142,7 +142,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.2/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.3/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

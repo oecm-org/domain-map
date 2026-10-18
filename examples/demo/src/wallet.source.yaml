@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -738,7 +738,7 @@ flows:
       provider's callback, which can be delayed and can arrive more than once.
     trigger: The customer confirms a top-up in the web wallet.
     # A trial of the guided variant: the main stages of the story, for a first overview.
-    x-phases:
+    phases:
       - id: request
         name: Customer request
         description: The customer asks for the top-up; the gateway checks access and passes it on.
@@ -916,7 +916,7 @@ flows:
     name: Send money with currency conversion
     description: A customer sends money from a wallet in one currency to a wallet in another.
     trigger: The customer confirms a transfer in the web wallet.
-    x-phases:
+    phases:
       - id: quote
         name: Quote
         description: The customer asks for an exchange rate and gets a quote that holds for a while.

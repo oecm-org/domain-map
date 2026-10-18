@@ -1,6 +1,6 @@
 # invalid-part: the main source lists parts it cannot use.
 # Bundle with: domain-map bundle invalid-part.source.yaml --output bundled.yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset: { id: fixture, name: Invalid part }
 parts:
   - parts/missing.yaml

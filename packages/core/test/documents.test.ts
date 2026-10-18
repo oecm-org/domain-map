@@ -76,7 +76,7 @@ webhooks:
 
 describe('document references', () => {
   const dataset = (content: string): Dataset => ({
-    specVersion: '0.2',
+    specVersion: '0.3',
     dataset: { id: 'refs', name: 'References' },
     documents: [document('json-schema', content)],
   });

@@ -1,5 +1,5 @@
 # duplicate-key: a mapping repeats a key.
-specVersion: '0.2'
+specVersion: '0.3'
 dataset:
   id: fixture
   name: Duplicate key

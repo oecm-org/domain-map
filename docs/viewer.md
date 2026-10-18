@@ -184,8 +184,8 @@ Flows (`flows`):
   Home and End walk through the steps; the size buttons scale the drawing.
 - `list`: the steps as nested lists.
 
-Phases: a flow with phases (`x-phases`, see the
-[producer guide](producer-guide.md#phases)) lists them above the drawing in every flow
+Phases: a flow with phases (see the [producer guide](producer-guide.md#phases)) lists them
+above the drawing in every flow
 view, the current step's phase filled and its description below. A phase leads to its first step
 in the walkthrough; one that the way of the route does not reach is dashed and leads to a way
 that does. The walkthrough names the phase ("Phase 3 of 6"). The route, the swimlane and the sequence

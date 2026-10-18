@@ -10,13 +10,13 @@ fixing structural errors can reveal further problems.
 
 ## Reading and structure
 
-| Code                       | Severity | Meaning and fix                                                                                                                                                             |
-| -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `parse-error`              | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax.                                                                          |
-| `duplicate-key`            | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.                                                                                  |
-| `unsupported-spec-version` | error    | `specVersion` names a format this version of DomainMap does not read. Convert the dataset.                                                                                  |
-| `migrated-spec-version`    | note     | The dataset is written in format 0.1 and was converted to 0.2 while it was read: a coverage per component replaces the evidence of each fact. Write it in 0.2 when you can. |
-| `schema-violation`         | error    | The dataset does not match the schema: missing or unknown properties, wrong types or values.                                                                                |
+| Code                       | Severity | Meaning and fix                                                                                                                                                                                                                                   |
+| -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parse-error`              | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax.                                                                                                                                                |
+| `duplicate-key`            | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.                                                                                                                                                        |
+| `unsupported-spec-version` | error    | `specVersion` names a format this version of DomainMap does not read. Convert the dataset.                                                                                                                                                        |
+| `migrated-spec-version`    | note     | The dataset is written in an older format and was converted to 0.3 while it was read: from 0.1 a coverage per component replaces the evidence of each fact; from 0.2 the `x-phases` of flows become their `phases`. Write it in 0.3 when you can. |
+| `schema-violation`         | error    | The dataset does not match the schema: missing or unknown properties, wrong types or values.                                                                                                                                                      |
 
 ## Identifiers and references
 
@@ -59,12 +59,11 @@ fixing structural errors can reveal further problems.
 
 ## Phases
 
-The phases of a flow, in the extension `x-phases` (see the
-[producer guide](producer-guide.md#phases)). While one of these is found, the viewer shows no
-phases for that flow.
+The phases of a flow (see the [producer guide](producer-guide.md#phases)); a phase ID used twice
+in one flow is a `duplicate-id`. While one of these is found, the viewer shows no phases for that
+flow.
 
-| Code                 | Severity | Meaning and fix                                                                                                                                              |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `invalid-phase`      | warning  | An entry of `x-phases` is not a phase. A phase has an `id`, used once in its flow, a `name` and a `startStepId`, and may have a `description`; nothing else. |
-| `unknown-phase-step` | warning  | A phase starts with a step that its flow does not have.                                                                                                      |
-| `phase-order`        | warning  | The first phase does not start with the first step of the flow, or a phase does not start after the one before it, in the order the steps are written.       |
+| Code                 | Severity | Meaning and fix                                                                                                                                        |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `unknown-phase-step` | error    | A phase starts with a step that its flow does not have.                                                                                                |
+| `phase-order`        | warning  | The first phase does not start with the first step of the flow, or a phase does not start after the one before it, in the order the steps are written. |

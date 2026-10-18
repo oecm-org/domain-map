@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.2/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.3/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.2/dataset.schema.json](../packages/schema/spec/0.2/dataset.schema.json):
+[packages/schema/spec/0.3/dataset.schema.json](../packages/schema/spec/0.3/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.2'
+specVersion: '0.3'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.2'
+specVersion: '0.3'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -550,13 +550,13 @@ subflows. Flows derived from code describe supported scenarios, not observed exe
 ### Phases
 
 Phases are the main stages of a flow's story, named so that a reader sees its outline before the
-steps. They are written in the extension `x-phases`.
+steps. They are optional; give them to a flow of more than about ten steps.
 
 ```yaml
 flows:
   - id: top-up
     name: Add money from a card
-    x-phases:
+    phases:
       - id: request
         name: Customer request
         description: The customer asks for the top-up; the gateway checks access.
@@ -572,9 +572,9 @@ belong to the phase of the subflow step. The first phase starts with the first s
 phase starts after the one before it. One way through a flow can pass only some of its phases:
 a rejected top-up never reaches the payment.
 
-Name the phases in business terms, a handful per flow; they do not replace the descriptions of
-the steps. `invalid-phase`, `unknown-phase-step` and `phase-order` report mistakes, and while
-one is found, the viewer shows no phases for that flow.
+Name the phases in business terms, three to seven per flow; they do not replace the descriptions
+of the steps. A phase ID is unique within its flow. `duplicate-id`, `unknown-phase-step` and
+`phase-order` report mistakes, and while one is found, the viewer shows no phases for that flow.
 
 ## Coverage and sources
 
@@ -679,8 +679,7 @@ sources:
 
 Every object accepts extra properties whose names start with `x-`, for example
 `x-runbook: https://runbooks.example.com/ledger`. Viewers ignore them; other tools can use them. Other unknown properties are
-errors, which catches typos. The one exception: the viewer shows the `x-phases` of flows (see
-[phases](#phases)).
+errors, which catches typos.
 
 ## Versions and compatibility
 
@@ -689,12 +688,17 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.2. A dataset of format 0.1 is still read: it is converted while it is
-read, and a note (`migrated-spec-version`) says so. Its per-fact evidence becomes a coverage per
-component: an unresolved component becomes uncovered, with its hint as the note; one with
-evidence from code, configuration or a running system becomes covered, one with other evidence
-partially covered; contradictions join the note; discovery runs are dropped. Write new datasets
-in 0.2.
+The current format is 0.3. Datasets of formats 0.1 and 0.2 are still read: they are converted
+while they are read, and a note (`migrated-spec-version`) says so.
+
+- **0.2 to 0.3:** the phases of a flow, written in the extension `x-phases`, become its
+  `phases`.
+- **0.1 to 0.2:** the per-fact evidence becomes a coverage per component: an unresolved
+  component becomes uncovered, with its hint as the note; one with evidence from code,
+  configuration or a running system becomes covered, one with other evidence partially covered;
+  contradictions join the note; discovery runs are dropped.
+
+Write new datasets in 0.3.
 
 ## Privacy
 
