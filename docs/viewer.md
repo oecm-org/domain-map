@@ -151,6 +151,11 @@ in the walkthrough; one that the way of the route does not reach is dashed and l
 that does. The walkthrough names the phase ("Phase 3 of 6"). The route, the swimlane and the sequence
 fade the steps of the other phases, and the list names each phase over its first step.
 
+The details of the selected step are the same in every flow view and go from the meaning to the
+detail: what happens, who talks to whom and how, and how well that is known when the step rests
+on components that are only partially covered or uncovered; then what can go wrong, the documented
+operations and what goes over the wire.
+
 The lists draw every page and stay available as the accessible views. The map does not draw
 the deployment perspective yet, and the radial graph needs a component; on those pages the
 C4 chart draws instead and says so. Diagram code loads only when a diagram is shown.
