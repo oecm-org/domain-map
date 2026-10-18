@@ -52,6 +52,7 @@ import { boundsOf } from '../../diagram/paths.ts';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps } from '../renderer.ts';
+import { cameraKey, keepCamera, keptCamera } from './camera.ts';
 import { ContractChips } from './ContractChips.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
@@ -388,8 +389,11 @@ function MapStage({
     },
     [focusId, layout, distances, overviewCamera],
   );
+  // Back to a map page finds the camera where it was left in this tab.
   const [initialViewport] = useState<Viewport>(() => {
     const size = pane();
+    const kept = keptCamera(cameraKey(window.location.hash), size);
+    if (kept) return kept;
     const camera = cameraFor(size);
     return {
       x: size.width / 2 - camera.x * camera.zoom,
@@ -400,10 +404,20 @@ function MapStage({
   // Once the pane has its final size, the camera settles there without moving.
   const onInit = useCallback(
     (instance: ReactFlowInstance) => {
-      const camera = cameraFor(pane());
+      const size = pane();
+      const kept = keptCamera(cameraKey(window.location.hash), size);
+      if (kept) {
+        void instance.setViewport(kept, { duration: 0 });
+        return;
+      }
+      const camera = cameraFor(size);
       void instance.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 0 });
     },
     [pane, cameraFor],
+  );
+  const onMoveEnd = useCallback(
+    (viewport: Viewport) => keepCamera(cameraKey(window.location.hash), viewport, pane()),
+    [pane],
   );
 
   // Filters only hide cards. When none of the remaining ones is in view, the map shows them.
@@ -496,6 +510,7 @@ function MapStage({
       onHoverRegion={setHoveredRegion}
       defaultViewport={initialViewport}
       onInit={onInit}
+      onMoveEnd={onMoveEnd}
       zoomOnScroll={focusId === undefined}
     >
       {state['contracts'] === 'on' && <ContractChips edges={drawnEdges} layout={layout} />}
