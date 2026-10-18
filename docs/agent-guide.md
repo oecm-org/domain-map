@@ -76,6 +76,10 @@ The person who starts the agent prepares the ground:
 The [modeling recipes](producer-guide.md#modeling-recipes) cover gateways, callbacks, shared
 databases, caches, monoliths with modules and other common cases.
 
+For the guided variant of the viewer, give a long flow its main stages as phases in `x-phases`
+([phases](producer-guide.md#phases-trial)): a handful per flow, named in business terms, each
+starting with a step of the flow. The dataset stays in format 0.2, and other viewers ignore them.
+
 ## The loop
 
 1. **Set the frame.** Write the main source: the `dataset` header (`id`, `name`, `description`,
@@ -149,7 +153,7 @@ outside that checkout.
 Dataset ID: <id>. Name: <name>. Domains: <list, or "propose them from the code">.
 Environments: <list>.
 This run: <a first run | an update since the revisions recorded in the parts>.
-Flows: <none for now | the scenarios to describe>.
+Flows: <none for now | the scenarios to describe>. Phases: <none | for the long flows>.
 
 Follow the rules, the loop and, for an update, the update steps of the agent guide. Stop when
 the whole dataset validates without errors and is bundled, and report what you added and
