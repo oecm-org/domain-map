@@ -287,6 +287,23 @@ flows:
   - id: place-order
     name: Place an order
     trigger: A customer confirms the basket in the storefront.
+    phases:
+      - id: order
+        name: Order
+        description: The basket becomes a pending order with its total.
+        startStepId: submit-order
+      - id: payment
+        name: Payment
+        description: The provider is asked to charge the card; the customer hears that the order was received.
+        startStepId: request-payment
+      - id: result
+        name: Payment result
+        description: The provider reports the result, or the unpaid order is cancelled in time.
+        startStepId: await-payment-result
+      - id: completion
+        name: Completion
+        description: A paid order is announced, shipped and booked.
+        startStepId: payment-outcome
     steps:
       - type: interaction
         id: submit-order

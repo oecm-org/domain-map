@@ -52,26 +52,30 @@ The person who starts the agent prepares the ground:
    personal data, and never rows of a database. Contract documents from a repository may carry
    example values and server addresses; remove what must not leave the organization before
    embedding them.
-6. **Keep the parts apart.** Each repository's part holds its own components, the interactions
+6. **Write it the same way every time.** Follow
+   [the conventions](producer-guide.md#writing-it-the-same-way-every-time) for names, sentences,
+   kinds, domains, interactions and flows. An update follows them too, and keeps the dataset's
+   existing style where it already does.
+7. **Keep the parts apart.** Each repository's part holds its own components, the interactions
    they start, the contracts they offer, their data stores, deployments and sources. Domains,
    environments, shared deployment resources, flows that cross repositories and shared sources
    belong in the main source. IDs are unique across all parts.
 
 ## What to read, and what it becomes
 
-| In the repository                                                                   | In the dataset                                                                                                                     |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Build files and entry points (`package.json`, `pom.xml`, `go.mod`, a `Dockerfile`)  | One component per deployable unit, with `kind`, `technology` (language, runtime, framework, version) and `repositoryIds`           |
-| README, the documentation folder, decision records                                  | `purpose`, `description` and `responsibilities`; glossary terms; a `document` source for what only the documents say               |
-| HTTP and gRPC clients, generated clients, base URLs in configuration                | Interactions from the caller to the callee, with `protocol`, `pattern: request-response` and `targets` when the operation is known |
-| Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with `contentFile`, `documentation` on the component that offers them, the operations that `targets` point at            |
-| Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer     |
-| Database migrations, ORM entities, repositories or DAOs                             | A data-store component and a data store with its entities and a `migrations` snapshot; `dataAccess` on each database interaction   |
-| Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment              |
-| Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` on interactions that exist in some environments only; never the values of secrets               |
-| Schedulers and cron definitions                                                     | Components of kind `job`, with `pattern: batch` on what they send                                                                  |
-| Calls to outside services (payment providers, e-mail, partners)                     | Components of kind `external-system`                                                                                               |
-| Orchestration code (sagas, process managers, step functions), documented scenarios  | Flows, only when asked for: every step uses a recorded interaction or is an action inside one component                            |
+| In the repository                                                                   | In the dataset                                                                                                                                      |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build files and entry points (`package.json`, `pom.xml`, `go.mod`, a `Dockerfile`)  | One component per deployable unit, with `kind`, `technology` (language, runtime, framework, version) and `repositoryIds`                            |
+| README, the documentation folder, decision records                                  | `purpose`, `description` and `responsibilities`; glossary terms; a `document` source for what only the documents say                                |
+| HTTP and gRPC clients, generated clients, base URLs in configuration                | Interactions from the caller to the callee, with `protocol`, `pattern: request-response` and `targets` when the operation is known                  |
+| Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with `contentFile`, `documentation` on the component that offers them, the operations that `targets` point at                             |
+| Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer, each with `targets` |
+| Database migrations, ORM entities, repositories or DAOs                             | A data-store component and a data store with its entities and a `migrations` snapshot; `dataAccess` on each database interaction                    |
+| Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment                               |
+| Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` on interactions that exist in some environments only; never the values of secrets                                |
+| Schedulers and cron definitions                                                     | Components of kind `job`, with `pattern: batch` on what they send                                                                                   |
+| Calls to outside services (payment providers, e-mail, partners)                     | Components of kind `external-system`                                                                                                                |
+| Orchestration code (sagas, process managers, step functions), documented scenarios  | Flows, only when asked for: every step uses a recorded interaction or is an action inside one component                                             |
 
 The [modeling recipes](producer-guide.md#modeling-recipes) cover gateways, callbacks, shared
 databases, caches, monoliths with modules and other common cases.

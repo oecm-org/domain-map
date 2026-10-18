@@ -223,10 +223,12 @@ $defs:
       name:
         type: string
         minLength: 1
-        description: Human-readable name.
+        description: >-
+          The business capability, as a short noun phrase in sentence case, such as "Payments"
+          or "Customer accounts".
       description:
         $ref: '#/$defs/text'
-        description: What the domain is about.
+        description: What the domain is about, in one or two sentences.
       parentId:
         $ref: '#/$defs/id'
         description: The parent domain, for subdomains.
@@ -326,19 +328,30 @@ $defs:
       name:
         type: string
         minLength: 1
-        description: Human-readable name used as the primary label.
+        description: >-
+          The name people use for it, in sentence case, without technical prefixes or suffixes,
+          environment or version, such as "Transfer service" or "Order database". The primary
+          label everywhere.
       kind:
         type: string
         minLength: 1
         description: >-
-          What the component is. Known values: web-client, mobile-client, service, function,
-          job, gateway, data-store, cache, broker, channel, external-system, library, unknown.
-          Other values are allowed and shown as given.
+          What the component is. Known values: web-client and mobile-client (what users run),
+          service (a long-running backend), function (serverless code run per event), job (runs
+          on a schedule or by hand), gateway (routes calls from clients to services), data-store
+          (a database or file store that keeps data), cache (keeps copies to answer faster),
+          broker (a message broker itself), channel (a topic or queue in a broker),
+          external-system (run by someone else), library (shared code not deployed on its own),
+          unknown (known to exist, kind not identified). Other values are allowed and shown as
+          given; prefer a known one.
         examples: [service, function, data-store, channel, external-system]
       purpose:
         type: string
         minLength: 1
-        description: One sentence about what the component is for, shown next to its name.
+        description: >-
+          One sentence about what the component is for, starting with a verb in the third person
+          and ending with a full stop, such as "Keeps each customer's wallets and balances."
+          Shown next to its name.
       description:
         $ref: '#/$defs/text'
         description: >-
@@ -351,7 +364,10 @@ $defs:
         description: What the component is built with or runs on.
       domainId:
         $ref: '#/$defs/id'
-        description: The domain the component belongs to.
+        description: >-
+          The domain whose business capability the component serves. Leave it out only for a
+          broker or channel that several domains share, an external system, or a dependency not
+          identified yet.
       parentId:
         $ref: '#/$defs/id'
         description: >-
@@ -543,7 +559,10 @@ $defs:
       name:
         type: string
         minLength: 1
-        description: Short label, for example the operation or message name.
+        description: >-
+          A short label in sentence case: for a request, what it asks for as a verb phrase
+          ("Reserve stock"); for a message, the event it carries ("Order placed"), the same on
+          both sides of the channel. Not the operation ID, which belongs in targets.
       description:
         $ref: '#/$defs/text'
         description: What the interaction is for, when the name does not say.
@@ -579,7 +598,10 @@ $defs:
       targets:
         type: array
         items: { $ref: '#/$defs/docTarget' }
-        description: The operations or messages this interaction uses.
+        description: >-
+          The operations or messages this interaction uses. Give them whenever a document describes
+          them, on every hop: from a client and from a gateway, from a producer and to a consumer.
+          Who calls or receives an operation is read from them.
       environmentIds:
         $ref: '#/$defs/idList'
         description: Environments where the interaction exists. Missing or empty means all.
@@ -685,7 +707,9 @@ $defs:
         description: Which leg of a request-response interaction the step shows.
       description:
         $ref: '#/$defs/text'
-        description: What happens in this step, in business terms.
+        description: >-
+          What happens in this step, in one sentence in business terms and the present tense,
+          such as "The web wallet sends the amount and a card token."
       asyncBoundary:
         type: boolean
         description: Processing continues asynchronously after this step.
@@ -710,7 +734,9 @@ $defs:
         description: The component that does the work.
       description:
         $ref: '#/$defs/text'
-        description: What the component does.
+        description: >-
+          What the component does, in one sentence in business terms and the present tense, such
+          as "Marks the top-up as failed."
       asyncBoundary:
         type: boolean
         description: Processing continues asynchronously after this step.
@@ -732,7 +758,7 @@ $defs:
       id: { $ref: '#/$defs/id' }
       description:
         $ref: '#/$defs/text'
-        description: What is decided.
+        description: What is decided, as a question or a sentence, such as "Is the payment approved?"
       branches:
         type: array
         minItems: 1
@@ -745,7 +771,10 @@ $defs:
             condition:
               type: string
               minLength: 1
-              description: When this branch runs.
+              description: >-
+                When this branch runs, as a short statement such as "Approved" or "Rejected by
+                risk rules". A business decision; a technical failure is the onFailure of its
+                step.
             steps:
               type: array
               items: { $ref: '#/$defs/step' }
@@ -850,12 +879,14 @@ $defs:
       name:
         type: string
         minLength: 1
-        description: Human-readable name of the scenario.
+        description: >-
+          What happens, as a phrase in sentence case starting with a verb, such as "Add money
+          from a card".
       description: { $ref: '#/$defs/text' }
       trigger:
         type: string
         minLength: 1
-        description: What starts the flow.
+        description: What starts the flow, in one sentence.
       steps:
         type: array
         minItems: 1

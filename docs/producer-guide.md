@@ -214,11 +214,92 @@ warns about IDs that disappeared without such an entry.
 References are always explicit fields such as `componentId` or `sourceId`, and the validator
 checks that each one points at an existing object of the right kind.
 
+## Writing it the same way every time
+
+Datasets of real systems are written by people and by AI agents, often several over time. The
+views compare, group and search what they find, so the same thing must be written the same way
+everywhere. These conventions are what a reader, and the views, can rely on.
+
+### Names and sentences
+
+| Field                           | Convention                                                                                                           | Example                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Domain `name`                   | The business capability, a short noun phrase in sentence case                                                        | Payments, Customer accounts                 |
+| Component `name`                | The name people use, in sentence case, without technical prefixes or suffixes, environment or version                | Transfer service, Order database, Web shop  |
+| Component `purpose`             | One sentence, starting with a verb in the third person, ending with a full stop                                      | Keeps each customer's wallets and balances. |
+| Interaction `name` of a request | What it asks for, as a verb phrase in sentence case; not the operation ID, which goes in `targets`                   | Reserve stock, Charge card                  |
+| Interaction `name` of a message | The event it carries, the same on both sides of the channel                                                          | Order placed                                |
+| Flow `name`                     | What happens, a phrase in sentence case starting with a verb                                                         | Add money from a card                       |
+| Flow `trigger`                  | What starts it, one sentence                                                                                         | The customer confirms a top-up.             |
+| Step `description`              | What happens, one sentence in business terms and the present tense                                                   | The provider reports the result.            |
+| Choice `condition`              | When the branch runs, a short statement                                                                              | Approved, Rejected by risk rules            |
+| Phase `name`                    | The stage, a short noun phrase                                                                                       | Payment initiation                          |
+| IDs                             | From natural keys, lowercase with hyphens, a kind suffix where names would collide (see [identifiers](#identifiers)) | `orders-api`, `orders-db`, `orders-topic`   |
+
+### The kind of a component
+
+| It is                                                  | `kind`                                   |
+| ------------------------------------------------------ | ---------------------------------------- |
+| What users run: a web front end, a mobile app          | `web-client`, `mobile-client`            |
+| A backend that runs all the time and answers calls     | `service`                                |
+| Serverless code that runs per event or request         | `function`                               |
+| Code that runs on a schedule or by hand, then stops    | `job`                                    |
+| A layer that routes calls from clients to services     | `gateway`                                |
+| A database, a file or object store that keeps data     | `data-store`                             |
+| A store that keeps copies to answer faster             | `cache`                                  |
+| The message broker itself                              | `broker`                                 |
+| A topic or queue inside a broker                       | `channel`, with the broker as `parentId` |
+| A system that someone else runs: a provider, a partner | `external-system`                        |
+| Shared code that is not deployed on its own            | `library`                                |
+| Known to exist, but what it is cannot be told yet      | `unknown`, with `coverage: uncovered`    |
+
+A managed cloud service is the kind of what the system uses it as: a managed database is a
+`data-store`, a managed queue a `channel`. Where it runs is a deployment resource.
+
+### Domains
+
+Every component that serves one business capability has a `domainId`: services, clients,
+functions, jobs, gateways, data stores and caches. Leave it out only for:
+
+- a broker, and a channel that components of several domains use; a channel used within one
+  domain belongs to it;
+- an external system;
+- a dependency that is not identified yet (`unknown`).
+
+The views group the components without a domain together, so nothing else should be there.
+
+### Interactions
+
+- **One interaction per operation and caller.** A client that calls three operations of an API
+  has three interactions; two clients that call the same operation have one each.
+- **`targets` on every hop.** Whenever a document describes the operation or the message, every
+  interaction that uses it points at it: from a client and from the gateway it goes through,
+  from a producer to the channel and from the channel to each consumer. Who calls or receives an
+  operation is read from these targets, and is incomplete where one is missing.
+- **No interaction for an answer.** A `request-response` interaction covers the answer; a flow
+  step shows it with `leg: response`. A callback is its own interaction, with
+  `pattern: callback` and `correlatesWith` pointing at the request.
+- **Through a channel, never around it.** A producer and a consumer are linked through the
+  channel only; the views derive the connection between them.
+
+### Flows
+
+- Each step uses a recorded interaction or is an action inside one component; record a missing
+  interaction first.
+- A business decision is a `choice`, with a branch per outcome. A technical failure, after the
+  `retry` that is tried, is the `onFailure` of its step, not a choice.
+- Waiting for something from outside, such as a callback, is a `wait` with its `timeout`; what
+  happens when it does not come is its `onFailure`.
+- Steps that several flows share become a flow of their own, run as a `subflow`.
+- Every branch and failure path that ends the scenario ends with an `end` step and its
+  `outcome`.
+- A flow of more than about ten steps gets three to seven [phases](#phases).
+
 ## Sections
 
 | Section               | Contains                                                                |
 | --------------------- | ----------------------------------------------------------------------- |
-| `dataset`             | ID, name, revision, generation time, generator, staleness threshold     |
+| `dataset`             | ID, name, description, revision, generation time, generator             |
 | `glossary`            | Business terms and the objects they relate to                           |
 | `domains`             | Business domains, optionally nested with `parentId`                     |
 | `environments`        | Production, staging and other environments                              |
@@ -244,10 +325,8 @@ carefully:
 
 - `name`: a human-readable name, not a code name;
 - `purpose`: one sentence about what the component is for;
-- `kind`: known values are `web-client`, `mobile-client`, `service`, `function`, `job`,
-  `gateway`, `data-store`, `cache`, `broker`, `channel`, `external-system`, `library` and
-  `unknown`; other values are allowed and shown as given, but the known ones get their own
-  shape and icon;
+- `kind`: one of the known values in [the kind of a component](#the-kind-of-a-component); other
+  values are allowed and shown as given, but the known ones get their own shape and icon;
 - `technology`: `language`, `runtime`, `framework`, `product` and `version`. A database shows
   its engine as `product`; a function shows its `language` and `runtime`.
 
@@ -334,6 +413,8 @@ interactions:
     name: Order placed
     protocol: kafka
     pattern: publish-subscribe
+    targets:
+      - { documentId: order-events-asyncapi, channel: orderEvents, message: orderPlaced }
   - id: orders-api-stores-orders
     sourceId: orders-api
     targetId: orders-db
@@ -649,24 +730,27 @@ sources:
 
 ## What the viewer shows from each part
 
-| Part of the dataset                                   | Where it shows                                                                                                                                              |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Components with `name`, `kind`, `purpose`, technology | Every diagram card, the component page, and search (names, aliases, code names, infrastructure IDs, technology)                                             |
-| Domains                                               | The boxes and regions components are grouped in, the domain filter, the traffic between domains                                                             |
-| Interactions                                          | Every line between components, the pair page, the protocol and environment filters                                                                          |
-| Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), the operation card beside each flow step, the contract marks on the map                 |
-| Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                       |
-| Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views |
-| Flows                                                 | The flow pages: swimlane, route on the map, sequence diagram and lists                                                                                      |
-| Glossary                                              | The glossary page and search                                                                                                                                |
-| Coverage and sources                                  | The coverage badges, the coverage filter, the coverage page and the details of each component                                                               |
+| Part of the dataset                                   | Where it shows                                                                                                                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Components with `name`, `kind`, `purpose`, technology | Every diagram card, the inspector, the component page, and search (names, aliases, code names, infrastructure IDs, technology)                                                                         |
+| Domains                                               | The regions of the map, a domain's page and its summary, the scope beside the breadcrumbs, the domain filter, the traffic between domains                                                              |
+| Interactions                                          | Every line and its label, the page of two components with where they meet in flows, the protocol and environment filters                                                                               |
+| Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), who calls or receives each operation, search by operation, the operation card beside each flow step, the contract marks on the map |
+| Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                                                                  |
+| Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views                                            |
+| Flows and phases                                      | The flow pages: route on the map, swimlane, sequence diagram and lists, with the phases above them and the ways through each flow                                                                      |
+| Glossary                                              | The glossary page and search                                                                                                                                                                           |
+| Coverage and sources                                  | The coverage badges, the coverage filter, the coverage page and the details of each component                                                                                                          |
 
 ## Checklist before sharing a dataset
 
 - `npx domain-map validate` reports no errors, and every warning is understood.
-- Every component has a human-readable `name`, a `purpose`, a `kind` from the known list
-  where one fits, and its `domainId`.
-- Every interaction has a `name`, and `unknown` only where it truly is unknown.
+- Names, purposes and descriptions follow [the conventions](#names-and-sentences).
+- Every component has a `name`, a `purpose`, a `kind` from the known list where one fits, and
+  its `domainId` unless [the domain rules](#domains) leave it out.
+- Every interaction has a `name`, `unknown` only where it truly is unknown, and `targets` on
+  every hop whose operation or message a document describes.
+- Flows of more than about ten steps have phases.
 - Every component has its `coverage`, and the sources name their commit and the date they were
   read.
 - IDs of objects that existed in the previous revision are unchanged, or listed in
