@@ -226,7 +226,12 @@ function MapStage({
   );
 
   // An expanded edge lists its interactions while it is the one just expanded, or while the
-  // pointer or the focus is on it, so that expanding many does not bury the map.
+  // pointer or the focus is on it, so that expanding many does not bury the map. "Expand all"
+  // asks for everything: every line and band is open and lists its interactions, at every level.
+  const everything = useMemo(
+    () => graph.edges.length > 0 && graph.edges.every((edge) => expandedEdges.has(edge.key)),
+    [graph.edges, expandedEdges],
+  );
   const [lastToggled, setLastToggled] = useState<string>();
   const toggle = useCallback(
     (key: string) => {
@@ -258,7 +263,7 @@ function MapStage({
             edge={edge}
             model={model}
             expanded={expanded}
-            justToggled={lastToggled === edge.key}
+            justToggled={everything || lastToggled === edge.key}
             onToggle={toggle}
             onOpenPair={onOpenPair}
           />
@@ -273,6 +278,7 @@ function MapStage({
     focusId,
     hoveredCard,
     expandedEdges,
+    everything,
     styles,
     model,
     lastToggled,
@@ -298,9 +304,10 @@ function MapStage({
           !large ||
           band.sourceId === hoveredRegion ||
           band.targetId === hoveredRegion ||
+          everything ||
           expandedEdges.has(band.key),
       ),
-    [traffic, large, hoveredRegion, expandedEdges],
+    [traffic, large, hoveredRegion, expandedEdges, everything],
   );
   const places = useMemo(
     () =>
@@ -353,14 +360,24 @@ function MapStage({
             band={band}
             layout={layout}
             model={model}
-            expanded={expandedEdges.has(band.key)}
-            justToggled={lastToggled === band.key}
+            expanded={everything || expandedEdges.has(band.key)}
+            justToggled={everything || lastToggled === band.key}
             compact={places.get(band.key)?.compact === true}
             onToggle={toggle}
           />
         ),
       })),
-    [shownTraffic, hoveredRegion, expandedEdges, layout, model, places, lastToggled, toggle],
+    [
+      shownTraffic,
+      hoveredRegion,
+      expandedEdges,
+      everything,
+      layout,
+      model,
+      places,
+      lastToggled,
+      toggle,
+    ],
   );
 
   const pane = useCallback((): Size => {
