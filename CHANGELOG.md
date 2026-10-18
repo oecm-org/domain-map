@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/apostx/domain-map/compare/v0.8.0...v0.9.0) (2026-10-18)
+
+
+### Features
+
+* **viewer:** open the architecture as the map by default ([#48](https://github.com/apostx/domain-map/issues/48)) ([ebc91d1](https://github.com/apostx/domain-map/commit/ebc91d10e4ae5066f36f43337176b44b6689c608))
+
+
+### Bug Fixes
+
+* **viewer:** lead back to the default view from a trial view ([#49](https://github.com/apostx/domain-map/issues/49)) ([8ec3e35](https://github.com/apostx/domain-map/commit/8ec3e3504446aa6b2baf2e44ef305021aaa49d2b))
+* **viewer:** show the tree of pages beside the home page too ([#50](https://github.com/apostx/domain-map/issues/50)) ([1629338](https://github.com/apostx/domain-map/commit/1629338719f77236b05e5a6e7ffb02e10c3768cb))
+
 ## [0.8.0](https://github.com/apostx/domain-map/compare/v0.7.2...v0.8.0) (2026-10-18)
 
 
