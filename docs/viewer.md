@@ -119,7 +119,10 @@ the map selects and does not leave the page: a domain (zooming to it, or its nam
 or a line between two. The inspector previews the selection, with the link that opens it:
 "Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
 selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
-`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was.
+`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. The map keeps
+its camera too, for each address without the selection, in this browser tab: Back, or a link to
+the same address, finds it where it was left. A pane of another size by then starts on the usual
+view, as does a browser that keeps no session data.
 
 A component's page works the same way on its neighborhood: a click on a neighbor or a line
 selects it, and with nothing selected the inspector sums up the component itself: whom it talks
