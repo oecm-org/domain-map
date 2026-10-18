@@ -9,6 +9,11 @@ export const CARD = { width: 240, height: 164 };
 export const REGION_PADDING = { top: 92, side: 48, bottom: 48 };
 /** Space between cards, and between regions. */
 const GAP = 40;
+/**
+ * The room between regions: zoomed out to the domains, the arrows between neighbours and their
+ * labels need it to be seen at all.
+ */
+const REGION_GAP = 140;
 /** The group that buildGraph puts components without a domain in. */
 export const NO_DOMAIN = 'no-domain';
 /**
@@ -119,7 +124,7 @@ export async function layoutMap(
     layoutOptions: {
       'elk.algorithm': 'rectpacking',
       'elk.aspectRatio': '1.7',
-      'elk.spacing.nodeNode': String(GAP),
+      'elk.spacing.nodeNode': String(REGION_GAP),
       'elk.expandNodes': 'true',
       'elk.padding': '[top=0,left=0,bottom=0,right=0]',
     },
@@ -461,6 +466,25 @@ export interface LabelPlace extends Point {
 const LABEL_POSITIONS = [0.5, 0.38, 0.62, 0.26, 0.74];
 
 /**
+ * Points for a label beside the middle of a short band, clear of the band: above or below a band
+ * that runs across, left or right of one that runs down. A label hangs 16 pixels above its point
+ * and is 42 high (see .map-arc-label).
+ */
+function besideBand(curve: Arc, width: number, zoom: number): Point[] {
+  const { middle } = curve;
+  const across = Math.abs(curve.end.x - curve.start.x) >= Math.abs(curve.end.y - curve.start.y);
+  if (across)
+    return [
+      { x: middle.x, y: middle.y - 32 / zoom },
+      { x: middle.x, y: middle.y + 22 / zoom },
+    ];
+  return [
+    { x: middle.x + (width / 2 + 8) / zoom, y: middle.y },
+    { x: middle.x - (width / 2 + 8) / zoom, y: middle.y },
+  ];
+}
+
+/**
  * Places the labels of the bands between regions so that they keep clear of each other and of
  * the regions' own text, the band with the most traffic first. Each label tries points along its
  * curve; when none is free, it takes the middle in its short form. Label sizes are in pixels on
@@ -504,7 +528,13 @@ export function placeBandLabels(
     if (!from || !to) continue;
     const curve = arc(from, to, BAND_BEND);
     const width = band.chars * 7 + 34;
-    const free = LABEL_POSITIONS.map((t) => pointOn(curve, t)).find(
+    // A band shorter on screen than its label would vanish under it: the label goes beside it.
+    const shown = Math.hypot(curve.end.x - curve.start.x, curve.end.y - curve.start.y) * zoom;
+    const candidates = [
+      ...(shown < width + 40 ? besideBand(curve, width, zoom) : []),
+      ...LABEL_POSITIONS.map((t) => pointOn(curve, t)),
+    ];
+    const free = candidates.find(
       (point) => !taken.some((box) => overlaps(box, boxAt(point, width, 42))),
     );
     if (free) {
