@@ -61,8 +61,28 @@ test('a contract opened from a step leads back to the same phase and way', async
 });
 
 test('a flow without phases shows none', async ({ page }) => {
-  await page.goto(address('/flow/transfer/step/request-quote'));
+  await page.goto(address('/flow/refund/step/receive-refund-request'));
   await expect(page.getByRole('navigation', { name: 'Walkthrough' })).toContainText('Step 1 of');
   await expect(phases(page)).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Walkthrough' })).not.toContainText('Phase');
+});
+
+test('the other flow views show the phases too', async ({ page }) => {
+  await page.goto('/#/flow/top-up/step/charge-card?dataset=demo&flows=list');
+  await expect(
+    page.locator('[data-flow-renderer="list"]').getByText('Phase 3: Payment initiation'),
+  ).toBeVisible();
+  await expect(currentPhase(page)).toContainText('Payment initiation');
+
+  // The swimlane and the sequence fade the steps of the other phases.
+  for (const view of ['swimlane', 'sequence']) {
+    await page.goto(`/#/flow/top-up/step/charge-card?dataset=demo&flows=${view}`);
+    const drawing = page.locator(`[data-flow-renderer="${view}"]`);
+    await expect(drawing.locator('[data-step-key="charge-card"]').first()).not.toHaveClass(
+      /out-of-phase/,
+    );
+    await expect(drawing.locator('[data-step-key="request-top-up"]').first()).toHaveClass(
+      /out-of-phase/,
+    );
+  }
 });

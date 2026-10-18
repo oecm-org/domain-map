@@ -1,4 +1,4 @@
-import { findStep, type Step } from '@domain-map/core';
+import { findStep, flowPhases, type Step } from '@domain-map/core';
 import { useEffect } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
@@ -25,6 +25,10 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
   useEffect(() => {
     if (selected) document.getElementById(`step-${selected}`)?.scrollIntoView({ block: 'center' });
   }, [selected]);
+  // With phases, each phase is named over the step it starts with.
+  const starts = new Map(
+    flowPhases(flow)?.phases.map((phase, index) => [phase.startStepId, { phase, index }]),
+  );
 
   return <StepList steps={flow.steps} />;
 
@@ -39,6 +43,11 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
             aria-current={step.id === selected ? 'step' : undefined}
             data-step-key={step.id}
           >
+            {starts.has(step.id) && (
+              <p className="step-phase">
+                Phase {(starts.get(step.id)?.index ?? 0) + 1}: {starts.get(step.id)?.phase.name}
+              </p>
+            )}
             <StepBody step={step} />
           </li>
         ))}

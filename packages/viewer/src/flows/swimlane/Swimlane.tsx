@@ -1,4 +1,4 @@
-import { type StepKey } from '@domain-map/core';
+import { flowPhases, type StepKey } from '@domain-map/core';
 import {
   useEffect,
   useId,
@@ -51,6 +51,10 @@ export default function Swimlane({
   const mode: LaneMode = state['lanes'] === 'domain' ? 'domain' : 'component';
   const layout = useMemo(() => layoutSwimlane(model, flow, mode), [model, flow, mode]);
   const selectedId = shownStep(model, flow, key);
+  // With phases, the steps of other phases than the selected step's fade.
+  const phases = flowPhases(flow);
+  const phase = key === undefined ? undefined : phases?.phaseOf(key);
+  const faded = (stepId: string) => phase !== undefined && phases?.phaseOf(stepId) !== phase;
   const selectedNode =
     selectedId === undefined ? undefined : layout.nodes.find((item) => item.stepId === selectedId);
   const numbers = useMemo(
@@ -195,6 +199,7 @@ export default function Swimlane({
               selectedId={selectedNode?.id}
               focusable={focusable}
               numbers={numbers}
+              faded={faded}
               subflowName={(id) => model.flows.get(id)?.name ?? id}
               onSelect={(stepId) => onSelectStep(stepId)}
               onOpenFlow={openFlow}
@@ -229,6 +234,7 @@ function Diagram({
   selectedId,
   focusable,
   numbers,
+  faded,
   subflowName,
   onSelect,
   onOpenFlow,
@@ -239,12 +245,19 @@ function Diagram({
   selectedId: string | undefined;
   focusable: string | undefined;
   numbers: ReadonlyMap<string, number>;
+  /** Whether a step lies outside the selected step's phase. */
+  faded(stepId: string): boolean;
   subflowName(id: string): string;
   onSelect(stepId: string): void;
   onOpenFlow(flowId: string): void;
 }) {
   const prefix = `swim${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const bodyWidth = layout.width - HEADER_WIDTH;
+  const stepOf = new Map(layout.nodes.map((item) => [item.id, item.stepId]));
+  const fadedNode = (id: string) => {
+    const stepId = stepOf.get(id);
+    return stepId !== undefined && faded(stepId);
+  };
   return (
     <div
       className="swim-drawing"
@@ -330,6 +343,7 @@ function Diagram({
             edge={edge}
             marker={`url(#${prefix}-${edge.failure ? 'failure' : 'normal'})`}
             lit={selectedId !== undefined && (edge.from === selectedId || edge.to === selectedId)}
+            faded={fadedNode(edge.from) || fadedNode(edge.to)}
           />
         ))}
         {layout.nodes.map((item) => (
@@ -340,6 +354,7 @@ function Diagram({
               ? { number: numbers.get(item.stepId) }
               : {})}
             selected={item.id === selectedId}
+            faded={fadedNode(item.id)}
             focusable={item.id === focusable}
             subflowName={subflowName}
             onSelect={onSelect}
@@ -358,10 +373,20 @@ function Diagram({
   );
 }
 
-function EdgeView({ edge, marker, lit }: { edge: FlowEdge; marker: string; lit: boolean }) {
+function EdgeView({
+  edge,
+  marker,
+  lit,
+  faded,
+}: {
+  edge: FlowEdge;
+  marker: string;
+  lit: boolean;
+  faded: boolean;
+}) {
   return (
     <g
-      className={`swim-edge${edge.failure ? ' swim-edge-failure' : ''}${lit ? ' swim-is-lit' : ''}`}
+      className={`swim-edge${edge.failure ? ' swim-edge-failure' : ''}${lit ? ' swim-is-lit' : ''}${faded ? ' swim-out-of-phase' : ''}`}
     >
       {edge.label && <title>{edge.label}</title>}
       <path d={roundedPath(edge.points, 8)} className="swim-edge-line" markerEnd={marker} />
@@ -392,6 +417,7 @@ function NodeView({
   item,
   number,
   selected,
+  faded,
   focusable,
   subflowName,
   onSelect,
@@ -400,6 +426,7 @@ function NodeView({
   item: FlowNode;
   number?: number;
   selected: boolean;
+  faded: boolean;
   focusable: boolean;
   subflowName(id: string): string;
   onSelect(stepId: string): void;
@@ -410,7 +437,7 @@ function NodeView({
   const subflowId = item.kind === 'call' ? facts?.subflowId : undefined;
   const title =
     subflowId !== undefined ? subflowName(subflowId) : (facts?.title ?? captionOf(item.kind));
-  const className = `swim-node swim-node-${item.kind}${selected ? ' swim-is-selected' : ''}`;
+  const className = `swim-node swim-node-${item.kind}${selected ? ' swim-is-selected' : ''}${faded ? ' swim-out-of-phase' : ''}`;
   const transform = `translate(${item.x},${item.y})`;
   const badge = number !== undefined && <Badge number={number} kind={item.kind} />;
   const shape = shapeOf(item, title);

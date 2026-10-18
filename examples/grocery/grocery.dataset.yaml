@@ -551,6 +551,23 @@ flows:
     name: Place an order
     description: A customer pays for the basket; stock is reserved first and released if the card is declined.
     trigger: The customer chooses Pay in the web shop or the app.
+    x-phases:
+      - id: order
+        name: Order request
+        description: The shop sends the basket, and the gateway passes it to the order service.
+        startStepId: send-basket
+      - id: stock
+        name: Stock reservation
+        description: The warehouse holds the products, or the customer learns which one is missing.
+        startStepId: reserve-stock
+      - id: payment
+        name: Payment
+        description: The card is charged; when it is declined, the reservation is released.
+        startStepId: charge-card
+      - id: fulfilment
+        name: Fulfilment
+        description: The order is stored and announced; the warehouse prepares it and the customer gets a confirmation.
+        startStepId: store-order
     steps:
       - type: interaction
         id: send-basket

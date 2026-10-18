@@ -876,6 +876,15 @@ th {
   margin: 0;
 }
 
+.step-phase {
+  margin: 0 0 0.2rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .step-anchor {
   color: var(--muted);
   text-decoration: none;
