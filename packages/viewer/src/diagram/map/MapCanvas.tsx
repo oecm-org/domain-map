@@ -32,15 +32,16 @@ import {
   type Size,
 } from './layout.ts';
 import type { Box } from '../paths.ts';
+import { useLevel, useLevelPin } from './level.tsx';
 import './map.css';
 import {
   CardView,
   LEVELS,
-  levelOf,
   MapActionsContext,
   RegionView,
   type CardNode,
   type Emphasis,
+  type Level,
   type MapActions,
   type RegionNode,
 } from './views.tsx';
@@ -225,7 +226,7 @@ export function MapCanvas({
   const { model } = useModel();
   const flow = useReactFlow();
   const store = useStoreApi();
-  const level = useStore((state) => levelOf(state.transform[2]));
+  const level = useLevel();
   // Labels keep their size on screen, so where they fit depends on the zoom, in coarse steps.
   const labelZoom = useStore((state) => Math.max(0.02, Math.round(state.transform[2] * 20) / 20));
   const wrapper = useRef<HTMLDivElement>(null);
@@ -608,11 +609,16 @@ function startAngle(curve: Arc): number {
   );
 }
 
-/** Three buttons that zoom to the domains, the components or their details. */
+/**
+ * Three buttons that zoom to the domains, the components or their details, and, where the map
+ * offers it, a switch that keeps the level while zooming.
+ */
 export function LevelControl({ domains }: { domains?: () => Camera | undefined }) {
   const flow = useReactFlow();
-  const level = useStore((state) => levelOf(state.transform[2]));
+  const level = useLevel();
+  const keep = useLevelPin();
   const go = (index: number) => {
+    if (keep?.pinned !== undefined) keep.pin(index as Level);
     const zoom = LEVELS[index]?.zoom ?? 1;
     // On a large map the domains need less than the usual zoom to be seen together.
     const whole = index === 0 ? domains?.() : undefined;
@@ -621,18 +627,30 @@ export function LevelControl({ domains }: { domains?: () => Camera | undefined }
     else void flow.zoomTo(zoom, { duration: motion(400) });
   };
   return (
-    <nav className="segmented map-levels" aria-label="Level of detail">
-      {LEVELS.map((item, index) => (
-        <button
-          key={item.name}
-          type="button"
-          aria-pressed={level === index}
-          onClick={() => go(index)}
-        >
-          {item.name}
-        </button>
-      ))}
-    </nav>
+    <>
+      <nav className="segmented map-levels" aria-label="Level of detail">
+        {LEVELS.map((item, index) => (
+          <button
+            key={item.name}
+            type="button"
+            aria-pressed={level === index}
+            onClick={() => go(index)}
+          >
+            {item.name}
+          </button>
+        ))}
+      </nav>
+      {keep && (
+        <label className="map-level-keep">
+          <input
+            type="checkbox"
+            checked={keep.pinned !== undefined}
+            onChange={(event) => keep.pin(event.target.checked ? level : undefined)}
+          />
+          Keep this level
+        </label>
+      )}
+    </>
   );
 }
 

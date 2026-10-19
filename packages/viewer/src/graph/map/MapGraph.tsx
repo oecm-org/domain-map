@@ -42,6 +42,7 @@ import {
   motion,
   type MapArc,
 } from '../../diagram/map/MapCanvas.tsx';
+import { LevelPins } from '../../diagram/map/level.tsx';
 import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
 import { boundsOf } from '../../diagram/paths.ts';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
@@ -59,7 +60,9 @@ const OVERVIEW_ZOOM = { min: LEVEL_STEPS[0] + 0.03, max: 1.05 };
 export default function MapGraph(props: GraphRendererProps) {
   return (
     <ReactFlowProvider>
-      <MapDiagram {...props} />
+      <LevelPins area="graph">
+        <MapDiagram {...props} />
+      </LevelPins>
     </ReactFlowProvider>
   );
 }

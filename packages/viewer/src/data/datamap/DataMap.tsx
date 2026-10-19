@@ -10,7 +10,6 @@ import {
   Position,
   ReactFlowProvider,
   useReactFlow,
-  useStore,
   type Edge,
   type EdgeProps,
   type Node,
@@ -34,7 +33,8 @@ import {
   motion,
   type MapArc,
 } from '../../diagram/map/MapCanvas.tsx';
-import { LEVEL_STEPS, LEVELS, levelOf, type CardNode } from '../../diagram/map/views.tsx';
+import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
+import { LEVEL_STEPS, LEVELS, type CardNode } from '../../diagram/map/views.tsx';
 import { KindIcon } from '../../diagram/kinds.tsx';
 import { registerController } from '../../diagram/registry.ts';
 import { buildGraph } from '../../graph/graph.ts';
@@ -120,7 +120,9 @@ function focusOf(scope: DataScope, selection: DataSelection | undefined): Focus 
 export default function DataMap(props: DataRendererProps) {
   return (
     <ReactFlowProvider>
-      <DataMapView {...props} />
+      <LevelPins area="data">
+        <DataMapView {...props} />
+      </LevelPins>
     </ReactFlowProvider>
   );
 }
@@ -253,7 +255,7 @@ function MapStage({
   onSelect(selection: DataSelection | undefined): void;
 }) {
   const flow = useReactFlow();
-  const level = useStore((state) => levelOf(state.transform[2]));
+  const level = useLevel();
   const large = layout.mode === 'grid';
   const focus = useMemo(() => focusOf(scope, selection), [scope, selection]);
   const select = useRef(onSelect);

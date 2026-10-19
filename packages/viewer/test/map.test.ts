@@ -20,7 +20,7 @@ import {
   regionTraffic,
   type MapLayout,
 } from '../src/diagram/map/layout.ts';
-import { cardFacts, levelOf } from '../src/diagram/map/views.tsx';
+import { cardFacts, levelOf, nextLevel } from '../src/diagram/map/views.tsx';
 import { buildGraph } from '../src/graph/graph.ts';
 
 const demo = validateText(
@@ -118,6 +118,28 @@ describe('the map', () => {
     expect(levelOf(0.62)).toBe(1);
     expect(levelOf(1.099)).toBe(1);
     expect(levelOf(1.1)).toBe(2);
+  });
+
+  it('keeps a level while zooming out a little, and gives it up further out', () => {
+    // Zooming in, the steps are where they always were.
+    expect(nextLevel(0, 0.61)).toBe(0);
+    expect(nextLevel(0, 0.62)).toBe(1);
+    expect(nextLevel(1, 1.1)).toBe(2);
+    // Zooming out, a level stays down to its return.
+    expect(nextLevel(1, 0.55)).toBe(1);
+    expect(nextLevel(1, 0.48)).toBe(1);
+    expect(nextLevel(1, 0.47)).toBe(0);
+    expect(nextLevel(2, 1.0)).toBe(2);
+    expect(nextLevel(2, 0.9)).toBe(1);
+    // A jump crosses as many levels as it passes, both ways.
+    expect(nextLevel(0, 1.4)).toBe(2);
+    expect(nextLevel(2, 0.3)).toBe(0);
+    // A map without a level yet takes the one its zoom calls for.
+    expect(nextLevel(undefined, 0.55)).toBe(0);
+    // The same zoom again changes nothing.
+    for (const zoom of [0.3, 0.5, 0.7, 1, 1.2])
+      for (const level of [0, 1, 2] as const)
+        expect(nextLevel(nextLevel(level, zoom), zoom)).toBe(nextLevel(level, zoom));
   });
 
   it('draws bands only between different regions, carrying every interaction between them', async () => {

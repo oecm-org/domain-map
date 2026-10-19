@@ -562,7 +562,8 @@ button.map-region-title:focus-visible,
   border: 1px dashed var(--danger);
 }
 
-.map-contracts-toggle {
+.map-contracts-toggle,
+.map-level-keep {
   display: inline-flex;
   gap: 0.35rem;
   align-items: center;
