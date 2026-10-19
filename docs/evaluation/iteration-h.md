@@ -27,5 +27,6 @@ perspective keep their views, and say so.
 
 ## Decision
 
-Open: the maintainer tries it on the demos and on a large dataset of their own, and keeps it or
-drops it.
+Parked on 2026-10-20: tried on the preview site, it did not prove useful yet next to the
+crowded map's bands on demand. The pull request stays open as a draft, to take up again if the
+need comes back.
