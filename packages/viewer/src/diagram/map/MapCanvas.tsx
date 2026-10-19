@@ -610,15 +610,16 @@ function startAngle(curve: Arc): number {
 }
 
 /**
- * Three buttons that zoom to the domains, the components or their details, and, where the map
- * offers it, a switch that keeps the level while zooming.
+ * Buttons that zoom to the domains, the components or their details. Where the map lets the
+ * reader keep a level, Auto comes first: it follows the zoom and marks the level shown lightly,
+ * and a level chosen is kept whatever the zoom, until Auto is chosen again.
  */
 export function LevelControl({ domains }: { domains?: () => Camera | undefined }) {
   const flow = useReactFlow();
   const level = useLevel();
   const keep = useLevelPin();
   const go = (index: number) => {
-    if (keep?.pinned !== undefined) keep.pin(index as Level);
+    keep?.pin(index as Level);
     const zoom = LEVELS[index]?.zoom ?? 1;
     // On a large map the domains need less than the usual zoom to be seen together.
     const whole = index === 0 ? domains?.() : undefined;
@@ -626,31 +627,34 @@ export function LevelControl({ domains }: { domains?: () => Camera | undefined }
       void flow.setCenter(whole.x, whole.y, { zoom: whole.zoom, duration: motion(400) });
     else void flow.zoomTo(zoom, { duration: motion(400) });
   };
+  const auto = keep !== undefined && keep.pinned === undefined;
   return (
-    <>
-      <nav className="segmented map-levels" aria-label="Level of detail">
-        {LEVELS.map((item, index) => (
-          <button
-            key={item.name}
-            type="button"
-            aria-pressed={level === index}
-            onClick={() => go(index)}
-          >
-            {item.name}
-          </button>
-        ))}
-      </nav>
+    <nav className="segmented map-levels" aria-label="Level of detail">
       {keep && (
-        <label className="map-level-keep">
-          <input
-            type="checkbox"
-            checked={keep.pinned !== undefined}
-            onChange={(event) => keep.pin(event.target.checked ? level : undefined)}
-          />
-          Keep this level
-        </label>
+        <button
+          type="button"
+          aria-pressed={auto}
+          title="Follow the zoom"
+          onClick={() => keep.pin(undefined)}
+        >
+          Auto
+        </button>
       )}
-    </>
+      {LEVELS.map((item, index) => (
+        <button
+          key={item.name}
+          type="button"
+          // The level shown is current; pressed is the one chosen, unless Auto is.
+          aria-pressed={keep ? keep.pinned === index : level === index}
+          aria-current={level === index ? 'true' : undefined}
+          className={auto && level === index ? 'map-level-shown' : undefined}
+          title={keep ? `Keep the ${item.name.toLowerCase()} level` : undefined}
+          onClick={() => go(index)}
+        >
+          {item.name}
+        </button>
+      ))}
+    </nav>
   );
 }
 

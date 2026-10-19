@@ -2,11 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './guard.ts';
 
 // Zooming out a little to see more components keeps them: a level gives way only further out
-// than where it appeared. A reader can also keep a level whatever the zoom.
+// than where it appeared. A level chosen is kept whatever the zoom, until Auto is chosen again.
 
 const levels = (page: Page) => page.getByRole('navigation', { name: 'Level of detail' });
-const shown = (page: Page) => levels(page).getByRole('button', { pressed: true });
-const keep = (page: Page) => page.getByRole('checkbox', { name: 'Keep this level' });
+/** The level the map shows. */
+const shown = (page: Page) => levels(page).locator('[aria-current="true"]');
+const auto = (page: Page) => levels(page).getByRole('button', { name: 'Auto' });
 
 /** The zoom of the map, read from its viewport. */
 function zoom(page: Page): Promise<number> {
@@ -32,6 +33,9 @@ async function openMap(page: Page) {
   await page.goto('/#/?dataset=demo');
   await expect(page.locator('.map-card-node').first()).toBeVisible();
   await expect(shown(page)).toHaveText('Components');
+  // Auto follows the zoom, and the level shown is marked without being chosen.
+  await expect(auto(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(shown(page)).toHaveAttribute('aria-pressed', 'false');
 }
 
 test('a level stays while zooming out a little and gives way further out', async ({ page }) => {
@@ -51,9 +55,14 @@ test('a level stays while zooming out a little and gives way further out', async
   await expect(shown(page)).toHaveText('Components');
 });
 
-test('a kept level stays whatever the zoom, until it is let go', async ({ page }) => {
+test('a chosen level stays whatever the zoom, until Auto is chosen', async ({ page }) => {
   await openMap(page);
-  await keep(page).check();
+  await levels(page).getByRole('button', { name: 'Components' }).click();
+  await expect(levels(page).getByRole('button', { name: 'Components' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(auto(page)).toHaveAttribute('aria-pressed', 'false');
 
   await wheelUntil(page, true, (value) => value < 0.35);
   await expect(shown(page)).toHaveText('Components');
@@ -67,11 +76,15 @@ test('a kept level stays whatever the zoom, until it is let go', async ({ page }
 
   // The choice lasts in this tab, also on the next visit of the map.
   await page.reload();
-  await expect(keep(page)).toBeChecked();
+  await expect(levels(page).getByRole('button', { name: 'Details' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(shown(page)).toHaveText('Details');
 
-  // Let go, the level follows the zoom again.
-  await keep(page).uncheck();
+  // With Auto, the level follows the zoom again.
+  await auto(page).click();
+  await expect(auto(page)).toHaveAttribute('aria-pressed', 'true');
   await wheelUntil(page, true, (value) => value < 0.45);
   await expect(shown(page)).toHaveText('Domains');
 });
