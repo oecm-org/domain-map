@@ -70,6 +70,8 @@ test('a kept level stays whatever the zoom, until it is let go', async ({ page }
   await expect(keep(page)).toBeChecked();
   await expect(shown(page)).toHaveText('Details');
 
+  // Let go, the level follows the zoom again.
   await keep(page).uncheck();
-  await expect(shown(page)).not.toHaveText('Details');
+  await wheelUntil(page, true, (value) => value < 0.45);
+  await expect(shown(page)).toHaveText('Domains');
 });
