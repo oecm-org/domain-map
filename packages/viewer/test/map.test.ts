@@ -98,6 +98,78 @@ describe('the map layout', () => {
     expect(placeGraph(map, filtered).regions.map((region) => region.id)).toEqual(['payments']);
   });
 
+  it('arranges each domain mixed, in layers or in a grid, with every card once and none on another', async () => {
+    const crowded = buildModel(
+      generateDataset({ components: 120, interactions: 300, seed: 4, domains: 6 }),
+    );
+    for (const source of [
+      whole,
+      buildGraph(
+        { model: crowded, filter: {}, now: new Date('2026-10-11') },
+        { perspective: 'logical' },
+      ),
+    ]) {
+      for (const arrangement of ['mixed', 'layered', 'grid'] as const) {
+        const map = await layoutMap(source, layout, undefined, arrangement);
+        expect(map.arrangement).toBe(arrangement);
+        expect(map.cards.size, arrangement).toBe(source.nodes.length);
+        expectCardsInRegions(map);
+        const cards = [...map.cards.values()];
+        for (const [index, first] of cards.entries())
+          for (const second of cards.slice(index + 1)) {
+            const apart =
+              first.x + first.width <= second.x ||
+              second.x + second.width <= first.x ||
+              first.y + first.height <= second.y ||
+              second.y + second.height <= first.y;
+            expect(apart, `${arrangement}: ${first.id} and ${second.id}`).toBe(true);
+          }
+      }
+    }
+    expect((await layoutMap(whole, layout)).arrangement).toBe('mixed');
+  });
+
+  it('keeps the cards that call one another in a domain above the ones they call, when mixed', async () => {
+    const map = await layoutMap(whole, layout, undefined, 'mixed');
+    const inside = whole.edges.filter(
+      (edge) =>
+        edge.sourceId !== edge.targetId &&
+        map.cards.get(edge.sourceId)?.regionId === map.cards.get(edge.targetId)?.regionId,
+    );
+    expect(inside.length).toBeGreaterThan(0);
+    const downward = inside.filter(
+      (edge) => (map.cards.get(edge.sourceId)?.y ?? 0) < (map.cards.get(edge.targetId)?.y ?? 0),
+    );
+    // Cycles aside, a caller stands above what it calls.
+    expect(downward.length / inside.length).toBeGreaterThan(0.7);
+  });
+
+  it('puts like next to like in a grid: what people use first, what is outside last', async () => {
+    const map = await layoutMap(whole, layout, undefined, 'grid');
+    const rank = (id: string) =>
+      [
+        'web-client',
+        'mobile-client',
+        'gateway',
+        'service',
+        'function',
+        'job',
+        'channel',
+        'broker',
+        'data-store',
+        'cache',
+        'external-system',
+        'unknown',
+      ].indexOf(model.components.get(id)?.kind ?? '');
+    for (const region of map.regions.values()) {
+      const cards = [...map.cards.values()]
+        .filter((card) => card.regionId === region.id)
+        .sort((a, b) => a.y - b.y || a.x - b.x);
+      const ranks = cards.map((card) => rank(card.id));
+      expect(ranks, region.id).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
+
   it('packs large maps in grids, still one region per domain', async () => {
     const large = buildModel(generateDataset({ components: 450, interactions: 1800, seed: 7 }));
     const graph = buildGraph(

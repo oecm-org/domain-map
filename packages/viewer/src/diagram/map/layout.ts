@@ -46,8 +46,17 @@ export interface MapCard extends Box {
 }
 
 /** One picture for every zoom level and every page; filters only hide cards. */
+/**
+ * How each region arranges its cards: in layers along the interactions inside it, in a grid, or
+ * mixed, the cards that call one another in layers and the others in a grid below them.
+ */
+export type Arrangement = 'mixed' | 'layered' | 'grid';
+
 export interface MapLayout {
+  /** Whole, or as a large map whose regions hold grids and whose lines are drawn on demand. */
   mode: 'layered' | 'grid';
+  /** How the regions arranged their cards; always a grid on a large map. */
+  arrangement: Arrangement;
   regions: ReadonlyMap<string, MapRegion>;
   cards: ReadonlyMap<string, MapCard>;
   bounds: Box;
@@ -56,15 +65,16 @@ export interface MapLayout {
 /**
  * Lays out the map of a graph, which should hold every component of the dataset: one region
  * per domain, plus one for components without a domain, packed together like countries. Inside
- * a region the cards stand in layers along the interactions between them, top down, or in a
- * grid when the map is large. Packing stretches regions to fill their row; their cards move to
- * the middle of the space.
+ * a region the cards stand as the arrangement says (mixed by default), or in a grid when the
+ * map is large. Packing stretches regions to fill their row; their cards move to the middle of
+ * the space.
  */
 export async function layoutMap(
   graph: GraphData,
   elk: ElkLayout,
   /** A size for cards that need more room than the usual one, such as data stores. */
   size: (componentId: string) => Size | undefined = () => undefined,
+  arrangement: Arrangement = 'mixed',
 ): Promise<MapLayout> {
   const mode: MapLayout['mode'] = graph.nodes.length <= LAYERED_LIMIT ? 'layered' : 'grid';
   const sizeOf = (id: string): Size => size(id) ?? CARD;
@@ -85,20 +95,13 @@ export async function layoutMap(
       members: members.get(group.id) ?? [],
     }));
 
-  // In a grid, cards stand at fixed places inside their region before packing.
-  const grids = new Map<string, Map<string, Point>>();
-  const children: ElkNode[] = places.map((place) => {
-    if (mode === 'grid') {
-      const grid = gridOf(place.members, sizeOf);
-      grids.set(place.id, grid.places);
-      return {
-        id: `region:${place.id}`,
-        width: grid.width + REGION_PADDING.side * 2,
-        height: grid.height + REGION_PADDING.top + REGION_PADDING.bottom,
-      };
-    }
-    const inside = new Set(place.members);
-    const edges: ElkExtendedEdge[] = graph.edges
+  const arranged: Arrangement = mode === 'grid' ? 'grid' : arrangement;
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  // The cards of a grid stand by kind, then by name, so that like stands with like.
+  const tidy = (ids: readonly string[]) => [...ids].sort((a, b) => tidyOrder(nodes, a, b));
+  const innerEdges = (members: readonly string[]): ElkExtendedEdge[] => {
+    const inside = new Set(members);
+    return graph.edges
       .filter(
         (edge) =>
           edge.sourceId !== edge.targetId && inside.has(edge.sourceId) && inside.has(edge.targetId),
@@ -108,20 +111,84 @@ export async function layoutMap(
         sources: [`card:${edge.sourceId}`],
         targets: [`card:${edge.targetId}`],
       }));
+  };
+  const layered = (padding: string) => ({
+    'elk.algorithm': 'layered',
+    'elk.direction': 'DOWN',
+    'elk.padding': padding,
+    'elk.spacing.nodeNode': String(GAP),
+    'elk.layered.spacing.nodeNodeBetweenLayers': '64',
+    'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
+    'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+    'elk.randomSeed': '3',
+  });
+
+  // Mixed: each chain of cards linked by interactions inside their region is laid out in layers,
+  // as a tile of its own.
+  const chains = new Map<string, Block[]>();
+  if (arranged === 'mixed')
+    await Promise.all(
+      places.map(async (place) => {
+        const edges = innerEdges(place.members);
+        const groups = linkedGroups(place.members, edges);
+        if (groups.length === 0) return;
+        const linked = groups.flat();
+        const result = await elk({
+          id: `chains:${place.id}`,
+          layoutOptions: layered('[top=0,left=0,bottom=0,right=0]'),
+          children: linked.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
+          edges,
+        });
+        const at = new Map(
+          (result.children ?? []).map((card) => [
+            card.id.slice('card:'.length),
+            { x: card.x ?? 0, y: card.y ?? 0 },
+          ]),
+        );
+        chains.set(
+          place.id,
+          groups.map((group) => {
+            const boxes = group.map((id) => ({ ...(at.get(id) ?? { x: 0, y: 0 }), ...sizeOf(id) }));
+            const box = boundsOf(boxes);
+            return {
+              width: box.width,
+              height: box.height,
+              places: new Map(
+                group.map((id) => {
+                  const point = at.get(id) ?? { x: 0, y: 0 };
+                  return [id, { x: point.x - box.x, y: point.y - box.y }];
+                }),
+              ),
+            };
+          }),
+        );
+      }),
+    );
+
+  // In a grid, and in a mixed region, cards stand at fixed places inside their region before
+  // packing.
+  const grids = new Map<string, Map<string, Point>>();
+  const children: ElkNode[] = places.map((place) => {
+    if (arranged === 'layered')
+      return {
+        id: `region:${place.id}`,
+        layoutOptions: layered(
+          `[top=${REGION_PADDING.top},left=${REGION_PADDING.side},bottom=${REGION_PADDING.bottom},right=${REGION_PADDING.side}]`,
+        ),
+        children: place.members.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
+        edges: innerEdges(place.members),
+      };
+    const content =
+      mode === 'grid'
+        ? gridOf(place.members, sizeOf)
+        : arranged === 'grid'
+          ? gridOf(tidy(place.members), sizeOf)
+          : mixedOf(chains.get(place.id) ?? [], tidy(place.members), sizeOf);
+    grids.set(place.id, content.places);
     return {
       id: `region:${place.id}`,
-      layoutOptions: {
-        'elk.algorithm': 'layered',
-        'elk.direction': 'DOWN',
-        'elk.padding': `[top=${REGION_PADDING.top},left=${REGION_PADDING.side},bottom=${REGION_PADDING.bottom},right=${REGION_PADDING.side}]`,
-        'elk.spacing.nodeNode': String(GAP),
-        'elk.layered.spacing.nodeNodeBetweenLayers': '64',
-        'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
-        'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-        'elk.randomSeed': '3',
-      },
-      children: place.members.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
-      edges,
+      width: content.width + REGION_PADDING.side * 2,
+      height: content.height + REGION_PADDING.top + REGION_PADDING.bottom,
     };
   });
 
@@ -173,15 +240,155 @@ export async function layoutMap(
       cards.set(card.id, { ...card, x: region.x + card.x + shiftX, y: region.y + card.y + shiftY });
     }
   }
-  return { mode, regions, cards, bounds: boundsOf(regions.values()) };
+  return { mode, arrangement: arranged, regions, cards, bounds: boundsOf(regions.values()) };
+}
+
+/** Cards laid out together, with their size. */
+interface Block {
+  width: number;
+  height: number;
+  places: Map<string, Point>;
+}
+
+/** The order of kinds in a grid: what people use first, what is outside last. */
+const KIND_ORDER = [
+  'web-client',
+  'mobile-client',
+  'gateway',
+  'service',
+  'function',
+  'job',
+  'channel',
+  'broker',
+  'data-store',
+  'cache',
+  'external-system',
+  'unknown',
+];
+
+function tidyOrder(
+  nodes: ReadonlyMap<string, { kind: string; name: string }>,
+  a: string,
+  b: string,
+): number {
+  const rank = (id: string) => {
+    const index = KIND_ORDER.indexOf(nodes.get(id)?.kind ?? '');
+    return index < 0 ? KIND_ORDER.length : index;
+  };
+  return rank(a) - rank(b) || (nodes.get(a)?.name ?? a).localeCompare(nodes.get(b)?.name ?? b);
+}
+
+/**
+ * The groups of members that interactions inside the region link together, the larger first;
+ * members on their own are left out.
+ */
+function linkedGroups(members: readonly string[], edges: readonly ElkExtendedEdge[]): string[][] {
+  const parent = new Map(members.map((id) => [id, id]));
+  const root = (id: string): string => {
+    const up = parent.get(id) ?? id;
+    if (up === id) return id;
+    const top = root(up);
+    parent.set(id, top);
+    return top;
+  };
+  const linked = new Set<string>();
+  for (const edge of edges) {
+    const [source, target] = [edge.sources[0], edge.targets[0]].map((id) =>
+      (id ?? '').slice('card:'.length),
+    );
+    if (!source || !target || !parent.has(source) || !parent.has(target)) continue;
+    linked.add(source);
+    linked.add(target);
+    parent.set(root(source), root(target));
+  }
+  const groups = new Map<string, string[]>();
+  for (const id of members) {
+    if (!linked.has(id)) continue;
+    const key = root(id);
+    groups.set(key, [...(groups.get(key) ?? []), id]);
+  }
+  return [...groups.values()].sort((a, b) => b.length - a.length);
+}
+
+/**
+ * A mixed region: its chains, each in layers, packed in rows about as wide as a grid of the
+ * same cards would be, the larger first; the cards on their own fill the room a row of chains
+ * leaves at its end, in a small grid as tall as the row, and then rows of their own, in grid
+ * order, so that no row has gaps.
+ */
+function mixedOf(
+  chains: readonly Block[],
+  members: readonly string[],
+  sizeOf: (id: string) => Size,
+) {
+  const inChains = new Set(chains.flatMap((chain) => [...chain.places.keys()]));
+  const singles = members.filter((id) => !inChains.has(id));
+  const cell = {
+    width: Math.max(CARD.width, ...singles.map((id) => sizeOf(id).width)),
+    height: Math.max(CARD.height, ...singles.map((id) => sizeOf(id).height)),
+  };
+  const area =
+    chains.reduce((sum, chain) => sum + (chain.width + GAP) * (chain.height + GAP), 0) +
+    singles.length * (cell.width + GAP) * (cell.height + GAP);
+  const rowWidth = Math.max(
+    cell.width,
+    ...chains.map((chain) => chain.width),
+    Math.sqrt(area * 1.7),
+  );
+  const places = new Map<string, Point>();
+  let width = 0;
+  let next = 0;
+  // Fills a rectangle with the next cards on their own, row by row.
+  const fill = (left: number, top: number, room: Size) => {
+    const columns = Math.floor((room.width + GAP) / (cell.width + GAP));
+    const rows = Math.floor((room.height + GAP) / (cell.height + GAP));
+    for (let row = 0; row < rows; row++)
+      for (let column = 0; column < columns && next < singles.length; column++) {
+        const id = singles[next++] as string;
+        const x = left + column * (cell.width + GAP);
+        places.set(id, { x, y: top + row * (cell.height + GAP) });
+        width = Math.max(width, x + cell.width);
+      }
+  };
+
+  let x = 0;
+  let y = 0;
+  let rowHeight = 0;
+  const endRow = () => {
+    fill(x, y, { width: rowWidth - x, height: rowHeight });
+    y += rowHeight + GAP;
+    x = 0;
+    rowHeight = 0;
+  };
+  for (const chain of chains) {
+    if (x > 0 && x + chain.width > rowWidth) endRow();
+    for (const [id, at] of chain.places) places.set(id, { x: x + at.x, y: y + at.y });
+    width = Math.max(width, x + chain.width);
+    x += chain.width + GAP;
+    rowHeight = Math.max(rowHeight, chain.height);
+  }
+  if (chains.length > 0) endRow();
+  // The cards left stand in rows of their own.
+  const left = singles.length - next;
+  if (left > 0) {
+    const columns = Math.max(1, Math.floor((rowWidth + GAP) / (cell.width + GAP)));
+    const rows = Math.ceil(left / columns);
+    fill(0, y, { width: rowWidth, height: rows * (cell.height + GAP) - GAP });
+    y += rows * (cell.height + GAP);
+  }
+  return { places, width, height: Math.max(0, y - GAP) };
 }
 
 /**
  * A grid of cards, about as wide as it is high, relative to its top left corner. Every cell
  * has the size of the largest card in it.
  */
-function gridOf(ids: readonly string[], sizeOf: (id: string) => Size) {
-  const columns = Math.max(1, Math.ceil(Math.sqrt(ids.length * 0.9)));
+function gridOf(
+  ids: readonly string[],
+  sizeOf: (id: string) => Size,
+  wanted = Math.ceil(Math.sqrt(ids.length * 0.9)),
+) {
+  const columns = Math.max(1, wanted);
   const rows = Math.ceil(ids.length / columns);
   const cell = {
     width: Math.max(CARD.width, ...ids.map((id) => sizeOf(id).width)),

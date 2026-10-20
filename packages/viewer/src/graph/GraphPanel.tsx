@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useRoute } from '../app/router.ts';
+import { routeHash, useRoute } from '../app/router.ts';
 import { useRendererState } from '../renderers/state.ts';
 import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import { graphRendererFor } from './active.ts';
@@ -33,6 +33,19 @@ type GraphPanelProps = Omit<GraphRendererProps, 'state' | 'onStateChange'> & {
 export function GraphPanel({ target, ...props }: GraphPanelProps) {
   const { renderer, chosen, available } = useGraphRenderer(target);
   const { state, setState } = useRendererState(renderer);
+  const route = useRoute();
+  // The renderer's own choice, offered in the view menu below the views.
+  const offered = renderer.choice;
+  const choice = offered && {
+    label: offered.label,
+    current: state[offered.param] ?? offered.options[0]?.id ?? '',
+    options: offered.options.map((option, index) => ({
+      ...option,
+      href: routeHash(route, {
+        [`${renderer.id}.${offered.param}`]: index === 0 ? undefined : option.id,
+      }),
+    })),
+  };
   const root = useRef<HTMLDivElement>(null);
   const api = useMemo(
     () =>
@@ -50,7 +63,13 @@ export function GraphPanel({ target, ...props }: GraphPanelProps) {
           instead.
         </p>
       )}
-      <ViewMenu renderers={available} current={renderer.id} param="graph" label="Show as">
+      <ViewMenu
+        renderers={available}
+        current={renderer.id}
+        param="graph"
+        label="Show as"
+        {...(choice ? { choice } : {})}
+      >
         <div ref={root} data-graph-renderer={renderer.id}>
           <Renderer {...props} state={state} onStateChange={setState} />
         </div>

@@ -67,3 +67,12 @@
   font-size: 0.8rem;
   font-weight: 400;
 }
+
+/* A renderer's own choice, below the views. */
+.vm-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
