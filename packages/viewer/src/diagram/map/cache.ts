@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { buildGraph } from '../../graph/graph.ts';
 import { layoutInWorker, type ElkLayout } from '../elk.ts';
 import { recall, remember } from '../memory.ts';
-import { layoutMap, type MapLayout, type Size } from './layout.ts';
+import { layoutMap, type Arrangement, type MapLayout, type Size } from './layout.ts';
 
 interface Entry {
   promise: Promise<MapLayout>;
@@ -19,24 +19,26 @@ export interface MapVariant {
 
 const KEY = 'map.layout';
 
-const keyOf = (variant: MapVariant | undefined) => (variant ? `${KEY}.${variant.key}` : KEY);
+const keyOf = (variant: MapVariant | undefined, arrangement: Arrangement) =>
+  `${variant ? `${KEY}.${variant.key}` : KEY}.${arrangement}`;
 
 /**
  * The map of a dataset, laid out once from every component and interaction, without filters,
  * so that every page and every filter shows the same picture. It lasts while the dataset is
- * open; a failed layout is tried again the next time.
+ * open, for each arrangement; a failed layout is tried again the next time.
  */
 export function mapLayoutFor(
   model: DatasetModel,
   elk: ElkLayout = layoutInWorker,
   variant?: MapVariant,
+  arrangement: Arrangement = 'mixed',
 ) {
-  const key = keyOf(variant);
+  const key = keyOf(variant, arrangement);
   const known = recall<Entry>(model, key);
   if (known) return known.promise;
   const graph = buildGraph({ model, filter: {}, now: new Date() }, { perspective: 'logical' });
   const entry: Entry = {
-    promise: layoutMap(graph, elk, variant?.size).then(
+    promise: layoutMap(graph, elk, variant?.size, arrangement).then(
       (layout) => {
         entry.layout = layout;
         return layout;
@@ -52,8 +54,12 @@ export function mapLayoutFor(
 }
 
 /** The map of a dataset when it is laid out already. */
-export function readyMapLayout(model: DatasetModel, variant?: MapVariant): MapLayout | undefined {
-  return recall<Entry>(model, keyOf(variant))?.layout;
+export function readyMapLayout(
+  model: DatasetModel,
+  variant?: MapVariant,
+  arrangement: Arrangement = 'mixed',
+): MapLayout | undefined {
+  return recall<Entry>(model, keyOf(variant, arrangement))?.layout;
 }
 
 export type MapLayoutState =
@@ -62,13 +68,17 @@ export type MapLayoutState =
   | { status: 'failed'; message: string };
 
 /** The map of the open dataset, laid out in a web worker on first use. */
-export function useMapLayout(model: DatasetModel, variant?: MapVariant): MapLayoutState {
+export function useMapLayout(
+  model: DatasetModel,
+  variant?: MapVariant,
+  arrangement: Arrangement = 'mixed',
+): MapLayoutState {
   const [state, setState] = useState<MapLayoutState>(() => {
-    const layout = readyMapLayout(model, variant);
+    const layout = readyMapLayout(model, variant, arrangement);
     return layout ? { status: 'ready', layout } : { status: 'pending' };
   });
   useEffect(() => {
-    const layout = readyMapLayout(model, variant);
+    const layout = readyMapLayout(model, variant, arrangement);
     if (layout) {
       setState((current) =>
         current.status === 'ready' && current.layout === layout
@@ -79,7 +89,7 @@ export function useMapLayout(model: DatasetModel, variant?: MapVariant): MapLayo
     }
     let current = true;
     setState({ status: 'pending' });
-    mapLayoutFor(model, layoutInWorker, variant).then(
+    mapLayoutFor(model, layoutInWorker, variant, arrangement).then(
       (ready) => {
         if (current) setState({ status: 'ready', layout: ready });
       },
@@ -91,6 +101,6 @@ export function useMapLayout(model: DatasetModel, variant?: MapVariant): MapLayo
       current = false;
     };
     // A variant is the same while its key is.
-  }, [model, variant?.key]);
+  }, [model, variant?.key, arrangement]);
   return state;
 }

@@ -170,6 +170,10 @@ Components (`graph`):
   tab, for each kind of map (architecture, data, hosting).
   **Full screen** shows the map, with the inspector beside it, on the whole screen; Escape or
   **Exit full screen** gives it back.
+  Each domain arranges its cards mixed by default: the cards that call one another inside it in
+  layers, the caller above, and the others in a grid by kind and name. The view menu offers
+  **In layers** and **In a grid** too, on trial (`map.layout=layered` or `grid`); the flow's
+  route and the data map stay mixed. A map of more than 400 components uses a grid.
   Between two domains, one band stands for both directions, with an arrowhead at each end
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),

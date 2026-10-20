@@ -28,6 +28,7 @@ import {
   placeBandLabels,
   placeGraph,
   regionTraffic,
+  type Arrangement,
   type Camera,
   type MapBand,
   type MapLayout,
@@ -71,7 +72,7 @@ function MapDiagram(props: GraphRendererProps) {
   const { graph } = props;
   const { model } = useModel();
   const route = useRoute();
-  const state = useMapLayout(model);
+  const state = useMapLayout(model, undefined, arrangementOf(props.state['layout']));
   const container = useRef<HTMLDivElement>(null);
   const focus = graph.focusId !== undefined;
 
@@ -559,6 +560,11 @@ function MapStage({
       cull={sparse}
     ></MapCanvas>
   );
+}
+
+/** The arrangement the address asks for; mixed unless it names another. */
+function arrangementOf(value: string | undefined): Arrangement {
+  return value === 'layered' || value === 'grid' ? value : 'mixed';
 }
 
 /**

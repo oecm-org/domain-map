@@ -28,7 +28,16 @@ export const mapRenderer: GraphRenderer = {
   apiVersion: GRAPH_RENDERER_API_VERSION,
   Component: LazyMap,
   createTestApi: pannedTestApi('map'),
-  params: ['labels'],
+  params: ['labels', 'layout'],
+  choice: {
+    param: 'layout',
+    label: 'Arrange each domain',
+    options: [
+      { id: 'mixed', label: 'Mixed' },
+      { id: 'layered', label: 'In layers' },
+      { id: 'grid', label: 'In a grid' },
+    ],
+  },
   draws: ({ perspective }) => perspective === 'logical',
   unavailable: 'it shows components by domain; where things run is not on the map yet',
   focusScope: 'whole',

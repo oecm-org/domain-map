@@ -17,6 +17,14 @@ interface Choice {
   label: string;
 }
 
+/** A choice of the renderer's own, below the views: its options with their addresses. */
+export interface RendererChoice {
+  label: string;
+  current: string;
+  /** The first is the default. */
+  options: readonly (Choice & { href: string })[];
+}
+
 /** Where the right click landed, or where the keyboard opened the menu. */
 interface Opened {
   x: number;
@@ -37,6 +45,7 @@ export function ViewMenu({
   current,
   param,
   label,
+  choice,
   children,
 }: {
   renderers: readonly Choice[];
@@ -44,12 +53,16 @@ export function ViewMenu({
   current: string;
   param: string;
   label: string;
+  /** A choice of the renderer's own, offered below the views. */
+  choice?: RendererChoice;
   children: ReactNode;
 }) {
   const route = useRoute();
   const [opened, setOpened] = useState<Opened>();
   const fallback = renderers[0]?.id;
-  const switchable = renderers.length > 1;
+  const switchable = renderers.length > 1 || choice !== undefined;
+  const chosen = choice?.options.find((option) => option.id === choice.current);
+  const usual = choice?.options[0];
 
   const onContextMenu = (event: MouseEvent) => {
     if (!switchable || ownMenu(event)) return;
@@ -80,6 +93,11 @@ export function ViewMenu({
           the other views.
         </p>
       )}
+      {chosen && usual && chosen !== usual && (
+        <p className="vm-note">
+          {choice?.label}: {chosen.label} (trial). <a href={usual.href}>Back to {usual.label}</a>.
+        </p>
+      )}
       {children}
       {opened &&
         createPortal(
@@ -89,6 +107,7 @@ export function ViewMenu({
             items={renderers.map((item) => ({ ...item, href: hrefOf(item.id) }))}
             current={current}
             fallback={fallback}
+            {...(choice ? { choice } : {})}
             onClose={(restore) => {
               setOpened(undefined);
               if (restore && opened.from instanceof HTMLElement) opened.from.focus();
@@ -117,6 +136,7 @@ function Menu({
   items,
   current,
   fallback,
+  choice,
   onClose,
 }: {
   label: string;
@@ -124,6 +144,7 @@ function Menu({
   items: readonly (Choice & { href: string })[];
   current: string;
   fallback: string | undefined;
+  choice?: RendererChoice;
   /** `restore` gives the focus back to where it was before the menu opened. */
   onClose: (restore: boolean) => void;
 }) {
@@ -221,6 +242,27 @@ function Menu({
           {item.id === fallback && <span className="vm-default"> (default)</span>}
         </a>
       ))}
+      {choice && (
+        <div role="group" aria-label={choice.label} className="vm-group">
+          <div className="vm-title" aria-hidden="true">
+            {choice.label}
+          </div>
+          {choice.options.map((option, index) => (
+            <a
+              key={option.id}
+              role="menuitemradio"
+              aria-checked={option.id === choice.current}
+              tabIndex={-1}
+              className="vm-item"
+              href={option.href}
+              onClick={() => close.current(false)}
+            >
+              {option.label}
+              {index === 0 && <span className="vm-default"> (default)</span>}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -71,6 +71,24 @@ test.describe('the view menu', () => {
     await expect(page.getByRole('menu')).toHaveCount(0);
   });
 
+  test('offers the map its own arrangement below the views, kept in the address', async ({
+    page,
+  }) => {
+    await page.goto('/#/?dataset=demo');
+    const menu = await openViewMenu(page, 'graph');
+    const arrangements = menu.getByRole('group', { name: 'Arrange each domain' });
+    await expect(arrangements.getByRole('menuitemradio', { name: /^Mixed/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await arrangements.getByRole('menuitemradio', { name: 'In a grid' }).click();
+    await expect(page).toHaveURL(/map\.layout=grid/);
+    await expect(page.getByText('Arrange each domain: In a grid (trial).')).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Mixed' }).click();
+    await expect(page).not.toHaveURL(/map\.layout/);
+    await expect(page.getByText(/\(trial\)/)).toHaveCount(0);
+  });
+
   test('offers the views on every kind of page', async ({ page }) => {
     for (const [address, param] of [
       ['/#/?dataset=demo', 'graph'],
