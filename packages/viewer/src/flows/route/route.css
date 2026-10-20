@@ -23,6 +23,17 @@
   }
 }
 
+/* On the whole screen the route fills it, with the step's details beside the map. */
+.route-renderer:fullscreen {
+  padding: 16px;
+  overflow: auto;
+  background: var(--background);
+}
+
+.route-renderer:fullscreen .route-diagram {
+  height: calc(100vh - 6rem);
+}
+
 .route-stage {
   position: absolute;
   inset: 0;

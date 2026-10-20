@@ -512,6 +512,17 @@ button {
   }
 }
 
+/* On the whole screen the map page fills it, the map growing with it. */
+.map-page:fullscreen {
+  padding: 16px;
+  overflow: auto;
+  background: var(--background);
+}
+
+.map-page:fullscreen .dm-diagram {
+  height: calc(100vh - 7rem);
+}
+
 .inspector {
   display: flex;
   flex-direction: column;

@@ -44,6 +44,7 @@ import {
 import { LevelPins } from '../../diagram/map/level.tsx';
 import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
 import { boundsOf } from '../../diagram/paths.ts';
+import { FullscreenButton } from '../../diagram/Fullscreen.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps } from '../renderer.ts';
@@ -98,6 +99,10 @@ function MapDiagram(props: GraphRendererProps) {
             : {})}
         />
         <MapLegend />
+        {/* The map takes the screen with the inspector beside it, where the page has one. */}
+        <FullscreenButton
+          target={() => container.current?.closest('.map-page') ?? container.current}
+        />
         <label className="map-labels-toggle">
           <input
             type="checkbox"
