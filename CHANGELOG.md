@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/apostx/domain-map/compare/v0.11.0...v0.12.0) (2026-10-20)
+
+
+### Features
+
+* **viewer:** keep a map's level while zooming out a little, or whatever the zoom ([#83](https://github.com/apostx/domain-map/issues/83)) ([727edb8](https://github.com/apostx/domain-map/commit/727edb87c571130c31a23861eb5d123a47d3ca27))
+* **viewer:** let every domain of a map say the same when zoomed out ([#85](https://github.com/apostx/domain-map/issues/85)) ([66339f3](https://github.com/apostx/domain-map/commit/66339f3d440f2bcde127405b5baac970fa134e64))
+* **viewer:** one switch for the labels of the map, saying what runs on each line ([#84](https://github.com/apostx/domain-map/issues/84)) ([6e93fac](https://github.com/apostx/domain-map/commit/6e93facd5bf5e139f139cab13c45252aaaa9c89c))
+* **viewer:** show the map and a flow's route on the whole screen ([#88](https://github.com/apostx/domain-map/issues/88)) ([2b2ec59](https://github.com/apostx/domain-map/commit/2b2ec59a4bae2a530f952dc089ab2d97ae5f947c))
+
+
+### Bug Fixes
+
+* **viewer:** frame both ends of each step on the route, however far apart ([#87](https://github.com/apostx/domain-map/issues/87)) ([fc884d0](https://github.com/apostx/domain-map/commit/fc884d03770d518b6b3764384cb32a89eb257cac))
+
 ## [0.11.0](https://github.com/apostx/domain-map/compare/v0.10.0...v0.11.0) (2026-10-18)
 
 
