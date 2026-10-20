@@ -72,6 +72,11 @@ export type RegionNode = Node<
     emphasis: Emphasis;
     /** The region the page has selected. */
     selected?: boolean;
+    /**
+     * How much the region says when zoomed out: 1 its name and how many components, 2 also its
+     * description and their kinds. Every region of a map says the same.
+     */
+    room?: 1 | 2;
   },
   'map-region'
 >;
@@ -101,12 +106,9 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
   const { region, slot, shown, emphasis, selected } = data;
   const stats = useMemo(() => kindCounts(model, shown), [model, shown]);
   const open = region.domain ? (actions.selectRegion ?? actions.openRegion) : undefined;
-  // Zoomed out, a region says as much as fits: name, description and counts on a large region,
-  // the name and how many components on a smaller one, only the name on a small one.
-  const room = useStore((state) => {
-    const width = region.width * state.transform[2];
-    return width > 260 ? 2 : width > 120 ? 1 : 0;
-  });
+  // Zoomed out, a region says its name and how many components, and its description and their
+  // kinds when every region of the map has room for them.
+  const room = data.room ?? 1;
   return (
     <div
       className={`map-region map-slot-${slot} map-is-${emphasis}${selected ? ' map-region-selected' : ''}`}
@@ -122,12 +124,10 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
       >
         <strong>{region.name}</strong>
         {room === 2 && region.description && <span>{region.description}</span>}
-        {room > 0 && (
-          <span className="map-region-stats">
-            {shown.length} component{shown.length === 1 ? '' : 's'}
-            {room === 2 && stats ? `: ${stats}` : ''}
-          </span>
-        )}
+        <span className="map-region-stats">
+          {shown.length} component{shown.length === 1 ? '' : 's'}
+          {room === 2 && stats ? `: ${stats}` : ''}
+        </span>
       </button>
       {open ? (
         <button

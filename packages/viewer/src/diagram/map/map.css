@@ -139,21 +139,21 @@ button.map-region-title:focus-visible,
   color: var(--muted);
 }
 
-/* Smaller regions on screen say less, in smaller letters, and never spill over. */
-.map-level-0 .map-region-overview.map-room-1 strong {
-  font-size: calc(16px * var(--inv));
-}
-
-.map-level-0 .map-region-overview.map-room-0 {
+/* Without room for descriptions, a region's text shrinks with a narrow region rather than
+   breaking words or ending in an ellipsis, so every region says the same. */
+.map-level-0 .map-region-overview.map-room-1 {
+  container-type: inline-size;
   padding: 4%;
 }
 
-.map-level-0 .map-region-overview.map-room-0 strong {
+.map-level-0 .map-region-overview.map-room-1 strong {
   max-width: 100%;
-  overflow: hidden;
-  font-size: calc(12px * var(--inv));
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-size: min(calc(15px * var(--inv)), 13cqi);
+  overflow-wrap: break-word;
+}
+
+.map-level-0 .map-region-overview.map-room-1 span {
+  font-size: min(calc(13px * var(--inv)), 10cqi);
 }
 
 /* Cards */
