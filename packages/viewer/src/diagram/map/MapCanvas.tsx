@@ -65,7 +65,8 @@ export interface MapArc {
   /** About how many characters wide the label is, to keep labels clear of each other. */
   labelChars?: number;
   /**
-   * Whether its label shows; without it, the label shows on lit arcs and on every band.
+   * Whether its label shows, at every level; without it, the label shows on every band, and on
+   * arcs that are lit or at the details level.
    */
   labelled?: boolean;
   /** Arrowheads at both ends, for a band that stands for both directions. */
@@ -415,9 +416,7 @@ export function MapCanvas({
           both: item.both === true,
           labelShown:
             item.pinned === true ||
-            (band
-              ? item.labelled !== false
-              : level === 2 || (item.labelled ?? item.emphasis === 'lit')),
+            (item.labelled ?? (band || level === 2 || item.emphasis === 'lit')),
           ...(item.title !== undefined ? { title: item.title } : {}),
         },
       };

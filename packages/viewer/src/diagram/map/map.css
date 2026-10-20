@@ -156,10 +156,6 @@ button.map-region-title:focus-visible,
   text-overflow: ellipsis;
 }
 
-.map-arc-label.map-is-compact .map-edge-tech {
-  display: none;
-}
-
 /* Cards */
 .map-card {
   position: relative;
@@ -448,10 +444,6 @@ button.map-region-title:focus-visible,
   text-align: left;
 }
 
-.map-edge-tech {
-  color: var(--muted);
-}
-
 .map-arc-label-band .map-edge-toggle {
   font-size: 13px;
   font-weight: 650;
@@ -531,38 +523,17 @@ button.map-region-title:focus-visible,
   }
 }
 
-/* The contract layer: documented operations and missing contracts on the lines */
-.map-contract-chip {
-  position: absolute;
-  display: inline-flex;
-  gap: 3px;
-  pointer-events: auto;
-  transform-origin: 0 0;
-  white-space: nowrap;
-}
-
-.map-contract-chip a {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 650;
-  text-decoration: none;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
-}
-
-.map-contract-ops {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-.map-contract-missing {
+/* What the contracts say, in a line's label: a gap in red, an operation as a link. */
+.map-edge-gap {
   color: var(--danger);
-  background: var(--danger-soft);
-  border: 1px dashed var(--danger);
+  font-weight: 650;
 }
 
-.map-contracts-toggle {
+.map-edge-op {
+  font-weight: 600;
+}
+
+.map-labels-toggle {
   display: inline-flex;
   gap: 0.35rem;
   align-items: center;

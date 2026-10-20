@@ -1,6 +1,5 @@
 import {
   interactionStyle,
-  summarizeCounts,
   type Count,
   type DatasetModel,
   type InteractionStyle,
@@ -49,7 +48,7 @@ import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps } from '../renderer.ts';
 import { cameraKey, keepCamera, keptCamera } from './camera.ts';
-import { ContractChips } from './ContractChips.tsx';
+import { lineContracts, type InteractionContract, type LineContracts } from './contracts.ts';
 
 /** Where the map was looked at last, kept while the dataset is open. */
 /** The zoom of a component page, which fits the neighborhood within these limits. */
@@ -99,18 +98,18 @@ function MapDiagram(props: GraphRendererProps) {
             : {})}
         />
         <MapLegend />
-        <label className="map-contracts-toggle">
+        <label className="map-labels-toggle">
           <input
             type="checkbox"
-            checked={props.state['contracts'] === 'on'}
+            checked={props.state['labels'] !== 'off'}
             onChange={(event) => {
               const next: Record<string, string> = { ...props.state };
-              if (event.target.checked) next['contracts'] = 'on';
-              else delete next['contracts'];
+              if (event.target.checked) delete next['labels'];
+              else next['labels'] = 'off';
               props.onStateChange(next, { replace: true });
             }}
           />
-          Contracts on the lines
+          Labels on the lines
         </label>
         {focus && <p className="dm-note map-note">Hold Ctrl and scroll, or pinch, to zoom.</p>}
       </div>
@@ -172,6 +171,16 @@ function MapStage({
 }: StageProps) {
   const { model } = useModel();
   const flow = useReactFlow();
+  const route = useRoute();
+  // Labels are on unless the reader turned them off; the contracts add what they say to them.
+  const labelsOn = state['labels'] !== 'off';
+  const contracts = useMemo(
+    () =>
+      lineContracts(model, graph.edges, (segments, extra) =>
+        buildHash(segments, route.params, extra),
+      ),
+    [model, graph.edges, route.params],
+  );
   const [hoveredCard, setHoveredCard] = useState<string>();
   const [hoveredRegion, setHoveredRegion] = useState<string>();
   const focusId = graph.focusId;
@@ -238,7 +247,7 @@ function MapStage({
     (key: string) => setOpen((current) => (current === key ? undefined : key)),
     [],
   );
-  // Labels show on the lines of what the page is about or has selected; pointing only lights.
+  // The lines of what the page is about or has selected, which a sparse map draws as well.
   const labelled = useMemo(() => {
     const keys = new Set(near);
     for (const edge of graph.edges) {
@@ -276,13 +285,15 @@ function MapStage({
         targetId: edge.targetId,
         style: styles.get(edge.key) ?? 'call',
         emphasis: near.has(edge.key) || hovered.has(edge.key) ? 'lit' : quiet ? 'dim' : 'normal',
-        pinned: expanded,
-        labelled: labelled.has(edge.key),
-        labelChars: labelWidth(model, edge),
+        // With labels on, every line drawn has one, at every level; off, none has.
+        pinned: expanded && labelsOn,
+        labelled: labelsOn,
+        labelChars: headline(model, edge.interactionIds).length,
         label: (
           <EdgeLabel
             edge={edge}
             model={model}
+            contracts={contracts.get(edge.key)}
             expanded={expanded}
             onToggle={toggle}
             onOpenPair={onOpenPair}
@@ -299,17 +310,13 @@ function MapStage({
     hoveredCard,
     open,
     labelled,
+    labelsOn,
+    contracts,
     styles,
     model,
     toggle,
     onOpenPair,
   ]);
-
-  // The lines drawn, for layers over them.
-  const drawnEdges = useMemo(() => {
-    const keys = new Set(arcs.map((item) => item.key));
-    return graph.edges.filter((edge) => keys.has(edge.key));
-  }, [arcs, graph.edges]);
 
   const traffic = useMemo(
     () => joinDirections(regionTraffic(graph.edges, (id) => layout.cards.get(id)?.regionId)),
@@ -342,10 +349,7 @@ function MapStage({
             sourceId: band.sourceId,
             targetId: band.targetId,
             count: band.count,
-            chars: Math.max(
-              `> ${band.count} interactions`.length,
-              protocolSummary(band.protocols).length,
-            ),
+            chars: `> ${headline(model, bandInteractions(band))}`.length,
           })),
         layout,
         zoom,
@@ -359,8 +363,11 @@ function MapStage({
         },
         sparse ? focusRegion : undefined,
       ),
-    [shownTraffic, resting, open, layout, zoom, sparse, focusRegion],
+    [shownTraffic, resting, open, layout, zoom, sparse, focusRegion, model],
   );
+  // The bands of a view all say the same: what runs on them when every label has room, only how
+  // many interactions when one has not, so that no two labels side by side read differently.
+  const short = useMemo(() => [...places.values()].some((place) => place.compact), [places]);
   // A sparse map lights the bands of the region in focus, pointed at or selected; another one
   // lights those of the region under the pointer.
   const litRegion = sparse ? focusRegion : hoveredRegion;
@@ -380,25 +387,20 @@ function MapStage({
               ? 'lit'
               : 'dim',
         // The outline only shows where the weight is; its labels come with a region.
-        ...(resting && open !== band.key ? { labelled: false } : {}),
-        ...(places.has(band.key)
-          ? {
-              labelAt: places.get(band.key),
-              compact: places.get(band.key)?.compact === true,
-            }
-          : {}),
+        ...(!labelsOn || (resting && open !== band.key) ? { labelled: false } : {}),
+        ...(places.has(band.key) ? { labelAt: places.get(band.key), compact: short } : {}),
         label: (
           <BandLabel
             band={band}
             layout={layout}
             model={model}
             expanded={open === band.key}
-            compact={places.get(band.key)?.compact === true}
+            short={short}
             onToggle={toggle}
           />
         ),
       })),
-    [shownTraffic, litRegion, resting, open, layout, model, places, toggle],
+    [shownTraffic, litRegion, resting, labelsOn, open, layout, model, places, short, toggle],
   );
 
   const pane = useCallback((): Size => {
@@ -550,9 +552,7 @@ function MapStage({
       onMoveEnd={onMoveEnd}
       zoomOnScroll={focusId === undefined}
       cull={sparse}
-    >
-      {state['contracts'] === 'on' && <ContractChips edges={drawnEdges} layout={layout} />}
-    </MapCanvas>
+    ></MapCanvas>
   );
 }
 
@@ -605,38 +605,33 @@ function edgeStyles(
   return result;
 }
 
-/** "http ×5, grpc", or "kafka" for a single interaction. */
-function protocolSummary(counts: readonly Count[]): string {
-  const only = counts.length === 1 ? counts[0] : undefined;
-  return only && only.count === 1 ? only.value : summarizeCounts(counts);
-}
-
-function shorten(text: string, length: number): string {
-  return text.length > length ? `${text.slice(0, length - 1)}…` : text;
+/** The protocols of a line, the most used first: "http, kafka". */
+function protocolNames(counts: readonly Count[]): string {
+  return counts.map((item) => item.value).join(', ');
 }
 
 const nameOf = (model: DatasetModel, id: string) => model.components.get(id)?.name ?? id;
 
 /**
- * The label of an edge between components: what happens and how. It expands into the
- * interactions behind it.
+ * The label of an edge between components: how many calls, messages and data accesses. It
+ * expands into the interactions behind it, with their protocols and contracts.
  */
 function EdgeLabel({
   edge,
   model,
+  contracts,
   expanded,
   onToggle,
   onOpenPair,
 }: {
   edge: GraphEdge;
   model: DatasetModel;
+  contracts: LineContracts | undefined;
   expanded: boolean;
   onToggle(key: string): void;
   onOpenPair(sourceId: string, targetId: string): void;
 }) {
   const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
-  const what =
-    names.slice(0, 2).join(', ') + (names.length > 2 ? `, +${names.length - 2} more` : '');
   const count = edge.interactionIds.length;
   const between = `from ${nameOf(model, edge.sourceId)} to ${nameOf(model, edge.targetId)}`;
   return (
@@ -660,8 +655,7 @@ function EdgeLabel({
           {expanded ? '▾' : '▸'}
         </span>
         <span className="map-edge-lines">
-          <span>{shorten(what, 40)}</span>
-          <span className="map-edge-tech">{protocolSummary(edge.protocols)}</span>
+          <span>{headline(model, edge.interactionIds)}</span>
         </span>
       </button>
       {expanded && (
@@ -682,6 +676,7 @@ function EdgeLabel({
                       only in {interaction.environmentIds.join(', ')}
                     </span>
                   ) : null}
+                  <ContractLink contract={contracts?.get(interactionId)} />
                 </li>
               );
             })}
@@ -699,20 +694,24 @@ function EdgeLabel({
   );
 }
 
-/** The label of the traffic between two regions; it expands into the edges behind it. */
+/**
+ * The label of the traffic between two regions, said as on a line; it expands into the edges
+ * behind it, with their protocols.
+ */
 function BandLabel({
   band,
   layout,
   model,
   expanded,
-  compact,
+  short,
   onToggle,
 }: {
   band: MapBand;
   layout: MapLayout;
   model: DatasetModel;
   expanded: boolean;
-  compact: boolean;
+  /** Only how many interactions, as every band of the view says when one has no room. */
+  short: boolean;
   onToggle(key: string): void;
 }) {
   const regionName = (id: string) => layout.regions.get(id)?.name ?? id;
@@ -734,10 +733,7 @@ function BandLabel({
           {expanded ? '▾' : '▸'}
         </span>
         <span className="map-edge-lines">
-          <span>
-            {compact ? band.count : `${band.count} interaction${band.count === 1 ? '' : 's'}`}
-          </span>
-          <span className="map-edge-tech">{protocolSummary(band.protocols)}</span>
+          <span>{short ? band.count : headline(model, bandInteractions(band))}</span>
         </span>
       </button>
       {expanded && (
@@ -749,8 +745,7 @@ function BandLabel({
                   {nameOf(model, member.sourceId)} → {nameOf(model, member.targetId)}
                 </PairLink>{' '}
                 <span className="pattern">
-                  {member.interactionIds.length} interaction
-                  {member.interactionIds.length === 1 ? '' : 's'}
+                  {headline(model, member.interactionIds)}, {protocolNames(member.protocols)}
                 </span>
               </li>
             ))}
@@ -761,10 +756,54 @@ function BandLabel({
   );
 }
 
-/** How many characters wide an edge's label is: its names, or its protocols if longer. */
-function labelWidth(model: DatasetModel, edge: GraphEdge): number {
-  const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
-  const what =
-    names.slice(0, 2).join(', ') + (names.length > 2 ? `, +${names.length - 2} more` : '');
-  return Math.max(Math.min(what.length, 40), protocolSummary(edge.protocols).length);
+/** The words of a label for each kind of interaction, as the legend names the lines. */
+const KIND_WORDS: Record<InteractionStyle, readonly [string, string]> = {
+  call: ['call', 'calls'],
+  message: ['message', 'messages'],
+  data: ['data access', 'data accesses'],
+};
+
+/**
+ * A closed label: how many calls, messages and data accesses run on a line, such as "3 calls,
+ * 1 message". Names, protocols and contracts are read in its list, where they can be told apart.
+ */
+function headline(model: DatasetModel, interactionIds: readonly string[]): string {
+  const counts = new Map<InteractionStyle, number>();
+  for (const id of interactionIds) {
+    const interaction = model.interactions.get(id);
+    if (!interaction) continue;
+    const style = interactionStyle(model, interaction);
+    counts.set(style, (counts.get(style) ?? 0) + 1);
+  }
+  return (['call', 'message', 'data'] as const)
+    .flatMap((style) => {
+      const count = counts.get(style);
+      return count ? [`${count} ${KIND_WORDS[style][count === 1 ? 0 : 1]}`] : [];
+    })
+    .join(', ');
+}
+
+/** The interactions a band stands for. */
+function bandInteractions(band: MapBand): string[] {
+  return band.members.flatMap((member) => member.interactionIds);
+}
+
+/** Where an interaction is described, or that it should be and is not. */
+function ContractLink({ contract }: { contract: InteractionContract | undefined }) {
+  if (!contract) return null;
+  return contract.kind === 'documented' ? (
+    <>
+      {' '}
+      <a href={contract.href} className="map-edge-op">
+        {contract.title}
+      </a>
+    </>
+  ) : (
+    <>
+      {' '}
+      <a href={contract.href} className="map-edge-gap">
+        no contract
+      </a>
+    </>
+  );
 }
