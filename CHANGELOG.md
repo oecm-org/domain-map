@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/apostx/domain-map/compare/v0.12.0...v0.13.0) (2026-10-20)
+
+
+### Features
+
+* **demo:** add a large online marketplace as the fourth demo ([#89](https://github.com/apostx/domain-map/issues/89)) ([a7c4d7a](https://github.com/apostx/domain-map/commit/a7c4d7a886b8edaf86083694bd57df9cfa062ad6))
+* **viewer:** arrange each domain of the map mixed, in layers or in a grid ([#90](https://github.com/apostx/domain-map/issues/90)) ([f17cffe](https://github.com/apostx/domain-map/commit/f17cffe5054b2bf8bd36d10425a2d2a3e56a1c4d))
+
 ## [0.12.0](https://github.com/apostx/domain-map/compare/v0.11.0...v0.12.0) (2026-10-20)
 
 
