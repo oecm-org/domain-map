@@ -45,9 +45,11 @@ npm run viewer           # start: open http://127.0.0.1:4173/
 
 Stop the server with `Ctrl+C`. Use `npm run viewer -- --port 8080` for another port.
 
-In the viewer, open a dataset file (JSON or YAML) or choose one of three demos: a **town
+In the viewer, open a dataset file (JSON or YAML) or choose one of four demos: a **town
 library** in three layers, an **online grocery** with an event bus and two environments, written
-in parts, and a **multi-currency wallet** that runs half in the cloud, half on premises. Components
+in parts, a **multi-currency wallet** that runs half in the cloud, half on premises, and an
+**online marketplace** of about 230 components in twelve domains, which `npm run
+generate:marketplace` writes. Components
 are drawn as a C4 chart, and also as a map with semantic zoom, as rings around one component
 or as lists; a flow as a route played on the map, as a swimlane flowchart, as a sequence diagram
 or as a list of steps. Every view has its own address, so links can be bookmarked and shared together with the

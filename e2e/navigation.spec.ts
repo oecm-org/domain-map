@@ -24,6 +24,7 @@ test.describe('@navigation journeys', () => {
       'Town library',
       'Online grocery',
       'Multi-currency wallet',
+      'Online marketplace',
     ]);
     await demos.getByRole('button', { name: 'Town library' }).click();
     await expect(page).toHaveURL(/dataset=library/);
