@@ -228,6 +228,15 @@ export function MapCanvas({
   const flow = useReactFlow();
   const store = useStoreApi();
   const level = useLevel();
+  // Zoomed out, every region says as much as the smallest one drawn has room for, so that two
+  // regions side by side never say different things.
+  const smallest = useMemo(() => {
+    const widths = [...layout.regions.values()]
+      .filter((region) => region.members.some((id) => shown.has(id)))
+      .map((region) => region.width);
+    return widths.length > 0 ? Math.min(...widths) : 0;
+  }, [layout, shown]);
+  const room = useStore((state) => (smallest * state.transform[2] > 260 ? 2 : 1));
   // Labels keep their size on screen, so where they fit depends on the zoom, in coarse steps.
   const labelZoom = useStore((state) => Math.max(0.02, Math.round(state.transform[2] * 20) / 20));
   const wrapper = useRef<HTMLDivElement>(null);
@@ -337,6 +346,7 @@ export function MapCanvas({
           shown: members,
           emphasis: 'normal',
           selected: region.id === selectedRegion,
+          room,
         },
         className: 'map-region-node',
         zIndex: 0,
@@ -373,7 +383,19 @@ export function MapCanvas({
       result.push(customizeCard ? customizeCard(node) : node);
     }
     return result;
-  }, [layout, shown, model, level, lit, active, outside, marks, customizeCard, selectedRegion]);
+  }, [
+    layout,
+    shown,
+    model,
+    level,
+    lit,
+    active,
+    outside,
+    marks,
+    customizeCard,
+    selectedRegion,
+    room,
+  ]);
 
   // A curve depends only on the layout and the cards shown, so that pointing at a card or zooming
   // redraws the lines without working out again how each one keeps clear of the cards.
