@@ -156,15 +156,18 @@ Components (`graph`):
   passing under other cards, and a small dot marks where it starts, so that a line coming out
   from under a card does not seem to start there. The domains stand further apart, and the label
   of a band shorter than itself goes beside the band, so that the arrow stays in sight. Labels
-  follow one rule: they show on the lines of the selected component or line (on a component page,
-  of its neighborhood), on every line at the details level, and on the one that is open; pointing
-  at a card only lights its lines. One label is open at a time, with its interactions, until it
-  is closed or another opens. The map has no Expand all and Collapse all; the other views keep
-  them. Zooming out, a level gives way a little further out than where it appeared, so
-  zooming out to see more components keeps them. The level buttons start with **Auto**, which
-  follows the zoom and marks the level shown lightly; a level chosen is kept whatever the zoom,
-  until Auto is chosen again. The choice lasts in the browser tab, for each kind of map
-  (architecture, data, hosting).
+  follow one switch, **Labels on the lines** (`map.labels=off` turns it off): on, every line and
+  band drawn has its label, at every level; off, none has. A closed label says, on every line and
+  band alike, what runs there as the legend names it: how many calls, messages and data accesses,
+  such as "3 calls, 1 message"; where one band's label has no room, every band of the view says
+  only how many interactions. Its list names each interaction with its protocol and links it to
+  its operation or, in red, to the gap where no contract describes it. One label is open at a
+  time, with its interactions, until it is closed or another opens. The map has no Expand all
+  and Collapse all; the other views keep them. Zooming out, a level gives way a little further
+  out than where it appeared, so zooming out to see more components keeps them. The level
+  buttons start with **Auto**, which follows the zoom and marks the level shown lightly; a level
+  chosen is kept whatever the zoom, until Auto is chosen again. The choice lasts in the browser
+  tab, for each kind of map (architecture, data, hosting).
   Between two domains, one band stands for both directions, with an arrowhead at each end
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),
@@ -291,10 +294,9 @@ filters, with the uses that count. The operation cards beside flow steps are not
 
 Two other views use the contracts. The route flow view shows beside the map what the current
 step sends and gets back, as a card per operation with the request's main fields and the
-possible answers, or says that no document describes the step. The component map draws a chip
-on every line when **Contracts on the lines** is on (`map.contracts=on`): how many documented
-operations the line uses, and a red mark where an interaction has no contract. Each chip links
-to the contract page.
+possible answers, or says that no document describes the step. On the component map, the label
+of every line says how many documented operations it uses, and marks in red the interactions
+that have no contract; its list links each one to its operation or to the gap.
 
 On large datasets the graph draws everything up to 40 documents and 400 lines; beyond that it
 draws the document, or the component, that is selected, with what is around it, and otherwise

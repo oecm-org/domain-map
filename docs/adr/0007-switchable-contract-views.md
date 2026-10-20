@@ -71,7 +71,8 @@ Chosen options: 2, 3 and 6.
 - **The contract layer inside other views.** The route flow view shows a card per operation of
   the current step, from the target its interaction names, or says that no document describes
   it. The component map has a switch, `map.contracts=on`, that draws a chip on every line with
-  the number of documented operations and a red mark for the calls without a contract.
+  the number of documented operations and a red mark for the calls without a contract. (Since
+  0.12 the chips are part of the line labels, under the one switch `map.labels`.)
 - **Limits.** The graph draws everything up to 40 documents and 400 lines; beyond that it draws
   the selected document, or the selected component, with what is around it, and offers the list
   of documents otherwise. The other views are lists and panels that need no limit.

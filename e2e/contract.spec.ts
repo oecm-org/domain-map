@@ -223,20 +223,45 @@ test.describe('@contract journeys', () => {
     );
   });
 
-  test('marks the contracts of each line on the component map', async ({ page }) => {
-    // Beside the inspector the map is narrower; on a desktop screen the marks fit in view.
+  test('says on the lines of the component map what the contracts describe', async ({ page }) => {
+    // Beside the inspector the map is narrower; on a desktop screen the labels fit in view.
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.goto('/#/?dataset=demo&graph=map');
-    // The switch is kept in the address, so it shows as checked once the address changed.
-    const toggle = page.getByRole('checkbox', { name: 'Contracts on the lines' });
+    await page.goto('/#/?dataset=demo&graph=map&select=component:transfer-service');
+    const toggle = page.getByRole('button', {
+      name: /^Expand \d+ interactions? from Transfer service to Risk service$/,
+    });
+    // The label says what runs on the line; its list says which interaction has no contract.
+    await expect(toggle).toContainText(/\d+ calls?/);
     await toggle.click();
-    await expect(page).toHaveURL(/map\.contracts=on/);
-    await expect(toggle).toBeChecked();
-    const gap = page.locator('a.map-contract-missing[href*="gap=transfer-asks-risk"]');
+    const gap = page.locator('a.map-edge-gap[href*="gap=transfer-asks-risk"]');
     await gap.click();
     await expect(page).toHaveURL(/\/contracts\?.*gap=transfer-asks-risk/);
     await expect(page.getByRole('complementary', { name: 'Details' })).toContainText(
       'No document in the dataset describes this interaction.',
     );
+  });
+
+  test('turns the labels of the component map off on every level, and on again', async ({
+    page,
+  }) => {
+    await page.goto('/#/?dataset=demo&graph=map');
+    const labels = page.locator('.map-arc-label');
+    await expect(labels.first()).toBeVisible();
+    const toggle = page.getByRole('checkbox', { name: 'Labels on the lines' });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(page).toHaveURL(/map\.labels=off/);
+    await expect(labels).toHaveCount(0);
+    for (const level of ['Domains', 'Details']) {
+      await page.getByRole('button', { name: level, exact: true }).click();
+      await expect(page.getByRole('button', { name: level, exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(labels).toHaveCount(0);
+    }
+    await toggle.click();
+    await expect(page).not.toHaveURL(/map\.labels=off/);
+    await expect(labels.first()).toBeVisible();
   });
 });
