@@ -191,7 +191,10 @@ Flows (`flows`):
   step that the way does not reach gets the way that leads there, in place of the old address.
   **Play** moves through the steps by itself within one history entry: started from no step or
   from the last one, it adds the first step once, and the steps after it replace each other. Any
-  other move stops it. **Follow the steps** keeps the current step in view.
+  other move stops it. **Follow the steps** keeps the current step in view: the view frames both
+  ends of the step, zooming out as far as two distant components need. The route starts with the
+  components level kept, so that they and the arrow between them stay drawn at any zoom; **Auto**
+  among the level buttons lets the level follow the zoom instead.
 - `swimlane`: a flowchart from left to right with a lane per component, or per domain with
   `swimlane.lanes=domain`.
 - `sequence`: a sequence diagram, the components that take part across the top and time
