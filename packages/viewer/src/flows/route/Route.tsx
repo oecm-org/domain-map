@@ -33,6 +33,7 @@ import { useMapLayout } from '../../diagram/map/cache.ts';
 import type { Arc, MapLayout, Size } from '../../diagram/map/layout.ts';
 import { cardNodeId, LevelControl, MapCanvas, motion } from '../../diagram/map/MapCanvas.tsx';
 import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
+import { FullscreenButton } from '../../diagram/Fullscreen.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import { rendererStateHash } from '../../renderers/state.ts';
 import type { FlowRendererProps } from '../renderer.ts';
@@ -205,6 +206,7 @@ function RouteView({
           Follow the steps
         </label>
         <LevelControl />
+        <FullscreenButton target={() => container.current?.closest('.route-renderer')} />
         <p className="dm-note route-note">Hold Ctrl and scroll, or pinch, to zoom.</p>
       </div>
       <div className="route-layout">

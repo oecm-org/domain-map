@@ -168,6 +168,8 @@ Components (`graph`):
   buttons start with **Auto**, which follows the zoom and marks the level shown lightly; a level
   chosen is kept whatever the zoom, until Auto is chosen again. The choice lasts in the browser
   tab, for each kind of map (architecture, data, hosting).
+  **Full screen** shows the map, with the inspector beside it, on the whole screen; Escape or
+  **Exit full screen** gives it back.
   Between two domains, one band stands for both directions, with an arrowhead at each end
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),
@@ -194,7 +196,8 @@ Flows (`flows`):
   other move stops it. **Follow the steps** keeps the current step in view: the view frames both
   ends of the step, zooming out as far as two distant components need. The route starts with the
   components level kept, so that they and the arrow between them stay drawn at any zoom; **Auto**
-  among the level buttons lets the level follow the zoom instead.
+  among the level buttons lets the level follow the zoom instead. **Full screen** shows the route
+  and the step's details on the whole screen.
 - `swimlane`: a flowchart from left to right with a lane per component, or per domain with
   `swimlane.lanes=domain`.
 - `sequence`: a sequence diagram, the components that take part across the top and time
