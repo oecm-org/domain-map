@@ -11,7 +11,6 @@ import {
 import {
   ReactFlowProvider,
   useReactFlow,
-  useStore,
   ViewportPortal,
   type Edge,
   type EdgeProps,
@@ -33,7 +32,8 @@ import { useHref } from '../../components/links.tsx';
 import { useMapLayout } from '../../diagram/map/cache.ts';
 import type { Arc, MapLayout, Size } from '../../diagram/map/layout.ts';
 import { cardNodeId, MapCanvas, motion } from '../../diagram/map/MapCanvas.tsx';
-import { LEVEL_STEPS, levelOf } from '../../diagram/map/views.tsx';
+import { useLevel } from '../../diagram/map/level.tsx';
+import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import { rendererStateHash } from '../../renderers/state.ts';
 import type { FlowRendererProps } from '../renderer.ts';
@@ -518,7 +518,7 @@ function StepMarks({
   focusable: StepKey | undefined;
   onSelect(key: StepKey): void;
 }) {
-  const level = useStore((store) => levelOf(store.transform[2]));
+  const level = useLevel();
   const rows = useMemo(() => {
     const result = new Map<string, Place[]>();
     for (const place of places) {

@@ -1,10 +1,10 @@
 import { contractTargetOf } from '@domain-map/core';
-import { useStore, ViewportPortal } from '@xyflow/react';
+import { ViewportPortal } from '@xyflow/react';
 import { useMemo } from 'react';
 import { useModel } from '../../app/dataset.tsx';
 import { useHref } from '../../components/links.tsx';
 import { arc, pointOn, type MapLayout } from '../../diagram/map/layout.ts';
-import { levelOf } from '../../diagram/map/views.tsx';
+import { useLevel } from '../../diagram/map/level.tsx';
 import { contractScope } from '../../contracts/scope.ts';
 import type { GraphEdge } from '../graph.ts';
 
@@ -35,7 +35,7 @@ export function ContractChips({
 }) {
   const { model } = useModel();
   const href = useHref();
-  const level = useStore((state) => levelOf(state.transform[2]));
+  const level = useLevel();
   const chips = useMemo(() => {
     const scope = contractScope(model);
     const gaps = new Map(scope.gaps.map((gap) => [gap.interactionId, gap]));

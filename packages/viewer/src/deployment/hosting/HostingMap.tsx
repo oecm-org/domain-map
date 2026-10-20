@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { KindIcon } from '../../diagram/kinds.tsx';
 import { useMapLayout } from '../../diagram/map/cache.ts';
 import { fitCamera, type MapLayout, type Size } from '../../diagram/map/layout.ts';
+import { LevelPins } from '../../diagram/map/level.tsx';
 import { LevelControl, MapCanvas } from '../../diagram/map/MapCanvas.tsx';
 import { LEVEL_STEPS, LEVELS, type CardNode } from '../../diagram/map/views.tsx';
 import { registerController } from '../../diagram/registry.ts';
@@ -64,7 +65,9 @@ const nodeTypes = { 'hm-card': HostingCardView };
 export default function HostingMap(props: DeploymentRendererProps) {
   return (
     <ReactFlowProvider>
-      <HostingMapView {...props} />
+      <LevelPins area="hosting">
+        <HostingMapView {...props} />
+      </LevelPins>
     </ReactFlowProvider>
   );
 }

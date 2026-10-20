@@ -160,7 +160,12 @@ Components (`graph`):
   of its neighborhood), on every line at the details level, and on the one that is open; pointing
   at a card only lights its lines. One label is open at a time, with its interactions, until it
   is closed or another opens. The map has no Expand all and Collapse all; the other views keep
-  them. Between two domains, one band stands for both directions, with an arrowhead at each end
+  them. Zooming out, a level gives way a little further out than where it appeared, so
+  zooming out to see more components keeps them. The level buttons start with **Auto**, which
+  follows the zoom and marks the level shown lightly; a level chosen is kept whatever the zoom,
+  until Auto is chosen again. The choice lasts in the browser tab, for each kind of map
+  (architecture, data, hosting).
+  Between two domains, one band stands for both directions, with an arrowhead at each end
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),
   draws its lines on demand, as drawn whole they would hide one another and the domains. At the

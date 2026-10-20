@@ -13,11 +13,29 @@ export const LEVELS = [
 
 /** The zoom where the components appear, and where their details appear. */
 export const LEVEL_STEPS = [0.62, 1.1] as const;
+/**
+ * Zooming out, the components and their details give way only below these, so that zooming out
+ * a little to see more of them does not lose them.
+ */
+export const LEVEL_RETURNS = [0.48, 0.95] as const;
 
 export type Level = 0 | 1 | 2;
 
+/** The level at a zoom, for a map that has no level yet. */
 export function levelOf(zoom: number): Level {
   return zoom < LEVEL_STEPS[0] ? 0 : zoom < LEVEL_STEPS[1] ? 1 : 2;
+}
+
+/**
+ * The level at a zoom, coming from the level shown: a deeper level appears where the zoom
+ * passes its step and gives way only below its return, a little further out.
+ */
+export function nextLevel(current: Level | undefined, zoom: number): Level {
+  if (current === undefined) return levelOf(zoom);
+  let level: number = current;
+  while (level < 2 && zoom >= (LEVEL_STEPS[level] ?? Infinity)) level += 1;
+  while (level > 0 && zoom < (LEVEL_RETURNS[level - 1] ?? 0)) level -= 1;
+  return level as Level;
 }
 
 /** Lit stands out, dim steps back; dimmed cards stay clickable. */

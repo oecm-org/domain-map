@@ -575,3 +575,9 @@ button.map-region-title:focus-visible,
     0 0 0 3px var(--accent),
     0 0 0 8px var(--accent-soft);
 }
+
+/* With Auto chosen, the level the zoom shows is marked lightly. */
+.map-levels .map-level-shown {
+  background: var(--accent-soft);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}

@@ -47,14 +47,10 @@ test('a crowded map outlines its domains and draws a domain’s bands on demand'
   await expect(page.locator('.map-arc-band.map-is-lit')).toHaveCount(shown);
   await expect(bandLabels(page)).toHaveCount(shown);
 
-  // Selected, it keeps them when the pointer leaves. Selecting zooms into the domain, so the
-  // journey goes back to the domains level.
+  // Selected, it keeps them when the pointer leaves. Selecting zooms into the domain; the
+  // domains level, chosen above, stays.
   await region.getByRole('button').first().click();
   await expect(page).toHaveURL(/select=domain/);
-  const domains = page.getByRole('button', { name: 'Domains', exact: true });
-  await expect(domains).toHaveAttribute('aria-pressed', 'false');
-  await domains.click();
-  await expect(domains).toHaveAttribute('aria-pressed', 'true');
   await page.mouse.move(2, 2);
   await expect(page).toHaveURL(/select=domain/);
   await expect(bandLabels(page)).toHaveCount(shown);
