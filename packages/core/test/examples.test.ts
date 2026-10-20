@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { marketplaceText } from '../../generator/src/marketplace.ts';
 import { bundleSource, parseText, validateText } from '../src/index.ts';
 
 const examples = join(import.meta.dirname, '..', '..', '..', 'examples');
@@ -16,13 +17,14 @@ const BUNDLED = [
 ];
 
 describe('examples', () => {
-  it.each(['minimal/minimal.dataset.yaml', ...BUNDLED.map((item) => item.dataset)])(
-    '%s is valid and has no warnings',
-    (file) => {
-      const result = validateText(readFileSync(join(examples, file), 'utf8'));
-      expect(result.diagnostics.filter((item) => item.severity !== 'info')).toEqual([]);
-    },
-  );
+  it.each([
+    'minimal/minimal.dataset.yaml',
+    'marketplace/marketplace.dataset.yaml',
+    ...BUNDLED.map((item) => item.dataset),
+  ])('%s is valid and has no warnings', (file) => {
+    const result = validateText(readFileSync(join(examples, file), 'utf8'));
+    expect(result.diagnostics.filter((item) => item.severity !== 'info')).toEqual([]);
+  });
 
   it.each(BUNDLED)('keeps $dataset in sync with its source', ({ dataset, source }) => {
     const sourcePath = join(examples, source);
@@ -33,6 +35,12 @@ describe('examples', () => {
     });
     expect(bundled.diagnostics).toEqual([]);
     expect(parse(readFileSync(join(examples, dataset), 'utf8'))).toEqual(bundled.value);
+  });
+
+  it('keeps the marketplace demo as its generator writes it', () => {
+    expect(readFileSync(join(examples, 'marketplace', 'marketplace.dataset.yaml'), 'utf8')).toBe(
+      marketplaceText(),
+    );
   });
 
   it('keeps every ledger example of the demo balanced per currency', () => {

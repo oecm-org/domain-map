@@ -2,6 +2,7 @@ import { DATASET_META, validateText, type ValidationResult } from '@domain-map/c
 import walletUrl from '../../../../examples/demo/wallet.dataset.yaml?url';
 import groceryUrl from '../../../../examples/grocery/grocery.dataset.yaml?url';
 import libraryUrl from '../../../../examples/library/library.dataset.yaml?url';
+import marketplaceUrl from '../../../../examples/marketplace/marketplace.dataset.yaml?url';
 
 /** Datasets larger than this are refused, to keep the browser responsive. */
 export const MAX_DATASET_BYTES = 50 * 1024 * 1024;
@@ -47,6 +48,15 @@ export const DEMOS: readonly Demo[] = [
       'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and coverage.',
     file: 'wallet.dataset.yaml',
     url: walletUrl,
+  },
+  {
+    id: 'marketplace',
+    name: 'Online marketplace',
+    level: 'Large',
+    summary:
+      'About 230 components in twelve domains, talking over APIs and an event bus: how a large system reads.',
+    file: 'marketplace.dataset.yaml',
+    url: marketplaceUrl,
   },
 ];
 

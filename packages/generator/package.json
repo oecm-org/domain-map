@@ -6,9 +6,11 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./src/generate.ts"
+    ".": "./src/generate.ts",
+    "./marketplace": "./src/marketplace.ts"
   },
   "dependencies": {
-    "@domain-map/schema": "0.0.0"
+    "@domain-map/schema": "0.0.0",
+    "yaml": "^2.9.1"
   }
 }
