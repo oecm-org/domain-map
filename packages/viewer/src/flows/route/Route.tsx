@@ -31,9 +31,8 @@ import { navigate, parseHash, routeHash, useRoute } from '../../app/router.ts';
 import { useHref } from '../../components/links.tsx';
 import { useMapLayout } from '../../diagram/map/cache.ts';
 import type { Arc, MapLayout, Size } from '../../diagram/map/layout.ts';
-import { cardNodeId, MapCanvas, motion } from '../../diagram/map/MapCanvas.tsx';
-import { useLevel } from '../../diagram/map/level.tsx';
-import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
+import { cardNodeId, LevelControl, MapCanvas, motion } from '../../diagram/map/MapCanvas.tsx';
+import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
 import { rendererStateHash } from '../../renderers/state.ts';
 import type { FlowRendererProps } from '../renderer.ts';
@@ -50,13 +49,19 @@ type StepEdge = Edge<{ curve: Arc; state: StepState; faded: boolean }, 'route-st
 
 const edgeTypes = { 'route-step': StepEdgeView };
 /** The zoom when the camera frames the whole route, and when it follows one step; the cards stay. */
-const WHOLE_ZOOM = { min: LEVEL_STEPS[0] + 0.02, max: 1 };
-const STEP_ZOOM = { min: LEVEL_STEPS[0] + 0.02, max: 0.85 };
+// A step, or the whole route, is framed with both ends in view however far apart they are; the
+// route keeps its components drawn at any zoom (see LevelPins below).
+const WHOLE_ZOOM = { min: 0.08, max: 1 };
+const STEP_ZOOM = { min: 0.08, max: 0.85 };
 
 export default function Route(props: FlowRendererProps) {
   return (
     <ReactFlowProvider>
-      <RouteView {...props} />
+      {/* The route starts with its components kept, so that zooming out to see a far step
+          keeps both ends and the arrow between them. */}
+      <LevelPins area="route" initial={1}>
+        <RouteView {...props} />
+      </LevelPins>
     </ReactFlowProvider>
   );
 }
@@ -199,6 +204,7 @@ function RouteView({
           />
           Follow the steps
         </label>
+        <LevelControl />
         <p className="dm-note route-note">Hold Ctrl and scroll, or pinch, to zoom.</p>
       </div>
       <div className="route-layout">

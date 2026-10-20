@@ -43,29 +43,40 @@ export function useLevelPin(): LevelPin | undefined {
 
 /**
  * Lets the reader keep a map at one level while zooming, remembered in this tab for each kind of
- * map. Wrap the map and its level control in it, inside the map's ReactFlowProvider.
+ * map. Wrap the map and its level control in it, inside the map's ReactFlowProvider. A map can
+ * start at a kept level, `initial`, until the reader chooses Auto or another level.
  */
-export function LevelPins({ area, children }: { area: string; children: ReactNode }) {
+export function LevelPins({
+  area,
+  initial,
+  children,
+}: {
+  area: string;
+  initial?: Level;
+  children: ReactNode;
+}) {
   const key = `domainmap.map-level.${area}`;
   const [pinned, setPinned] = useState<Level | undefined>(() => {
     try {
       const value = window.sessionStorage.getItem(key);
-      return value === '0' || value === '1' || value === '2' ? (Number(value) as Level) : undefined;
+      if (value === 'auto') return undefined;
+      return value === '0' || value === '1' || value === '2' ? (Number(value) as Level) : initial;
     } catch {
-      return undefined;
+      return initial;
     }
   });
   const pin = useCallback(
     (level: Level | undefined) => {
       setPinned(level);
       try {
-        if (level === undefined) window.sessionStorage.removeItem(key);
-        else window.sessionStorage.setItem(key, String(level));
+        // Auto is kept as a choice of its own where the map starts at another level.
+        if (level === undefined && initial === undefined) window.sessionStorage.removeItem(key);
+        else window.sessionStorage.setItem(key, level === undefined ? 'auto' : String(level));
       } catch {
         // Without storage the choice lasts until the page is left.
       }
     },
-    [key],
+    [key, initial],
   );
   const value = useMemo(() => (pinned === undefined ? { pin } : { pinned, pin }), [pinned, pin]);
   return <PinContext.Provider value={value}>{children}</PinContext.Provider>;
