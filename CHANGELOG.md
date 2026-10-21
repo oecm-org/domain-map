@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.15.0](https://github.com/apostx/domain-map/compare/v0.14.0...v0.15.0) (2026-10-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.4; datasets of 0.1 to 0.3 are converted while they are read, with the note migrated-spec-version.
+
+### Features
+
+* **schema:** describe a component's lifecycle and whether it is peripheral ([#99](https://github.com/apostx/domain-map/issues/99)) ([c61715a](https://github.com/apostx/domain-map/commit/c61715a6dab77fe48fe5741de18a6cdf15e4ef47))
+* **viewer:** leave retired and peripheral components off the map unless asked ([#100](https://github.com/apostx/domain-map/issues/100)) ([b6be655](https://github.com/apostx/domain-map/commit/b6be655b533bac1b3ed2f6be07a30dd1121f3aef))
+
+
+### Bug Fixes
+
+* **viewer:** open the legends as bubbles over the drawing ([#98](https://github.com/apostx/domain-map/issues/98)) ([593aeb6](https://github.com/apostx/domain-map/commit/593aeb6805736fb0a9249546b4dfbb26eaeb430a))
+
 ## [0.14.0](https://github.com/apostx/domain-map/compare/v0.13.0...v0.14.0) (2026-10-21)
 
 
