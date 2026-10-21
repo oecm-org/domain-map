@@ -11,6 +11,18 @@
   font-size: 0.875rem;
 }
 
+/* Folds the tree away, at its top. */
+.nav-side .nav-fold {
+  display: block;
+  margin: 0 0 0.5rem 0.5rem;
+}
+
+/* How many a section holds, at the end of its row. */
+.nav-row .nav-count {
+  margin-left: auto;
+  padding-right: 0.5rem;
+}
+
 .nav-side .nav-tree,
 .nav-side .nav-tree ul,
 .nav-side .nav-more {

@@ -80,16 +80,15 @@ Every page, the home page too, sits in a frame (ADR 0009):
   screen, start here; the brand in the top bar leads back.
 - **The tree of pages** on the left holds every page, from the five sections down to the
   components of a domain, the tables of a store and the resources inside a resource, with the
-  branch of the current page open. Arrow keys move between rows, Right and Left open and close
-  a branch. **Hide the pages** folds it away, which this browser remembers. The links to the
-  sections stand in the top bar only when the tree is folded away.
-- **The breadcrumbs** above a page lead from the home page down to it.
-- **The scope and its perspectives** stand beside the breadcrumbs: Map, Flows,
-  Data, Contracts and Deployment, with how many of each the scope holds. The scope is the whole
-  system, or one domain: the one the filter names, or the domain of the component in view
-  ("In Payments", with × for the whole system). The perspectives keep it as the domain filter,
-  so the flows page lists that domain's flows. With other filters set the counts are left out,
-  as the pages would count otherwise.
+  branch of the current page open. Flows, Data, Contracts and Deployment say how many they hold,
+  in the domain the filter names or in the whole system; with other filters set the counts are
+  left out, as the pages would count otherwise. Arrow keys move between rows, Right and Left
+  open and close a branch. **Hide the pages**, at its top, folds it away, which this browser
+  remembers, and **Show the pages** beside the breadcrumbs brings it back. The links to the
+  sections, with their counts, stand in the top bar only when the tree is folded away.
+- **The breadcrumbs** above a page lead from the home page down to it. While the filter names a
+  domain, which every page keeps, a chip beside them says so ("In Payments", with × for the
+  whole system).
 - **The filters** fold away behind **Filters** in the top bar, which shows how
   many are set; they stay open while one is set, so that a filtered page shows what filters it.
 - **The theme** follows the system's light or dark setting. The **Auto** button in the top bar

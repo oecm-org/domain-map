@@ -10,7 +10,7 @@ test('says so when a page cannot be loaded, and keeps the frame', async ({ page 
   const reloaded = page.waitForEvent('load');
   await page
     .getByRole('navigation', { name: 'All pages' })
-    .getByRole('treeitem', { name: 'Data', exact: true })
+    .getByRole('treeitem', { name: /^Data \d+$/ })
     .click();
   // The page reloads once to get the new version; the part is still missing here.
   await reloaded;

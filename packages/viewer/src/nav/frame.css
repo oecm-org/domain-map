@@ -75,15 +75,7 @@
   }
 }
 
-/* The scope in view and its perspectives, beside the breadcrumbs. */
-.nav-scope {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-left: auto;
-}
-
+/* The domain the filter names, beside the breadcrumbs. */
 .nav-scope-chip {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--border);
@@ -95,30 +87,6 @@
 .nav-scope-chip a {
   text-decoration: none;
   font-weight: 700;
-}
-
-.nav-perspectives {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-
-.nav-perspectives a {
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius);
-  color: var(--text);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.nav-perspectives a:hover {
-  background: var(--surface-2);
-}
-
-.nav-perspectives a[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
 }
 
 .nav-count {

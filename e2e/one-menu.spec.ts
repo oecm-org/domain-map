@@ -10,7 +10,7 @@ test('lists the sections in one menu at a time', async ({ page }) => {
   await expect(tree.getByRole('link', { name: 'Glossary' })).toBeVisible();
   await expect(top).toHaveCount(0);
 
-  await tree.getByRole('treeitem', { name: 'Flows', exact: true }).click();
+  await tree.getByRole('treeitem', { name: /^Flows/ }).click();
   await expect(page).toHaveURL(/#\/flows/);
   await expect(top).toHaveCount(0);
 
