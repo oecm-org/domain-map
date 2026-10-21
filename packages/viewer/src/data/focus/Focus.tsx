@@ -21,6 +21,7 @@ import {
   type Neighbor,
   type User,
 } from './layout.ts';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 interface Spot {
   x: number;
@@ -759,8 +760,7 @@ function LinkLine({
 
 function Legend() {
   return (
-    <details className="data-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="data-legend" above>
       <ul>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-link">
@@ -795,6 +795,6 @@ function Legend() {
           In a snapshot · missing · different
         </li>
       </ul>
-    </details>
+    </Bubble>
   );
 }

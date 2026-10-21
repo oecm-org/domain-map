@@ -47,6 +47,7 @@ import {
   type MapActions,
   type RegionNode,
 } from './views.tsx';
+import { Bubble } from '../Bubble.tsx';
 
 /** An arc between two components, or a band between two regions. */
 export interface MapArc {
@@ -723,8 +724,7 @@ export function MapLegend() {
     ['band', 'Between domains, thicker for more'],
   ];
   return (
-    <details className="map-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="map-legend">
       <ul>
         {items.map(([style, text]) => (
           <li key={style}>
@@ -734,8 +734,7 @@ export function MapLegend() {
             {text}
           </li>
         ))}
-        <li>Zoom in for components, and further for what they offer and the data they use.</li>
       </ul>
-    </details>
+    </Bubble>
   );
 }

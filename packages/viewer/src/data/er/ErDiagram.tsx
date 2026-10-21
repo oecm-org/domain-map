@@ -36,6 +36,7 @@ import {
   type PlacedFrame,
   type PlacedTable,
 } from './layout.ts';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 /** Up to this many tables, the diagram shows every store; beyond it, one store at a time. */
 export const ER_TABLE_LIMIT = 120;
@@ -895,8 +896,7 @@ function LinkView({
 
 function Legend() {
   return (
-    <details className="data-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="data-legend" above>
       <ul>
         <li>
           <svg width="22" height="14" aria-hidden="true">
@@ -949,6 +949,6 @@ function Legend() {
           Can be null
         </li>
       </ul>
-    </details>
+    </Bubble>
   );
 }

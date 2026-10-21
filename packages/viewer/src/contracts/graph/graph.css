@@ -399,11 +399,6 @@
 
 .cgr-view .graph-legend {
   bottom: 12px;
-  max-width: 300px;
-}
-
-.cgr-view .graph-legend summary {
-  cursor: pointer;
 }
 
 .cgr-view .graph-legend p {

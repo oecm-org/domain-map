@@ -321,8 +321,10 @@
 }
 
 .c4-legend ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 

@@ -373,17 +373,13 @@
   z-index: 5;
   left: 12px;
   bottom: 12px;
-  padding: 6px 10px;
   font-size: 0.8rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
 }
 
 .data-legend ul {
   display: grid;
   gap: 4px;
-  margin: 6px 0 2px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
