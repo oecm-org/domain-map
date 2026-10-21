@@ -1,4 +1,4 @@
-// Generated from spec/0.3/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.4/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -77,7 +77,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.3';
+  specVersion: '0.4';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -269,6 +269,14 @@ export interface Component {
   infrastructureIds?: StringList;
   coverage?: Coverage;
   coverageNote?: Text;
+  /**
+   * Whether the component is in use. active, the default: it runs as part of the system. deprecated: it still runs but is being replaced or phased out. retired: it no longer runs and stays in the dataset for its history, such as a legacy project mapped after it was shut down. Viewers leave retired components off the map of the system unless asked.
+   */
+  lifecycle?: 'active' | 'deprecated' | 'retired';
+  /**
+   * True for a component that supports the system without being part of its architecture, such as a web analytics or a reporting tool. Viewers leave it off the map of the system unless asked, and show it wherever it takes part, such as in a flow. Default false.
+   */
+  peripheral?: boolean;
   sourceIds?: IdList;
   /**
    * Contract documents, or parts of them, that describe what the component offers.

@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.3/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.4/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.3'
+specVersion: '0.4'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.3/dataset.schema.json](../packages/schema/spec/0.3/dataset.schema.json):
+[packages/schema/spec/0.4/dataset.schema.json](../packages/schema/spec/0.4/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.3'
+specVersion: '0.4'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.3'
+specVersion: '0.4'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -359,6 +359,33 @@ broker. Keep other names in their own searchable fields: `aliases`, `codenames`,
 A dependency that is known to exist but could not be identified is still a component, with
 `coverage: uncovered` and what is known in `coverageNote`, such as a host name pattern. This is
 different from a reference to an ID that does not exist, which is an error.
+
+`lifecycle` says whether a component is in use: `active`, the default, which you leave out;
+`deprecated` when it still runs but is being replaced or phased out; `retired` when it no longer
+runs but stays in the dataset, such as a legacy project whose code was mapped after it was shut
+down. Keep the interactions of a retired component as they were, for its history.
+
+`peripheral: true` marks a component that supports the system without being part of its
+architecture: a web analytics vendor that counts visits, a metrics or reporting job that only
+watches. It is a fact about the component, not a wish about a picture: write it when a picture of
+how the system works would miss nothing without it.
+
+Viewers leave retired and peripheral components off the map of the system unless asked, and show
+them wherever they take part, such as on their own page or in a flow.
+
+```yaml
+components:
+  - id: classic-shop
+    name: Classic shop
+    kind: service
+    purpose: Sold the products before the new storefront took over.
+    lifecycle: retired
+  - id: web-analytics
+    name: Web analytics
+    kind: external-system
+    purpose: Counts visits and sales for the marketing team.
+    peripheral: true
+```
 
 ## Interactions
 
@@ -714,23 +741,25 @@ sources:
 
 ## Modeling recipes
 
-| Situation                                        | How to model it                                                                                                                                                                                     |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A client calls a service through an API gateway  | Gateway as a component of kind `gateway`; one interaction from the client to the gateway and one from the gateway to the service per operation, both with the same `targets`.                       |
-| A topic with producers and consumers             | The topic as a `channel` with the broker as `parentId`; producer to topic and topic to consumer, `pattern: publish-subscribe`.                                                                      |
-| A work queue                                     | The queue as a `channel`; producer to queue and queue to worker, `pattern: point-to-point`.                                                                                                         |
-| A webhook or callback from a third party         | The third party as an `external-system`; the request from your side, then the callback from the third party to your endpoint with `pattern: callback` and `correlatesWith` pointing at the request. |
-| A nightly file export over SFTP                  | The job as a `job`; an interaction to the receiving system with `protocol: sftp` and `pattern: batch`.                                                                                              |
-| A database shared by two services                | One data-store component and one data store; an interaction from each service with its own `dataAccess`. The data views then show both as readers or writers of each table.                         |
-| A cache in front of a database                   | The cache as a component of kind `cache`, with interactions from its users; the database stays its own component.                                                                                   |
-| A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                    |
-| A dependency found only as a host name           | A component with `coverage: uncovered` and the host pattern in `coverageNote`.                                                                                                                      |
-| A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                 |
-| A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                  |
-| A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                 |
-| A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, and the old one's interactions limited to the environments where it still runs.                                             |
-| A fact from an old wiki page                     | A source of kind `document` with the date it was read as `capturedAt`, named in the component's `sourceIds`; the viewer shows its age.                                                              |
-| Two sources disagree                             | The value you trust most on the object, and the disagreement in a sentence in `coverageNote`.                                                                                                       |
+| Situation                                        | How to model it                                                                                                                                                                                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A client calls a service through an API gateway  | Gateway as a component of kind `gateway`; one interaction from the client to the gateway and one from the gateway to the service per operation, both with the same `targets`.                         |
+| A topic with producers and consumers             | The topic as a `channel` with the broker as `parentId`; producer to topic and topic to consumer, `pattern: publish-subscribe`.                                                                        |
+| A work queue                                     | The queue as a `channel`; producer to queue and queue to worker, `pattern: point-to-point`.                                                                                                           |
+| A webhook or callback from a third party         | The third party as an `external-system`; the request from your side, then the callback from the third party to your endpoint with `pattern: callback` and `correlatesWith` pointing at the request.   |
+| A nightly file export over SFTP                  | The job as a `job`; an interaction to the receiving system with `protocol: sftp` and `pattern: batch`.                                                                                                |
+| A database shared by two services                | One data-store component and one data store; an interaction from each service with its own `dataAccess`. The data views then show both as readers or writers of each table.                           |
+| A cache in front of a database                   | The cache as a component of kind `cache`, with interactions from its users; the database stays its own component.                                                                                     |
+| A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                      |
+| A dependency found only as a host name           | A component with `coverage: uncovered` and the host pattern in `coverageNote`.                                                                                                                        |
+| A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                   |
+| A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                    |
+| A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                   |
+| A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, the old one with `lifecycle: deprecated` while it still runs, and its interactions limited to the environments where it does. |
+| A project shut down, its code mapped             | A component with `lifecycle: retired`, its interactions kept as they were.                                                                                                                            |
+| An analytics, metrics or reporting tool          | A component with `peripheral: true`.                                                                                                                                                                  |
+| A fact from an old wiki page                     | A source of kind `document` with the date it was read as `capturedAt`, named in the component's `sourceIds`; the viewer shows its age.                                                                |
+| Two sources disagree                             | The value you trust most on the object, and the disagreement in a sentence in `coverageNote`.                                                                                                         |
 
 ## What the viewer shows from each part
 
@@ -776,9 +805,11 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.3. Datasets of formats 0.1 and 0.2 are still read: they are converted
+The current format is 0.4. Datasets of formats 0.1 to 0.3 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.3 to 0.4:** nothing changes; 0.4 adds a component's `lifecycle` and `peripheral`, and the
+  components of a 0.3 dataset are active and part of the architecture, as they were.
 - **0.2 to 0.3:** the phases of a flow, written in the extension `x-phases`, become its
   `phases`.
 - **0.1 to 0.2:** the per-fact evidence becomes a coverage per component: an unresolved
@@ -786,7 +817,7 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.3.
+Write new datasets in 0.4.
 
 ## Privacy
 

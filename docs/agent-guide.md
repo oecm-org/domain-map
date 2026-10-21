@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.3/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.4/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -46,17 +46,23 @@ The person who starts the agent prepares the ground:
    one per document or other material you used (`kind: document` or `other`, with
    `capturedAt`), and name them in each component's `sourceIds`. When sources disagree, keep the
    value the code gives and say so in `coverageNote`.
-4. **Describe the technical system only.** No teams, people or owners. A component that owns
+4. **Say what is no longer, or not quite, part of the system.** Give a component
+   `lifecycle: deprecated` when the material says it is being replaced or phased out, and
+   `lifecycle: retired` when it no longer runs, such as an archived repository or a note that it
+   was shut down; keep its interactions as they were. Give `peripheral: true` to a tool that only
+   watches or reports, such as web analytics or a metrics job. Leave both out when the material
+   says nothing.
+5. **Describe the technical system only.** No teams, people or owners. A component that owns
    another, such as a service and its database, gets a relationship `owns`.
-5. **Copy no secrets.** No passwords, tokens, keys, connection strings with credentials or
+6. **Copy no secrets.** No passwords, tokens, keys, connection strings with credentials or
    personal data, and never rows of a database. Contract documents from a repository may carry
    example values and server addresses; remove what must not leave the organization before
    embedding them.
-6. **Write it the same way every time.** Follow
+7. **Write it the same way every time.** Follow
    [the conventions](producer-guide.md#writing-it-the-same-way-every-time) for names, sentences,
    kinds, domains, interactions and flows. An update follows them too, and keeps the dataset's
    existing style where it already does.
-7. **Keep the parts apart.** Each repository's part holds its own components, the interactions
+8. **Keep the parts apart.** Each repository's part holds its own components, the interactions
    they start, the contracts they offer, their data stores, deployments and sources. Domains,
    environments, shared deployment resources, flows that cross repositories and shared sources
    belong in the main source. IDs are unique across all parts.
@@ -153,7 +159,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.3/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.4/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

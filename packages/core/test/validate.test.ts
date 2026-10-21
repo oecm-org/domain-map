@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { extensionsOf, validateDataset, validateText, type Dataset } from '../src/index.ts';
 
 const base: Dataset = {
-  specVersion: '0.3',
+  specVersion: '0.4',
   dataset: { id: 'test', name: 'Test' },
   components: [
     { id: 'web', name: 'Web', kind: 'web-client' },
@@ -12,9 +12,9 @@ const base: Dataset = {
 
 describe('validateDataset', () => {
   it('explains an unquoted YAML version number', () => {
-    const result = validateText('specVersion: 0.3\ndataset: { id: a, name: A }\n');
+    const result = validateText('specVersion: 0.4\ndataset: { id: a, name: A }\n');
     expect(result.diagnostics.map((item) => item.message)).toEqual([
-      "specVersion must be a string; write specVersion: '0.3'",
+      "specVersion must be a string; write specVersion: '0.4'",
     ]);
   });
 
@@ -59,6 +59,32 @@ describe('validateDataset', () => {
       glossary: [{ id: 'test-term', term: 'Term', definition: 'A term.', relatedIds: ['link'] }],
     });
     expect(result.diagnostics).toEqual([]);
+  });
+
+  it('reads a dataset of format 0.3 as 0.4, and says so', () => {
+    const result = validateDataset({ ...base, specVersion: '0.3' });
+    expect(result.dataset?.specVersion).toBe('0.4');
+    expect(result.diagnostics.map((item) => item.code)).toEqual(['migrated-spec-version']);
+    expect(result.diagnostics[0]?.message).toContain('nothing changes');
+  });
+
+  it('takes the lifecycle of a component and whether it is peripheral', () => {
+    const marked: Dataset = {
+      ...base,
+      components: [
+        { id: 'web', name: 'Web', kind: 'web-client', lifecycle: 'deprecated' },
+        { id: 'old', name: 'Old', kind: 'service', lifecycle: 'retired' },
+        { id: 'stats', name: 'Stats', kind: 'external-system', peripheral: true },
+      ],
+    };
+    expect(validateDataset(marked).diagnostics).toEqual([]);
+    const wrong = {
+      ...base,
+      components: [{ id: 'old', name: 'Old', kind: 'service', lifecycle: 'gone' }],
+    };
+    expect(validateDataset(wrong).diagnostics.map((item) => item.code)).toEqual([
+      'schema-violation',
+    ]);
   });
 
   it('reads extension properties', () => {
