@@ -47,7 +47,7 @@ test.describe('the view menu', () => {
     // End reaches the last entry, the route's own choice below the views.
     await page.keyboard.press('End');
     await expect(menu.getByRole('menuitemradio').last()).toBeFocused();
-    await expect(menu.getByRole('menuitemradio').last()).toHaveText(/With only its components/);
+    await expect(menu.getByRole('menuitemradio').last()).toHaveText(/On the whole map/);
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(page).not.toHaveURL(/flows=/);

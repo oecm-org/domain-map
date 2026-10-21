@@ -80,8 +80,8 @@ function RouteView({
   const { model } = useModel();
   const route = useRoute();
   const href = useHref();
-  // On the whole map, or on a map of only the components of the flow, which is drawn at once.
-  const local = state['scope'] === 'flow';
+  // On a map of only the components of the flow, which is drawn at once, or on the whole map.
+  const local = state['scope'] !== 'map';
   const whole = useMapLayout(model, undefined, 'mixed', !local);
   const compact = useMemo(
     () => (local ? flowLayout(model, flow) : undefined),

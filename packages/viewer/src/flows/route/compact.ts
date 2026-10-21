@@ -9,9 +9,12 @@ import {
 } from '../../diagram/map/layout.ts';
 import { boundsOf } from '../../diagram/paths.ts';
 
-/** Space between cards, and between the domains of a flow. */
-const GAP = 40;
-const REGION_GAP = 100;
+/**
+ * Space between cards, and between the domains of a flow: enough for the arrow of a step between
+ * two cards side by side to show beyond its numbered mark, which keeps its size on screen.
+ */
+const GAP = { x: 160, y: 120 };
+const REGION_GAP = 160;
 
 /**
  * The components of a flow in the order it first reaches them, on every way through it, the
@@ -44,8 +47,8 @@ export function flowLayout(model: DatasetModel, flow: Flow): MapLayout {
       id,
       ids,
       columns,
-      width: columns * (CARD.width + GAP) - GAP + REGION_PADDING.side * 2,
-      height: rows * (CARD.height + GAP) - GAP + REGION_PADDING.top + REGION_PADDING.bottom,
+      width: columns * (CARD.width + GAP.x) - GAP.x + REGION_PADDING.side * 2,
+      height: rows * (CARD.height + GAP.y) - GAP.y + REGION_PADDING.top + REGION_PADDING.bottom,
     };
   });
   const area = blocks.reduce(
@@ -93,8 +96,8 @@ export function flowLayout(model: DatasetModel, flow: Flow): MapLayout {
         cards.set(id, {
           id,
           regionId: block.id,
-          x: x + REGION_PADDING.side + (index % block.columns) * (CARD.width + GAP),
-          y: top + Math.floor(index / block.columns) * (CARD.height + GAP),
+          x: x + REGION_PADDING.side + (index % block.columns) * (CARD.width + GAP.x),
+          y: top + Math.floor(index / block.columns) * (CARD.height + GAP.y),
           ...CARD,
         });
       });

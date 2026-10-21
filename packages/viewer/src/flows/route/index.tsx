@@ -22,8 +22,8 @@ function LazyRoute(props: FlowRendererProps) {
 /**
  * A flow played on the component map: one way through it, subflows included, as numbered
  * steps between the components, with a choice at each decision. The way chosen is
- * route.way; the walkthrough follows it. On trial, route.scope=flow draws only the components of
- * the flow, on every way, in the order the flow reaches them.
+ * route.way; the walkthrough follows it. It draws only the components of the flow, on every way,
+ * in the order the flow reaches them; route.scope=map plays it on the map of every component.
  */
 export const routeRenderer: FlowRenderer = {
   id: 'route',
@@ -35,8 +35,8 @@ export const routeRenderer: FlowRenderer = {
     param: 'scope',
     label: 'Draw the flow',
     options: [
-      { id: 'map', label: 'On the whole map' },
       { id: 'flow', label: 'With only its components' },
+      { id: 'map', label: 'On the whole map' },
     ],
   },
   sequence: (model, flow, state, selected) =>
