@@ -774,6 +774,7 @@ sources:
 | Flows and phases                                      | The flow pages: route on the map, swimlane, sequence diagram and lists, with the phases above them and the ways through each flow                                                                      |
 | Glossary                                              | The glossary page and search                                                                                                                                                                           |
 | Coverage and sources                                  | The coverage badges, the coverage filter, the coverage page and the details of each component                                                                                                          |
+| `lifecycle` and `peripheral`                          | Retired and peripheral components are off the map of the system and of a domain until the reader asks for them, and on their own page, in flows and in lists; a deprecated one is marked everywhere    |
 
 ## Checklist before sharing a dataset
 

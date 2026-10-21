@@ -9,6 +9,7 @@ import {
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { CoverageBadge } from '../components/CoverageBadge.tsx';
+import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
@@ -144,6 +145,7 @@ function Preview({
           <p className="inspector-facts">
             {Object.values(component.technology ?? {}).join(', ')}{' '}
             <CoverageBadge status={coverageStatus(model, component.id)} />
+            <LifecycleBadge component={component} />
           </p>
           <a className="inspector-open" href={href(['component', component.id])}>
             Open {component.name} →

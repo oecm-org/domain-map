@@ -16,6 +16,7 @@ import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
+import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { SourceList } from '../components/Sources.tsx';
 import { buildGraph } from '../graph/graph.ts';
@@ -144,6 +145,7 @@ export function ComponentView({ id }: { id: string }) {
           <KindBadge kind={label.kind} />
           {label.technology && <span className="technology">{label.technology}</span>}
           <CoverageBadge status={status} />
+          <LifecycleBadge component={component} />
           <LikeC4Link target={{ kind: 'component', id }} />
         </p>
         {label.purpose && <p className="lead">{label.purpose}</p>}

@@ -1,3 +1,4 @@
+import { componentMatches, isBackground } from '@domain-map/core';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
@@ -24,7 +25,22 @@ export function Overview() {
   const href = useHref();
   const perspective: Perspective =
     route.params.get('view') === 'deployment' ? 'deployment' : 'logical';
-  const graph = useMemo(() => buildGraph(context, { perspective }), [context, perspective]);
+  // The map of the system, or of a domain, leaves retired and peripheral components out unless
+  // the reader asks for them; their own pages, the flows and the lists show them.
+  const background = route.params.get('background') === 'shown';
+  const backgroundCount = useMemo(
+    () =>
+      [...model.components.values()].filter(
+        (item) => isBackground(item) && componentMatches(item, context),
+      ).length,
+    [model, context],
+  );
+  const drawn = useMemo(
+    () =>
+      background ? context : { ...context, filter: { ...context.filter, withoutBackground: true } },
+    [context, background],
+  );
+  const graph = useMemo(() => buildGraph(drawn, { perspective }), [drawn, perspective]);
   // The map opens one label at a time in place; the other views list interactions under lines.
   const { renderer } = useGraphRenderer({ page: 'overview', perspective });
   const expandable = renderer.id !== 'map';
@@ -85,6 +101,21 @@ export function Overview() {
               </button>
             </>
           )}
+          {backgroundCount > 0 && (
+            <label className="background-toggle">
+              <input
+                type="checkbox"
+                checked={background}
+                onChange={(event) =>
+                  navigate(
+                    routeHash(route, { background: event.target.checked ? 'shown' : undefined }),
+                    { replace: true },
+                  )
+                }
+              />
+              Show retired and peripheral ({backgroundCount})
+            </label>
+          )}
           {perspective === 'deployment' && (
             <a href={href(['deployment'])}>Environments, places and hosting</a>
           )}
@@ -92,8 +123,11 @@ export function Overview() {
         </div>
         <p className="counts">
           {graph.nodes.length} components, {interactionCount} known interactions
-          {hasActiveFilter(context.filter) ? ' match the filters' : ''}. Interactions are the ones
-          recorded in this dataset, not a guaranteed complete inventory.
+          {hasActiveFilter(context.filter) ? ' match the filters' : ''}
+          {!background && backgroundCount > 0
+            ? `; ${backgroundCount} retired or peripheral ${backgroundCount === 1 ? 'is' : 'are'} not shown`
+            : ''}
+          . Interactions are the ones recorded in this dataset, not a guaranteed complete inventory.
         </p>
       </header>
       <div className="map-page">
@@ -101,7 +135,7 @@ export function Overview() {
           <GraphPanel
             target={{ page: 'overview', perspective }}
             graph={graph}
-            context={context}
+            context={drawn}
             expandedEdges={expanded}
             onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
             onSelectComponent={(id) => select({ kind: 'component', id })}

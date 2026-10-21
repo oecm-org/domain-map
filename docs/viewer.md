@@ -134,6 +134,13 @@ their steps are its own, and the contracts it offers. The page of two components
 **Where this happens**: the flow steps that use their interactions, with the phase of each and a
 link to the step.
 
+The map of the system, and of a domain, leaves retired and peripheral components out, with the
+lines to them, and the count above it says how many: a reader learning the system sees what it
+is made of today. **Show retired and peripheral** beside Logical and Deployment draws them
+(`background=shown`), dashed and marked on the card, last in their domain so that the map
+without them has no gaps. Their own pages, the flows they take part in and the lists show them
+anyway. A deprecated component is always drawn, its card and its badges say so.
+
 With nothing selected, the inspector sums up the scope: the whole system with its domains, or a
 domain's page with its components, what it depends on and who uses it (grouped by the other
 domain, with the protocols and the number of interactions), the flows it takes part in, its data

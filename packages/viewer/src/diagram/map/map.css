@@ -180,6 +180,24 @@ button.map-region-title:focus-visible,
   border-style: dashed;
 }
 
+/* Deprecated, retired or peripheral, said on the card; a deprecated one in a warning's colour. */
+.map-card-status {
+  font-weight: 650;
+  color: var(--warning);
+}
+
+/* Retired or peripheral, drawn only when asked for: it steps back. */
+.map-card.map-is-retired,
+.map-card.map-is-peripheral {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--surface) 70%, var(--background));
+}
+
+.map-is-retired .map-card-status,
+.map-is-peripheral .map-card-status {
+  color: var(--muted);
+}
+
 .map-card.map-is-lit {
   box-shadow:
     0 0 0 2px var(--surface),
