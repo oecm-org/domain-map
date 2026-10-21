@@ -182,6 +182,13 @@ button.map-region-title:focus-visible,
     0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
+/* At the other end of a line of the card pointed at: a preview, lighter than what is selected. */
+.map-card.map-is-hint {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
 .map-card.map-is-dim {
   opacity: 0.42;
 }
@@ -373,6 +380,10 @@ button.map-region-title:focus-visible,
   --map-route: var(--accent);
 }
 
+.map-arc.map-is-hint {
+  --map-route: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
 .map-arc.map-is-dim {
   opacity: 0.2;
 }
@@ -545,6 +556,16 @@ button.map-region-title:focus-visible,
   box-shadow:
     0 0 0 3px var(--accent),
     0 0 0 8px var(--accent-soft);
+}
+
+/* Zoomed out, the region that holds a selected component says so. */
+.map-level-0 .map-region.map-region-holds {
+  box-shadow: 0 0 0 calc(3px * var(--inv)) var(--accent);
+}
+
+.map-level-0 .map-region-overview .map-region-note {
+  font-weight: 650;
+  color: var(--accent);
 }
 
 /* With Auto chosen, the level the zoom shows is marked lightly. */

@@ -24,7 +24,7 @@ import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
 import type { GraphSelection, GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
-import { formatSelection, parseSelection } from './selection.ts';
+import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
 
 const Inspector = lazy(() => import('./Inspector.tsx'));
 
@@ -51,6 +51,10 @@ export function ComponentView({ id }: { id: string }) {
       }),
     [context, id, depth, scope],
   );
+
+  const selection = parseSelection(model, route.params.get('select'));
+  const clear = () => navigate(routeHash(route, { select: undefined }), { replace: true });
+  useClearOnEscape(selection !== undefined, clear);
 
   if (!component) return <NotFound what={`component '${id}'`} />;
 
@@ -79,7 +83,6 @@ export function ComponentView({ id }: { id: string }) {
 
   // A click on the neighborhood selects; the inspector opens the selection. The component itself
   // is the page, so selecting it clears the selection.
-  const selection = parseSelection(model, route.params.get('select'));
   const select = (next: GraphSelection) =>
     navigate(
       routeHash(route, {
@@ -116,6 +119,7 @@ export function ComponentView({ id }: { id: string }) {
             onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
             onSelectComponent={(target) => select({ kind: 'component', id: target })}
             onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
+            onClearSelection={clear}
             {...(selection ? { selection } : {})}
           />
         </div>

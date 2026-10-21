@@ -11,6 +11,7 @@ import {
   type EdgeProps,
   type EdgeTypes,
   type Node,
+  type NodeMouseHandler,
   type NodeTypes,
   type ReactFlowInstance,
   type Viewport,
@@ -87,6 +88,8 @@ export interface MapCanvasProps {
   active?: ReadonlySet<string>;
   /** Cards drawn lit; when given, every other card is dimmed but stays clickable. */
   lit?: ReadonlySet<string>;
+  /** Cards drawn lightly lit, such as those a card pointed at previews; given with `lit`. */
+  hinted?: ReadonlySet<string>;
   /** Cards drawn only as surroundings, outside what the page is about. */
   outside?: ReadonlySet<string>;
   /** Short marks on cards, such as step numbers. */
@@ -109,6 +112,13 @@ export interface MapCanvasProps {
   onSelectRegion?(id: string): void;
   /** The region drawn as selected. */
   selectedRegion?: string;
+  /** What regions hold of the selection, such as a selected component, said when zoomed out. */
+  regionNotes?: ReadonlyMap<string, string>;
+  /**
+   * A click on the map away from any card, region name or label, such as to clear a selection.
+   * A drag that moves the map is not one.
+   */
+  onClickAway?(): void;
   onHoverCard?(id: string | undefined): void;
   onHoverRegion?(id: string | undefined): void;
   /** Where the camera stands on the first frame, before onInit. */
@@ -202,6 +212,7 @@ export function MapCanvas({
   shown,
   active,
   lit,
+  hinted,
   outside,
   marks,
   arcs = NONE,
@@ -214,6 +225,8 @@ export function MapCanvas({
   onOpenRegion,
   onSelectRegion,
   selectedRegion,
+  regionNotes,
+  onClickAway,
   onHoverCard,
   onHoverRegion,
   defaultViewport,
@@ -346,6 +359,7 @@ export function MapCanvas({
           shown: members,
           emphasis: 'normal',
           selected: region.id === selectedRegion,
+          ...(regionNotes?.has(region.id) ? { note: regionNotes.get(region.id) } : {}),
           room,
         },
         className: 'map-region-node',
@@ -369,7 +383,14 @@ export function MapCanvas({
         data: {
           componentId: card.id,
           slot: domainSlot(model, region?.domain ? region.id : undefined),
-          emphasis: lit === undefined ? 'normal' : lit.has(card.id) ? 'lit' : 'dim',
+          emphasis:
+            lit === undefined
+              ? 'normal'
+              : lit.has(card.id)
+                ? 'lit'
+                : hinted?.has(card.id)
+                  ? 'hint'
+                  : 'dim',
           active: active?.has(card.id) ?? false,
           ...(outside?.has(card.id) ? { outside: true } : {}),
           ...(mark ? { marks: mark } : {}),
@@ -389,11 +410,13 @@ export function MapCanvas({
     model,
     level,
     lit,
+    hinted,
     active,
     outside,
     marks,
     customizeCard,
     selectedRegion,
+    regionNotes,
     room,
   ]);
 
@@ -424,7 +447,7 @@ export function MapCanvas({
         target: band ? regionNodeId(item.targetId) : cardNodeId(item.targetId),
         type: 'map-arc',
         hidden: band ? level !== 0 : level === 0,
-        zIndex: item.emphasis === 'lit' ? 3 : 1,
+        zIndex: item.emphasis === 'lit' ? 3 : item.emphasis === 'hint' ? 2 : 1,
         selectable: false,
         focusable: false,
         data: {
@@ -477,6 +500,15 @@ export function MapCanvas({
     return [...result, ...extraEdges];
   }, [layout, shown, curves, arcs, bands, extraEdges, level, labelZoom]);
 
+  // Zoomed in, most of the map is the inside of a region, around its cards.
+  const clickAway: NodeMouseHandler = (event, node) => {
+    if (
+      node.type === 'map-region' &&
+      !(event.target instanceof Element && event.target.closest('button'))
+    )
+      onClickAway?.();
+  };
+
   const edgeTypes = useMemo(() => ({ ...extraEdgeTypes, ...arcTypes }), [extraEdgeTypes]);
   const allNodeTypes = useMemo(
     () => (extraNodeTypes ? { ...extraNodeTypes, ...nodeTypes } : nodeTypes),
@@ -521,6 +553,7 @@ export function MapCanvas({
           panActivationKeyCode={null}
           zoomActivationKeyCode={null}
           onlyRenderVisibleElements={cull ?? layout.mode === 'grid'}
+          {...(onClickAway ? { onPaneClick: () => onClickAway(), onNodeClick: clickAway } : {})}
           // Hover handlers also give nodes pointer events, which their buttons need.
           onNodeMouseEnter={(_, node) => {
             if (node.type === 'map-card') onHoverCard?.((node as CardNode).data.componentId);
