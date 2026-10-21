@@ -111,6 +111,25 @@ describe('filters', () => {
     );
     expect(uncovered.map((item) => item.id)).toEqual(['tax-reporting']);
   });
+
+  it('leaves out retired and peripheral components when asked', () => {
+    const small = buildModel({
+      specVersion: '0.4',
+      dataset: { id: 'small', name: 'Small' },
+      components: [
+        { id: 'a', name: 'A', kind: 'service' },
+        { id: 'b', name: 'B', kind: 'service', lifecycle: 'deprecated' },
+        { id: 'c', name: 'C', kind: 'service', lifecycle: 'retired' },
+        { id: 'd', name: 'D', kind: 'external-system', peripheral: true },
+      ],
+    });
+    const kept = (filter: ModelFilter) =>
+      [...small.components.values()]
+        .filter((item) => componentMatches(item, { model: small, filter, now }))
+        .map((item) => item.id);
+    expect(kept({})).toEqual(['a', 'b', 'c', 'd']);
+    expect(kept({ withoutBackground: true })).toEqual(['a', 'b']);
+  });
 });
 
 describe('navigation', () => {

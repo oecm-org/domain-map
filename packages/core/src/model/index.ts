@@ -106,6 +106,7 @@ export {
   interactionInEnvironment,
   interactionMatches,
   interactionTouches,
+  isBackground,
   type FilterContext,
   type ModelFilter,
 } from './filter.ts';

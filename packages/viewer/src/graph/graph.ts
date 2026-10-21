@@ -4,6 +4,7 @@ import {
   componentLabel,
   componentMatches,
   interactionMatches,
+  isBackground,
   neighborhood,
   type Count,
   type Coverage,
@@ -25,6 +26,8 @@ export interface GraphNode {
   distance?: number;
   /** How well the component is known, when the dataset says. */
   coverage?: Coverage;
+  /** Retired or peripheral: the map of the system leaves it out unless asked. */
+  background?: true;
 }
 
 export interface GraphGroup {
@@ -127,8 +130,10 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     const node: GraphNode = { id, ...label, ...(coverage ? { coverage } : {}) };
     const groupId = groupOf(id);
     if (groupId !== undefined) node.groupId = groupId;
-    const domainId = model.components.get(id)?.domainId;
+    const component = model.components.get(id);
+    const domainId = component?.domainId;
     if (domainId !== undefined) node.domainId = domainId;
+    if (component && isBackground(component)) node.background = true;
     const distance = distances?.get(id);
     if (distance !== undefined) node.distance = distance;
     return node;

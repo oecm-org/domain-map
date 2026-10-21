@@ -124,13 +124,15 @@ export async function layoutMap(
   });
 
   // Mixed: each chain of cards linked by interactions inside their region is laid out in layers,
-  // as a tile of its own.
+  // as a tile of its own. Retired and peripheral cards stay out of the chains and stand last,
+  // so that the map of the system, which leaves them out, has no gaps between the others.
   const chains = new Map<string, Block[]>();
   if (arranged === 'mixed')
     await Promise.all(
       places.map(async (place) => {
-        const edges = innerEdges(place.members);
-        const groups = linkedGroups(place.members, edges);
+        const core = place.members.filter((id) => !nodes.get(id)?.background);
+        const edges = innerEdges(core);
+        const groups = linkedGroups(core, edges);
         if (groups.length === 0) return;
         const linked = groups.flat();
         const result = await elk({
@@ -183,7 +185,12 @@ export async function layoutMap(
         ? gridOf(place.members, sizeOf)
         : arranged === 'grid'
           ? gridOf(tidy(place.members), sizeOf)
-          : mixedOf(chains.get(place.id) ?? [], tidy(place.members), sizeOf);
+          : mixedOf(
+              chains.get(place.id) ?? [],
+              tidy(place.members),
+              sizeOf,
+              (id) => nodes.get(id)?.background === true,
+            );
     grids.set(place.id, content.places);
     return {
       id: `region:${place.id}`,
@@ -250,7 +257,10 @@ interface Block {
   places: Map<string, Point>;
 }
 
-/** The order of kinds in a grid: what people use first, what is outside last. */
+/**
+ * The order of kinds in a grid: what people use first, what is outside last. Retired and
+ * peripheral cards come after all the others.
+ */
 const KIND_ORDER = [
   'web-client',
   'mobile-client',
@@ -267,15 +277,20 @@ const KIND_ORDER = [
 ];
 
 function tidyOrder(
-  nodes: ReadonlyMap<string, { kind: string; name: string }>,
+  nodes: ReadonlyMap<string, { kind: string; name: string; background?: true }>,
   a: string,
   b: string,
 ): number {
+  const back = (id: string) => (nodes.get(id)?.background ? 1 : 0);
   const rank = (id: string) => {
     const index = KIND_ORDER.indexOf(nodes.get(id)?.kind ?? '');
     return index < 0 ? KIND_ORDER.length : index;
   };
-  return rank(a) - rank(b) || (nodes.get(a)?.name ?? a).localeCompare(nodes.get(b)?.name ?? b);
+  return (
+    back(a) - back(b) ||
+    rank(a) - rank(b) ||
+    (nodes.get(a)?.name ?? a).localeCompare(nodes.get(b)?.name ?? b)
+  );
 }
 
 /**
@@ -314,15 +329,18 @@ function linkedGroups(members: readonly string[], edges: readonly ElkExtendedEdg
  * A mixed region: its chains, each in layers, packed in rows about as wide as a grid of the
  * same cards would be, the larger first; the cards on their own fill the room a row of chains
  * leaves at its end, in a small grid as tall as the row, and then rows of their own, in grid
- * order, so that no row has gaps.
+ * order, so that no row has gaps. Cards that stand back, retired or peripheral, come last of all
+ * and never fill the room beside the chains.
  */
 function mixedOf(
   chains: readonly Block[],
   members: readonly string[],
   sizeOf: (id: string) => Size,
+  standsBack: (id: string) => boolean = () => false,
 ) {
   const inChains = new Set(chains.flatMap((chain) => [...chain.places.keys()]));
   const singles = members.filter((id) => !inChains.has(id));
+  const foremost = singles.filter((id) => !standsBack(id)).length;
   const cell = {
     width: Math.max(CARD.width, ...singles.map((id) => sizeOf(id).width)),
     height: Math.max(CARD.height, ...singles.map((id) => sizeOf(id).height)),
@@ -338,12 +356,12 @@ function mixedOf(
   const places = new Map<string, Point>();
   let width = 0;
   let next = 0;
-  // Fills a rectangle with the next cards on their own, row by row.
-  const fill = (left: number, top: number, room: Size) => {
+  // Fills a rectangle with the next cards on their own, row by row, up to a number of them.
+  const fill = (left: number, top: number, room: Size, until = singles.length) => {
     const columns = Math.floor((room.width + GAP) / (cell.width + GAP));
     const rows = Math.floor((room.height + GAP) / (cell.height + GAP));
     for (let row = 0; row < rows; row++)
-      for (let column = 0; column < columns && next < singles.length; column++) {
+      for (let column = 0; column < columns && next < until; column++) {
         const id = singles[next++] as string;
         const x = left + column * (cell.width + GAP);
         places.set(id, { x, y: top + row * (cell.height + GAP) });
@@ -355,7 +373,7 @@ function mixedOf(
   let y = 0;
   let rowHeight = 0;
   const endRow = () => {
-    fill(x, y, { width: rowWidth - x, height: rowHeight });
+    fill(x, y, { width: rowWidth - x, height: rowHeight }, foremost);
     y += rowHeight + GAP;
     x = 0;
     rowHeight = 0;

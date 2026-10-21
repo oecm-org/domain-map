@@ -506,6 +506,12 @@ button {
   margin-top: 0.5rem;
 }
 
+.background-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
 @media (max-width: 1100px) {
   .map-page {
     grid-template-columns: minmax(0, 1fr);

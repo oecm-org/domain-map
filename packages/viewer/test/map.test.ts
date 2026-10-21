@@ -170,6 +170,43 @@ describe('the map layout', () => {
     }
   });
 
+  it('puts the retired and peripheral cards of a domain after all its others', async () => {
+    const marketplace = validateText(
+      readFileSync(
+        join(
+          import.meta.dirname,
+          '..',
+          '..',
+          '..',
+          'examples',
+          'marketplace',
+          'marketplace.dataset.yaml',
+        ),
+        'utf8',
+      ),
+    ).dataset;
+    if (!marketplace) throw new Error('the marketplace demo must be valid');
+    const graph = buildGraph(
+      { model: buildModel(marketplace), filter: {}, now: new Date('2026-10-11') },
+      { perspective: 'logical' },
+    );
+    const background = new Set(
+      graph.nodes.filter((node) => node.background).map((node) => node.id),
+    );
+    expect(background.size).toBeGreaterThan(10);
+    for (const arrangement of ['mixed', 'grid'] as const) {
+      const map = await layoutMap(graph, layout, undefined, arrangement);
+      for (const region of map.regions.values()) {
+        const order = [...map.cards.values()]
+          .filter((card) => card.regionId === region.id)
+          .sort((a, b) => a.y - b.y || a.x - b.x)
+          .map((card) => background.has(card.id));
+        // Once one stands back, every card after it does too.
+        expect(order, `${arrangement}: ${region.id}`).toEqual([...order].sort());
+      }
+    }
+  });
+
   it('packs large maps in grids, still one region per domain', async () => {
     const large = buildModel(generateDataset({ components: 450, interactions: 1800, seed: 7 }));
     const graph = buildGraph(

@@ -16,6 +16,8 @@ export interface ModelFilter {
   protocols?: readonly string[];
   /** Keep components with one of these coverage levels. */
   coverage?: readonly Coverage[];
+  /** Leave out retired and peripheral components, as the map of the system does unless asked. */
+  withoutBackground?: boolean;
 }
 
 export interface FilterContext {
@@ -34,6 +36,14 @@ export function interactionInEnvironment(
   return environments.length === 0 || environments.includes(environmentId);
 }
 
+/**
+ * Whether a component stays off the map of the system unless asked: it no longer runs, or it
+ * supports the system without being part of its architecture.
+ */
+export function isBackground(component: Component): boolean {
+  return component.lifecycle === 'retired' || component.peripheral === true;
+}
+
 /** Whether a component fits the domain, kind, technology and coverage criteria. */
 export function componentMatches(component: Component, context: FilterContext): boolean {
   const { filter } = context;
@@ -47,6 +57,7 @@ export function componentMatches(component: Component, context: FilterContext): 
   }
   if (filter.coverage?.length && !filter.coverage.some((level) => level === component.coverage))
     return false;
+  if (filter.withoutBackground && isBackground(component)) return false;
   return true;
 }
 
