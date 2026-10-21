@@ -20,7 +20,8 @@ function LazyMap(props: GraphRendererProps) {
 /**
  * One stable map of every component, by domain, with semantic zoom: zoomed out the domains and
  * the traffic between them, then the components, then what each offers and the data it uses.
- * A component page draws the same map around the component, with its neighborhood lit.
+ * A component page draws only the component's neighborhood: its callers, the component and what
+ * it calls, from left to right, by domain.
  */
 export const mapRenderer: GraphRenderer = {
   id: 'map',
@@ -40,6 +41,6 @@ export const mapRenderer: GraphRenderer = {
   },
   draws: ({ perspective }) => perspective === 'logical',
   unavailable: 'it shows components by domain; where things run is not on the map yet',
-  focusScope: 'whole',
+  focusScope: 'neighborhood',
   stage: true,
 };

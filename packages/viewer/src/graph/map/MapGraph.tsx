@@ -15,7 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { useModel } from '../../app/dataset.tsx';
 import { buildHash, navigate, parseHash, routeHash, useRoute } from '../../app/router.ts';
 import { PairLink } from '../../components/links.tsx';
-import { useMapLayout } from '../../diagram/map/cache.ts';
+import { useMapLayout, type MapLayoutState } from '../../diagram/map/cache.ts';
+import { compactLayout } from '../../diagram/map/compact.ts';
 import {
   BAND_BEND,
   cameraView,
@@ -56,6 +57,8 @@ import { lineContracts, type InteractionContract, type LineContracts } from './c
 /** Where the map was looked at last, kept while the dataset is open. */
 /** The zoom of a component page, which fits the neighborhood within these limits. */
 const FOCUS_ZOOM = { min: 0.8, max: 1.35 };
+/** How far out a component page starts, before it moves in to its neighborhood. */
+const ARRIVAL = 0.8;
 /** The overview starts with the components drawn, so at the components level at least. */
 const OVERVIEW_ZOOM = { min: LEVEL_STEPS[0] + 0.03, max: 1.05 };
 
@@ -73,9 +76,16 @@ function MapDiagram(props: GraphRendererProps) {
   const { graph } = props;
   const { model } = useModel();
   const route = useRoute();
-  const state = useMapLayout(model, undefined, arrangementOf(props.state['layout']));
-  const container = useRef<HTMLDivElement>(null);
   const focus = graph.focusId !== undefined;
+  // A component page draws its neighborhood only, laid out at once: the callers, the component
+  // and what it calls, from left to right. Other pages draw the map of every component.
+  const local = useMemo(
+    () => (focus ? compactLayout(model, neighborhoodOrder(graph)) : undefined),
+    [focus, model, graph],
+  );
+  const whole = useMapLayout(model, undefined, arrangementOf(props.state['layout']), !focus);
+  const state: MapLayoutState = local ? { status: 'ready', layout: local } : whole;
+  const container = useRef<HTMLDivElement>(null);
 
   if (graph.nodes.length === 0)
     return <p className="empty">Nothing matches the current filters.</p>;
@@ -175,6 +185,7 @@ function MapStage({
   selection,
   onSelectDomain,
   onClearSelection,
+  onOpenComponent,
   state,
 }: StageProps) {
   const { model } = useModel();
@@ -526,18 +537,22 @@ function MapStage({
     [focusId, layout, distances, overviewCamera],
   );
   // Back to a map page finds the camera where it was left in this tab.
+  // A component page, opened afresh, arrives from a little further out, so that opening it from
+  // the map is a move rather than a jump.
+  const arrival = focusId !== undefined && motion(1) > 0 ? ARRIVAL : 1;
   const [initialViewport] = useState<Viewport>(() => {
     const size = pane();
     const kept = keptCamera(cameraKey(window.location.hash), size);
     if (kept) return kept;
     const camera = cameraFor(size);
+    const zoom = camera.zoom * arrival;
     return {
-      x: size.width / 2 - camera.x * camera.zoom,
-      y: size.height / 2 - camera.y * camera.zoom,
-      zoom: camera.zoom,
+      x: size.width / 2 - camera.x * zoom,
+      y: size.height / 2 - camera.y * zoom,
+      zoom,
     };
   });
-  // Once the pane has its final size, the camera settles there without moving.
+  // Once the pane has its final size, the camera settles there, arriving on a component page.
   const onInit = useCallback(
     (instance: ReactFlowInstance) => {
       const size = pane();
@@ -547,9 +562,14 @@ function MapStage({
         return;
       }
       const camera = cameraFor(size);
-      void instance.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 0 });
+      void instance
+        .setCenter(camera.x, camera.y, { zoom: camera.zoom * arrival, duration: 0 })
+        .then(() => {
+          if (arrival !== 1)
+            void instance.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 450 });
+        });
     },
-    [pane, cameraFor],
+    [pane, cameraFor, arrival],
   );
   const onMoveEnd = useCallback(
     (viewport: Viewport) => keepCamera(cameraKey(window.location.hash), viewport, pane()),
@@ -639,6 +659,7 @@ function MapStage({
       arcs={arcs}
       bands={bands}
       onSelectCard={onSelectComponent}
+      {...(onOpenComponent ? { onOpenCard: onOpenComponent } : {})}
       onOpenRegion={openRegion}
       {...(onSelectDomain ? { onSelectRegion: onSelectDomain } : {})}
       {...(selectedRegion ? { selectedRegion } : {})}
@@ -685,6 +706,17 @@ function selects(
     default:
       return false;
   }
+}
+
+/**
+ * The components of a neighborhood from the farthest caller to the farthest of what it calls,
+ * the component in the middle.
+ */
+function neighborhoodOrder(graph: GraphData): string[] {
+  return graph.nodes
+    .filter((node) => node.distance !== undefined)
+    .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0) || a.name.localeCompare(b.name))
+    .map((node) => node.id);
 }
 
 /** The arrangement the address asks for; mixed unless it names another. */

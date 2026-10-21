@@ -108,6 +108,8 @@ export interface MapCanvasProps {
   /** Replaces the node of a card, such as a data store drawn with its tables. */
   customizeCard?(node: CardNode): Node;
   onSelectCard(id: string): void;
+  /** Opens a component's page, on a double click on its card. */
+  onOpenCard?(id: string): void;
   /** Region names open their domain when this is given. */
   onOpenRegion?(id: string): void;
   /** A region chosen, by zooming to it or by its name; given, its name selects instead of opening. */
@@ -224,6 +226,7 @@ export function MapCanvas({
   extraNodeTypes,
   customizeCard,
   onSelectCard,
+  onOpenCard,
   onOpenRegion,
   onSelectRegion,
   selectedRegion,
@@ -295,6 +298,7 @@ export function MapCanvas({
     return {
       model,
       selectCard: onSelectCard,
+      ...(onOpenCard ? { openCard: onOpenCard } : {}),
       hoverCard: (id) => onHoverCard?.(id),
       hoverRegion: (id) => onHoverRegion?.(id),
       zoomToRegion: (id) => {
@@ -316,7 +320,17 @@ export function MapCanvas({
       ...(onOpenRegion ? { openRegion: onOpenRegion } : {}),
       ...(onSelectRegion ? { selectRegion: onSelectRegion } : {}),
     };
-  }, [model, layout, flow, onSelectCard, onHoverCard, onHoverRegion, onOpenRegion, onSelectRegion]);
+  }, [
+    model,
+    layout,
+    flow,
+    onSelectCard,
+    onOpenCard,
+    onHoverCard,
+    onHoverRegion,
+    onOpenRegion,
+    onSelectRegion,
+  ]);
 
   // The inspector beside the map can zoom it to a domain.
   useEffect(() => onMapZoom(actions.zoomToRegion), [actions]);

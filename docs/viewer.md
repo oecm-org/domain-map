@@ -127,8 +127,11 @@ its camera too, for each address without the selection, in this browser tab: Bac
 the same address, finds it where it was left. A pane of another size by then starts on the usual
 view, as does a browser that keeps no session data.
 
-A component's page works the same way on its neighborhood: a click on a neighbor or a line
-selects it, and with nothing selected the inspector sums up the component itself: whom it talks
+A component's page draws only its neighborhood: its callers, the component and what it calls,
+from left to right, by domain. It works the same way: a click on a neighbor or a line selects it,
+and a double click on a card opens its page, here as on the map of the system. Opened afresh, the
+page arrives from a little further out, so that opening it from the map is a move rather than a
+jump. With nothing selected the inspector sums up the component itself: whom it talks
 with and how many of them are outside its domain, the flows it takes part in with how many of
 their steps are its own, and the contracts it offers. The page of two components ends with
 **Where this happens**: the flow steps that use their interactions, with the phase of each and a
@@ -165,7 +168,7 @@ Components (`graph`):
 
 - `map`, the default: one stable map by domain with semantic zoom: the domains and the
   traffic between them, then the components, then what each offers and the data it uses. A
-  component page draws the same map around the component, with its neighborhood lit. The map
+  component page draws its neighborhood only, laid out like a flow's route. The map
   does not draw the deployment perspective; the C4 chart draws it instead, without a note. An
   arc bends further, always the same way, when that keeps it from
   passing under other cards, and a small dot marks where it starts, so that a line coming out
