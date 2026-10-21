@@ -33,6 +33,9 @@ const ContractsView = lazy(() =>
 const DeploymentView = lazy(() =>
   import('../views/DeploymentView.tsx').then((module) => ({ default: module.DeploymentView })),
 );
+const InventoryView = lazy(() =>
+  import('../views/InventoryView.tsx').then((module) => ({ default: module.InventoryView })),
+);
 const DataView = lazy(() =>
   import('../views/DataView.tsx').then((module) => ({ default: module.DataView })),
 );
@@ -84,7 +87,8 @@ function Shell() {
   // The filters fold away behind a button; active ones keep them open until folded by hand.
   const activeFilters = FILTER_PARAMS.filter((key) => route.params.getAll(key).length > 0).length;
   const [filtersToggled, setFiltersToggled] = useState<boolean>();
-  const filtersOpen = filtersToggled ?? activeFilters > 0;
+  // The inventory is where the filters are used most; they stay open there.
+  const filtersOpen = route.name === 'inventory' || (filtersToggled ?? activeFilters > 0);
 
   switch (state.status) {
     case 'empty':
@@ -235,6 +239,12 @@ function SectionsNav() {
         Deployment{counts && <span className="nav-count"> {counts.deployment}</span>}
       </a>
       <a
+        href={buildHash(['inventory'], route.params)}
+        aria-current={route.name === 'inventory' ? 'page' : undefined}
+      >
+        Inventory
+      </a>
+      <a
         href={buildHash(['glossary'], route.params)}
         aria-current={route.name === 'glossary' ? 'page' : undefined}
       >
@@ -288,6 +298,11 @@ function Page() {
         </Suspense>
       )}
       {route.name === 'coverage' && <CoverageView />}
+      {route.name === 'inventory' && (
+        <Suspense fallback={<p className="empty">Loading the inventory...</p>}>
+          <InventoryView />
+        </Suspense>
+      )}
       {route.name === 'glossary' && <GlossaryView />}
       {route.name === 'diagnostics' && (
         <DiagnosticsView name={dataset.name} result={dataset.result} />

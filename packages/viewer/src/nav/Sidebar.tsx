@@ -8,6 +8,7 @@ import { pageHref, pageOfRoute, pageSlot, useSite } from './site.ts';
 
 /** Pages outside the tree, at its end. */
 const MORE = [
+  { path: 'inventory', title: 'Inventory', icon: 'inventory' },
   { path: 'glossary', title: 'Glossary', icon: 'contracts' },
   { path: 'coverage', title: 'Coverage', icon: 'data' },
 ] as const;

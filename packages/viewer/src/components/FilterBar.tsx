@@ -122,6 +122,8 @@ function segmentsOf(route: Route): string[] {
       return ['pair', route.first, route.second];
     case 'diagnostics':
       return ['diagnostics'];
+    case 'inventory':
+      return ['inventory'];
     default:
       return [];
   }

@@ -92,6 +92,8 @@ export function pageOfRoute(route: Route, site: SiteFacts): { key: string; extra
       return { key: 'home', extra: 'Glossary' };
     case 'coverage':
       return { key: 'home', extra: 'Coverage' };
+    case 'inventory':
+      return { key: 'home', extra: 'Inventory' };
     case 'diagnostics':
       return { key: 'home', extra: 'Validation report' };
     case 'not-found':

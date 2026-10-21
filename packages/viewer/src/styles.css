@@ -1239,3 +1239,68 @@ pre.source {
   flex-wrap: wrap;
   padding: 0.2rem 0;
 }
+
+/* The inventory: every component in one table, with the filters of its own above it. */
+.inventory-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: flex-end;
+  margin: 0.5rem 0;
+}
+
+.inventory-controls input[type='search'] {
+  min-width: 16rem;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.inventory-controls input[type='search']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.inventory-summary {
+  margin: 0.5rem 0;
+}
+
+.inventory-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.inventory-table th {
+  white-space: nowrap;
+}
+
+.inventory-table th button {
+  padding: 0;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.inventory-table th[aria-sort='ascending'] button,
+.inventory-table th[aria-sort='descending'] button {
+  color: var(--accent);
+}
+
+.inventory-table td {
+  font-size: 0.9rem;
+}
+
+.inventory-purpose {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

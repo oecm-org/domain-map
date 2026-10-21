@@ -21,6 +21,7 @@ changes in a way that keeps old links working, or with a major version.
 | `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document       |
 | `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them             |
 | `#/deployment`                           | Where the components run in each environment                  |
+| `#/inventory`                            | Every component in one table, to filter and sort              |
 | `#/glossary`, `#/coverage`               | Business terms; how well each component is known, and sources |
 | `#/diagnostics`                          | The validation report                                         |
 
@@ -149,6 +150,17 @@ domain, with the protocols and the number of interactions), the flows it takes p
 stores and contracts, and how well its components are known. A domain's page takes the domain's
 name and description. A domain stays a technical grouping; the dataset has no separate notion of
 a product.
+
+### Inventory
+
+The inventory (`#/inventory`, in the tree below the sections) lists every component in one table:
+its domain, kind and technology, how well it is known, whether it is deprecated, retired or
+peripheral, the environments it runs in, the protocols of its interactions, and the contract
+documents that describe it, with how many interactions reach it without one. The filters of the
+top bar stand open there; they narrow it as they narrow every page, and **Show them on the map**
+takes them to the map. A search by name, identifier, alias or technology (`q`), the lifecycle
+(`lifecycle`) and the contracts (`contract=documented`, `missing` or `none`) narrow the table
+only. A column's header sorts by it, and again the other way (`sort=<column>` or `-<column>`).
 
 ## How components and flows are drawn
 

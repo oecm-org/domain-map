@@ -16,6 +16,7 @@ export type Route =
   | { name: 'data'; storeId?: string; entityId?: string; params: URLSearchParams }
   | { name: 'deployment'; params: URLSearchParams }
   | { name: 'coverage'; params: URLSearchParams }
+  | { name: 'inventory'; params: URLSearchParams }
   | { name: 'glossary'; params: URLSearchParams }
   | { name: 'diagnostics'; params: URLSearchParams }
   | { name: 'not-found'; params: URLSearchParams };
@@ -74,6 +75,7 @@ export function parseHash(hash: string): Route {
   if (first === 'home' && second === undefined) return { name: 'home', params };
   if (first === 'deployment' && second === undefined) return { name: 'deployment', params };
   if (first === 'coverage' && second === undefined) return { name: 'coverage', params };
+  if (first === 'inventory' && second === undefined) return { name: 'inventory', params };
   if (first === 'glossary' && second === undefined) return { name: 'glossary', params };
   if (first === 'diagnostics' && second === undefined) return { name: 'diagnostics', params };
   return { name: 'not-found', params };

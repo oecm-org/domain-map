@@ -110,6 +110,7 @@ export {
   type FilterContext,
   type ModelFilter,
 } from './filter.ts';
+export { componentInventory, type InventoryRow } from './inventory.ts';
 export { buildModel, type DatasetModel } from './model.ts';
 export {
   checkPhases,
