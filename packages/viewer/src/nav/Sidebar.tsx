@@ -10,7 +10,6 @@ import { pageHref, pageOfRoute, pageSlot, useSite } from './site.ts';
 const MORE = [
   { path: 'inventory', title: 'Inventory', icon: 'inventory' },
   { path: 'glossary', title: 'Glossary', icon: 'contracts' },
-  { path: 'coverage', title: 'Coverage', icon: 'data' },
 ] as const;
 
 /**

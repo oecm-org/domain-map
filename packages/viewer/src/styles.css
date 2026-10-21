@@ -1266,8 +1266,24 @@ pre.source {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.inventory-summary {
+.inventory-summary,
+.inventory-coverage {
   margin: 0.5rem 0;
+}
+
+.inventory-coverage a[aria-current='true'] {
+  font-weight: 650;
+}
+
+.inventory-note {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.inventory-sources {
+  margin-top: 1.5rem;
 }
 
 .inventory-scroll {

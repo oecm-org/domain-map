@@ -1,6 +1,8 @@
 import {
   componentInventory,
   componentMatches,
+  COVERAGE_LEVELS,
+  sourceAgeInDays,
   type DatasetModel,
   type FilterContext,
   type InventoryRow,
@@ -9,9 +11,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { buildHash, navigate, routeHash, useRoute } from '../app/router.ts';
-import { CoverageBadge } from '../components/CoverageBadge.tsx';
+import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
+import { ageText, sourceLabel } from '../components/Sources.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 
 type Column =
@@ -52,10 +55,10 @@ const CONTRACTS = [
 
 /**
  * Every component in one table with what the dataset knows about it: its domain, kind and
- * technology, how well it is known, whether it is in use, where it runs, what it speaks and what
- * describes it. The filters of the top bar narrow it as they narrow every page, and take it to
- * the map; a search and the lifecycle and contract filters work on this page only. A column's
- * header sorts by it.
+ * technology, how well it is known and why, whether it is in use, where it runs, what it speaks
+ * and what describes it; how many are known how well, and the sources the dataset rests on. The
+ * filters of the top bar narrow it as they narrow every page, and take it to the map; a search and
+ * the lifecycle and contract filters work on this page only. A column's header sorts by it.
  */
 export function InventoryView() {
   const { model } = useModel();
@@ -83,6 +86,24 @@ export function InventoryView() {
     [all, model, context, lifecycle, contract, query, sort],
   );
   const local = Boolean(lifecycle || contract || query);
+  const info = model.dataset.dataset;
+  const sources = model.dataset.sources ?? [];
+  const now = new Date();
+  // How many components are known how well, among those the filters of the top bar keep.
+  const levels = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of all) {
+      const component = model.components.get(row.id);
+      if (
+        !component ||
+        !componentMatches(component, { ...context, filter: { ...context.filter, coverage: [] } })
+      )
+        continue;
+      const level = row.coverage ?? 'unstated';
+      counts.set(level, (counts.get(level) ?? 0) + 1);
+    }
+    return counts;
+  }, [all, model, context]);
 
   return (
     <section aria-labelledby="inventory-title">
@@ -90,8 +111,23 @@ export function InventoryView() {
         <h1 id="inventory-title">Inventory</h1>
         <p className="lead">
           Every component with what the dataset knows about it. The filters above narrow it as they
-          narrow every page; the search and the lifecycle and contract filters work here only.
+          narrow every page; the search and the lifecycle and contract filters work here only. A
+          component is covered when its own code or configuration was analyzed, partially covered
+          when it is described from indirect sources, uncovered when it is known to exist but
+          nothing specific enough is known yet. The dataset describes what is known; it is not a
+          guaranteed complete inventory.
         </p>
+        {(info.revision || info.generatedAt || info.generator) && (
+          <p className="muted">
+            {[
+              info.revision && `Revision ${info.revision}`,
+              info.generatedAt && `generated ${info.generatedAt}`,
+              info.generator && `by ${info.generator.name}`,
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </p>
+        )}
       </header>
       <div className="inventory-controls" role="group" aria-label="Narrow the inventory">
         <label className="filter">
@@ -129,6 +165,24 @@ export function InventoryView() {
           </select>
         </label>
       </div>
+      <p className="inventory-coverage">
+        <span className="muted">Coverage:</span>{' '}
+        {COVERAGE_LEVELS.map((level, index) => (
+          <span key={level}>
+            {index > 0 && ' · '}
+            <a
+              href={routeHash(route, { coverage: level })}
+              aria-current={context.filter.coverage?.includes(level) ? 'true' : undefined}
+              title={COVERAGE_TEXT[level].title}
+            >
+              {levels.get(level) ?? 0} {COVERAGE_TEXT[level].label}
+            </a>
+          </span>
+        ))}
+        {(levels.get('unstated') ?? 0) > 0 && (
+          <span className="muted"> · {levels.get('unstated')} not stated</span>
+        )}
+      </p>
       <p className="inventory-summary" role="status">
         {rows.length === all.length
           ? `${all.length} components`
@@ -183,6 +237,11 @@ export function InventoryView() {
                 <td>{row.technology}</td>
                 <td>
                   <CoverageBadge status={row.coverage ? { coverage: row.coverage } : {}} />
+                  {model.components.get(row.id)?.coverageNote && (
+                    <span className="inventory-note">
+                      {model.components.get(row.id)?.coverageNote}
+                    </span>
+                  )}
                 </td>
                 <td>
                   <LifecycleBadge
@@ -224,6 +283,45 @@ export function InventoryView() {
         </table>
       </div>
       {rows.length === 0 && <p className="empty">No component matches the filters.</p>}
+
+      <section className="card inventory-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        {sources.length === 0 ? (
+          <p className="empty">No sources are listed.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Source</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Commit</th>
+                <th scope="col">Read</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.map((source) => {
+                const age = sourceAgeInDays(source, now);
+                return (
+                  <tr key={source.id}>
+                    <td>
+                      {sourceLabel(model, source)}
+                      {source.description && source.repositoryId && (
+                        <div className="muted">{source.description}</div>
+                      )}
+                    </td>
+                    <td>{source.kind}</td>
+                    <td>{source.commit ? <code>{source.commit}</code> : ''}</td>
+                    <td>
+                      {source.capturedAt ?? ''}
+                      {age !== undefined && <div className="muted">{ageText(age)}</div>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </section>
     </section>
   );
 }

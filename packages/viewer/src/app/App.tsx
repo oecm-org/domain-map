@@ -6,7 +6,6 @@ import { ScopeChip, useSectionCounts } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
-import { CoverageView } from '../views/CoverageView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
 import { GlossaryView } from '../views/GlossaryView.tsx';
@@ -250,14 +249,14 @@ function SectionsNav() {
       >
         Glossary
       </a>
-      <a
-        href={buildHash(['coverage'], route.params)}
-        aria-current={route.name === 'coverage' ? 'page' : undefined}
-      >
-        Coverage
-      </a>
     </nav>
   );
+}
+
+/** Leads an old address to where its page went, in place of it in the history. */
+function MovedTo({ hash }: { hash: string }) {
+  useEffect(() => navigate(hash, { replace: true }), [hash]);
+  return null;
 }
 
 /** The view of the current route, below the frame. */
@@ -297,7 +296,10 @@ function Page() {
           <DeploymentView />
         </Suspense>
       )}
-      {route.name === 'coverage' && <CoverageView />}
+      {/* The coverage page became a part of the inventory; its address leads there. */}
+      {route.name === 'coverage' && (
+        <MovedTo hash={buildHash(['inventory'], route.params, { sort: 'coverage' })} />
+      )}
       {route.name === 'inventory' && (
         <Suspense fallback={<p className="empty">Loading the inventory...</p>}>
           <InventoryView />
