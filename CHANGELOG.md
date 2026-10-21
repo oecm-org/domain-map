@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/apostx/domain-map/compare/v0.17.0...v0.18.0) (2026-10-21)
+
+
+### Features
+
+* **viewer:** list every component in an inventory to filter and sort ([#106](https://github.com/apostx/domain-map/issues/106)) ([8e9911f](https://github.com/apostx/domain-map/commit/8e9911f5e5ba1f3a416cdb888c8fdb5f29fd8c92))
+
 ## [0.17.0](https://github.com/apostx/domain-map/compare/v0.16.0...v0.17.0) (2026-10-21)
 
 
