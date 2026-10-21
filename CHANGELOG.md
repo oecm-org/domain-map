@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0](https://github.com/apostx/domain-map/compare/v0.15.0...v0.16.0) (2026-10-21)
+
+
+### Features
+
+* **viewer:** draw a component page with only its neighborhood ([#102](https://github.com/apostx/domain-map/issues/102)) ([023813c](https://github.com/apostx/domain-map/commit/023813cf56b1b0d587dd5c8242a70fbce0ceeb7f))
+
+
+### Bug Fixes
+
+* **viewer:** keep the arrows between neighbouring domains in sight ([#103](https://github.com/apostx/domain-map/issues/103)) ([0223d58](https://github.com/apostx/domain-map/commit/0223d587058ad1fa45d7fa2a89b92121b180655f))
+
 ## [0.15.0](https://github.com/apostx/domain-map/compare/v0.14.0...v0.15.0) (2026-10-21)
 
 
