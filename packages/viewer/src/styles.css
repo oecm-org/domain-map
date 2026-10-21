@@ -584,6 +584,17 @@ button {
   filter: brightness(0.9);
 }
 
+.inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.inspector-zoom {
+  padding: 0.3rem 0.8rem;
+}
+
 .inspector-list {
   margin: 0;
   padding: 0;

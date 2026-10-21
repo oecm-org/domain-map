@@ -29,6 +29,7 @@ export default function Inspector({
   domainId,
   componentId,
   onSelect,
+  onZoomTo,
 }: {
   context: FilterContext;
   selection: GraphSelection | undefined;
@@ -37,10 +38,14 @@ export default function Inspector({
   /** The component a page is about, if one. */
   componentId?: string;
   onSelect(selection: GraphSelection): void;
+  /** Zooms the map beside to a domain, where a map is drawn. */
+  onZoomTo?(domainId: string): void;
 }) {
   return (
     <aside className="inspector" aria-label="Selection">
-      {selection && <Preview context={context} selection={selection} />}
+      {selection && (
+        <Preview context={context} selection={selection} {...(onZoomTo ? { onZoomTo } : {})} />
+      )}
       {componentId ? (
         <ComponentSummary id={componentId} />
       ) : domainId ? (
@@ -109,7 +114,15 @@ function ComponentSummary({ id }: { id: string }) {
   );
 }
 
-function Preview({ context, selection }: { context: FilterContext; selection: GraphSelection }) {
+function Preview({
+  context,
+  selection,
+  onZoomTo,
+}: {
+  context: FilterContext;
+  selection: GraphSelection;
+  onZoomTo?(domainId: string): void;
+}) {
   const { model } = context;
   const href = useHref();
   switch (selection.kind) {
@@ -159,9 +172,20 @@ function Preview({ context, selection }: { context: FilterContext; selection: Gr
           <p className="inspector-eyebrow">Selected · Domain</p>
           <h2>{facts.domain.name}</h2>
           {facts.domain.description && <p>{facts.domain.description}</p>}
-          <a className="inspector-open" href={href([], { domain: facts.domain.id })}>
-            Focus on {facts.domain.name} →
-          </a>
+          <div className="inspector-actions">
+            <a className="inspector-open" href={href([], { domain: facts.domain.id })}>
+              Focus on {facts.domain.name} →
+            </a>
+            {onZoomTo && (
+              <button
+                type="button"
+                className="secondary inspector-zoom"
+                onClick={() => onZoomTo(facts.domain.id)}
+              >
+                Zoom to {facts.domain.name}
+              </button>
+            )}
+          </div>
           <p className="muted">
             {count(facts.components.length, 'component')}, {count(facts.flows.length, 'flow')},{' '}
             {count(facts.dataStores.length, 'data store')}

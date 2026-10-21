@@ -110,8 +110,9 @@ deployment resource's page the deployment with the resource selected
 
 The home page, the architecture and a domain's page are one map page: the map of the system, or
 of one domain, with an **inspector** beside it in the same place on every map page. A click on
-the map selects and does not leave the page: a domain (zooming to it, or its name), a component
-or a line between two. The inspector previews the selection, with the link that opens it:
+the map selects and does not leave the page: a domain (its box zoomed out, or its name zoomed
+in), a component or a line between two. Selecting a domain leaves the map where it is; a double
+click on its box, or **Zoom to** in the inspector, zooms to it. The inspector previews the selection, with the link that opens it:
 "Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
 selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
 `select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. What is

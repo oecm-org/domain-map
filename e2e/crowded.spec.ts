@@ -49,8 +49,7 @@ test('a crowded map outlines its domains and draws a domain’s bands on demand'
   await expect(previewed).toHaveCount(shown);
   await expect(bandLabels(page)).toHaveCount(0);
 
-  // Selected, they are lit and labelled, and stay when the pointer leaves. Selecting zooms into
-  // the domain; the domains level, chosen above, stays.
+  // Selected, they are lit and labelled, and stay when the pointer leaves.
   await region.getByRole('button').first().click();
   await expect(page).toHaveURL(/select=domain/);
   await page.mouse.move(2, 2);

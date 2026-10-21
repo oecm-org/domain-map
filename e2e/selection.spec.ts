@@ -88,6 +88,58 @@ test('zoomed out, a selected component is its domain and its own lines in bands'
   await expect(page).toHaveURL(/select=component(:|%3A)transfer-service/);
 });
 
+test('a click selects a domain where it is; a double click or the inspector zooms to it', async ({
+  page,
+}) => {
+  await page.goto('/#/?dataset=demo');
+  await expect(page.locator('.map-card-node').first()).toBeVisible();
+  await level(page, 'Domains').click();
+  const zoom = () =>
+    page
+      .locator('.react-flow__viewport')
+      .evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a);
+  // The zoom once the camera has stopped moving.
+  const settled = async () => {
+    let last = Number.NaN;
+    await expect
+      .poll(
+        async () => {
+          const now = await zoom();
+          const still = Math.abs(now - last) < 1e-4;
+          last = now;
+          return still;
+        },
+        { intervals: [150] },
+      )
+      .toBe(true);
+    return last;
+  };
+  await expect.poll(zoom).toBeLessThan(0.45);
+  const before = await settled();
+  const payments = page.locator('.react-flow__node[data-id="region:payments"]').getByRole('button');
+
+  // A click selects it and lights its bands, and the map stays where it is.
+  await payments.first().click();
+  await expect(page).toHaveURL(/select=domain(:|%3A)payments/);
+  await expect(page.locator('.map-arc-band.map-is-lit').first()).toBeAttached();
+  expect(await zoom()).toBeCloseTo(before, 3);
+
+  // The inspector zooms to it.
+  await page
+    .getByRole('complementary', { name: 'Selection' })
+    .getByRole('button', { name: 'Zoom to Payments' })
+    .click();
+  await expect.poll(zoom).toBeGreaterThan(before + 0.2);
+
+  // So does a double click, from the domains again.
+  await level(page, 'Domains').click();
+  await expect.poll(zoom).toBeLessThan(0.45);
+  expect(await settled()).toBeCloseTo(before, 3);
+  await payments.first().dblclick();
+  await expect.poll(zoom).toBeGreaterThan(before + 0.2);
+  await expect(page).toHaveURL(/select=domain(:|%3A)payments/);
+});
+
 test('zoomed in, a selected domain lights its cards and the lines across its border', async ({
   page,
 }) => {

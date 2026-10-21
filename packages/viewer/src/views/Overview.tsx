@@ -3,6 +3,7 @@ import { useModel } from '../app/dataset.tsx';
 import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { useHref } from '../components/links.tsx';
+import { zoomMapTo } from '../diagram/map/zoom.ts';
 import { buildGraph, type Perspective } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
@@ -116,6 +117,7 @@ export function Overview() {
             selection={selection}
             domainId={shownDomain?.id}
             onSelect={select}
+            {...(renderer.id === 'map' ? { onZoomTo: zoomMapTo } : {})}
           />
         </Suspense>
       </div>
