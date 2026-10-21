@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/apostx/domain-map/compare/v0.16.0...v0.17.0) (2026-10-21)
+
+
+### Features
+
+* **viewer:** drop the perspectives row and count the sections in the tree ([#105](https://github.com/apostx/domain-map/issues/105)) ([4f2ffda](https://github.com/apostx/domain-map/commit/4f2ffdae10edb5f680fae31ff6c37d13d71e660b))
+
 ## [0.16.0](https://github.com/apostx/domain-map/compare/v0.15.0...v0.16.0) (2026-10-21)
 
 
