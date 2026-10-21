@@ -10,10 +10,10 @@ export const REGION_PADDING = { top: 92, side: 48, bottom: 48 };
 /** Space between cards, and between regions. */
 const GAP = 40;
 /**
- * The room between regions: zoomed out to the domains, the arrows between neighbours and their
- * labels need it to be seen at all.
+ * The room between regions: zoomed out to the domains, the band between two neighbours needs it
+ * to show beyond its label, which keeps its size on screen.
  */
-const REGION_GAP = 140;
+const REGION_GAP = 300;
 /** The group that buildGraph puts components without a domain in. */
 export const NO_DOMAIN = 'no-domain';
 /**
@@ -810,7 +810,7 @@ function besideBand(curve: Arc, width: number, zoom: number): Point[] {
  * Places the labels of the bands between regions so that they keep clear of each other and of
  * the regions' own text, the band with the most traffic first. Each label tries points along its
  * curve, toward its other end when the band belongs to the region in `focus`; when none is free,
- * it takes the middle in its short form. Label sizes are in pixels on screen, so the places depend
+ * it takes its short form, beside a short band if there is room there, or else the middle. Label sizes are in pixels on screen, so the places depend
  * on the zoom.
  */
 export function placeBandLabels(
@@ -874,9 +874,18 @@ export function placeBandLabels(
       places.set(band.key, { ...free, compact: false });
       taken.push(boxAt(free, width, 42));
     } else {
+      // The short form still keeps beside a band too short to show beyond it, clear of the
+      // arrow, where there is room; only then does it take the middle.
       const short = (String(band.count).length + 2) * 8 + 30;
-      places.set(band.key, { ...curve.middle, compact: true });
-      taken.push(boxAt(curve.middle, short, 26));
+      const aside =
+        shown < short + 40
+          ? besideBand(curve, short, zoom).find(
+              (point) => !taken.some((box) => overlaps(box, boxAt(point, short, 26))),
+            )
+          : undefined;
+      const at = aside ?? curve.middle;
+      places.set(band.key, { ...at, compact: true });
+      taken.push(boxAt(at, short, 26));
     }
   }
   return places;

@@ -466,13 +466,14 @@ function MapStage({
           })),
         layout,
         zoom,
+        // What a region's text takes, zoomed out: with room, its description too; else its name
+        // and how many components, about as wide as the name, so that a label can stand beside
+        // a short band in the rest of the region instead of on it.
         (region) => {
           const width = region.width * zoom;
-          return width > 260
-            ? { width: 300, height: 120 }
-            : width > 120
-              ? { width: width * 0.9, height: 48 }
-              : { width: width * 0.9, height: 20 };
+          if (width > 260) return { width: 300, height: 120 };
+          const text = Math.max(region.name.length * 8.5, 90) + 16;
+          return { width: Math.min(width * 0.92, text), height: width > 120 ? 40 : 30 };
         },
         // The bands of a selected region all meet at it, as do those of a selected component at
         // its domain.

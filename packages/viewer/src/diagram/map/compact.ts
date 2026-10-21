@@ -14,7 +14,7 @@ import {
  * to show beyond a numbered mark or a label on it, which keep their size on screen.
  */
 const GAP = { x: 160, y: 120 };
-const REGION_GAP = 160;
+const REGION_GAP = 220;
 
 /**
  * A map of only some components, laid out at once in the order given: their domains in the order
