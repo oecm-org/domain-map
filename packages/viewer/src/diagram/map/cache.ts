@@ -67,17 +67,19 @@ export type MapLayoutState =
   | { status: 'ready'; layout: MapLayout }
   | { status: 'failed'; message: string };
 
-/** The map of the open dataset, laid out in a web worker on first use. */
+/** The map of the open dataset, laid out in a web worker on first use; not at all when unwanted. */
 export function useMapLayout(
   model: DatasetModel,
   variant?: MapVariant,
   arrangement: Arrangement = 'mixed',
+  wanted = true,
 ): MapLayoutState {
   const [state, setState] = useState<MapLayoutState>(() => {
     const layout = readyMapLayout(model, variant, arrangement);
     return layout ? { status: 'ready', layout } : { status: 'pending' };
   });
   useEffect(() => {
+    if (!wanted) return undefined;
     const layout = readyMapLayout(model, variant, arrangement);
     if (layout) {
       setState((current) =>
@@ -101,6 +103,6 @@ export function useMapLayout(
       current = false;
     };
     // A variant is the same while its key is.
-  }, [model, variant?.key, arrangement]);
+  }, [model, variant?.key, arrangement, wanted]);
   return state;
 }

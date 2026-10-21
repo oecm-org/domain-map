@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
-import { routeHash, useRoute } from '../app/router.ts';
+import { useRoute } from '../app/router.ts';
 import { useRendererState } from '../renderers/state.ts';
-import { ViewMenu } from '../renderers/ViewMenu.tsx';
+import { rendererChoice, ViewMenu } from '../renderers/ViewMenu.tsx';
 import { graphRendererFor } from './active.ts';
 import type { GraphRenderer, GraphRendererProps, GraphTarget } from './renderer.ts';
 import { domTestApi, useGraphTestApi } from './testApi.ts';
@@ -35,17 +35,7 @@ export function GraphPanel({ target, ...props }: GraphPanelProps) {
   const { state, setState } = useRendererState(renderer);
   const route = useRoute();
   // The renderer's own choice, offered in the view menu below the views.
-  const offered = renderer.choice;
-  const choice = offered && {
-    label: offered.label,
-    current: state[offered.param] ?? offered.options[0]?.id ?? '',
-    options: offered.options.map((option, index) => ({
-      ...option,
-      href: routeHash(route, {
-        [`${renderer.id}.${offered.param}`]: index === 0 ? undefined : option.id,
-      }),
-    })),
-  };
+  const choice = rendererChoice(renderer.id, renderer.choice, state, route);
   const root = useRef<HTMLDivElement>(null);
   const api = useMemo(
     () =>

@@ -210,7 +210,12 @@ Flows (`flows`):
   ends of the step, zooming out as far as two distant components need. The route starts with the
   components level kept, so that they and the arrow between them stay drawn at any zoom; **Auto**
   among the level buttons lets the level follow the zoom instead. **Full screen** shows the route
-  and the step's details on the whole screen.
+  and the step's details on the whole screen. The route draws only the components the flow
+  reaches, on every way through it: its domains in the order the flow first reaches them, in
+  rows, each with its components in that order, far enough apart for the arrow of a step to show
+  beside its number. Those off the way shown step back, so that the picture stays the same from
+  way to way. **On the whole map** in the view menu (`route.scope=map`) plays the flow on the map
+  of every component instead.
 - `swimlane`: a flowchart from left to right with a lane per component, or per domain with
   `swimlane.lanes=domain`.
 - `sequence`: a sequence diagram, the components that take part across the top and time

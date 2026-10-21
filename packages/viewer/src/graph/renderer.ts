@@ -1,6 +1,7 @@
 import type { FilterContext } from '@domain-map/core';
 import type { ComponentType } from 'react';
 import type { NavigateOptions, RendererState } from '../renderers/state.ts';
+import type { OfferedChoice } from '../renderers/ViewMenu.tsx';
 import type { GraphData, Perspective } from './graph.ts';
 import type { GraphTestApi } from './testApi.ts';
 
@@ -70,10 +71,6 @@ export interface GraphRenderer {
   stage?: boolean;
   /** The neighborhood depth when the address does not name one. Default 1. */
   defaultDepth?: 1 | 2 | 3;
-  /**
-   * A choice of the renderer's own, offered in the view menu below the views, such as how the
-   * map arranges each domain. It is kept in the renderer's parameter `param`; the first option
-   * is the default and stays out of the address.
-   */
-  choice?: { param: string; label: string; options: readonly { id: string; label: string }[] };
+  /** A choice of the renderer's own, such as how the map arranges each domain. */
+  choice?: OfferedChoice;
 }

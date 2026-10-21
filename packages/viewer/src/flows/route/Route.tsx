@@ -29,7 +29,7 @@ import {
 import { useModel } from '../../app/dataset.tsx';
 import { navigate, parseHash, routeHash, useRoute } from '../../app/router.ts';
 import { useHref } from '../../components/links.tsx';
-import { useMapLayout } from '../../diagram/map/cache.ts';
+import { useMapLayout, type MapLayoutState } from '../../diagram/map/cache.ts';
 import type { Arc, MapLayout, Size } from '../../diagram/map/layout.ts';
 import { cardNodeId, LevelControl, MapCanvas, motion } from '../../diagram/map/MapCanvas.tsx';
 import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
@@ -39,6 +39,7 @@ import { rendererStateHash } from '../../renderers/state.ts';
 import type { FlowRendererProps } from '../renderer.ts';
 import { StepOperationCards } from '../../contracts/OperationCard.tsx';
 import { StepDetails, stepKind } from '../StepDetails.tsx';
+import { flowLayout } from './compact.ts';
 import { frameCards, markPoint, marksAnchor, placesOf, type Place } from './places.ts';
 import { formatWay, routeWalk } from './way.ts';
 import './route.css';
@@ -79,7 +80,14 @@ function RouteView({
   const { model } = useModel();
   const route = useRoute();
   const href = useHref();
-  const layout = useMapLayout(model);
+  // On a map of only the components of the flow, which is drawn at once, or on the whole map.
+  const local = state['scope'] !== 'map';
+  const whole = useMapLayout(model, undefined, 'mixed', !local);
+  const compact = useMemo(
+    () => (local ? flowLayout(model, flow) : undefined),
+    [local, model, flow],
+  );
+  const layout: MapLayoutState = compact ? { status: 'ready', layout: compact } : whole;
   const current = routeWalk(model, flow, state, selected);
   const ways = useMemo(() => scenarios(model, flow), [model, flow]);
   const usual = routeWalk(model, flow, {}, undefined);
@@ -102,8 +110,13 @@ function RouteView({
   // names only the choices that differ from the usual way.
   const way = formatWay(current);
   const written = state['way'];
+  // A way keeps the other choices of the route, such as what the map draws.
+  const withWay = (next: string | undefined): Record<string, string> => {
+    const others = Object.fromEntries(Object.entries(state).filter(([name]) => name !== 'way'));
+    return next === undefined ? others : { ...others, way: next };
+  };
   useEffect(() => {
-    if (way !== written) onStateChange(way === undefined ? {} : { way }, { replace: true });
+    if (way !== written) onStateChange(withWay(way), { replace: true });
     // Only a change of the way matters here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [way, written]);
@@ -111,25 +124,17 @@ function RouteView({
   /** Moves to a step on another way in one step. */
   const goTo = (key: StepKey | undefined, next: Walk) => {
     const nextWay = formatWay(next);
-    navigate(
-      rendererStateHash(
-        parseHash(stepHref(key)),
-        'route',
-        nextWay === undefined ? {} : { way: nextWay },
-      ),
-    );
+    navigate(rendererStateHash(parseHash(stepHref(key)), 'route', withWay(nextWay)));
   };
   const pick = (choice: Decision, option: number) => {
     const picks = Object.fromEntries(current.decisions.map((item) => [item.key, item.chosen]));
     const next = walk(model, flow, { ...picks, [choice.key]: option });
-    const nextWay = formatWay(next);
-    onStateChange(nextWay === undefined ? {} : { way: nextWay });
+    onStateChange(withWay(formatWay(next)));
   };
   const choose = (scenario: Scenario) => {
     const onIt = scenario.walk.entries.some((item) => item.key === selected);
     if (selected === undefined || onIt) {
-      const nextWay = formatWay(scenario.walk);
-      onStateChange(nextWay === undefined ? {} : { way: nextWay });
+      onStateChange(withWay(formatWay(scenario.walk)));
       return;
     }
     // The selected step is not on the chosen way: the walk stays where the two ways part.
@@ -359,6 +364,17 @@ function RouteStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // Another map, such as one of only the components of the flow, is framed anew.
+  const framed = useRef(layout);
+  useEffect(() => {
+    if (framed.current === layout) return;
+    framed.current = layout;
+    const camera = cameraFor(follow ? here : undefined);
+    if (camera) void flow.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: 0 });
+    // Only another map moves the view here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout]);
+
   // The arrow keys move along the walk; the keyboard focus follows onto the new step's mark,
   // before the camera moves, so that the camera frames the step rather than only the mark.
   const focusFollows = useRef(false);
