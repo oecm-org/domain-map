@@ -9,7 +9,7 @@ import type { FlowRenderer } from '../flows/renderer.ts';
 import { domFlowTestApi, useFlowTestApi } from '../flows/testApi.ts';
 import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
 import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
-import { ViewMenu } from '../renderers/ViewMenu.tsx';
+import { rendererChoice, ViewMenu } from '../renderers/ViewMenu.tsx';
 import { NotFound } from './NotFound.tsx';
 
 /** Picks the renderer named by the "flows" parameter, or the default one. */
@@ -56,6 +56,8 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
   const phases = flowPhases(flow);
   const phase = selected === undefined ? undefined : phases?.phaseOf(selected);
   const Renderer = renderer.Component;
+  // The renderer's own choice, offered in the view menu below the views.
+  const choice = rendererChoice(renderer.id, renderer.choice, state, route);
 
   return (
     <article aria-labelledby="flow-title">
@@ -93,7 +95,13 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
         </nav>
         {phases && <PhaseStrip phases={phases} keys={keys} current={phase} stepHref={stepHref} />}
       </header>
-      <ViewMenu renderers={FLOW_RENDERERS} current={renderer.id} param="flows" label="Show flow as">
+      <ViewMenu
+        renderers={FLOW_RENDERERS}
+        current={renderer.id}
+        param="flows"
+        label="Show flow as"
+        {...(choice ? { choice } : {})}
+      >
         <div ref={root} data-flow-renderer={renderer.id}>
           <Renderer
             flow={flow}

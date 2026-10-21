@@ -1,6 +1,7 @@
 import type { DatasetModel, FilterContext, Flow, StepKey } from '@domain-map/core';
 import type { ComponentType } from 'react';
 import type { NavigateOptions, RendererState } from '../renderers/state.ts';
+import type { OfferedChoice } from '../renderers/ViewMenu.tsx';
 import type { FlowTestApi } from './testApi.ts';
 
 /** The contract between the flow page and every flow renderer. */
@@ -42,4 +43,6 @@ export interface FlowRenderer {
   ): readonly StepKey[];
   /** For renderers whose steps are not marked elements; others get a DOM-based test API. */
   createTestApi?(root: () => HTMLElement | null): FlowTestApi;
+  /** A choice of the renderer's own, offered in the view menu below the views. */
+  choice?: OfferedChoice;
 }

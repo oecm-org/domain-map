@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.14.0](https://github.com/apostx/domain-map/compare/v0.13.0...v0.14.0) (2026-10-21)
+
+
+### Features
+
+* **viewer:** draw a flow's route with only its components ([#95](https://github.com/apostx/domain-map/issues/95)) ([4985bd9](https://github.com/apostx/domain-map/commit/4985bd9b7e233edd6a08818eb23e8c34eb0e3513))
+* **viewer:** keep the map's selection lit and show it at every level ([#92](https://github.com/apostx/domain-map/issues/92)) ([c8ae365](https://github.com/apostx/domain-map/commit/c8ae36550ba2fe5d32d6754205bd3aebbf9cc944))
+* **viewer:** select a domain on the map without zooming into it ([#94](https://github.com/apostx/domain-map/issues/94)) ([2c4c65c](https://github.com/apostx/domain-map/commit/2c4c65c65333372a5247ab78d01964013b8dd261))
+
 ## [0.13.0](https://github.com/apostx/domain-map/compare/v0.12.0...v0.13.0) (2026-10-20)
 
 

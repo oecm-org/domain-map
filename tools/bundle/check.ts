@@ -8,8 +8,11 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { judgeLicense, missingNotices, parseLicenseList } from './licenses.ts';
 
-/** What loads before the first view, gzip-compressed: the baseline of iteration 1, 142.3 kB, and 5 kB. */
-export const FIRST_LOAD_BUDGET_KB = 147.3;
+/**
+ * What loads before the first view, gzip-compressed: the baseline of iteration 1, 142.3 kB, with
+ * 5 kB more at first and, since 0.14.0, 17.7 kB more, as the map pages took the first 5 kB.
+ */
+export const FIRST_LOAD_BUDGET_KB = 160;
 
 const root = join(import.meta.dirname, '..', '..');
 const dist = join(root, 'packages', 'viewer', 'dist');
