@@ -38,8 +38,8 @@ export function nextLevel(current: Level | undefined, zoom: number): Level {
   return level as Level;
 }
 
-/** Lit stands out, dim steps back; dimmed cards stay clickable. */
-export type Emphasis = 'normal' | 'lit' | 'dim';
+/** Lit stands out, a hint previews lightly, dim steps back; dimmed cards stay clickable. */
+export type Emphasis = 'normal' | 'lit' | 'hint' | 'dim';
 
 /** What the cards and regions of a map share: the dataset and what they can do. */
 export interface MapActions {
@@ -72,6 +72,8 @@ export type RegionNode = Node<
     emphasis: Emphasis;
     /** The region the page has selected. */
     selected?: boolean;
+    /** What the region holds of the selection, said on it when zoomed out. */
+    note?: string;
     /**
      * How much the region says when zoomed out: 1 its name and how many components, 2 also its
      * description and their kinds. Every region of a map says the same.
@@ -103,7 +105,7 @@ export type CardNode = Node<
 export function RegionView({ data }: NodeProps<RegionNode>) {
   const actions = useMapActions();
   const { model } = actions;
-  const { region, slot, shown, emphasis, selected } = data;
+  const { region, slot, shown, emphasis, selected, note } = data;
   const stats = useMemo(() => kindCounts(model, shown), [model, shown]);
   const open = region.domain ? (actions.selectRegion ?? actions.openRegion) : undefined;
   // Zoomed out, a region says its name and how many components, and its description and their
@@ -111,7 +113,7 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
   const room = data.room ?? 1;
   return (
     <div
-      className={`map-region map-slot-${slot} map-is-${emphasis}${selected ? ' map-region-selected' : ''}`}
+      className={`map-region map-slot-${slot} map-is-${emphasis}${selected ? ' map-region-selected' : ''}${note ? ' map-region-holds' : ''}`}
     >
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
@@ -128,6 +130,7 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
           {shown.length} component{shown.length === 1 ? '' : 's'}
           {room === 2 && stats ? `: ${stats}` : ''}
         </span>
+        {note && <span className="map-region-note">{note}</span>}
       </button>
       {open ? (
         <button

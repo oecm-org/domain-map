@@ -7,7 +7,7 @@ import { buildGraph, type Perspective } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
 import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
-import { formatSelection, parseSelection } from './selection.ts';
+import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
 
 // The inspector loads beside the map, which loads on its own too.
 const Inspector = lazy(() => import('./Inspector.tsx'));
@@ -45,6 +45,8 @@ export function Overview() {
   const selection = parseSelection(model, route.params.get('select'));
   const select = (next: GraphSelection) =>
     navigate(routeHash(route, { select: formatSelection(next) }), { replace: true });
+  const clear = () => navigate(routeHash(route, { select: undefined }), { replace: true });
+  useClearOnEscape(selection !== undefined, clear);
 
   return (
     <section aria-labelledby="overview-title">
@@ -104,6 +106,7 @@ export function Overview() {
             onSelectComponent={(id) => select({ kind: 'component', id })}
             onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
             onSelectDomain={(id) => select({ kind: 'domain', id })}
+            onClearSelection={clear}
             {...(selection ? { selection } : {})}
           />
         </div>

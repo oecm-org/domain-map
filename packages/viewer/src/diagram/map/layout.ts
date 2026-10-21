@@ -802,6 +802,8 @@ export function placeBandLabels(
     targetId: string;
     count: number;
     chars: number;
+    /** How far the band bends, when not as usual, such as the other way. */
+    bend?: number;
   }[],
   layout: MapLayout,
   zoom: number,
@@ -832,7 +834,7 @@ export function placeBandLabels(
     const from = layout.regions.get(band.sourceId);
     const to = layout.regions.get(band.targetId);
     if (!from || !to) continue;
-    const curve = arc(from, to, BAND_BEND);
+    const curve = arc(from, to, band.bend ?? BAND_BEND);
     const width = band.chars * 7 + 34;
     // A band shorter on screen than its label would vanish under it: the label goes beside it.
     const shown = Math.hypot(curve.end.x - curve.start.x, curve.end.y - curve.start.y) * zoom;

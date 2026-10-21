@@ -114,7 +114,14 @@ the map selects and does not leave the page: a domain (zooming to it, or its nam
 or a line between two. The inspector previews the selection, with the link that opens it:
 "Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
 selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
-`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. The map keeps
+`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. What is
+selected stays lit wherever the pointer goes; pointing at another component or domain previews
+its lines lightly, without labels, and the inspector stays with the selection. A click on an
+empty part of the map, or Escape, clears the selection; a drag that moves the map does not. Each
+level shows the selection at its own grain. Zoomed out to the domains, a selected component is
+its domain, which names it, and its own lines rolled up into bands toward the other domains;
+they run along the bands of all the traffic, which step back. Zoomed in, a selected domain
+lights its cards and the lines that cross its border. The map keeps
 its camera too, for each address without the selection, in this browser tab: Back, or a link to
 the same address, finds it where it was left. A pane of another size by then starts on the usual
 view, as does a browser that keeps no session data.
@@ -179,9 +186,10 @@ Components (`graph`):
   A crowded map, with more than 150 lines between components (or more than 400 components),
   draws its lines on demand, as drawn whole they would hide one another and the domains. At the
   domains level it outlines how the domains hang together with the heaviest band of each, without
-  labels; pointing at a domain, or selecting it, draws all of its bands with their labels toward
-  the other domains. Between components it draws the lines of the component pointed at or
-  selected, and of the neighborhood on a component page. A note above the map says so.
+  labels; pointing at a domain previews all of its bands without labels, and selecting it draws
+  them lit, with their labels toward the other domains. Between components it draws the lines of
+  the component selected, with their labels, of the one pointed at, without, and of the
+  neighborhood on a component page. A note above the map says so.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.

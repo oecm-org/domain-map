@@ -3,8 +3,9 @@ import { generateDataset } from '../packages/generator/src/generate.ts';
 import { expect, test } from './guard.ts';
 
 // A map with too many lines to follow draws them on demand: at rest an outline of the heaviest
-// band of each domain, without labels; the bands of a domain pointed at or selected, with
-// labels; and between components only the lines of the card pointed at or selected.
+// band of each domain, without labels; the bands of a domain pointed at as a preview without
+// labels, of one selected with labels; and between components only the lines of the card
+// pointed at or selected.
 
 const dataset = generateDataset({ components: 250, interactions: 650, seed: 1, domains: 12 });
 
@@ -38,21 +39,23 @@ test('a crowded map outlines its domains and draws a domain’s bands on demand'
   expect(await bands(page).count()).toBeLessThanOrEqual(13);
   await expect(bandLabels(page)).toHaveCount(0);
 
-  // Pointing at a domain draws all of its bands, lit and labelled, one per other domain.
+  // Pointing at a domain previews all of its bands, one per other domain, without labels.
   const region = page.locator('.map-region-node').first();
   await region.hover({ position: { x: 12, y: 12 } });
-  await expect(bandLabels(page).first()).toBeVisible();
+  const previewed = page.locator('.map-arc-band.map-is-hint');
+  await expect(previewed.first()).toBeAttached();
   const shown = await bands(page).count();
   expect(shown).toBeGreaterThan(1);
-  await expect(page.locator('.map-arc-band.map-is-lit')).toHaveCount(shown);
-  await expect(bandLabels(page)).toHaveCount(shown);
+  await expect(previewed).toHaveCount(shown);
+  await expect(bandLabels(page)).toHaveCount(0);
 
-  // Selected, it keeps them when the pointer leaves. Selecting zooms into the domain; the
-  // domains level, chosen above, stays.
+  // Selected, they are lit and labelled, and stay when the pointer leaves. Selecting zooms into
+  // the domain; the domains level, chosen above, stays.
   await region.getByRole('button').first().click();
   await expect(page).toHaveURL(/select=domain/);
   await page.mouse.move(2, 2);
   await expect(page).toHaveURL(/select=domain/);
+  await expect(page.locator('.map-arc-band.map-is-lit')).toHaveCount(shown);
   await expect(bandLabels(page)).toHaveCount(shown);
 });
 
