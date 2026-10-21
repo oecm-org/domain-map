@@ -1,7 +1,8 @@
 import { describeDomain, type DatasetModel } from '@domain-map/core';
 import { useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { buildHash, FILTER_PARAMS, useRoute, type Route } from '../app/router.ts';
+import { hiddenDomains } from '../app/hidden.ts';
+import { buildHash, FILTER_PARAMS, routeHash, useRoute, type Route } from '../app/router.ts';
 
 type Perspective = 'map' | 'flows' | 'data' | 'contracts' | 'deployment';
 
@@ -17,7 +18,7 @@ const PERSPECTIVES: { id: Perspective; label: string; path: string[] }[] = [
  * The perspectives on the scope in view, beside the breadcrumbs: the map, and the flows, data,
  * contracts and deployment of the whole system or of one domain. A domain is in scope when the
  * filter names one, or on the pages of one of its components; the perspectives keep it, and
- * their counts are its own.
+ * their counts are its own. Hidden domains are said too, with a way to show them all again.
  */
 export function ScopeBar() {
   const { model } = useModel();
@@ -28,6 +29,7 @@ export function ScopeBar() {
   const counted = !FILTER_PARAMS.some((key) => key !== 'domain' && route.params.has(key));
   const current = perspectiveOf(route);
   const domain = domainId === undefined ? undefined : model.domains.get(domainId);
+  const hidden = hiddenDomains(route.params);
 
   return (
     <div className="nav-scope">
@@ -42,6 +44,12 @@ export function ScopeBar() {
           >
             ×
           </a>
+        </span>
+      )}
+      {hidden.length > 0 && (
+        <span className="nav-scope-chip">
+          {hidden.length} {hidden.length === 1 ? 'domain' : 'domains'} hidden ·{' '}
+          <a href={routeHash(route, { hide: undefined })}>Show all</a>
         </span>
       )}
       <nav className="nav-perspectives" aria-label="Perspective">

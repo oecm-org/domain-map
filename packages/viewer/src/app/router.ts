@@ -20,10 +20,14 @@ export type Route =
   | { name: 'diagnostics'; params: URLSearchParams }
   | { name: 'not-found'; params: URLSearchParams };
 
-/** Parameters that narrow down what every view shows. */
+/**
+ * Parameters that narrow down what every view shows. Hidden domains (`hide`) are one; the
+ * filter bar leaves them to their own chip beside the perspectives.
+ */
 export const FILTER_PARAMS: readonly string[] = [
   'env',
   'domain',
+  'hide',
   'kind',
   'tech',
   'protocol',

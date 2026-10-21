@@ -111,6 +111,22 @@ describe('filters', () => {
     );
     expect(uncovered.map((item) => item.id)).toEqual(['tax-reporting']);
   });
+
+  it('leaves out hidden domains, and the components without one when asked', () => {
+    const kept = (hiddenDomainIds: string[]) =>
+      [...model.components.values()].filter((item) =>
+        componentMatches(item, context({ hiddenDomainIds })),
+      );
+    const all = model.components.size;
+    const payments = [...model.components.values()].filter((item) => item.domainId === 'payments');
+    const without = [...model.components.values()].filter((item) => item.domainId === undefined);
+    expect(payments.length).toBeGreaterThan(0);
+    expect(without.length).toBeGreaterThan(0);
+    expect(kept(['payments'])).toHaveLength(all - payments.length);
+    expect(kept(['payments']).some((item) => item.domainId === 'payments')).toBe(false);
+    expect(kept([''])).toHaveLength(all - without.length);
+    expect(kept([])).toHaveLength(all);
+  });
 });
 
 describe('navigation', () => {

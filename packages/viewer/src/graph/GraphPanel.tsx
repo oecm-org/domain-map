@@ -3,6 +3,7 @@ import { routeHash, useRoute } from '../app/router.ts';
 import { useRendererState } from '../renderers/state.ts';
 import { ViewMenu } from '../renderers/ViewMenu.tsx';
 import { graphRendererFor } from './active.ts';
+import { domainMenu } from './domainMenu.ts';
 import type { GraphRenderer, GraphRendererProps, GraphTarget } from './renderer.ts';
 import { domTestApi, useGraphTestApi } from './testApi.ts';
 
@@ -69,6 +70,9 @@ export function GraphPanel({ target, ...props }: GraphPanelProps) {
         param="graph"
         label="Show as"
         {...(choice ? { choice } : {})}
+        {...(target.perspective === 'logical'
+          ? { actionsAt: (element: Element) => domainMenu(props.context.model, route, element) }
+          : {})}
       >
         <div ref={root} data-graph-renderer={renderer.id}>
           <Renderer {...props} state={state} onStateChange={setState} />

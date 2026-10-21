@@ -68,6 +68,18 @@
   font-weight: 400;
 }
 
+/* The views below the actions on the part of the drawing the menu opened on. */
+.vm-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.vm-after {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
 /* A renderer's own choice, below the views. */
 .vm-group {
   display: flex;

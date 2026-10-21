@@ -43,8 +43,8 @@ import {
   motion,
   type MapArc,
 } from '../../diagram/map/MapCanvas.tsx';
-import { LevelPins } from '../../diagram/map/level.tsx';
-import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
+import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
+import { LEVEL_STEPS, LEVELS } from '../../diagram/map/views.tsx';
 import { boundsOf } from '../../diagram/paths.ts';
 import { FullscreenButton } from '../../diagram/Fullscreen.tsx';
 import { DIAGRAM_CLASS, registerController } from '../../diagram/registry.ts';
@@ -52,6 +52,7 @@ import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps, GraphSelection } from '../renderer.ts';
 import { cameraKey, keepCamera, keptCamera } from './camera.ts';
 import { lineContracts, type InteractionContract, type LineContracts } from './contracts.ts';
+import { DomainPicker } from './DomainPicker.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
 /** The zoom of a component page, which fits the neighborhood within these limits. */
@@ -101,6 +102,8 @@ function MapDiagram(props: GraphRendererProps) {
             : {})}
         />
         <MapLegend />
+        {/* A domain's page and a component's are about one part; the system's map chooses. */}
+        {!focus && !route.params.has('domain') && <DomainPicker />}
         {/* The map takes the screen with the inspector beside it, where the page has one. */}
         <FullscreenButton
           target={() => container.current?.closest('.map-page') ?? container.current}
@@ -557,6 +560,10 @@ function MapStage({
   );
 
   // Filters only hide cards. When none of the remaining ones is in view, the map shows them.
+  // Domains hidden or shown again frame the domains drawn, at the level shown.
+  const level = useLevel();
+  const hiding = route.params.get('hide') ?? '';
+  const framed = useRef(hiding);
   const filtered = useRef(false);
   useEffect(() => {
     if (!filtered.current) {
@@ -564,6 +571,16 @@ function MapStage({
       return;
     }
     const size = pane();
+    if (framed.current !== hiding) {
+      framed.current = hiding;
+      const camera = fitCamera(
+        boundsOf(placeGraph(layout, graph).regions),
+        size,
+        level === 0 ? { min: 0.02, max: LEVELS[0].zoom } : OVERVIEW_ZOOM,
+      );
+      void flow.setCenter(camera.x, camera.y, { zoom: camera.zoom, duration: motion(300) });
+      return;
+    }
     const { x, y, zoom } = flow.getViewport();
     const view = cameraView(
       { x: (size.width / 2 - x) / zoom, y: (size.height / 2 - y) / zoom, zoom },

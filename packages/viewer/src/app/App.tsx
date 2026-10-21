@@ -82,7 +82,9 @@ function Shell() {
   }, [state.status]);
   const [folded, setFolded] = useFolded();
   // The filters fold away behind a button; active ones keep them open until folded by hand.
-  const activeFilters = FILTER_PARAMS.filter((key) => route.params.getAll(key).length > 0).length;
+  const activeFilters = FILTER_PARAMS.filter(
+    (key) => key !== 'hide' && route.params.getAll(key).length > 0,
+  ).length;
   const [filtersToggled, setFiltersToggled] = useState<boolean>();
   const filtersOpen = filtersToggled ?? activeFilters > 0;
 

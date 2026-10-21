@@ -8,6 +8,11 @@ export interface ModelFilter {
   environmentId?: string;
   /** Keep components of these business domains. */
   domainIds?: readonly string[];
+  /**
+   * Leave out the components of these business domains; an empty string stands for the
+   * components without a domain.
+   */
+  hiddenDomainIds?: readonly string[];
   /** Keep components of these kinds. */
   kinds?: readonly string[];
   /** Keep components whose technology mentions one of these values (case-insensitive). */
@@ -39,6 +44,7 @@ export function componentMatches(component: Component, context: FilterContext): 
   const { filter } = context;
   if (filter.domainIds?.length && !filter.domainIds.includes(component.domainId ?? ''))
     return false;
+  if (filter.hiddenDomainIds?.includes(component.domainId ?? '')) return false;
   if (filter.kinds?.length && !filter.kinds.includes(component.kind)) return false;
   if (filter.technologies?.length) {
     const values = Object.values(component.technology ?? {}).map((value) => value.toLowerCase());

@@ -499,6 +499,44 @@ button.map-region-title:focus-visible,
   font-size: 0.9rem;
 }
 
+/* Which domains the pages draw, folded under a button with how many. */
+.map-domains {
+  position: relative;
+  font-size: 0.9rem;
+}
+
+.map-domains > summary {
+  cursor: pointer;
+}
+
+.map-domains-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 15rem;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
+}
+
+.map-domains-panel ul {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-domains-panel label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.15rem 0;
+}
+
 .map-legend ul {
   margin: 0.25rem 0 0;
   padding-left: 1rem;

@@ -17,6 +17,13 @@ interface Choice {
   label: string;
 }
 
+/** What the menu offers on the part of the drawing it opened on, such as a domain, as links. */
+export interface MenuActions {
+  /** The part, such as the name of a domain. */
+  title: string;
+  items: readonly { label: string; href: string }[];
+}
+
 /** A choice of the renderer's own, below the views: its options with their addresses. */
 export interface RendererChoice {
   label: string;
@@ -31,6 +38,8 @@ interface Opened {
   y: number;
   /** What had the focus, which gets it back when the menu closes with Escape. */
   from: Element | null;
+  /** What the menu offers on the part of the drawing it opened on. */
+  actions?: MenuActions;
 }
 
 /**
@@ -38,7 +47,8 @@ interface Opened {
  * on the drawing, or with the context menu key. The views are kept for trying them on real data
  * (ADR 0004), so the page shows no switch of its own; a view other than the default says so in
  * one quiet line. The first renderer is the default and is never written into the address; the
- * parameters of other renderers are dropped.
+ * parameters of other renderers are dropped. Opened on a part of the drawing that has actions of
+ * its own, such as a domain, the menu offers them first.
  */
 export function ViewMenu({
   renderers,
@@ -46,6 +56,7 @@ export function ViewMenu({
   param,
   label,
   choice,
+  actionsAt,
   children,
 }: {
   renderers: readonly Choice[];
@@ -55,6 +66,8 @@ export function ViewMenu({
   label: string;
   /** A choice of the renderer's own, offered below the views. */
   choice?: RendererChoice;
+  /** What the menu offers on the part of the drawing it opens on, if anything. */
+  actionsAt?(target: Element): MenuActions | undefined;
   children: ReactNode;
 }) {
   const route = useRoute();
@@ -65,7 +78,9 @@ export function ViewMenu({
   const usual = choice?.options[0];
 
   const onContextMenu = (event: MouseEvent) => {
-    if (!switchable || ownMenu(event)) return;
+    if (ownMenu(event)) return;
+    const actions = event.target instanceof Element ? actionsAt?.(event.target) : undefined;
+    if (!switchable && !actions) return;
     event.preventDefault();
     // The context menu key reports no pointer position; the menu then opens at the focus.
     const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -74,6 +89,7 @@ export function ViewMenu({
       x: anchor ? anchor.left + 8 : event.clientX,
       y: anchor ? anchor.top + 8 : event.clientY,
       from: document.activeElement,
+      ...(actions ? { actions } : {}),
     });
   };
 
@@ -108,6 +124,7 @@ export function ViewMenu({
             current={current}
             fallback={fallback}
             {...(choice ? { choice } : {})}
+            {...(opened.actions ? { actions: opened.actions } : {})}
             onClose={(restore) => {
               setOpened(undefined);
               if (restore && opened.from instanceof HTMLElement) opened.from.focus();
@@ -137,6 +154,7 @@ function Menu({
   current,
   fallback,
   choice,
+  actions,
   onClose,
 }: {
   label: string;
@@ -145,6 +163,7 @@ function Menu({
   current: string;
   fallback: string | undefined;
   choice?: RendererChoice;
+  actions?: MenuActions;
   /** `restore` gives the focus back to where it was before the menu opened. */
   onClose: (restore: boolean) => void;
 }) {
@@ -153,7 +172,8 @@ function Menu({
   const close = useRef(onClose);
   close.current = onClose;
 
-  // Keep the whole menu on the screen and put the focus on the view that is shown.
+  // Keep the whole menu on the screen and put the focus on the first action, or else on the view
+  // that is shown.
   useLayoutEffect(() => {
     const element = menu.current;
     if (!element) return;
@@ -162,7 +182,11 @@ function Menu({
       left: Math.max(4, Math.min(at.x, window.innerWidth - box.width - 4)),
       top: Math.max(4, Math.min(at.y, window.innerHeight - box.height - 4)),
     });
-    element.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    element
+      .querySelector<HTMLElement>(actions ? '[role="menuitem"]' : '[aria-checked="true"]')
+      ?.focus();
+    // The actions come with the place the menu opened at.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
 
   useEffect(() => {
@@ -187,7 +211,9 @@ function Menu({
 
   const onKeyDown = (event: KeyboardEvent) => {
     const entries = [
-      ...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
+      ...(menu.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"], [role="menuitemradio"]',
+      ) ?? []),
     ];
     const index = entries.indexOf(document.activeElement as HTMLElement);
     const focus = (next: number) => entries[(next + entries.length) % entries.length]?.focus();
@@ -225,7 +251,26 @@ function Menu({
       style={{ left: place.left, top: place.top }}
       onKeyDown={onKeyDown}
     >
-      <div className="vm-title" aria-hidden="true">
+      {actions && (
+        <div role="group" aria-label={actions.title} className="vm-actions">
+          <div className="vm-title" aria-hidden="true">
+            {actions.title}
+          </div>
+          {actions.items.map((item) => (
+            <a
+              key={item.label}
+              role="menuitem"
+              tabIndex={-1}
+              className="vm-item"
+              href={item.href}
+              onClick={() => close.current(false)}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      )}
+      <div className={actions ? 'vm-title vm-after' : 'vm-title'} aria-hidden="true">
         {label}
       </div>
       {items.map((item) => (

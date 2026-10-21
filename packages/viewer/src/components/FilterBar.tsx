@@ -32,7 +32,9 @@ export function FilterBar() {
 
   const set = (key: string, value: string) => navigate(withParam(route, key, value));
   // Renderer choices are not filters: they neither count as active nor get cleared.
-  const active = FILTER_PARAMS.some((key) => route.params.get(key));
+  // Hidden domains have a chip of their own, beside the perspectives.
+  const own = FILTER_PARAMS.filter((key) => key !== 'hide');
+  const active = own.some((key) => route.params.get(key));
 
   return (
     <div className="filters" role="group" aria-label="Filters">
@@ -72,7 +74,7 @@ export function FilterBar() {
           className="link-button"
           onClick={() => {
             let hash = window.location.hash;
-            for (const key of FILTER_PARAMS) {
+            for (const key of own) {
               hash = withParam(parseCurrent(hash, route), key, '');
             }
             navigate(hash);

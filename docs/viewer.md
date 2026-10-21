@@ -89,7 +89,14 @@ Every page, the home page too, sits in a frame (ADR 0009):
   system, or one domain: the one the filter names, or the domain of the component in view
   ("In Payments", with × for the whole system). The perspectives keep it as the domain filter,
   so the flows page lists that domain's flows. With other filters set the counts are left out,
-  as the pages would count otherwise.
+  as the pages would count otherwise. Hidden domains are said here too ("2 domains hidden ·
+  Show all"), on every page.
+- **Hidden domains** leave their components out of every page, the map, flows, data and
+  contracts alike, until they are shown again (`hide=<id>,<id>`; `no-domain` stands for the
+  components without a domain). On the map of the system, **Domains 11/13** opens a list to tick
+  them; a domain's right-click menu offers **Hide**, **Show only … and its neighbours** (the
+  domains it talks with) and **Focus on …**, its own page. The map keeps its picture and frames
+  the domains left; a selection in a domain hidden is cleared.
 - **The filters** fold away behind **Filters** in the top bar, which shows how
   many are set; they stay open while one is set, so that a filtered page shows what filters it.
 - **The theme** follows the system's light or dark setting. The **Auto** button in the top bar

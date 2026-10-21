@@ -6,6 +6,7 @@ import {
 } from '@domain-map/core';
 import { useMemo } from 'react';
 import { useModel } from './dataset.tsx';
+import { hiddenDomains, NO_DOMAIN_ID } from './hidden.ts';
 import { FILTER_PARAMS, useRoute } from './router.ts';
 
 /** Reads the filter from the URL, so that filtered views can be shared as links. */
@@ -26,6 +27,9 @@ export function useFilterContext(): FilterContext {
     };
     const domains = list('domain');
     if (domains) filter.domainIds = domains;
+    const hidden = hiddenDomains(params);
+    if (hidden.length > 0)
+      filter.hiddenDomainIds = hidden.map((id) => (id === NO_DOMAIN_ID ? '' : id));
     const kinds = list('kind');
     if (kinds) filter.kinds = kinds;
     const technologies = list('tech');

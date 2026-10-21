@@ -2,7 +2,7 @@ import { componentLabel, targetLabel, type DatasetModel } from '@domain-map/core
 import { Handle, Position, useStore, type Node, type NodeProps } from '@xyflow/react';
 import { createContext, useContext, useMemo } from 'react';
 import { kindInfo, KindIcon } from '../kinds.tsx';
-import type { MapRegion } from './layout.ts';
+import { NO_DOMAIN, type MapRegion } from './layout.ts';
 
 /** Zoomed out: regions. In between: components. Zoomed in: what each component offers. */
 export const LEVELS = [
@@ -116,6 +116,8 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
   return (
     <div
       className={`map-region map-slot-${slot} map-is-${emphasis}${selected ? ' map-region-selected' : ''}${note ? ' map-region-holds' : ''}`}
+      // A domain, or the components without one, has a right-click menu of its own.
+      {...(region.domain || region.id === NO_DOMAIN ? { 'data-domain-id': region.id } : {})}
     >
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
