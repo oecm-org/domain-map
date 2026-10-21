@@ -1,7 +1,7 @@
 import { isRecord } from './guards.ts';
 
 /** The format a dataset of an older version is converted to while it is read. */
-const CURRENT = '0.3';
+const CURRENT = '0.4';
 
 const STRONG_BASES = new Set(['observed', 'declared']);
 const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
@@ -22,8 +22,20 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
     dataset = from02(dataset);
     migrated = true;
   }
+  if (dataset['specVersion'] === '0.3') {
+    dataset = from03(dataset);
+    migrated = true;
+  }
   if (migrated) dataset['specVersion'] = CURRENT;
   return { value: dataset, migrated };
+}
+
+/**
+ * Format 0.4 adds a component's lifecycle and whether it is peripheral. A dataset of 0.3 has
+ * neither: its components are active and part of the architecture, as they were.
+ */
+function from03(value: Record<string, unknown>): Record<string, unknown> {
+  return { ...value, specVersion: '0.4' };
 }
 
 /**

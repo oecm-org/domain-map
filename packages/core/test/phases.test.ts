@@ -87,7 +87,7 @@ describe('flow phases', () => {
 });
 
 describe('phases written in format 0.2', () => {
-  it('are read from x-phases as the flow phases of format 0.3', () => {
+  it('are read from x-phases as the flow phases of the current format', () => {
     const text = [
       "specVersion: '0.2'",
       'dataset: { id: shop, name: Shop }',
@@ -102,7 +102,7 @@ describe('phases written in format 0.2', () => {
       '      - { type: action, id: take-order, componentId: shop, description: Takes the order. }',
     ].join('\n');
     const result = validateText(text);
-    expect(result.dataset?.specVersion).toBe('0.3');
+    expect(result.dataset?.specVersion).toBe('0.4');
     expect(result.dataset?.flows?.[0]?.phases?.map((phase) => phase.id)).toEqual(['order']);
     expect(result.diagnostics.map((item) => item.code)).toEqual(['migrated-spec-version']);
     expect(result.diagnostics[0]?.message).toContain('format 0.2');

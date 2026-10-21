@@ -47,7 +47,9 @@ export function validateDataset(value: unknown, options: ValidationOptions = {})
   const changes =
     written === '0.1'
       ? 'a coverage level per component replaces the evidence of each fact, and flows have phases'
-      : 'the phases of flows are read from x-phases';
+      : written === '0.2'
+        ? 'the phases of flows are read from x-phases'
+        : 'nothing changes, as 0.4 only adds the lifecycle of a component and whether it is peripheral';
   const notes = migration.migrated
     ? [
         createDiagnostic(

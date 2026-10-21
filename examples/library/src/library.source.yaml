@@ -2,7 +2,7 @@
 # and a database. Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/library/src/library.source.yaml --output examples/library/library.dataset.yaml
-specVersion: '0.3'
+specVersion: '0.4'
 dataset:
   id: library-demo
   name: Town library (demo)

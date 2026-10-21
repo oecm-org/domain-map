@@ -303,7 +303,7 @@ export function generateDataset(options: GeneratorOptions): Dataset {
   );
 
   return {
-    specVersion: '0.3',
+    specVersion: '0.4',
     dataset: {
       id: `synthetic-${options.components}-${options.interactions}-${options.seed}`,
       name: `Synthetic dataset (${options.components} components, ${options.interactions} interactions)`,

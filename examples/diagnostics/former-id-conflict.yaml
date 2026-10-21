@@ -1,5 +1,5 @@
 # former-id-conflict: a former ID is still in use, or listed by two objects.
-specVersion: '0.3'
+specVersion: '0.4'
 dataset: { id: fixture, name: Former ID conflict }
 components:
   - { id: billing, name: Billing, kind: service }

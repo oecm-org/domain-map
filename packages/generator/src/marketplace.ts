@@ -1266,6 +1266,16 @@ const OUTSIDE: [id: string, name: string, purpose: string, callers: [string, str
   ],
 ];
 
+/**
+ * Parts of the marketplace that are not, or no longer, quite its architecture: a job being
+ * replaced, and a vendor that only counts visits for marketing. A viewer leaves the peripheral
+ * and the retired off the map of the system unless asked.
+ */
+const MARKS: Readonly<Record<string, Pick<Component, 'lifecycle' | 'peripheral'>>> = {
+  'tracking-poll-job': { lifecycle: 'deprecated' },
+  'analytics-vendor': { peripheral: true },
+};
+
 /** The marketplace dataset as the YAML file the viewer offers, with a note on where it comes from. */
 export function marketplaceText(): string {
   return (
@@ -1282,7 +1292,7 @@ export function marketplaceDataset(): Dataset {
   const components: Component[] = [];
   const operationsOf = new Map<string, string[]>();
   const add = (component: Component) => {
-    components.push(component);
+    components.push({ ...component, ...MARKS[component.id] });
   };
   const sourceOf = (domainId: string) => `${domainId}-repository-source`;
 
@@ -1398,6 +1408,8 @@ export function marketplaceDataset(): Dataset {
       kind: 'job',
       purpose: `Counts what happened in the ${lower} domain every hour.`,
       domainId: domain.id,
+      // It watches the domain rather than taking part in it.
+      peripheral: true,
       technology: technology('Python'),
       coverage: 'covered',
       sourceIds: [sourceOf(domain.id)],
@@ -1432,6 +1444,18 @@ export function marketplaceDataset(): Dataset {
     coverage: 'uncovered',
     coverageNote:
       'Seen only as a file drop in the invoice archive job; nobody has identified it yet.',
+  });
+  // The shop of the first years, shut down when the storefront moved to services of its own.
+  add({
+    id: 'classic-shop',
+    name: 'Classic shop',
+    kind: 'service',
+    purpose: 'Sold the products of the first sellers before the storefront took over.',
+    domainId: 'storefront',
+    technology: technology('PHP'),
+    lifecycle: 'retired',
+    coverage: 'covered',
+    coverageNote: 'Mapped from its repository after it was shut down.',
   });
 
   // Interactions, each once by its source, target and name.
@@ -1547,6 +1571,7 @@ export function marketplaceDataset(): Dataset {
   for (const [id, , , callers] of OUTSIDE)
     for (const [caller, name] of callers) interact(caller, id, name, 'http', 'request-response');
   interact('invoice-archive-job', 'legacy-erp', 'Drop invoice export', 'sftp', 'one-way');
+  interact('classic-shop', 'product-service', 'Read products', 'http', 'request-response');
 
   // The steps of the flows, named so that they read as a story.
   const flows = marketplaceFlows(interact, call);
@@ -1590,7 +1615,7 @@ export function marketplaceDataset(): Dataset {
   const { resources, deployments } = marketplaceDeployments(components);
 
   return {
-    specVersion: '0.3',
+    specVersion: '0.4',
     dataset: {
       id: 'marketplace-demo',
       name: 'Online marketplace (demo)',
