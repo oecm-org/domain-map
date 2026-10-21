@@ -61,8 +61,9 @@ Every build must pass these, and the CI checks them on every pull request:
   list from the dependency report of the build;
 - **a single React instance:** a unit test checks that the lockfile installs `react` and
   `react-dom` once, and `npm run check:bundle` that each is bundled once;
-- **what loads before the first view** stays within 147.3 kB (gzip), the 142.3 kB baseline of
-  iteration 1 and 5 kB more (`npm run check:bundle`);
+- **what loads before the first view** stays within 160 kB (gzip): the 142.3 kB baseline of
+  iteration 1 with 5 kB more at first, raised in 0.14.0 when the map pages had taken those 5 kB
+  (`npm run check:bundle`);
 - **the acceptance journeys pass.**
 
 `npm run check:bundle` reads `packages/viewer/dist`, so it runs after `npm run viewer:build`
