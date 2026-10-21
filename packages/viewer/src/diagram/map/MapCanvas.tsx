@@ -34,6 +34,7 @@ import {
 } from './layout.ts';
 import type { Box } from '../paths.ts';
 import { useLevel, useLevelPin } from './level.tsx';
+import { onMapZoom } from './zoom.ts';
 import './map.css';
 import {
   CardView,
@@ -298,7 +299,6 @@ export function MapCanvas({
       zoomToRegion: (id) => {
         const region = layout.regions.get(id);
         if (!region) return;
-        if (region.domain) onSelectRegion?.(id);
         // The overview button goes away when the components appear; its title takes the focus.
         const hadFocus = wrapper.current?.contains(document.activeElement) ?? false;
         const camera = fitCamera(region, pane(), { min: 0.7, max: 1.05 });
@@ -316,6 +316,9 @@ export function MapCanvas({
       ...(onSelectRegion ? { selectRegion: onSelectRegion } : {}),
     };
   }, [model, layout, flow, onSelectCard, onHoverCard, onHoverRegion, onOpenRegion, onSelectRegion]);
+
+  // The inspector beside the map can zoom it to a domain.
+  useEffect(() => onMapZoom(actions.zoomToRegion), [actions]);
 
   // Whatever takes the keyboard focus comes into view. The map pans to it without zooming, so
   // that the level of detail, and with it the focused control, stays.

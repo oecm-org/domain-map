@@ -99,14 +99,16 @@ export type CardNode = Node<
 >;
 
 /**
- * A region: zoomed out, a button with its name, description and counts that zooms to it;
- * zoomed in, a name above its cards that opens the domain.
+ * A region: zoomed out, a button with its name, description and counts that selects it, or zooms
+ * to it where the page cannot select, and zooms to it on a double click; zoomed in, a name above
+ * its cards that selects or opens the domain.
  */
 export function RegionView({ data }: NodeProps<RegionNode>) {
   const actions = useMapActions();
   const { model } = actions;
   const { region, slot, shown, emphasis, selected, note } = data;
   const stats = useMemo(() => kindCounts(model, shown), [model, shown]);
+  const select = region.domain ? actions.selectRegion : undefined;
   const open = region.domain ? (actions.selectRegion ?? actions.openRegion) : undefined;
   // Zoomed out, a region says its name and how many components, and its description and their
   // kinds when every region of the map has room for them.
@@ -118,9 +120,10 @@ export function RegionView({ data }: NodeProps<RegionNode>) {
       <Handle type="target" position={Position.Top} isConnectable={false} className="dm-handle" />
       <button
         type="button"
-        className={`map-region-overview map-room-${room}`}
-        title={`Zoom to ${region.name}`}
-        onClick={() => actions.zoomToRegion(region.id)}
+        className={`map-region-overview map-room-${room}${select ? ' map-is-selectable' : ''}`}
+        title={select ? `Select ${region.name}; double-click to zoom in` : `Zoom to ${region.name}`}
+        onClick={() => (select ? select(region.id) : actions.zoomToRegion(region.id))}
+        {...(select ? { onDoubleClick: () => actions.zoomToRegion(region.id) } : {})}
         onFocus={() => actions.hoverRegion(region.id)}
         onBlur={() => actions.hoverRegion(undefined)}
       >

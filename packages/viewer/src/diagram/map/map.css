@@ -123,6 +123,10 @@ button.map-region-title:focus-visible,
   cursor: zoom-in;
 }
 
+.map-level-0 .map-region-overview.map-is-selectable {
+  cursor: pointer;
+}
+
 .map-level-0 .map-region-overview strong {
   font-size: calc(22px * var(--inv));
   line-height: 1.2;
@@ -556,6 +560,13 @@ button.map-region-title:focus-visible,
   box-shadow:
     0 0 0 3px var(--accent),
     0 0 0 8px var(--accent-soft);
+}
+
+/* Zoomed out, the ring keeps its size on screen, as the map stays where it is on selecting. */
+.map-level-0 .map-region.map-region-selected {
+  box-shadow:
+    0 0 0 calc(3px * var(--inv)) var(--accent),
+    0 0 0 calc(8px * var(--inv)) var(--accent-soft);
 }
 
 /* Zoomed out, the region that holds a selected component says so. */
