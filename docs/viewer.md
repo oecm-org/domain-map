@@ -10,19 +10,20 @@ Every view has an address in the URL fragment, so it can be bookmarked, saved an
 with others who have the same dataset. The address format is a public interface: it only
 changes in a way that keeps old links working, or with a major version.
 
-| Address                                  | View                                                          |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| `#/home`                                 | The home page: everything the dataset records, at a look      |
-| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs  |
-| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)         |
-| `#/pair/<first>/<second>`                | Everything known between two components                       |
-| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                         |
-| `#/contracts`                            | Every contract document, and the calls without one            |
-| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document       |
-| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them             |
-| `#/deployment`                           | Where the components run in each environment                  |
-| `#/glossary`, `#/coverage`               | Business terms; how well each component is known, and sources |
-| `#/diagnostics`                          | The validation report                                         |
+| Address                                  | View                                                         |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `#/home`                                 | The home page: everything the dataset records, at a look     |
+| `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs |
+| `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)        |
+| `#/pair/<first>/<second>`                | Everything known between two components                      |
+| `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                        |
+| `#/contracts`                            | Every contract document, and the calls without one           |
+| `#/contract/<document>?op=<operationId>` | One operation, message or schema of a contract document      |
+| `#/data`, `#/data/<store>/<entity>`      | Data stores, tables and who reads and writes them            |
+| `#/deployment`                           | Where the components run in each environment                 |
+| `#/inventory`                            | Every component in one table, to filter and sort             |
+| `#/glossary`                             | Business terms, with what they relate to                     |
+| `#/diagnostics`                          | The validation report                                        |
 
 A step inside a subflow that a flow view shows inline is addressed through the subflow step,
 with a dot: `#/flow/top-up/step/book-entry.write-entry`. Flow views that show subflows as one
@@ -149,6 +150,21 @@ domain, with the protocols and the number of interactions), the flows it takes p
 stores and contracts, and how well its components are known. A domain's page takes the domain's
 name and description. A domain stays a technical grouping; the dataset has no separate notion of
 a product.
+
+### Inventory
+
+The inventory (`#/inventory`, in the tree below the sections) lists every component in one table:
+its domain, kind and technology, how well it is known and what that rests on, whether it is
+deprecated, retired or peripheral, the environments it runs in, the protocols of its
+interactions, and the contract documents that describe it, with how many interactions reach it
+without one. Above the table it counts the components covered, partially covered and uncovered,
+each count choosing that level in the filter; below it, the sources the dataset rests on, with
+their commits and how long ago they were read. The coverage page's old address (`#/coverage`)
+leads here, sorted by coverage. The filters of the
+top bar stand open there; they narrow it as they narrow every page, and **Show them on the map**
+takes them to the map. A search by name, identifier, alias or technology (`q`), the lifecycle
+(`lifecycle`) and the contracts (`contract=documented`, `missing` or `none`) narrow the table
+only. A column's header sorts by it, and again the other way (`sort=<column>` or `-<column>`).
 
 ## How components and flows are drawn
 

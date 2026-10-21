@@ -181,18 +181,21 @@ test.describe('@shared journeys', () => {
     );
   });
 
-  test('summarizes the coverage and the sources', async ({ page }) => {
+  test('summarizes the coverage and the sources in the inventory', async ({ page }) => {
+    // The coverage page's old address leads to the inventory, sorted by coverage.
     await open(page, '/#/coverage?dataset=demo');
+    await expect(page).toHaveURL(/#\/inventory\?.*sort=coverage/);
     await expect(page.getByText('it is not a guaranteed complete inventory.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Uncovered' })).toContainText(
-      'Unidentified tax reporting endpoint',
-    );
-    await expect(page.getByRole('region', { name: 'Partially covered' })).toContainText(
-      'Ledger database',
+    const rows = page.locator('.inventory-table tbody tr');
+    await expect(rows.first()).toHaveAttribute('data-component-id', 'tax-reporting');
+    await expect(rows.first()).toContainText('uncovered');
+    await expect(page.locator('tr[data-component-id="ledger-db"]')).toContainText(
+      'partially covered',
     );
     await expect(page.getByRole('region', { name: 'Sources' })).toContainText('7c1e5aa');
     await page.getByRole('link', { name: '1 uncovered' }).click();
     await expect(page).toHaveURL(/coverage=uncovered/);
+    await expect(rows).toHaveCount(1);
   });
 
   test('explains business terms and links to what they relate to', async ({ page }) => {

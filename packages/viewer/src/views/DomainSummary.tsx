@@ -108,7 +108,7 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
               : ''}
             .
           </p>
-          <a href={href(['coverage'])}>Coverage and sources →</a>
+          <a href={href(['inventory'], { sort: 'coverage' })}>Coverage in the inventory →</a>
         </Card>
       </div>
     </section>

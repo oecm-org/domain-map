@@ -75,7 +75,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
    [coverage](#coverage-and-sources) and list the sources you read (repositories at a commit,
    documents, anything else), each with the date it was read.
 9. **Check and look.** Run the validator, fix every error, read every warning, and open the
-   dataset in the viewer. The coverage page lists what is only partially covered or uncovered
+   dataset in the viewer. The inventory lists what is only partially covered or uncovered
    and every source with its age; the diagnostics page lists what the validator found.
 
 ## The dataset file
@@ -773,7 +773,7 @@ sources:
 | Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views                                            |
 | Flows and phases                                      | The flow pages: route on the map, swimlane, sequence diagram and lists, with the phases above them and the ways through each flow                                                                      |
 | Glossary                                              | The glossary page and search                                                                                                                                                                           |
-| Coverage and sources                                  | The coverage badges, the coverage filter, the coverage page and the details of each component                                                                                                          |
+| Coverage and sources                                  | The coverage badges, the coverage filter, the inventory with its sources, and the details of each component                                                                                            |
 | `lifecycle` and `peripheral`                          | Retired and peripheral components are off the map of the system and of a domain until the reader asks for them, and on their own page, in flows and in lists; a deprecated one is marked everywhere    |
 
 ## Checklist before sharing a dataset
