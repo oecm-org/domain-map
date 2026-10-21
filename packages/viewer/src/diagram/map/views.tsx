@@ -46,6 +46,8 @@ export type Emphasis = 'normal' | 'lit' | 'hint' | 'dim';
 export interface MapActions {
   model: DatasetModel;
   selectCard(id: string): void;
+  /** Opens a component's page; cards open it on a double click when this is given. */
+  openCard?(id: string): void;
   /** The pointer or the keyboard focus is on a card, or on none. */
   hoverCard(id: string | undefined): void;
   /** The keyboard focus is on a region, or on none. */
@@ -210,6 +212,7 @@ export function CardView({ data }: NodeProps<CardNode>) {
         title={label.purpose || undefined}
         aria-current={active ? 'true' : undefined}
         onClick={() => actions.selectCard(componentId)}
+        {...(actions.openCard ? { onDoubleClick: () => actions.openCard?.(componentId) } : {})}
         onFocus={() => actions.hoverCard(componentId)}
         onBlur={(event) => {
           // Moving on to the label of one of its arcs keeps the arcs lit, so the label stays.

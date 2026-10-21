@@ -33,6 +33,8 @@ export interface GraphRendererProps {
   onSelectDomain?(id: string): void;
   /** Clears the selection, as a click on an empty part of the drawing does. Optional. */
   onClearSelection?(): void;
+  /** Opens a component's page, as a double click on it does. Optional. */
+  onOpenComponent?(id: string): void;
   /** The renderer's own address parameters (see `params`). */
   state: RendererState;
   onStateChange(next: RendererState, options?: NavigateOptions): void;

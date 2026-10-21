@@ -121,6 +121,7 @@ export function ComponentView({ id }: { id: string }) {
             onSelectComponent={(target) => select({ kind: 'component', id: target })}
             onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
             onClearSelection={clear}
+            onOpenComponent={(target) => navigate(href(['component', target]))}
             {...(selection ? { selection } : {})}
           />
         </div>
