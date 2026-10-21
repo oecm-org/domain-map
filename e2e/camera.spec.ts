@@ -31,8 +31,8 @@ test('Back finds the map where it was left', async ({ page }) => {
   expect(moved).not.toBe(start);
 
   await page
-    .getByRole('navigation', { name: 'Perspective' })
-    .getByRole('link', { name: /^Flows/ })
+    .getByRole('navigation', { name: 'All pages' })
+    .getByRole('treeitem', { name: /^Flows/ })
     .click();
   await expect(page).toHaveURL(/#\/flows/);
   await page.goBack();

@@ -10,11 +10,15 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Multi-currency wallet (demo)',
     );
-    // The home page is the map of the system, with its perspectives beside the breadcrumbs.
+    // The home page is the map of the system, with the sections in the tree beside it, each
+    // with how many it holds.
     await expect(page.locator('[data-graph-renderer]')).toBeVisible();
-    const perspectives = page.getByRole('navigation', { name: 'Perspective' });
-    for (const name of ['Map', 'Flows', 'Data', 'Contracts', 'Deployment'])
-      await expect(perspectives.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+    const tree = page.getByRole('navigation', { name: 'All pages' });
+    for (const name of ['Architecture', 'Flows', 'Data', 'Contracts', 'Deployment'])
+      await expect(tree.getByRole('treeitem', { name: new RegExp(`^${name}`) })).toBeVisible();
+    await expect(tree.getByRole('treeitem', { name: /^Flows/ }).locator('.nav-count')).toHaveText(
+      '5',
+    );
   });
 
   test('offers the demos from the simplest and opens each one', async ({ page }) => {
@@ -84,7 +88,7 @@ test.describe('@navigation journeys', () => {
       'aria-expanded',
       'true',
     );
-    const flows = tree.getByRole('treeitem', { name: 'Flows', exact: true });
+    const flows = tree.getByRole('treeitem', { name: /^Flows \d+$/ });
     await flows.focus();
     await page.keyboard.press('ArrowRight');
     await tree.getByRole('treeitem', { name: 'Add money from a card' }).click();

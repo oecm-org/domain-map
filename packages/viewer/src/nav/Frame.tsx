@@ -10,10 +10,10 @@ const LazyBreadcrumbs = lazy(() =>
   import('./Sidebar.tsx').then((module) => ({ default: module.Breadcrumbs })),
 );
 
-export function Sidebar() {
+export function Sidebar({ onHide }: { onHide(): void }) {
   return (
     <Suspense fallback={<nav className="nav-side" aria-label="All pages" />}>
-      <LazySidebar />
+      <LazySidebar onHide={onHide} />
     </Suspense>
   );
 }

@@ -196,7 +196,7 @@ for (const renderer of graphRenderersUnderTest()) {
       await drawnBy(page, id);
       await page
         .getByRole('navigation', { name: 'All pages' })
-        .getByRole('treeitem', { name: 'Flows', exact: true })
+        .getByRole('treeitem', { name: /^Flows \d+$/ })
         .click();
       await expect(page).toHaveURL(new RegExp(`graph=${id}`));
       await page.goBack();

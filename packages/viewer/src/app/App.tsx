@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { Breadcrumbs, Sidebar } from '../nav/Frame.tsx';
 import { Palette } from '../nav/Palette.tsx';
-import { ScopeBar } from '../nav/ScopeBar.tsx';
+import { ScopeChip, useSectionCounts } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
@@ -143,54 +143,7 @@ function Shell() {
         <span className="dataset-name" title={name}>
           {name}
         </span>
-        {!tree && (
-          <nav className="main-nav" aria-label="Views">
-            <a
-              href={buildHash([], route.params, { domain: undefined })}
-              aria-current={route.name === 'overview' ? 'page' : undefined}
-            >
-              Architecture
-            </a>
-            <a
-              href={buildHash(['flows'], route.params)}
-              aria-current={route.name === 'flows' || route.name === 'flow' ? 'page' : undefined}
-            >
-              Flows
-            </a>
-            <a
-              href={buildHash(['contracts'], route.params)}
-              aria-current={
-                route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined
-              }
-            >
-              Contracts
-            </a>
-            <a
-              href={buildHash(['data'], route.params)}
-              aria-current={route.name === 'data' ? 'page' : undefined}
-            >
-              Data
-            </a>
-            <a
-              href={buildHash(['deployment'], route.params)}
-              aria-current={route.name === 'deployment' ? 'page' : undefined}
-            >
-              Deployment
-            </a>
-            <a
-              href={buildHash(['glossary'], route.params)}
-              aria-current={route.name === 'glossary' ? 'page' : undefined}
-            >
-              Glossary
-            </a>
-            <a
-              href={buildHash(['coverage'], route.params)}
-              aria-current={route.name === 'coverage' ? 'page' : undefined}
-            >
-              Coverage
-            </a>
-          </nav>
-        )}
+        {!tree && <SectionsNav />}
         <Palette />
         <button
           type="button"
@@ -219,19 +172,20 @@ function Shell() {
         </p>
       )}
       <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
-        {!folded && <Sidebar />}
+        {!folded && <Sidebar onHide={() => setFolded(true)} />}
         <main className="page nav-main" id="main">
           <div className="nav-top">
             <Breadcrumbs />
-            <ScopeBar />
-            <button
-              type="button"
-              className="link-button nav-fold"
-              aria-pressed={!folded}
-              onClick={() => setFolded(!folded)}
-            >
-              {folded ? 'Show the pages' : 'Hide the pages'}
-            </button>
+            <ScopeChip />
+            {folded && (
+              <button
+                type="button"
+                className="link-button nav-fold"
+                onClick={() => setFolded(false)}
+              >
+                Show the pages
+              </button>
+            )}
           </div>
           <PageBoundary address={window.location.hash}>
             <Page />
@@ -239,6 +193,60 @@ function Shell() {
         </main>
       </div>
     </div>
+  );
+}
+
+/**
+ * The sections in the top bar, while the tree of pages is folded away, with how many each holds.
+ */
+function SectionsNav() {
+  const route = useRoute();
+  const counts = useSectionCounts();
+  return (
+    <nav className="main-nav" aria-label="Views">
+      <a
+        href={buildHash([], route.params, { domain: undefined })}
+        aria-current={route.name === 'overview' ? 'page' : undefined}
+      >
+        Architecture
+      </a>
+      <a
+        href={buildHash(['flows'], route.params)}
+        aria-current={route.name === 'flows' || route.name === 'flow' ? 'page' : undefined}
+      >
+        Flows{counts && <span className="nav-count"> {counts.flows}</span>}
+      </a>
+      <a
+        href={buildHash(['contracts'], route.params)}
+        aria-current={route.name === 'contracts' || route.name === 'contract' ? 'page' : undefined}
+      >
+        Contracts{counts && <span className="nav-count"> {counts.contracts}</span>}
+      </a>
+      <a
+        href={buildHash(['data'], route.params)}
+        aria-current={route.name === 'data' ? 'page' : undefined}
+      >
+        Data{counts && <span className="nav-count"> {counts.data}</span>}
+      </a>
+      <a
+        href={buildHash(['deployment'], route.params)}
+        aria-current={route.name === 'deployment' ? 'page' : undefined}
+      >
+        Deployment{counts && <span className="nav-count"> {counts.deployment}</span>}
+      </a>
+      <a
+        href={buildHash(['glossary'], route.params)}
+        aria-current={route.name === 'glossary' ? 'page' : undefined}
+      >
+        Glossary
+      </a>
+      <a
+        href={buildHash(['coverage'], route.params)}
+        aria-current={route.name === 'coverage' ? 'page' : undefined}
+      >
+        Coverage
+      </a>
+    </nav>
   );
 }
 

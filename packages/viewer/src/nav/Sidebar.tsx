@@ -3,6 +3,7 @@ import { useModel } from '../app/dataset.tsx';
 import { buildHash, useRoute } from '../app/router.ts';
 import { LineIcon, PageIcon } from './icons.tsx';
 import './nav.css';
+import { useSectionCounts, type CountedSection } from './ScopeBar.tsx';
 import { pageHref, pageOfRoute, pageSlot, useSite } from './site.ts';
 
 /** Pages outside the tree, at its end. */
@@ -12,13 +13,15 @@ const MORE = [
 ] as const;
 
 /**
- * Every page as one tree, from the sections down; the branch of the current page opens by
- * itself. Arrow keys move between rows, Right and Left open and close a branch.
+ * Every page as one tree, from the sections down, with how many flows, data stores, contracts
+ * and resources each section holds; the branch of the current page opens by itself. Arrow keys
+ * move between rows, Right and Left open and close a branch. Its top folds it away.
  */
-export function Sidebar() {
+export function Sidebar({ onHide }: { onHide(): void }) {
   const site = useSite();
   const { model } = useModel();
   const route = useRoute();
+  const counts = useSectionCounts();
   const { key: activeKey } = pageOfRoute(route, site);
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(site.trail(activeKey).map((page) => page.key)),
@@ -68,6 +71,10 @@ export function Sidebar() {
     if (!page) return null;
     const branch = page.children.length > 0;
     const expanded = open.has(key);
+    const count =
+      page.kind === 'section' && counts && page.id in counts
+        ? counts[page.id as CountedSection]
+        : undefined;
     return (
       <li key={key} role="none">
         <a
@@ -98,6 +105,7 @@ export function Sidebar() {
             <PageIcon page={page} size={15} />
           </span>
           <span className="nav-row-label">{page.title}</span>
+          {count !== undefined && <span className="nav-count"> {count}</span>}
         </a>
         {branch && expanded && (
           <ul role="group">{page.children.map((child) => row(child, depth + 1))}</ul>
@@ -108,6 +116,9 @@ export function Sidebar() {
 
   return (
     <nav className="nav-side" aria-label="All pages">
+      <button type="button" className="link-button nav-fold" onClick={onHide}>
+        Hide the pages
+      </button>
       <ul ref={list} className="nav-tree" role="tree" aria-label="Pages" onKeyDown={onKey}>
         {(site.page('home')?.children ?? []).map((key) => row(key, 0))}
       </ul>

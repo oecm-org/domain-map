@@ -1,104 +1,58 @@
 import { describeDomain, type DatasetModel } from '@domain-map/core';
 import { useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { buildHash, FILTER_PARAMS, useRoute, type Route } from '../app/router.ts';
+import { FILTER_PARAMS, routeHash, useRoute } from '../app/router.ts';
 
-type Perspective = 'map' | 'flows' | 'data' | 'contracts' | 'deployment';
-
-const PERSPECTIVES: { id: Perspective; label: string; path: string[] }[] = [
-  { id: 'map', label: 'Map', path: [] },
-  { id: 'flows', label: 'Flows', path: ['flows'] },
-  { id: 'data', label: 'Data', path: ['data'] },
-  { id: 'contracts', label: 'Contracts', path: ['contracts'] },
-  { id: 'deployment', label: 'Deployment', path: ['deployment'] },
-];
+/** The sections that count what they hold, as the tree and the top bar show beside them. */
+export type CountedSection = 'flows' | 'data' | 'contracts' | 'deployment';
 
 /**
- * The perspectives on the scope in view, beside the breadcrumbs: the map, and the flows, data,
- * contracts and deployment of the whole system or of one domain. A domain is in scope when the
- * filter names one, or on the pages of one of its components; the perspectives keep it, and
- * their counts are its own.
+ * Beside the breadcrumbs, while the filter names one domain: that every page shows that domain,
+ * with × for the whole system. The filter stays from page to page, so it must not go unseen.
  */
-export function ScopeBar() {
+export function ScopeChip() {
   const { model } = useModel();
   const route = useRoute();
-  const domainId = scopeDomain(model, route);
-  const counts = useMemo(() => countsFor(model, domainId), [model, domainId]);
-  // Other filters change what the pages show; the counts would then say something else.
-  const counted = !FILTER_PARAMS.some((key) => key !== 'domain' && route.params.has(key));
-  const current = perspectiveOf(route);
-  const domain = domainId === undefined ? undefined : model.domains.get(domainId);
-
+  const domain = filteredDomain(model, route.params);
+  if (!domain) return null;
+  const name = model.domains.get(domain)?.name ?? domain;
   return (
-    <div className="nav-scope">
-      {domain && (
-        <span className="nav-scope-chip">
-          In {domain.name}{' '}
-          <a
-            href={buildHash(current === 'map' ? [] : pathOf(current), route.params, {
-              domain: undefined,
-            })}
-            aria-label={`The whole system instead of ${domain.name}`}
-          >
-            ×
-          </a>
-        </span>
-      )}
-      <nav className="nav-perspectives" aria-label="Perspective">
-        {PERSPECTIVES.map((item) => (
-          <a
-            key={item.id}
-            href={buildHash(item.path, route.params, domainId ? { domain: domainId } : {})}
-            aria-current={item.id === current ? 'page' : undefined}
-          >
-            {item.label}
-            {item.id !== 'map' && counted && <span className="nav-count">{counts[item.id]}</span>}
-          </a>
-        ))}
-      </nav>
-    </div>
+    <span className="nav-scope-chip">
+      In {name}{' '}
+      <a
+        href={routeHash(route, { domain: undefined })}
+        aria-label={`The whole system instead of ${name}`}
+      >
+        ×
+      </a>
+    </span>
   );
 }
 
-function pathOf(perspective: Perspective | undefined): string[] {
-  return PERSPECTIVES.find((item) => item.id === perspective)?.path ?? [];
+/**
+ * How many flows, data stores, contracts and deployment resources each section holds, in the
+ * domain the filter names or in the whole system. With other filters set the counts are left
+ * out, as the sections would count otherwise.
+ */
+export function useSectionCounts(): Record<CountedSection, number> | undefined {
+  const { model } = useModel();
+  const { params } = useRoute();
+  const domain = filteredDomain(model, params);
+  const counted = !FILTER_PARAMS.some((key) => key !== 'domain' && params.has(key));
+  const counts = useMemo(() => countsFor(model, domain), [model, domain]);
+  return counted ? counts : undefined;
 }
 
-/** The domain in scope: the one the filter names, or the domain of the component in view. */
-function scopeDomain(model: DatasetModel, route: Route): string | undefined {
-  const named = route.params.getAll('domain');
-  if (named.length === 1 && named[0] && model.domains.has(named[0])) return named[0];
-  if (named.length > 1) return undefined;
-  if (route.name === 'component') return model.components.get(route.id)?.domainId;
-  return undefined;
-}
-
-function perspectiveOf(route: Route): Perspective | undefined {
-  switch (route.name) {
-    case 'home':
-    case 'overview':
-    case 'component':
-    case 'pair':
-      return 'map';
-    case 'flows':
-    case 'flow':
-      return 'flows';
-    case 'data':
-      return 'data';
-    case 'contracts':
-    case 'contract':
-      return 'contracts';
-    case 'deployment':
-      return 'deployment';
-    default:
-      return undefined;
-  }
+/** The domain the filter names, when it names exactly one known domain. */
+function filteredDomain(model: DatasetModel, params: URLSearchParams): string | undefined {
+  const named = params.getAll('domain');
+  return named.length === 1 && named[0] && model.domains.has(named[0]) ? named[0] : undefined;
 }
 
 function countsFor(
   model: DatasetModel,
   domainId: string | undefined,
-): Record<Exclude<Perspective, 'map'>, number> {
+): Record<CountedSection, number> {
   const facts = domainId === undefined ? undefined : describeDomain(model, domainId);
   if (!facts)
     return {
