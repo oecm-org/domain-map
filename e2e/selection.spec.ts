@@ -12,6 +12,34 @@ const level = (page: Page, name: string) =>
 const selected = (page: Page) =>
   page.getByRole('complementary', { name: 'Selection' }).getByRole('region', { name: 'Selected' });
 
+/** Opens the map and waits until it is drawn: the level buttons move the camera only then. */
+async function open(page: Page, hash: string) {
+  await page.goto(hash);
+  await expect(page.locator('.map-card-node').first()).toBeVisible();
+}
+
+/**
+ * A point on the map, in view, on the inside of a region or the pane around them, away from the
+ * cards, labels and controls.
+ */
+async function emptySpot(page: Page): Promise<{ x: number; y: number }> {
+  const point = await page.locator('.map-diagram').evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const bottom = Math.min(box.bottom, window.innerHeight);
+    for (let y = box.top + 40; y < bottom - 40; y += 16)
+      for (let x = box.left + 60; x < box.right - 60; x += 16) {
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !element.contains(hit)) continue;
+        if (hit.closest('button, a, .map-card-node, .map-arc-label, .react-flow__panel')) continue;
+        if (hit.closest('.map-region') || hit.classList.contains('react-flow__pane'))
+          return { x, y };
+      }
+    return undefined;
+  });
+  if (!point) throw new Error('no empty spot on the map');
+  return point;
+}
+
 async function reveal(page: Page, id: string) {
   await page.evaluate((target) => {
     (
@@ -21,7 +49,7 @@ async function reveal(page: Page, id: string) {
 }
 
 test('pointing at another component previews it and leaves the selection lit', async ({ page }) => {
-  await page.goto('/#/?dataset=demo&select=component:transfer-service');
+  await open(page, '/#/?dataset=demo&select=component:transfer-service');
   await level(page, 'Components').click();
   const lit = page.locator('.map-arc:not(.map-arc-band).map-is-lit');
   await expect(lit.first()).toBeAttached();
@@ -38,22 +66,21 @@ test('pointing at another component previews it and leaves the selection lit', a
 test('a click away or Escape clears the selection, and moving the map does not', async ({
   page,
 }) => {
-  await page.goto('/#/?dataset=demo&select=component:transfer-service');
+  await open(page, '/#/?dataset=demo&select=component:transfer-service');
   await level(page, 'Components').click();
-  const region = page.locator('.react-flow__node[data-id="region:payments"]');
-  const box = await region.boundingBox();
-  if (!box) throw new Error('no region');
 
   // A drag moves the map and keeps the selection.
-  await page.mouse.move(box.x + 12, box.y + 12);
+  const start = await emptySpot(page);
+  await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(box.x + 112, box.y + 72, { steps: 6 });
+  await page.mouse.move(start.x + 100, start.y + 60, { steps: 6 });
   await page.mouse.up();
   await expect(selected(page)).toBeVisible();
   await expect(page).toHaveURL(/select=component/);
 
-  // A click on the region around the cards clears it.
-  await region.click({ position: { x: 12, y: 12 } });
+  // A click on an empty part of the map, such as a region around its cards, clears it.
+  const away = await emptySpot(page);
+  await page.mouse.click(away.x, away.y);
   await expect(page).not.toHaveURL(/select=/);
   await expect(selected(page)).toHaveCount(0);
 
@@ -66,7 +93,7 @@ test('a click away or Escape clears the selection, and moving the map does not',
 test('zoomed out, a selected component is its domain and its own lines in bands', async ({
   page,
 }) => {
-  await page.goto('/#/?dataset=demo&select=component:transfer-service');
+  await open(page, '/#/?dataset=demo&select=component:transfer-service');
   await level(page, 'Domains').click();
   await expect(page.locator('.react-flow__node[data-id="region:payments"]')).toContainText(
     'Selected: Transfer service',
@@ -143,7 +170,7 @@ test('a click selects a domain where it is; a double click or the inspector zoom
 test('zoomed in, a selected domain lights its cards and the lines across its border', async ({
   page,
 }) => {
-  await page.goto('/#/?dataset=demo&select=domain:payments');
+  await open(page, '/#/?dataset=demo&select=domain:payments');
   await level(page, 'Components').click();
   await expect(page.locator('.map-card[data-component-id="transfer-service"]')).toHaveClass(
     /map-is-lit/,

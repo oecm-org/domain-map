@@ -50,6 +50,7 @@ import {
   type Shown,
   type View,
 } from './tween.ts';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 /** What the graph keeps while a dataset is open, so that the next component continues it. */
 const MEMORY = {
@@ -887,8 +888,7 @@ function Trail({ model, focusId }: { model: DatasetModel; focusId: string }) {
 function Legend({ model }: { model: DatasetModel }) {
   const domains = [...model.domains.values()];
   return (
-    <details className="rd-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="rd-legend">
       <ul>
         <li>
           <span className="rd-swatch rd-swatch-in" aria-hidden="true" /> Calls the component in the
@@ -916,7 +916,7 @@ function Legend({ model }: { model: DatasetModel }) {
           <span className="rd-swatch rd-dot rd-slot-0" aria-hidden="true" /> Not in a domain
         </li>
       </ul>
-    </details>
+    </Bubble>
   );
 }
 

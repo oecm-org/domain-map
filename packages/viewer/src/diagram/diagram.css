@@ -102,3 +102,39 @@
 .dm-interactions .environments {
   color: var(--muted);
 }
+
+/* A button that opens a small panel over the drawing, such as its legend. */
+.dm-bubble {
+  position: relative;
+  display: inline-block;
+}
+
+.dm-bubble-toggle {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.dm-bubble-toggle[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+
+.dm-bubble-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: min(22rem, 90vw);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
+}
+
+.dm-bubble-above .dm-bubble-panel {
+  top: auto;
+  bottom: calc(100% + 6px);
+}

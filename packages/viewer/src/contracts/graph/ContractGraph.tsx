@@ -21,6 +21,7 @@ import {
   type Laid,
   type Show,
 } from './layout.ts';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 const SHOWS: { value: Show; label: string; param?: string }[] = [
   { value: 'all', label: 'All' },
@@ -809,8 +810,7 @@ function Minimap({
 
 function Legend() {
   return (
-    <details className="legend graph-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="legend graph-legend" above>
       <ul>
         <li>
           <svg width="34" height="10" aria-hidden="true">
@@ -835,6 +835,6 @@ function Legend() {
         </li>
       </ul>
       <p className="muted">Database reads and writes are left out; they are data, not contracts.</p>
-    </details>
+    </Bubble>
   );
 }

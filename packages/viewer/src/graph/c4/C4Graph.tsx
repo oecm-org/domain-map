@@ -39,6 +39,7 @@ import type { GraphRendererProps } from '../renderer.ts';
 import './c4.css';
 import { layoutC4, layoutMode, type EdgeLabel, type Laid, type Placed } from './layout.ts';
 import { buildC4View, type C4Edge, type C4Level, type C4Node, type C4View } from './views.ts';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 type BoxNode = Node<{ node: C4Node; focus: boolean; dimmed: boolean }, 'box'>;
 type DomainNode = Node<{ node: C4Node; dimmed: boolean }, 'domain'>;
@@ -755,8 +756,7 @@ function Legend() {
     ['unknown', 'Not identified'],
   ];
   return (
-    <details className="c4-legend">
-      <summary>Legend</summary>
+    <Bubble label="Legend" className="c4-legend">
       <ul>
         {items.map(([kind, label]) => (
           <li key={kind}>
@@ -765,6 +765,6 @@ function Legend() {
         ))}
         <li>Dashed arrows: relationships, labeled with what happens and how</li>
       </ul>
-    </details>
+    </Bubble>
   );
 }
