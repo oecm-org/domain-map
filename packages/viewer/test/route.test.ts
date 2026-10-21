@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { buildModel, scenarios, validateText, walk, type Flow } from '@domain-map/core';
 import elkBundled from 'elkjs/lib/elk.bundled.js';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { layoutMap, type MapLayout } from '../src/diagram/map/layout.ts';
+import { layoutMap, overlaps, type MapLayout } from '../src/diagram/map/layout.ts';
+import type { Box } from '../src/diagram/paths.ts';
+import { flowComponents, flowLayout } from '../src/flows/route/compact.ts';
 import { frameCards, placesOf } from '../src/flows/route/places.ts';
 import { formatWay, parseWay, routeWalk } from '../src/flows/route/way.ts';
 import { buildGraph } from '../src/graph/graph.ts';
@@ -135,5 +137,48 @@ describe('the places of a route', () => {
     expect(
       frameCards(layout, ['no-such-component'], pane, 0, { min: 0.5, max: 1 }),
     ).toBeUndefined();
+  });
+});
+
+describe('the map of only the flow', () => {
+  const contains = (outer: Box, inner: Box) =>
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height;
+
+  it('holds the components of every way, in the order the flow first reaches them', () => {
+    const order = flowComponents(model, topUp);
+    expect(order[0]).toBe('web-wallet');
+    const everyWay = new Set(
+      scenarios(model, topUp).flatMap((way) =>
+        way.walk.entries.flatMap(({ facts }) =>
+          [facts.from, facts.actor, facts.to].filter((id) => id !== undefined),
+        ),
+      ),
+    );
+    expect(new Set(order)).toEqual(everyWay);
+    expect(new Set(order).size).toBe(order.length);
+  });
+
+  it('places each domain in the order the flow reaches it, its cards inside it, none overlapping', () => {
+    for (const flow of flows) {
+      const layout = flowLayout(model, flow);
+      const order = flowComponents(model, flow);
+      expect([...layout.cards.keys()].sort(), flow.id).toEqual([...order].sort());
+      const cards = [...layout.cards.values()];
+      for (const card of cards) {
+        const region = layout.regions.get(card.regionId);
+        if (!region) throw new Error(`${flow.id}: ${card.id} has no region`);
+        expect(contains(region, card), `${flow.id}: ${card.id}`).toBe(true);
+        for (const other of cards)
+          if (other !== card) expect(overlaps(card, other), `${card.id}, ${other.id}`).toBe(false);
+      }
+      // Reading the rows from left to right meets the domains as the flow does.
+      const regions = [...layout.regions.values()];
+      const reading = [...regions].sort((a, b) => a.y - b.y || a.x - b.x).map((item) => item.id);
+      const reached = [...new Set(order.map((id) => layout.cards.get(id)?.regionId ?? ''))];
+      expect(reading, flow.id).toEqual(reached);
+    }
   });
 });

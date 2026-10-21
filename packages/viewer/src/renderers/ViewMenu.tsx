@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { routeHash, useRoute } from '../app/router.ts';
-import { rendererChanges } from './state.ts';
+import { routeHash, useRoute, type Route } from '../app/router.ts';
+import { rendererChanges, type RendererState } from './state.ts';
 import './view-menu.css';
 
 interface Choice {
@@ -23,6 +23,37 @@ export interface RendererChoice {
   current: string;
   /** The first is the default. */
   options: readonly (Choice & { href: string })[];
+}
+
+/**
+ * A choice a renderer offers in the view menu, such as how the map arranges each domain. It is
+ * kept in the renderer's parameter `param`; the first option is the default and stays out of the
+ * address.
+ */
+export interface OfferedChoice {
+  param: string;
+  label: string;
+  options: readonly Choice[];
+}
+
+/** The renderer's own choice as the view menu offers it, with the address of each option. */
+export function rendererChoice(
+  rendererId: string,
+  offered: OfferedChoice | undefined,
+  state: RendererState,
+  route: Route,
+): RendererChoice | undefined {
+  if (!offered) return undefined;
+  return {
+    label: offered.label,
+    current: state[offered.param] ?? offered.options[0]?.id ?? '',
+    options: offered.options.map((option, index) => ({
+      ...option,
+      href: routeHash(route, {
+        [`${rendererId}.${offered.param}`]: index === 0 ? undefined : option.id,
+      }),
+    })),
+  };
 }
 
 /** Where the right click landed, or where the keyboard opened the menu. */

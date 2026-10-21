@@ -44,8 +44,10 @@ test.describe('the view menu', () => {
     const menu = await openViewMenu(page, 'flows');
     await page.keyboard.press('ArrowDown');
     await expect(viewEntry(menu, 'Swimlane')).toBeFocused();
+    // End reaches the last entry, the route's own choice below the views.
     await page.keyboard.press('End');
-    await expect(viewEntry(menu, 'List')).toBeFocused();
+    await expect(menu.getByRole('menuitemradio').last()).toBeFocused();
+    await expect(menu.getByRole('menuitemradio').last()).toHaveText(/With only its components/);
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(page).not.toHaveURL(/flows=/);
