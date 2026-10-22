@@ -83,6 +83,44 @@ function filesIn(directory: string): string[] {
   });
 }
 
+/**
+ * The list of a published build's own asset files, beside them, so that the next publish keeps
+ * them for one version.
+ */
+export const OWN_ASSETS = '.published';
+
+/**
+ * Empties a site checkout for a new build, but for its Git history and the assets of the build
+ * published last: a tab opened on that build loads its parts as it needs them, and would fail,
+ * and reload without the file the reader opened, if they were gone. Assets older than that go. A
+ * site published before the list existed keeps every asset it has, once.
+ */
+export function clearSite(site: string): void {
+  const assets = join(site, 'assets');
+  const list = join(assets, OWN_ASSETS);
+  const keep = existsSync(list)
+    ? new Set(readFileSync(list, 'utf8').split('\n').filter(Boolean))
+    : undefined;
+  for (const entry of readdirSync(site)) {
+    if (entry === '.git') continue;
+    if (entry === 'assets' && statSync(assets).isDirectory()) {
+      for (const name of readdirSync(assets))
+        if (name === OWN_ASSETS || (keep !== undefined && !keep.has(name)))
+          rmSync(join(assets, name), { recursive: true, force: true });
+      continue;
+    }
+    rmSync(join(site, entry), { recursive: true, force: true });
+  }
+}
+
+/** Notes the asset files of the build just published, for the next publish to keep. */
+export function recordAssets(dist: string, site: string): void {
+  const assets = join(dist, 'assets');
+  const own = existsSync(assets) ? readdirSync(assets).sort() : [];
+  mkdirSync(join(site, 'assets'), { recursive: true });
+  writeFileSync(join(site, 'assets', OWN_ASSETS), own.map((name) => `${name}\n`).join(''));
+}
+
 function main([dist, site, version]: string[]): number {
   if (!dist || !site || !version) {
     console.error('Usage: node tools/release/site.ts <viewer dist> <site checkout> <version>');
@@ -125,13 +163,12 @@ function main([dist, site, version]: string[]): number {
   }
 
   mkdirSync(site, { recursive: true });
-  for (const entry of readdirSync(site)) {
-    if (entry !== '.git') rmSync(join(site, entry), { recursive: true, force: true });
-  }
+  clearSite(site);
   for (const { path, name } of sources) {
     mkdirSync(join(site, name, '..'), { recursive: true });
     cpSync(path, join(site, name));
   }
+  recordAssets(dist, site);
   writeFileSync(join(site, 'README.md'), text);
   // Serves every file as it is, without a Jekyll build.
   writeFileSync(join(site, '.nojekyll'), '');
