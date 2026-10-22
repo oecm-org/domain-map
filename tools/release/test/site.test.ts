@@ -1,5 +1,8 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findTraces, readme } from '../site.ts';
+import { clearSite, findTraces, readme, recordAssets } from '../site.ts';
 
 describe('the public site check', () => {
   it('finds traces of a private machine or secret', () => {
@@ -25,5 +28,50 @@ describe('the public site check', () => {
   it('passes the README it writes', () => {
     expect(findTraces(readme('1.2.3'))).toEqual([]);
     expect(readme('1.2.3')).toContain('version 1.2.3');
+  });
+});
+
+describe('a site published again', () => {
+  /** A viewer build with these asset files. */
+  const build = (root: string, name: string, assets: string[]) => {
+    const dist = join(root, name);
+    mkdirSync(join(dist, 'assets'), { recursive: true });
+    for (const asset of assets) writeFileSync(join(dist, 'assets', asset), asset);
+    return dist;
+  };
+  /** Publishes a build the way the tool does, with only its files and the list of its assets. */
+  const publish = (dist: string, site: string) => {
+    clearSite(site);
+    for (const asset of readdirSync(join(dist, 'assets')))
+      writeFileSync(join(site, 'assets', asset), asset);
+    writeFileSync(join(site, 'index.html'), dist);
+    recordAssets(dist, site);
+  };
+
+  it('keeps the assets of the build before, for tabs still open on it, and no older ones', () => {
+    const root = mkdtempSync(join(tmpdir(), 'domainmap-site-'));
+    try {
+      const site = join(root, 'site');
+      mkdirSync(join(site, '.git'), { recursive: true });
+      mkdirSync(join(site, 'assets'), { recursive: true });
+      publish(build(root, 'one', ['index-1.js', 'map-1.js']), site);
+      publish(build(root, 'two', ['index-2.js', 'map-1.js']), site);
+      expect(readdirSync(join(site, 'assets')).sort()).toEqual([
+        '.published',
+        'index-1.js',
+        'index-2.js',
+        'map-1.js',
+      ]);
+      publish(build(root, 'three', ['index-3.js']), site);
+      expect(readdirSync(join(site, 'assets')).sort()).toEqual([
+        '.published',
+        'index-2.js',
+        'index-3.js',
+        'map-1.js',
+      ]);
+      expect(existsSync(join(site, '.git'))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
