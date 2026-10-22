@@ -165,23 +165,26 @@ test('a click selects a domain where it is; a double click or the inspector zoom
   await payments.first().dblclick();
   await expect.poll(zoom).toBeGreaterThan(before + 0.2);
   await expect(page).toHaveURL(/select=domain(:|%3A)payments/);
+  // The domains level was kept; zooming to a domain keeps the components level instead.
+  await expect(
+    page.getByRole('navigation', { name: 'Level of detail' }).locator('[aria-current="true"]'),
+  ).toHaveText('Components');
 });
 
-test('zoomed in, a selected domain lights its cards and the lines across its border', async ({
+test('zoomed in, a selected domain keeps only its ring; zoomed out, its bands are back', async ({
   page,
 }) => {
   await open(page, '/#/?dataset=demo&select=domain:payments');
   await level(page, 'Components').click();
-  await expect(page.locator('.map-card[data-component-id="transfer-service"]')).toHaveClass(
-    /map-is-lit/,
-  );
-  await expect(page.locator('.map-card[data-component-id="identity-service"]')).toHaveClass(
-    /map-is-dim/,
-  );
-  const label = (source: string, target: string) =>
-    page.locator('.map-arc-label').filter({
-      has: page.locator(`[data-source-id="${source}"][data-target-id="${target}"]`),
-    });
-  await expect(label('api-gateway', 'transfer-service')).toHaveClass(/map-is-lit/);
-  await expect(label('transfer-service', 'risk-service')).toHaveClass(/map-is-normal/);
+  await expect(
+    page.locator('.react-flow__node[data-id="region:payments"] .map-region'),
+  ).toHaveClass(/map-region-selected/);
+  // No line of its components stands out, and no card steps back.
+  await expect(page.locator('.map-card-node').first()).toBeVisible();
+  await expect(page.locator('.map-arc.map-is-lit')).toHaveCount(0);
+  await expect(page.locator('.map-card.map-is-dim')).toHaveCount(0);
+
+  await level(page, 'Domains').click();
+  await expect(page.locator('.map-arc-band.map-is-lit').first()).toBeAttached();
+  await expect(page).toHaveURL(/select=domain(:|%3A)payments/);
 });

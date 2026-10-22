@@ -246,6 +246,7 @@ export function MapCanvas({
   const flow = useReactFlow();
   const store = useStoreApi();
   const level = useLevel();
+  const keep = useLevelPin();
   // Zoomed out, every region says as much as the smallest one drawn has room for, so that two
   // regions side by side never say different things.
   const smallest = useMemo(() => {
@@ -304,6 +305,8 @@ export function MapCanvas({
       zoomToRegion: (id) => {
         const region = layout.regions.get(id);
         if (!region) return;
+        // Zooming to a domain shows its components, also when the domains level is kept.
+        if (keep?.pinned === 0) keep.pin(1);
         // The overview button goes away when the components appear; its title takes the focus.
         const hadFocus = wrapper.current?.contains(document.activeElement) ?? false;
         const camera = fitCamera(region, pane(), { min: 0.7, max: 1.05 });
@@ -324,6 +327,7 @@ export function MapCanvas({
     model,
     layout,
     flow,
+    keep,
     onSelectCard,
     onOpenCard,
     onHoverCard,

@@ -44,7 +44,7 @@ import {
   motion,
   type MapArc,
 } from '../../diagram/map/MapCanvas.tsx';
-import { LevelPins } from '../../diagram/map/level.tsx';
+import { LevelPins, useLevel } from '../../diagram/map/level.tsx';
 import { LEVEL_STEPS } from '../../diagram/map/views.tsx';
 import { boundsOf } from '../../diagram/paths.ts';
 import { FullscreenButton } from '../../diagram/Fullscreen.tsx';
@@ -229,12 +229,19 @@ function MapStage({
   );
   const styles = useMemo(() => edgeStyles(model, graph.edges), [model, graph.edges]);
   const near = useMemo(() => neighborhoodEdges(graph, distances), [graph, distances]);
+  // A selection draws its lines on its own level: a domain's bands zoomed out, but no lines of
+  // its components zoomed in, where it keeps only its ring, so that the cards and their lines
+  // stay readable; zoomed out again, its bands are back.
+  const level = useLevel();
+  const drawnSelection = selection?.kind === 'domain' && level > 0 ? undefined : selection;
   const chosen = useMemo(
     () =>
       new Set(
-        graph.edges.filter((edge) => selects(selection, edge, regionOf)).map((edge) => edge.key),
+        graph.edges
+          .filter((edge) => selects(drawnSelection, edge, regionOf))
+          .map((edge) => edge.key),
       ),
-    [graph.edges, selection, regionOf],
+    [graph.edges, drawnSelection, regionOf],
   );
   const previewed = useMemo(
     () =>
@@ -258,15 +265,15 @@ function MapStage({
       result.add(selection.sourceId);
       result.add(selection.targetId);
     }
-    if (selectedRegion !== undefined)
-      for (const id of layout.regions.get(selectedRegion)?.members ?? []) result.add(id);
+    if (drawnSelection?.kind === 'domain')
+      for (const id of layout.regions.get(drawnSelection.id)?.members ?? []) result.add(id);
     for (const edge of graph.edges)
       if (chosen.has(edge.key)) {
         result.add(edge.sourceId);
         result.add(edge.targetId);
       }
     return result;
-  }, [distances, selection, selectedRegion, layout, graph.edges, chosen]);
+  }, [distances, selection, drawnSelection, layout, graph.edges, chosen]);
   const hinted = useMemo(() => {
     if (previewCard === undefined) return undefined;
     const result = new Set([previewCard]);
