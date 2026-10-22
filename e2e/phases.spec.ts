@@ -23,7 +23,7 @@ test('a phase leads to its first step and the walkthrough names it', async ({ pa
 
   // Stepping on stays in the phase until the next one starts.
   await page.getByRole('button', { name: 'Next step' }).click();
-  await expect(page).toHaveURL(/\/step\/charge-card/);
+  await expect(page).toHaveURL(/\/step\/charge-sandbox/);
   await expect(currentPhase(page)).toContainText('Payment initiation');
 });
 

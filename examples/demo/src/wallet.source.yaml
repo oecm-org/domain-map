@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -260,6 +260,7 @@ components:
     purpose: Simulated card payment provider for top-ups and refunds.
     documentation:
       - { documentId: provider-api }
+    environmentIds: [production]
   - id: payment-sandbox
     name: Payment sandbox
     kind: external-system
@@ -267,6 +268,7 @@ components:
     coverageNote: "The provider's test environment, known from its integration guide."
     sourceIds: [provider-integration-guide]
     purpose: Test double of the payment provider, used in staging.
+    environmentIds: [staging]
   - id: tax-reporting
     name: Unidentified tax reporting endpoint
     kind: unknown
@@ -636,6 +638,17 @@ interactions:
       - { documentId: public-api-openapi, operationId: receivePaymentResult }
     correlatesWith: transfer-charges-card
     environmentIds: [production]
+  - id: sandbox-reports-payment
+    sourceId: payment-sandbox
+    targetId: api-gateway
+    name: Payment result callback (sandbox)
+    description: Arrives at once, as the sandbox approves every test card it knows.
+    protocol: http
+    pattern: callback
+    targets:
+      - { documentId: public-api-openapi, operationId: receivePaymentResult }
+    correlatesWith: transfer-charges-sandbox
+    environmentIds: [staging]
   - id: gateway-forwards-payment-result
     sourceId: api-gateway
     targetId: transfer-service
@@ -809,9 +822,15 @@ flows:
                 interactionId: transfer-stores-records
                 description: Stores the top-up as pending.
               - type: interaction
+                id: charge-sandbox
+                interactionId: transfer-charges-sandbox
+                description: Asks the payment sandbox to charge a test card.
+                environmentIds: [staging]
+              - type: interaction
                 id: charge-card
                 interactionId: transfer-charges-card
                 description: Asks the payment provider to charge the card.
+                environmentIds: [production]
                 retry:
                   maxAttempts: 3
                   backoff: exponential, starting at 1 second
@@ -849,6 +868,12 @@ flows:
                 id: receive-callback
                 interactionId: provider-reports-payment
                 description: The provider reports the result to the public API.
+                environmentIds: [production]
+              - type: interaction
+                id: receive-sandbox-callback
+                interactionId: sandbox-reports-payment
+                description: The sandbox reports the result to the public API.
+                environmentIds: [staging]
               - type: interaction
                 id: forward-callback
                 interactionId: gateway-forwards-payment-result
@@ -1027,6 +1052,7 @@ flows:
   - id: refund
     name: Refund a top-up
     trigger: Customer support approves a refund.
+    environmentIds: [production]
     steps:
       - type: action
         id: receive-refund-request
@@ -1088,6 +1114,7 @@ flows:
   - id: nightly-reconciliation
     name: Reconcile the settlement file
     trigger: Every night at 02:00.
+    environmentIds: [production]
     steps:
       - type: interaction
         id: download-file

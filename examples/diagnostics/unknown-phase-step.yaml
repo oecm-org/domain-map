@@ -1,5 +1,5 @@
 # unknown-phase-step: a phase starts with a step that its flow does not have.
-specVersion: '0.4'
+specVersion: '0.5'
 dataset: { id: fixture, name: Unknown phase step }
 components:
   - { id: shop, name: Shop, kind: service }

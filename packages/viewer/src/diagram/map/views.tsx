@@ -2,6 +2,7 @@ import { componentLabel, targetLabel, type DatasetModel } from '@domain-map/core
 import { Handle, Position, useStore, type Node, type NodeProps } from '@xyflow/react';
 import { createContext, useContext, useMemo } from 'react';
 import { lifecycleOf } from '../../components/LifecycleBadge.tsx';
+import { presenceText } from '../../components/Presence.tsx';
 import { kindInfo, KindIcon } from '../kinds.tsx';
 import type { MapRegion } from './layout.ts';
 
@@ -186,6 +187,8 @@ export function CardView({ data }: NodeProps<CardNode>) {
   const { componentId, slot, emphasis, active, outside, marks } = data;
   const label = useMemo(() => componentLabel(model, componentId), [model, componentId]);
   const lifecycle = lifecycleOf(model.components.get(componentId));
+  const component = model.components.get(componentId);
+  const presence = component ? presenceText(model, component) : undefined;
   const facts = useMemo(() => cardFacts(model, componentId), [model, componentId]);
   const kind = kindInfo(label.kind);
   const classes = [
@@ -233,6 +236,7 @@ export function CardView({ data }: NodeProps<CardNode>) {
           {kind.label}
           {label.technology ? ` · ${label.technology}` : ''}
           {lifecycle && <span className="map-card-status"> · {lifecycle}</span>}
+          {presence && <span className="map-card-presence"> · {presence}</span>}
         </span>
         <span className="map-card-details">
           {label.purpose && <span className="map-card-purpose">{label.purpose}</span>}

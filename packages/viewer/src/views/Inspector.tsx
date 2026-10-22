@@ -13,6 +13,7 @@ import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
+import { PresenceBadge } from '../components/Presence.tsx';
 
 const DomainSummary = lazy(() => import('./DomainSummary.tsx'));
 
@@ -146,6 +147,7 @@ function Preview({
             {Object.values(component.technology ?? {}).join(', ')}{' '}
             <CoverageBadge status={coverageStatus(model, component.id)} />
             <LifecycleBadge component={component} />
+            <PresenceBadge element={component} />
           </p>
           <a className="inspector-open" href={href(['component', component.id])}>
             Open {component.name} →

@@ -9,6 +9,7 @@ import {
   type GraphRenderer,
   type GraphRendererProps,
 } from './renderer.ts';
+import { PresenceNote } from '../components/Presence.tsx';
 
 interface Indexes {
   nodes: ReadonlyMap<string, GraphNode>;
@@ -264,11 +265,7 @@ function NodeItem({
                           <span className="interaction-name">{interaction.name ?? id}</span>
                           <span className="protocol">{interaction.protocol}</span>
                           <span className="pattern">{interaction.pattern}</span>
-                          {interaction.environmentIds?.length ? (
-                            <span className="environments">
-                              only in {interaction.environmentIds.join(', ')}
-                            </span>
-                          ) : null}
+                          <PresenceNote element={interaction} />
                         </li>
                       );
                     })}

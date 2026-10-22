@@ -1,0 +1,8 @@
+# conflicting-environments: an element names both the environments it exists in and those it does not.
+specVersion: '0.5'
+dataset: { id: fixture, name: Conflicting environments }
+environments:
+  - { id: production, name: Production }
+  - { id: staging, name: Staging }
+components:
+  - { id: api, name: API, kind: service, environmentIds: [production], exceptEnvironmentIds: [staging] }

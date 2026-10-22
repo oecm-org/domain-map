@@ -1,4 +1,11 @@
-import { flattenSteps, flowPhases, type Flow, type StepKey } from '@domain-map/core';
+import {
+  existsIn,
+  flattenSteps,
+  flowInEnvironment,
+  flowPhases,
+  type Flow,
+  type StepKey,
+} from '@domain-map/core';
 import { useMemo, useRef } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
@@ -29,9 +36,17 @@ export function FlowView({ id, stepId }: { id: string; stepId?: string }) {
   return <FlowPage flow={flow} selected={stepId} />;
 }
 
-function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
+function FlowPage({ flow: whole, selected }: { flow: Flow; selected?: StepKey }) {
   const { model } = useModel();
   const context = useFilterContext();
+  // A flow shows as it runs in the environment chosen; one that does not exist there shows whole,
+  // and says so.
+  const environmentId = context.filter.environmentId;
+  const exists = existsIn(whole, environmentId);
+  const flow = useMemo(
+    () => (exists ? flowInEnvironment(whole, environmentId) : whole),
+    [whole, environmentId, exists],
+  );
   const route = useRoute();
   const renderer = useFlowRenderer();
   const { state, setState } = useRendererState(renderer);
@@ -45,7 +60,7 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
   useFlowTestApi(api);
 
   const keys =
-    renderer.sequence?.(model, flow, state, selected) ??
+    renderer.sequence?.(model, flow, state, selected, exists ? environmentId : undefined) ??
     flattenSteps(flow.steps).map((entry) => entry.step.id);
   const position = positionOf(keys, selected);
   const previous = position > 0 ? keys[position - 1] : undefined;
@@ -71,6 +86,13 @@ function FlowPage({ flow, selected }: { flow: Flow; selected?: StepKey }) {
           </span>{' '}
           <LikeC4Link target={{ kind: 'flow', id: flow.id }} />
         </p>
+        {!exists && environmentId !== undefined && (
+          <p className="notice" role="status">
+            This flow does not exist in{' '}
+            {model.environments.get(environmentId)?.name ?? environmentId}; it is shown as it runs
+            where it does.
+          </p>
+        )}
         <nav className="walkthrough" aria-label="Walkthrough">
           <button
             type="button"

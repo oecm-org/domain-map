@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.4/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.5/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.4/dataset.schema.json](../packages/schema/spec/0.4/dataset.schema.json):
+[packages/schema/spec/0.5/dataset.schema.json](../packages/schema/spec/0.5/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.4'
+specVersion: '0.5'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -370,6 +370,9 @@ architecture: a web analytics vendor that counts visits, a metrics or reporting 
 watches. It is a fact about the component, not a wish about a picture: write it when a picture of
 how the system works would miss nothing without it.
 
+`environmentIds` or `exceptEnvironmentIds` say in which environments a component exists, when
+not in all of them, such as a sandbox that only staging uses (see [environments](#environments)).
+
 Viewers leave retired and peripheral components off the map of the system unless asked, and show
 them wherever they take part, such as on their own page or in a flow.
 
@@ -416,7 +419,8 @@ Further fields:
 - `name`: a short label such as the operation or message name, shown on the line;
 - `targets` points at the operations or messages used (see
   [documentation targets](#documentation-targets));
-- `environmentIds` limits an interaction to some environments; missing means all;
+- `environmentIds` or `exceptEnvironmentIds` say where the interaction exists, when not in every
+  environment (see [environments](#environments));
 - `correlatesWith` links a callback or reply to the interaction it answers;
 - `dataAccess` lists the tables or collections read or written.
 
@@ -616,6 +620,76 @@ The deployment views read a few things from these fields, so it pays to set them
   part in an environment when a placed component calls it or is called by it there; the views
   show it under "no recorded place" instead of guessing.
 
+## Environments
+
+The `environments` list names where the system runs, such as production and staging. Most of
+the system exists in each of them; say so only for what does not. Components, interactions,
+flows and every kind of flow step take one of two fields:
+
+- `environmentIds`: exists only in these, such as a payment sandbox that only staging calls;
+- `exceptEnvironmentIds`: exists in every environment but these, such as an analytics service
+  that staging does without.
+
+Missing both means every environment. Pick the shorter list: `environmentIds: [production]` for
+what only production has, `exceptEnvironmentIds: [staging]` for what all but staging have, so
+that a new environment gets it without another edit. Never give both; the validator reports
+`conflicting-environments`.
+
+```yaml
+components:
+  - {
+      id: payment-provider,
+      name: Payment provider,
+      kind: external-system,
+      environmentIds: [production],
+    }
+  - { id: payment-sandbox, name: Payment sandbox, kind: external-system, environmentIds: [staging] }
+  - id: analytics
+    name: Analytics
+    kind: external-system
+    peripheral: true
+    exceptEnvironmentIds: [staging]
+flows:
+  - id: top-up
+    name: Add money from a card
+    steps:
+      - {
+          type: interaction,
+          id: charge-sandbox,
+          interactionId: transfer-charges-sandbox,
+          environmentIds: [staging],
+        }
+      - {
+          type: interaction,
+          id: charge-card,
+          interactionId: transfer-charges-card,
+          environmentIds: [production],
+        }
+  - id: reconcile
+    name: Reconcile the settlement file
+    environmentIds: [production]
+    steps: [...]
+```
+
+How the fields fit together:
+
+- **Interactions.** An interaction exists where it says, and needs both its components there.
+  Limit the interactions of a component that some environments lack as well; the validator
+  warns with `environment-mismatch` otherwise.
+- **Flow steps.** A flow shows, in one environment, only the steps that happen there, in its
+  branches, failure paths and subflows too. A step happens where it says and where the steps
+  around it and its flow do; the interaction it uses, or the component of an action, must
+  exist there, or the validator warns with `environment-mismatch`. When an environment does a
+  step differently, write both steps, each with its environments, one after the other, as the
+  top-up above charges the sandbox in staging and the card in production. A phase whose first
+  step does not happen in an environment starts with its next step that does.
+- **Flows.** A flow that runs in some environments only, such as a nightly job against a
+  provider that only production has, takes the field itself.
+- **Deployments.** A deployment says where a component runs in an environment; the fields here
+  say whether it exists there at all, which matters most for what has no deployment, such as an
+  outside system. A deployment in an environment where its component does not exist is an
+  `environment-mismatch` too.
+
 ## Flows
 
 A flow is a business scenario told as steps. Steps either use a recorded interaction or
@@ -752,7 +826,7 @@ sources:
 | A cache in front of a database                   | The cache as a component of kind `cache`, with interactions from its users; the database stays its own component.                                                                                     |
 | A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                      |
 | A dependency found only as a host name           | A component with `coverage: uncovered` and the host pattern in `coverageNote`.                                                                                                                        |
-| A sandbox used only in staging                   | Two external systems, the real one and the sandbox, and each interaction with its `environmentIds`.                                                                                                   |
+| A sandbox used only in staging                   | Two external systems, the real one and the sandbox, each with its `environmentIds`, as are their interactions and the flow steps that use them.                                                       |
 | A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                    |
 | A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                   |
 | A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, the old one with `lifecycle: deprecated` while it still runs, and its interactions limited to the environments where it does. |
@@ -767,7 +841,7 @@ sources:
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Components with `name`, `kind`, `purpose`, technology | Every diagram card, the inspector, the component page, and search (names, aliases, code names, infrastructure IDs, technology)                                                                         |
 | Domains                                               | The regions of the map, a domain's page and its summary, the scope beside the breadcrumbs, the domain filter, the traffic between domains                                                              |
-| Interactions                                          | Every line and its label, the page of two components with where they meet in flows, the protocol and environment filters                                                                               |
+| Interactions                                          | Every line and its label, the page of two components with where they meet in flows, the protocol filter                                                                                                |
 | Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), who calls or receives each operation, search by operation, the operation card beside each flow step, the contract marks on the map |
 | Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                                                                  |
 | Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views                                            |
@@ -775,6 +849,7 @@ sources:
 | Glossary                                              | The glossary page and search                                                                                                                                                                           |
 | Coverage and sources                                  | The coverage badges, the coverage filter, the inventory with its sources, and the details of each component                                                                                            |
 | `lifecycle` and `peripheral`                          | Retired and peripheral components are off the map of the system and of a domain until the reader asks for them, and on their own page, in flows and in lists; a deprecated one is marked everywhere    |
+| `environmentIds` and `exceptEnvironmentIds`           | The environment chosen in the top bar leaves out, on every page, what does not exist there; what exists in some environments only is marked as such on cards, in lists and in the step details         |
 
 ## Checklist before sharing a dataset
 
@@ -806,9 +881,11 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.4. Datasets of formats 0.1 to 0.3 are still read: they are converted
+The current format is 0.5. Datasets of formats 0.1 to 0.4 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.4 to 0.5:** nothing changes; 0.5 lets components, flows and steps say which environments
+  they exist in, and interactions say it the other way too (`exceptEnvironmentIds`).
 - **0.3 to 0.4:** nothing changes; 0.4 adds a component's `lifecycle` and `peripheral`, and the
   components of a 0.3 dataset are active and part of the architecture, as they were.
 - **0.2 to 0.3:** the phases of a flow, written in the extension `x-phases`, become its
@@ -818,7 +895,7 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.4.
+Write new datasets in 0.5.
 
 ## Privacy
 

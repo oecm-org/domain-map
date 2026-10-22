@@ -51,6 +51,7 @@ import {
   type View,
 } from './tween.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
+import { PresenceNote } from '../../components/Presence.tsx';
 
 /** What the graph keeps while a dataset is open, so that the next component continues it. */
 const MEMORY = {
@@ -839,12 +840,7 @@ function Interactions({
               <span className="pattern">
                 {interaction.protocol}, {interaction.pattern}
               </span>
-              {interaction.environmentIds?.length ? (
-                <span className="environments">
-                  {' '}
-                  only in {interaction.environmentIds.join(', ')}
-                </span>
-              ) : null}
+              <PresenceNote element={interaction} />
             </li>
           );
         })}

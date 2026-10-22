@@ -1271,9 +1271,12 @@ const OUTSIDE: [id: string, name: string, purpose: string, callers: [string, str
  * replaced, and a vendor that only counts visits for marketing. A viewer leaves the peripheral
  * and the retired off the map of the system unless asked.
  */
-const MARKS: Readonly<Record<string, Pick<Component, 'lifecycle' | 'peripheral'>>> = {
+const MARKS: Readonly<
+  Record<string, Pick<Component, 'lifecycle' | 'peripheral' | 'exceptEnvironmentIds'>>
+> = {
   'tracking-poll-job': { lifecycle: 'deprecated' },
-  'analytics-vendor': { peripheral: true },
+  // Staging counts no visits for marketing.
+  'analytics-vendor': { peripheral: true, exceptEnvironmentIds: ['staging'] },
 };
 
 /** The marketplace dataset as the YAML file the viewer offers, with a note on where it comes from. */
@@ -1569,7 +1572,12 @@ export function marketplaceDataset(): Dataset {
     }
   }
   for (const [id, , , callers] of OUTSIDE)
-    for (const [caller, name] of callers) interact(caller, id, name, 'http', 'request-response');
+    for (const [caller, name] of callers)
+      interact(caller, id, name, 'http', 'request-response', {
+        ...(MARKS[id]?.exceptEnvironmentIds
+          ? { exceptEnvironmentIds: MARKS[id]?.exceptEnvironmentIds }
+          : {}),
+      });
   interact('invoice-archive-job', 'legacy-erp', 'Drop invoice export', 'sftp', 'one-way');
   interact('classic-shop', 'product-service', 'Read products', 'http', 'request-response');
 
@@ -1615,7 +1623,7 @@ export function marketplaceDataset(): Dataset {
   const { resources, deployments } = marketplaceDeployments(components);
 
   return {
-    specVersion: '0.4',
+    specVersion: '0.5',
     dataset: {
       id: 'marketplace-demo',
       name: 'Online marketplace (demo)',

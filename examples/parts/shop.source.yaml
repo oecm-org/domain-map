@@ -4,7 +4,7 @@
 # repositories, checked out next to this one, and be listed as ../orders-service/domainmap.yaml.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/parts/shop.source.yaml --output examples/parts/shop.dataset.yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: shop-in-parts
   name: Shop in parts

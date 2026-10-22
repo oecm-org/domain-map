@@ -1,4 +1,5 @@
 import type { DocTarget, Flow, Step } from '@domain-map/schema';
+import { existsIn } from './environments.ts';
 import { flattenSteps } from './flows.ts';
 import type { DatasetModel } from './model.ts';
 import { stepKey, type StepKey } from './steps.ts';
@@ -34,6 +35,9 @@ export interface StepFacts {
   subflowId?: string;
   /** Branch conditions of a choice, or branch names of a parallel step. */
   branches?: string[];
+  /** Where the step happens, when not in every environment. */
+  environmentIds?: readonly string[];
+  exceptEnvironmentIds?: readonly string[];
 }
 
 const SYNCHRONOUS = new Set(['request-response', 'polling']);
@@ -48,6 +52,8 @@ export function stepFacts(model: DatasetModel, step: Step, actor?: string): Step
     targets: [] as readonly DocTarget[],
     async: 'asyncBoundary' in step && step.asyncBoundary === true,
     ...(step.description ? { description: step.description } : {}),
+    ...(step.environmentIds ? { environmentIds: step.environmentIds } : {}),
+    ...(step.exceptEnvironmentIds ? { exceptEnvironmentIds: step.exceptEnvironmentIds } : {}),
   };
   switch (step.type) {
     case 'interaction': {
@@ -198,12 +204,25 @@ interface WalkContext {
   prefix: string[];
 }
 
+/** How a walk goes beyond the picks. */
+export interface WalkOptions {
+  /** Leaves out the steps, and the subflows, that do not exist in this environment. */
+  environmentId?: string;
+}
+
 /**
  * Follows one way through a flow: the chosen branch at each choice, and the failure path where
  * it was chosen. Subflows are walked inline. Without a pick, a choice takes the branch that ends
- * well and does the most, and a step with a failure path succeeds.
+ * well and does the most, and a step with a failure path succeeds. In an environment, the steps
+ * that do not exist there are left out.
  */
-export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
+export function walk(
+  model: DatasetModel,
+  flow: Flow,
+  picks: Picks = {},
+  options: WalkOptions = {},
+): Walk {
+  const { environmentId } = options;
   const entries: WalkEntry[] = [];
   const decisions: Decision[] = [];
   let actor: string | undefined;
@@ -232,6 +251,7 @@ export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
   /** Returns true when the walk reached an end step of the flow it is in. */
   const go = (steps: readonly Step[], context: WalkContext): boolean => {
     for (const step of steps) {
+      if (!existsIn(step, environmentId)) continue;
       if (step.type === 'choice') {
         const { key, facts } = add(step, context);
         const usual = bestBranch(step);
@@ -260,7 +280,7 @@ export function walk(model: DatasetModel, flow: Flow, picks: Picks = {}): Walk {
       const { key, facts } = add(step, context);
       if (step.type === 'subflow') {
         const sub = model.flows.get(step.flowId);
-        if (sub && !context.flows.includes(sub.id))
+        if (sub && !context.flows.includes(sub.id) && existsIn(sub, environmentId))
           go(sub.steps, {
             ...context,
             within: [...context.within, sub.name],
@@ -324,7 +344,7 @@ export interface Scenario {
   walk: Walk;
 }
 
-export interface ScenarioOptions {
+export interface ScenarioOptions extends WalkOptions {
   /** At most this many ways are listed; combinations grow quickly. Default 64. */
   limit?: number;
 }
@@ -339,7 +359,7 @@ export function scenarios(
   const found: Scenario[] = [];
   const explore = (picks: Record<StepKey, number>) => {
     if (found.length >= limit) return;
-    const current = walk(model, flow, picks);
+    const current = walk(model, flow, picks, options);
     const open = current.decisions.find((decision) => !Object.hasOwn(picks, decision.key));
     if (!open) {
       const labels = current.decisions
@@ -351,7 +371,7 @@ export function scenarios(
     open.options.forEach((_, index) => explore({ ...picks, [open.key]: index }));
   };
   explore({});
-  const usual = signature(walk(model, flow));
+  const usual = signature(walk(model, flow, {}, options));
   return found.sort(
     (a, b) => Number(signature(b.walk) === usual) - Number(signature(a.walk) === usual),
   );
@@ -370,11 +390,12 @@ export function picksTo(
   flow: Flow,
   key: StepKey,
   preferred: Picks = {},
+  options: WalkOptions = {},
 ): Record<StepKey, number> | undefined {
   const reaches = (value: Walk) => value.entries.some((entry) => entry.key === key);
-  if (reaches(walk(model, flow, preferred))) return { ...preferred };
+  if (reaches(walk(model, flow, preferred, options))) return { ...preferred };
   let best: { picks: Record<StepKey, number>; kept: number } | undefined;
-  for (const scenario of scenarios(model, flow, { limit: 256 })) {
+  for (const scenario of scenarios(model, flow, { ...options, limit: 256 })) {
     if (!reaches(scenario.walk)) continue;
     const kept = scenario.walk.decisions.filter(
       (decision) => preferred[decision.key] === decision.chosen,

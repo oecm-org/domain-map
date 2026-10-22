@@ -45,7 +45,7 @@ describe('the contract facts of the demo', () => {
   });
 
   it('finds the operation of every documented interaction', () => {
-    expect([...contracts.byInteraction.keys()]).toHaveLength(24);
+    expect([...contracts.byInteraction.keys()]).toHaveLength(25);
     expect(contracts.byInteraction.get('transfer-reserves-funds')).toEqual([
       'wallet-funds-grpc/WalletFunds.ReserveFunds',
     ]);
@@ -152,7 +152,7 @@ describe('the contract facts of the demo', () => {
 /** The contract facts of a small dataset, which must validate like any other. */
 function factsOf(parts: Record<string, unknown>) {
   const result = validateDataset({
-    specVersion: '0.4',
+    specVersion: '0.5',
     dataset: { id: 'test', name: 'Test' },
     ...parts,
   });

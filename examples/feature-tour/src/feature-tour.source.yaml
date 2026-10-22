@@ -2,7 +2,7 @@
 # This is a dataset source: documents point at contract files with contentFile.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/feature-tour/src/feature-tour.source.yaml --output examples/feature-tour/feature-tour.dataset.yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: bookshop-feature-tour
   name: Bookshop feature tour
@@ -253,6 +253,16 @@ interactions:
     environmentIds: [production]
     targets:
       - { documentId: orders-openapi, operationId: receivePaymentResult }
+  - id: payment-sandbox-reports-result
+    sourceId: payment-sandbox
+    targetId: orders-api
+    name: Payment result (sandbox)
+    protocol: http
+    pattern: callback
+    correlatesWith: orders-api-requests-sandbox-payment
+    environmentIds: [staging]
+    targets:
+      - { documentId: orders-openapi, operationId: receivePaymentResult }
   - id: orders-api-publishes-order-placed
     sourceId: orders-api
     targetId: order-events
@@ -332,6 +342,12 @@ flows:
               id: payment-unavailable
               outcome: failure
               description: The order stays pending and the customer is asked to try again.
+        environmentIds: [production]
+      - type: interaction
+        id: request-sandbox-payment
+        interactionId: orders-api-requests-sandbox-payment
+        description: Asks the payment sandbox to charge a test card.
+        environmentIds: [staging]
       - type: interaction
         id: confirm-receipt
         interactionId: storefront-creates-order
@@ -356,6 +372,12 @@ flows:
         id: receive-payment-result
         interactionId: payment-provider-reports-result
         description: The provider reports whether the payment succeeded.
+        environmentIds: [production]
+      - type: interaction
+        id: receive-sandbox-result
+        interactionId: payment-sandbox-reports-result
+        description: The sandbox reports whether the test payment succeeded.
+        environmentIds: [staging]
       - type: choice
         id: payment-outcome
         branches:

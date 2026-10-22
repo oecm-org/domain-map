@@ -8,7 +8,7 @@ const COVERAGE_OPTIONS = [
   ['uncovered', 'Uncovered'],
 ] as const;
 
-/** Filters by environment, domain, kind, technology, protocol and coverage. */
+/** Filters by domain, kind, technology, protocol and coverage; the top bar chooses the environment. */
 export function FilterBar() {
   const { model } = useModel();
   const route = useRoute();
@@ -18,7 +18,6 @@ export function FilterBar() {
       [...new Set(values)].sort((a, b) => a.localeCompare(b));
     const components = [...model.components.values()];
     return {
-      environments: [...model.environments.values()].map((item) => [item.id, item.name] as const),
       domains: [...model.domains.values()].map((item) => [item.id, item.name] as const),
       kinds: sorted(components.map((item) => item.kind)).map((value) => [value, value] as const),
       technologies: sorted(components.flatMap((item) => Object.values(item.technology ?? {}))).map(
@@ -32,17 +31,12 @@ export function FilterBar() {
 
   const set = (key: string, value: string) => navigate(withParam(route, key, value));
   // Renderer choices are not filters: they neither count as active nor get cleared.
-  const active = FILTER_PARAMS.some((key) => route.params.get(key));
+  // The environment is chosen in the top bar, as the point of view of every page.
+  const own = FILTER_PARAMS.filter((key) => key !== 'env');
+  const active = own.some((key) => route.params.get(key));
 
   return (
     <div className="filters" role="group" aria-label="Filters">
-      <Select
-        label="Environment"
-        name="env"
-        route={route}
-        options={options.environments}
-        onChange={set}
-      />
       <Select label="Domain" name="domain" route={route} options={options.domains} onChange={set} />
       <Select label="Kind" name="kind" route={route} options={options.kinds} onChange={set} />
       <Select
@@ -72,7 +66,7 @@ export function FilterBar() {
           className="link-button"
           onClick={() => {
             let hash = window.location.hash;
-            for (const key of FILTER_PARAMS) {
+            for (const key of own) {
               hash = withParam(parseCurrent(hash, route), key, '');
             }
             navigate(hash);

@@ -1,5 +1,6 @@
 import type { Dataset } from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
+import type { Presence } from './model/environments.ts';
 import { joinPointer } from './pointer.ts';
 import { entityLabelWithArticle, type EntityType, type Registry } from './registry.ts';
 import { walkSteps } from './steps.ts';
@@ -36,6 +37,13 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
   };
   const checkAll = (ids: readonly string[] | undefined, path: string, expected: Expected) =>
     ids?.forEach((id, index) => check(id, joinPointer(path, index), expected));
+  // The environments an element exists in, or does not.
+  const checkPresence = (element: Presence, path: string) => {
+    checkAll(element.environmentIds, joinPointer(path, 'environmentIds'), ['environment']);
+    checkAll(element.exceptEnvironmentIds, joinPointer(path, 'exceptEnvironmentIds'), [
+      'environment',
+    ]);
+  };
 
   dataset.glossary?.forEach((term, index) =>
     checkAll(term.relatedIds, joinPointer('', 'glossary', index, 'relatedIds'), 'any'),
@@ -48,6 +56,7 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
     check(component.domainId, joinPointer(path, 'domainId'), ['domain']);
     check(component.parentId, joinPointer(path, 'parentId'), ['component']);
     checkAll(component.repositoryIds, joinPointer(path, 'repositoryIds'), ['repository']);
+    checkPresence(component, path);
     checkAll(component.sourceIds, joinPointer(path, 'sourceIds'), ['source']);
     component.documentation?.forEach((target, targetIndex) =>
       check(target.documentId, joinPointer(path, 'documentation', targetIndex, 'documentId'), [
@@ -75,7 +84,7 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
         'document',
       ]),
     );
-    checkAll(interaction.environmentIds, joinPointer(path, 'environmentIds'), ['environment']);
+    checkPresence(interaction, path);
     check(interaction.correlatesWith, joinPointer(path, 'correlatesWith'), ['interaction']);
     interaction.dataAccess?.forEach((access, accessIndex) =>
       check(access.entityId, joinPointer(path, 'dataAccess', accessIndex, 'entityId'), [
@@ -88,8 +97,10 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
     check(relationship.sourceId, joinPointer(path, 'sourceId'), 'any');
     check(relationship.targetId, joinPointer(path, 'targetId'), 'any');
   });
-  dataset.flows?.forEach((flow, index) =>
+  dataset.flows?.forEach((flow, index) => {
+    checkPresence(flow, joinPointer('', 'flows', index));
     walkSteps(flow.steps, joinPointer('', 'flows', index, 'steps'), (step, path) => {
+      checkPresence(step, path);
       if (step.type === 'interaction') {
         check(step.interactionId, joinPointer(path, 'interactionId'), ['interaction']);
       } else if (step.type === 'action') {
@@ -97,8 +108,8 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
       } else if (step.type === 'subflow') {
         check(step.flowId, joinPointer(path, 'flowId'), ['flow']);
       }
-    }),
-  );
+    });
+  });
   dataset.documents?.forEach((document, index) =>
     check(document.sourceId, joinPointer('', 'documents', index, 'sourceId'), ['source']),
   );

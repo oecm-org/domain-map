@@ -1,4 +1,5 @@
 import {
+  existsIn,
   flowPhases,
   scenarios,
   walk,
@@ -76,21 +77,29 @@ function RouteView({
   onSelectStep,
   state,
   onStateChange,
+  context,
 }: FlowRendererProps) {
   const { model } = useModel();
+  // In an environment, the steps and subflows that do not exist there are left out.
+  const environmentId = existsIn(flow, context.filter.environmentId)
+    ? context.filter.environmentId
+    : undefined;
   const route = useRoute();
   const href = useHref();
   // On a map of only the components of the flow, which is drawn at once, or on the whole map.
   const local = state['scope'] !== 'map';
   const whole = useMapLayout(model, undefined, 'mixed', !local);
   const compact = useMemo(
-    () => (local ? flowLayout(model, flow) : undefined),
-    [local, model, flow],
+    () => (local ? flowLayout(model, flow, environmentId) : undefined),
+    [local, model, flow, environmentId],
   );
   const layout: MapLayoutState = compact ? { status: 'ready', layout: compact } : whole;
-  const current = routeWalk(model, flow, state, selected);
-  const ways = useMemo(() => scenarios(model, flow), [model, flow]);
-  const usual = routeWalk(model, flow, {}, undefined);
+  const current = routeWalk(model, flow, state, selected, environmentId);
+  const ways = useMemo(
+    () => scenarios(model, flow, environmentId === undefined ? {} : { environmentId }),
+    [model, flow, environmentId],
+  );
+  const usual = routeWalk(model, flow, {}, undefined, environmentId);
   const { keys, position } = walkthrough;
   const entry = position >= 0 ? current.entries[position] : undefined;
   const decision = entry && current.decisions.find((item) => item.key === entry.key);
@@ -128,7 +137,12 @@ function RouteView({
   };
   const pick = (choice: Decision, option: number) => {
     const picks = Object.fromEntries(current.decisions.map((item) => [item.key, item.chosen]));
-    const next = walk(model, flow, { ...picks, [choice.key]: option });
+    const next = walk(
+      model,
+      flow,
+      { ...picks, [choice.key]: option },
+      environmentId === undefined ? {} : { environmentId },
+    );
     onStateChange(withWay(formatWay(next)));
   };
   const choose = (scenario: Scenario) => {

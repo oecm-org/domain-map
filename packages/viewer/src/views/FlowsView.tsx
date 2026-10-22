@@ -1,6 +1,8 @@
 import {
   componentFits,
+  existsIn,
   flattenSteps,
+  flowInEnvironment,
   flowPhases,
   scenarios,
   stepComponents,
@@ -16,7 +18,10 @@ export function FlowsView() {
   const href = useHref();
   const context = useFilterContext();
   const all = [...model.flows.values()];
-  const flows = all.filter((flow) => flowFits(flow, context));
+  // In an environment, the flows that exist there, each counted as it runs there.
+  const environmentId = context.filter.environmentId;
+  const flows = all.filter((flow) => existsIn(flow, environmentId) && flowFits(flow, context));
+  const options = environmentId === undefined ? {} : { environmentId };
   return (
     <section aria-labelledby="flows-title">
       <header className="view-header">
@@ -54,8 +59,8 @@ export function FlowsView() {
               )}
               <p className="muted">
                 {flow.trigger ? `Starts when: ${flow.trigger} ` : ''}
-                {flattenSteps(flow.steps).length} steps
-                {waysText(scenarios(model, flow).length)}
+                {flattenSteps(flowInEnvironment(flow, environmentId).steps).length} steps
+                {waysText(scenarios(model, flow, options).length)}
               </p>
             </li>
           ))}

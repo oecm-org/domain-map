@@ -14,6 +14,7 @@ import { buildHash, navigate, routeHash, useRoute } from '../app/router.ts';
 import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
+import { presenceText } from '../components/Presence.tsx';
 import { ageText, sourceLabel } from '../components/Sources.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 
@@ -35,7 +36,7 @@ const COLUMNS: readonly { id: Column; label: string }[] = [
   { id: 'technology', label: 'Technology' },
   { id: 'coverage', label: 'Coverage' },
   { id: 'lifecycle', label: 'Lifecycle' },
-  { id: 'environments', label: 'Runs in' },
+  { id: 'environments', label: 'Environments' },
   { id: 'protocols', label: 'Protocols' },
   { id: 'contracts', label: 'Contracts' },
 ];
@@ -55,10 +56,11 @@ const CONTRACTS = [
 
 /**
  * Every component in one table with what the dataset knows about it: its domain, kind and
- * technology, how well it is known and why, whether it is in use, where it runs, what it speaks
- * and what describes it; how many are known how well, and the sources the dataset rests on. The
- * filters of the top bar narrow it as they narrow every page, and take it to the map; a search and
- * the lifecycle and contract filters work on this page only. A column's header sorts by it.
+ * technology, how well it is known and why, whether it is in use, in which environments it exists
+ * and where it runs, what it speaks and what describes it; how many are known how well, and the
+ * sources the dataset rests on. The environment and the filters of the top bar narrow it as they
+ * narrow every page, and take it to the map; a search and the lifecycle, contract and environment
+ * filters work on this page only. A column's header sorts by it.
  */
 export function InventoryView() {
   const { model } = useModel();
@@ -69,6 +71,7 @@ export function InventoryView() {
   const all = useMemo(() => componentInventory(model), [model]);
   const lifecycle = params.get('lifecycle') ?? '';
   const contract = params.get('contract') ?? '';
+  const presence = params.get('presence') ?? '';
   const query = params.get('q') ?? '';
   const sort = params.get('sort') ?? 'domain';
   const set = (key: string, value: string) =>
@@ -81,11 +84,11 @@ export function InventoryView() {
   const rows = useMemo(
     () =>
       all
-        .filter((row) => fits(row, model, context, { lifecycle, contract, query }))
+        .filter((row) => fits(row, model, context, { lifecycle, contract, presence, query }))
         .sort(compareBy(sort, model)),
-    [all, model, context, lifecycle, contract, query, sort],
+    [all, model, context, lifecycle, contract, presence, query, sort],
   );
-  const local = Boolean(lifecycle || contract || query);
+  const local = Boolean(lifecycle || contract || presence || query);
   const info = model.dataset.dataset;
   const sources = model.dataset.sources ?? [];
   const now = new Date();
@@ -110,12 +113,12 @@ export function InventoryView() {
       <header className="view-header">
         <h1 id="inventory-title">Inventory</h1>
         <p className="lead">
-          Every component with what the dataset knows about it. The filters above narrow it as they
-          narrow every page; the search and the lifecycle and contract filters work here only. A
-          component is covered when its own code or configuration was analyzed, partially covered
-          when it is described from indirect sources, uncovered when it is known to exist but
-          nothing specific enough is known yet. The dataset describes what is known; it is not a
-          guaranteed complete inventory.
+          Every component with what the dataset knows about it. The environment and the filters
+          above narrow it as they narrow every page; the search and this page's own filters work
+          here only. A component is covered when its own code or configuration was analyzed,
+          partially covered when it is described from indirect sources, uncovered when it is known
+          to exist but nothing specific enough is known yet. The dataset describes what is known; it
+          is not a guaranteed complete inventory.
         </p>
         {(info.revision || info.generatedAt || info.generator) && (
           <p className="muted">
@@ -164,6 +167,15 @@ export function InventoryView() {
             ))}
           </select>
         </label>
+        {model.environments.size > 1 && (
+          <label className={presence ? 'filter filter-active' : 'filter'}>
+            <span>Environments</span>
+            <select value={presence} onChange={(event) => set('presence', event.target.value)}>
+              <option value="">All</option>
+              <option value="partial">Not in every environment</option>
+            </select>
+          </label>
+        )}
       </div>
       <p className="inventory-coverage">
         <span className="muted">Coverage:</span>{' '}
@@ -192,7 +204,7 @@ export function InventoryView() {
         {local && (
           <span className="muted">
             {' '}
-            with the filters above; the search, lifecycle and contract filters stay here.
+            with the filters above; the search and this page's filters stay here.
           </span>
         )}
       </p>
@@ -252,11 +264,14 @@ export function InventoryView() {
                   />
                 </td>
                 <td>
-                  {row.environments.length > 0 ? (
-                    row.environments.map((id) => model.environments.get(id)?.name ?? id).join(', ')
-                  ) : (
-                    <span className="muted">No recorded place</span>
-                  )}
+                  {presenceOf(model, row)}
+                  <span className="inventory-note">
+                    {row.environments.length > 0
+                      ? `runs in ${row.environments
+                          .map((id) => model.environments.get(id)?.name ?? id)
+                          .join(', ')}`
+                      : 'no recorded place'}
+                  </span>
                 </td>
                 <td>{row.protocols.join(', ')}</td>
                 <td>
@@ -326,6 +341,14 @@ export function InventoryView() {
   );
 }
 
+/** Where a component exists: in every environment, or as it says. */
+function presenceOf(model: DatasetModel, row: InventoryRow): string {
+  if (model.environments.size === 0) return '';
+  if (row.presentIn.length === model.environments.size) return 'All';
+  const component = model.components.get(row.id);
+  return (component && presenceText(model, component)) ?? '';
+}
+
 function domainName(model: DatasetModel, id: string | undefined): string {
   return id === undefined ? 'No domain' : (model.domains.get(id)?.name ?? id);
 }
@@ -338,12 +361,11 @@ function fits(
   row: InventoryRow,
   model: DatasetModel,
   context: FilterContext,
-  page: { lifecycle: string; contract: string; query: string },
+  page: { lifecycle: string; contract: string; presence: string; query: string },
 ): boolean {
   const component = model.components.get(row.id);
   if (!component || !componentMatches(component, context)) return false;
   const { filter } = context;
-  if (filter.environmentId && !row.environments.includes(filter.environmentId)) return false;
   const protocols = filter.protocols ?? [];
   if (protocols.length > 0 && !row.protocols.some((item) => protocols.includes(item))) return false;
   if (page.lifecycle === 'peripheral' && !row.peripheral) return false;
@@ -352,6 +374,7 @@ function fits(
   if (page.contract === 'documented' && row.documents.length === 0) return false;
   if (page.contract === 'missing' && row.gaps === 0) return false;
   if (page.contract === 'none' && (row.documents.length > 0 || row.gaps > 0)) return false;
+  if (page.presence === 'partial' && row.presentIn.length === model.environments.size) return false;
   const words = page.query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
   const text = [
@@ -388,7 +411,7 @@ function compareBy(sort: string, model: DatasetModel) {
       case 'lifecycle':
         return LIFECYCLE_ORDER.indexOf(row.lifecycle) * 2 + (row.peripheral ? 0 : 1);
       case 'environments':
-        return row.environments.length;
+        return row.presentIn.length * 100 + row.environments.length;
       case 'protocols':
         return row.protocols.join(', ');
       case 'contracts':

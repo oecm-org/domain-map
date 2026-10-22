@@ -1,4 +1,4 @@
-// Generated from spec/0.4/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.5/dataset.schema.yaml by scripts/build.ts. Do not edit.
 export interface DatasetValidationError {
   instancePath: string;
   schemaPath: string;

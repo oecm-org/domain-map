@@ -1,5 +1,6 @@
-import type { Dataset, EntityStructure } from '@domain-map/schema';
+import type { Dataset, EntityStructure, Step } from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
+import { existsIn, type Presence } from './model/environments.ts';
 import { checkPhases } from './model/phases.ts';
 import { joinPointer } from './pointer.ts';
 import type { Registry } from './registry.ts';
@@ -15,6 +16,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...stepIds(dataset),
     ...phases(dataset),
     ...interactionHints(dataset),
+    ...environments(dataset),
     ...uncoveredComponents(dataset),
     ...conventions(dataset),
     ...dataStructures(dataset, registry),
@@ -153,6 +155,116 @@ function interactionHints(dataset: Dataset): Diagnostic[] {
       ),
     );
   });
+  return diagnostics;
+}
+
+/**
+ * Where elements exist: one says it either way, never both; an interaction exists only where both
+ * of its components do, and a deployment only where its component does.
+ */
+function environments(dataset: Dataset): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const both = (element: Presence & { id: string }, path: string) => {
+    if (!element.environmentIds?.length || !element.exceptEnvironmentIds?.length) return;
+    diagnostics.push(
+      createDiagnostic(
+        'conflicting-environments',
+        joinPointer(path, 'exceptEnvironmentIds'),
+        `'${element.id}' names the environments it exists in and those it does not; give one of environmentIds and exceptEnvironmentIds`,
+      ),
+    );
+  };
+  dataset.components?.forEach((component, index) =>
+    both(component, joinPointer('', 'components', index)),
+  );
+  dataset.interactions?.forEach((interaction, index) =>
+    both(interaction, joinPointer('', 'interactions', index)),
+  );
+  dataset.flows?.forEach((flow, index) => {
+    both(flow, joinPointer('', 'flows', index));
+    walkSteps(flow.steps, joinPointer('', 'flows', index, 'steps'), (step, path) =>
+      both(step, path),
+    );
+  });
+
+  const components = new Map((dataset.components ?? []).map((item) => [item.id, item]));
+  const environmentIds = (dataset.environments ?? []).map((item) => item.id);
+  const missing = (componentId: string, environmentId: string) => {
+    const component = components.get(componentId);
+    return component !== undefined && !existsIn(component, environmentId);
+  };
+  dataset.interactions?.forEach((interaction, index) => {
+    for (const environmentId of environmentIds) {
+      if (!existsIn(interaction, environmentId)) continue;
+      const absent = [interaction.sourceId, interaction.targetId].find((id) =>
+        missing(id, environmentId),
+      );
+      if (absent === undefined) continue;
+      diagnostics.push(
+        createDiagnostic(
+          'environment-mismatch',
+          joinPointer('', 'interactions', index),
+          `interaction '${interaction.id}' exists in '${environmentId}', where component '${absent}' does not; say where the interaction exists`,
+        ),
+      );
+      break;
+    }
+  });
+  dataset.deployments?.forEach((deployment, index) => {
+    if (deployment.environmentId === undefined) return;
+    if (!missing(deployment.componentId, deployment.environmentId)) return;
+    diagnostics.push(
+      createDiagnostic(
+        'environment-mismatch',
+        joinPointer('', 'deployments', index, 'environmentId'),
+        `component '${deployment.componentId}' is deployed in '${deployment.environmentId}', where it does not exist`,
+      ),
+    );
+  });
+
+  // A step happens where it, the steps around it and its flow say; what it uses must exist there.
+  const interactions = new Map((dataset.interactions ?? []).map((item) => [item.id, item]));
+  const steps = (list: readonly Step[], path: string, where: readonly string[]) =>
+    list.forEach((step, index) => {
+      const stepPath = joinPointer(path, index);
+      const here = where.filter((environmentId) => existsIn(step, environmentId));
+      const used =
+        step.type === 'interaction'
+          ? {
+              what: 'interaction',
+              id: step.interactionId,
+              element: interactions.get(step.interactionId),
+            }
+          : step.type === 'action'
+            ? { what: 'component', id: step.componentId, element: components.get(step.componentId) }
+            : undefined;
+      const element = used?.element;
+      const absent = element && here.find((environmentId) => !existsIn(element, environmentId));
+      if (used && absent !== undefined) {
+        diagnostics.push(
+          createDiagnostic(
+            'environment-mismatch',
+            stepPath,
+            `step '${step.id}' happens in '${absent}', where ${used.what} '${used.id}' does not exist; say where the step happens`,
+          ),
+        );
+      }
+      if (step.type === 'choice' || step.type === 'parallel') {
+        step.branches.forEach((branch, branchIndex) =>
+          steps(branch.steps, joinPointer(stepPath, 'branches', branchIndex, 'steps'), here),
+        );
+      }
+      if ('onFailure' in step && step.onFailure) {
+        steps(step.onFailure.steps, joinPointer(stepPath, 'onFailure', 'steps'), here);
+      }
+    });
+  dataset.flows?.forEach((flow, index) =>
+    steps(
+      flow.steps,
+      joinPointer('', 'flows', index, 'steps'),
+      environmentIds.filter((environmentId) => existsIn(flow, environmentId)),
+    ),
+  );
   return diagnostics;
 }
 

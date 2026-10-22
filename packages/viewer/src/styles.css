@@ -412,6 +412,43 @@ button {
   color: var(--accent);
 }
 
+/* The environment every page shows, in the top bar: a point of view rather than a filter. */
+.env-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.env-switch select {
+  font: inherit;
+  padding: 0.15rem 0.2rem;
+  max-width: 10rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.env-switch select:focus {
+  outline: none;
+}
+
+.env-switch select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* One environment chosen: the whole map is narrowed, so it shows in the bar. */
+.env-switch-active select {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .page {
   padding: 1rem;
   max-width: 80rem;

@@ -110,6 +110,13 @@ export {
   type FilterContext,
   type ModelFilter,
 } from './filter.ts';
+export {
+  environmentsOf,
+  existsIn,
+  flowInEnvironment,
+  inSomeEnvironments,
+  type Presence,
+} from './environments.ts';
 export { componentInventory, type InventoryRow } from './inventory.ts';
 export { buildModel, type DatasetModel } from './model.ts';
 export {
@@ -156,4 +163,5 @@ export {
   type StepFacts,
   type Walk,
   type WalkEntry,
+  type WalkOptions,
 } from './walks.ts';

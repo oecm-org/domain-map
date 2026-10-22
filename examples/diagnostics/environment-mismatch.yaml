@@ -1,0 +1,22 @@
+# environment-mismatch: an interaction, a deployment or a flow step exists where what it rests on
+# does not.
+specVersion: '0.5'
+dataset: { id: fixture, name: Environment mismatch }
+environments:
+  - { id: production, name: Production }
+  - { id: staging, name: Staging }
+components:
+  - { id: shop, name: Shop, kind: service }
+  - { id: sandbox, name: Payment sandbox, kind: external-system, environmentIds: [staging] }
+interactions:
+  - { id: charge, sourceId: shop, targetId: sandbox, protocol: http, pattern: request-response }
+deploymentResources:
+  - { id: cluster, name: Cluster, kind: kubernetes-cluster }
+deployments:
+  - { id: sandbox-in-production, componentId: sandbox, resourceId: cluster, environmentId: production }
+flows:
+  - id: pay
+    name: Pay
+    steps:
+      - { type: interaction, id: charge-sandbox, interactionId: charge, environmentIds: [staging] }
+      - { type: action, id: confirm, componentId: sandbox, description: Confirms the charge. }

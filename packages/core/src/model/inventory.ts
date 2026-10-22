@@ -1,5 +1,6 @@
 import type { Coverage } from './coverage.ts';
 import { describeContracts } from './contractfacts.ts';
+import { environmentsOf } from './environments.ts';
 import type { DatasetModel } from './model.ts';
 import { componentLabel } from './navigation.ts';
 
@@ -15,6 +16,8 @@ export interface InventoryRow {
   coverage?: Coverage;
   lifecycle: 'active' | 'deprecated' | 'retired';
   peripheral: boolean;
+  /** The environments it exists in, by ID: every one, unless it says otherwise. */
+  presentIn: string[];
   /**
    * The environments a deployment places it in, by ID; one without an environment places it in
    * all of them. Empty when no deployment places it.
@@ -61,6 +64,7 @@ export function componentInventory(model: DatasetModel): InventoryRow[] {
       technology: label.technology,
       lifecycle: component.lifecycle ?? 'active',
       peripheral: component.peripheral === true,
+      presentIn: environmentsOf(model, component),
       environments: everywhere.filter((id) => environments.has(id)),
       protocols: [...protocols]
         .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))

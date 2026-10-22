@@ -46,7 +46,7 @@ These parameters work on every view and are kept when moving between views:
 | Parameter    | Meaning                                                          |
 | ------------ | ---------------------------------------------------------------- |
 | `dataset`    | A bundled demo: `library`, `grocery` or `demo` (the wallet)      |
-| `env`        | Only interactions that exist in this environment                 |
+| `env`        | The environment shown: only what exists there                    |
 | `domain`     | Only components of this domain                                   |
 | `kind`       | Only components of this kind                                     |
 | `tech`       | Only components using this technology                            |
@@ -58,7 +58,8 @@ These parameters work on every view and are kept when moving between views:
 | `data`       | The data renderer to use, when the build has more than one       |
 | `deployment` | The deployment renderer to use, when the build has more than one |
 
-The first six are filters; **Clear filters** resets them and keeps the renderer choices. A
+The environment is chosen in the top bar; the next five are filters, and **Clear filters**
+resets them and keeps the environment and the renderer choices. A
 renderer that is not the default is written into the address, so links and saved views open
 in it; an unknown value falls back to the default. When the chosen renderer cannot draw a
 page, the default draws it with a note, and the address keeps the choice for the pages the
@@ -90,6 +91,13 @@ Every page, the home page too, sits in a frame (ADR 0009):
 - **The breadcrumbs** above a page lead from the home page down to it. While the filter names a
   domain, which every page keeps, a chip beside them says so ("In Payments", with × for the
   whole system).
+- **The environment**, while the dataset has more than one, is chosen in the top bar (ADR 0016):
+  **Environment** shows all of them, or one (`env`). One environment is a point of view rather
+  than a filter: every page leaves out the components, interactions, flows and steps that do not
+  exist there, and the choice is highlighted in the bar. Whatever exists in some environments
+  only says so wherever it is shown, as "only in Production" or "not in Staging": on the cards of
+  the map, in the lists of interactions, on a component's page, in the inventory and in the
+  details of a flow step.
 - **The filters** fold away behind **Filters** in the top bar, which shows how
   many are set; they stay open while one is set, so that a filtered page shows what filters it.
 - **The theme** follows the system's light or dark setting. The **Auto** button in the top bar
@@ -157,7 +165,8 @@ a product.
 
 The inventory (`#/inventory`, in the tree below the sections) lists every component in one table:
 its domain, kind and technology, how well it is known and what that rests on, whether it is
-deprecated, retired or peripheral, the environments it runs in, the protocols of its
+deprecated, retired or peripheral, the environments it exists in and the places it runs in, the
+protocols of its
 interactions, and the contract documents that describe it, with how many interactions reach it
 without one. Above the table it counts the components covered, partially covered and uncovered,
 each count choosing that level in the filter; below it, the sources the dataset rests on, with
@@ -165,7 +174,8 @@ their commits and how long ago they were read. The coverage page's old address (
 leads here, sorted by coverage. The filters of the
 top bar stand open there; they narrow it as they narrow every page, and **Show them on the map**
 takes them to the map. A search by name, identifier, alias or technology (`q`), the lifecycle
-(`lifecycle`) and the contracts (`contract=documented`, `missing` or `none`) narrow the table
+(`lifecycle`), the contracts (`contract=documented`, `missing` or `none`) and, with more than one
+environment, the components missing from some of them (`presence=partial`) narrow the table
 only. A column's header sorts by it, and again the other way (`sort=<column>` or `-<column>`).
 
 ## How components and flows are drawn
@@ -260,9 +270,17 @@ that does. The walkthrough names the phase ("Phase 3 of 6"). The route, the swim
 fade the steps of the other phases, and the list names each phase over its first step.
 
 The details of the selected step are the same in every flow view and go from the meaning to the
-detail: what happens, who talks to whom and how, and how well that is known when the step rests
-on components that are only partially covered or uncovered; then what can go wrong, the documented
-operations and what goes over the wire.
+detail: what happens, who talks to whom and how, where it happens when that is not in every
+environment, and how well that is known when the step rests on components that are only
+partially covered or uncovered; then what can go wrong, the documented operations and what goes
+over the wire.
+
+Environments: with every environment shown, a flow shows all its steps, and a step that happens
+in some environments only says so ("only in Staging"). With one environment chosen in the top
+bar, a flow shows only the steps that happen there, in its subflows too: the walkthrough, the
+ways through it and the components the route draws follow. The list of flows leaves out those
+that do not exist in the environment; a flow opened there anyway is shown as it runs where it
+does, with a note.
 
 The lists draw every page and stay available as the accessible views. The map does not draw
 the deployment perspective yet, and the radial graph needs a component; on those pages the

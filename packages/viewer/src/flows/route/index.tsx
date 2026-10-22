@@ -39,8 +39,8 @@ export const routeRenderer: FlowRenderer = {
       { id: 'map', label: 'On the whole map' },
     ],
   },
-  sequence: (model, flow, state, selected) =>
-    routeWalk(model, flow, state, selected).entries.map((entry) => entry.key),
+  sequence: (model, flow, state, selected, environmentId) =>
+    routeWalk(model, flow, state, selected, environmentId).entries.map((entry) => entry.key),
   // Steps are read from their marks; bringing one into view pans the map.
   createTestApi: (root) => ({
     ...domFlowTestApi(root, 'route'),

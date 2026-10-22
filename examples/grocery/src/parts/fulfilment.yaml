@@ -1,5 +1,5 @@
 # Part: the fulfilment team's inventory service, its stock table and the customer notifications.
-specVersion: '0.4'
+specVersion: '0.5'
 part:
   name: Fulfilment
   description: Stock, pick lists and order notifications.

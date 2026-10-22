@@ -2,6 +2,8 @@
 # packages/core/test/fixtures.test.ts requires an exact match, in this order.
 broken-reference.yaml:
   - { code: broken-reference, line: 8, path: /documents/0/content }
+conflicting-environments.yaml:
+  - { code: conflicting-environments, line: 8, path: /components/0/exceptEnvironmentIds }
 document-parse-error.yaml:
   - { code: document-parse-error, line: 8, path: /documents/0/content }
 duplicate-entry.yaml:
@@ -14,6 +16,10 @@ duplicate-id-phase.yaml:
   - { code: duplicate-id, line: 11, path: /flows/0/phases/1/id }
 duplicate-key.yaml:
   - { code: duplicate-key, line: 6, path: '' }
+environment-mismatch.yaml:
+  - { code: environment-mismatch, line: 12, path: /interactions/0 }
+  - { code: environment-mismatch, line: 16, path: /deployments/0/environmentId }
+  - { code: environment-mismatch, line: 22, path: /flows/0/steps/1 }
 external-reference.yaml:
   - { code: external-reference, line: 8, path: /documents/0/content }
 flow-without-phases.yaml:

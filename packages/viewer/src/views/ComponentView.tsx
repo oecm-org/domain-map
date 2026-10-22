@@ -26,6 +26,7 @@ import type { GraphSelection, GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
 import { toggle } from './Overview.tsx';
 import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
+import { PresenceBadge, PresenceNote } from '../components/Presence.tsx';
 
 const Inspector = lazy(() => import('./Inspector.tsx'));
 
@@ -147,6 +148,7 @@ export function ComponentView({ id }: { id: string }) {
           {label.technology && <span className="technology">{label.technology}</span>}
           <CoverageBadge status={status} />
           <LifecycleBadge component={component} />
+          <PresenceBadge element={component} />
           <LikeC4Link target={{ kind: 'component', id }} />
         </p>
         {label.purpose && <p className="lead">{label.purpose}</p>}
@@ -428,11 +430,7 @@ function EdgeSection({
                             {interaction.name ?? interactionId}
                           </span>
                           <span className="pattern">{interaction.pattern}</span>
-                          {interaction.environmentIds?.length ? (
-                            <span className="environments">
-                              only in {interaction.environmentIds.join(', ')}
-                            </span>
-                          ) : null}
+                          <PresenceNote element={interaction} />
                         </li>
                       ) : null;
                     })}
