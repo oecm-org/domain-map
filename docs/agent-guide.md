@@ -53,7 +53,9 @@ The person who starts the agent prepares the ground:
    watches or reports, such as web analytics or a metrics job. Leave both out when the material
    says nothing.
 5. **Describe the technical system only.** No teams, people or owners. A component that owns
-   another, such as a service and its database, gets a relationship `owns`.
+   another, such as a service and its database, gets a relationship `owns`. Every call or
+   message you find is an interaction, even when you also record a relationship: a
+   relationship or a description lists connections the map never draws.
 6. **Copy no secrets.** No passwords, tokens, keys, connection strings with credentials or
    personal data, and never rows of a database. Contract documents from a repository may carry
    example values and server addresses; remove what must not leave the organization before

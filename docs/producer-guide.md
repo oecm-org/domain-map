@@ -462,7 +462,10 @@ interactions:
 
 Where a component runs, who owns what and which component replaces another are not
 interactions; record them as `deployments` and `relationships` (`owns`, `depends-on`,
-`replaces`, `related-to`).
+`replaces`, `related-to`). The other way round, a call or a message is always an interaction,
+never only a `depends-on` relationship or a sentence in a description: the map draws lines for
+interactions only, and the validator warns with `isolated-component` about a component that takes
+part in none.
 
 ## Documents
 
@@ -859,6 +862,8 @@ sources:
   its `domainId` unless [the domain rules](#domains) leave it out.
 - Every interaction has a `name`, `unknown` only where it truly is unknown, and `targets` on
   every hop whose operation or message a document describes.
+- Every component takes part in an interaction, itself or through its parts, unless it truly
+  talks to nothing.
 - Flows of more than about ten steps have phases.
 - Every component has its `coverage`, and the sources name their commit and the date they were
   read.

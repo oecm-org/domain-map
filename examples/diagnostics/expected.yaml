@@ -36,6 +36,9 @@ invalid-part.source.yaml:
 invalid-doc-target.yaml:
   - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
   - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
+isolated-component.yaml:
+  - { code: isolated-component, line: 8, path: /components/3 }
+  - { code: isolated-component, line: 9, path: /components/4 }
 migrated-spec-version.yaml:
   - { code: migrated-spec-version, line: 2, path: /specVersion }
 missing-domain.yaml:

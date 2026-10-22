@@ -30,6 +30,7 @@ export const DIAGNOSTIC_SEVERITY = {
   'missing-domain': 'warning',
   'missing-targets': 'warning',
   'environment-mismatch': 'warning',
+  'isolated-component': 'warning',
   'uncovered-component': 'info',
   'flow-without-phases': 'info',
   'migrated-spec-version': 'info',

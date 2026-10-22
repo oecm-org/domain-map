@@ -18,6 +18,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...interactionHints(dataset),
     ...environments(dataset),
     ...uncoveredComponents(dataset),
+    ...isolatedComponents(dataset),
     ...conventions(dataset),
     ...dataStructures(dataset, registry),
   ];
@@ -287,6 +288,58 @@ function uncoveredComponents(dataset: Dataset): Diagnostic[] {
 /** Kinds that may stand outside every domain: shared messaging, outside systems, the unknown. */
 const WITHOUT_DOMAIN = new Set(['broker', 'channel', 'external-system', 'unknown']);
 /** Document formats that describe operations or messages an interaction can point at. */
+/**
+ * Components that take part in no interaction, neither themselves nor through their parts or the
+ * component they are part of: the map draws no line to them. Relationships and descriptions are
+ * not drawn, so connections written only there are an easy slip to make. A dataset without any
+ * interaction yet is left alone, as every component would be reported.
+ */
+function isolatedComponents(dataset: Dataset): Diagnostic[] {
+  if (!dataset.interactions?.length) return [];
+  const components = dataset.components ?? [];
+  const parentOf = new Map(components.map((item) => [item.id, item.parentId]));
+  const ancestors = (id: string) => {
+    const found: string[] = [];
+    for (let at = parentOf.get(id); at !== undefined && !found.includes(at); at = parentOf.get(at))
+      found.push(at);
+    return found;
+  };
+  const known = new Map<string, string>();
+  for (const component of components) known.set(component.id, component.id);
+  for (const component of components)
+    for (const former of component.formerIds ?? [])
+      if (!known.has(former)) known.set(former, component.id);
+  const ends = dataset.interactions.flatMap((item) => [item.sourceId, item.targetId]);
+  // An end that names no component may be meant for one of them; that reference comes first.
+  if (ends.some((id) => !known.has(id))) return [];
+  const involved = new Set(ends.map((id) => known.get(id) ?? id));
+  // A component takes part through its parts: what is involved counts for its ancestors too.
+  const reached = new Set([...involved].flatMap((id) => [id, ...ancestors(id)]));
+  const diagnostics: Diagnostic[] = [];
+  components.forEach((component, index) => {
+    if (reached.has(component.id)) return;
+    if (ancestors(component.id).some((id) => involved.has(id))) return;
+    const related = (dataset.relationships ?? []).flatMap((item) =>
+      item.sourceId === component.id
+        ? [`${item.kind} '${item.targetId}'`]
+        : item.targetId === component.id
+          ? [`${item.kind} from '${item.sourceId}'`]
+          : [],
+    );
+    const where = related.length
+      ? `, only in relationships (${related.join(', ')}), which the map does not draw`
+      : ', so the map draws no line to it';
+    diagnostics.push(
+      createDiagnostic(
+        'isolated-component',
+        joinPointer('', 'components', index),
+        `component '${component.id}' takes part in no interaction${where}; record the calls and messages it sends or receives as interactions`,
+      ),
+    );
+  });
+  return diagnostics;
+}
+
 const API_FORMATS = new Set(['openapi', 'asyncapi', 'graphql', 'protobuf']);
 /** Flows longer than this many steps get phases, for an outline before the steps. */
 const PHASES_FROM = 10;
