@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/apostx/domain-map/compare/v0.19.0...v0.20.0) (2026-10-22)
+
+
+### Features
+
+* **core:** warn about a component that takes part in no interaction ([#113](https://github.com/apostx/domain-map/issues/113)) ([f2150bc](https://github.com/apostx/domain-map/commit/f2150bcf5d4296a878d5a1ef7c4b253ccce15f50))
+
 ## [0.19.0](https://github.com/apostx/domain-map/compare/v0.18.0...v0.19.0) (2026-10-22)
 
 
