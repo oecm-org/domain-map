@@ -112,7 +112,8 @@ The home page, the architecture and a domain's page are one map page: the map of
 of one domain, with an **inspector** beside it in the same place on every map page. A click on
 the map selects and does not leave the page: a domain (its box zoomed out, or its name zoomed
 in), a component or a line between two. Selecting a domain leaves the map where it is; a double
-click on its box, or **Zoom to** in the inspector, zooms to it. The inspector previews the selection, with the link that opens it:
+click on its box, or **Zoom to** in the inspector, zooms to its components, also when the domains
+level is kept. The inspector previews the selection, with the link that opens it:
 "Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
 selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
 `select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. What is
@@ -121,8 +122,9 @@ its lines lightly, without labels, and the inspector stays with the selection. A
 empty part of the map, or Escape, clears the selection; a drag that moves the map does not. Each
 level shows the selection at its own grain. Zoomed out to the domains, a selected component is
 its domain, which names it, and its own lines rolled up into bands toward the other domains;
-they run along the bands of all the traffic, which step back. Zoomed in, a selected domain
-lights its cards and the lines that cross its border. The map keeps
+they run along the bands of all the traffic, which step back. A selected domain draws its bands
+zoomed out only: zoomed in it keeps its ring, and the lines are those of the component selected
+or pointed at, so that a large domain's lines do not cover its cards. The map keeps
 its camera too, for each address without the selection, in this browser tab: Back, or a link to
 the same address, finds it where it was left. A pane of another size by then starts on the usual
 view, as does a browser that keeps no session data.
