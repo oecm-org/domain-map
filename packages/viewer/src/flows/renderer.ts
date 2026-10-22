@@ -40,6 +40,7 @@ export interface FlowRenderer {
     flow: Flow,
     state: RendererState,
     selected: StepKey | undefined,
+    environmentId?: string,
   ): readonly StepKey[];
   /** For renderers whose steps are not marked elements; others get a DOM-based test API. */
   createTestApi?(root: () => HTMLElement | null): FlowTestApi;

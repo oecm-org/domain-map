@@ -57,20 +57,23 @@ export function routeWalk(
   flow: Flow,
   state: RendererState,
   selected: StepKey | undefined,
+  environmentId?: string,
 ): Walk {
+  const options = environmentId === undefined ? {} : { environmentId };
   const kept = known.get(flow) ?? {
     asked: new Map<string, Walk>(),
     taken: new Map<string, Walk>(),
   };
   known.set(flow, kept);
-  const id = `${state['way'] ?? ''} ${selected ?? ''}`;
+  const id = `${state['way'] ?? ''} ${selected ?? ''} ${environmentId ?? ''}`;
   const asked = kept.asked.get(id);
   if (asked) return asked;
   const picks = parseWay(state['way']);
   const found = walk(
     model,
     flow,
-    selected === undefined ? picks : (picksTo(model, flow, selected, picks) ?? picks),
+    selected === undefined ? picks : (picksTo(model, flow, selected, picks, options) ?? picks),
+    options,
   );
   const way = formatWay(found) ?? '';
   const same = kept.taken.get(way) ?? found;

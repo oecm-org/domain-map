@@ -1,4 +1,4 @@
-// Generated from spec/0.4/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.5/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -29,6 +29,12 @@ export type StringList = string[];
 /**
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "idList".
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "presentIn".
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "absentFrom".
  */
 export type IdList = Id[];
 /**
@@ -77,7 +83,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.4';
+  specVersion: '0.5';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -277,6 +283,8 @@ export interface Component {
    * True for a component that supports the system without being part of its architecture, such as a web analytics or a reporting tool. Viewers leave it off the map of the system unless asked, and show it wherever it takes part, such as in a flow. Default false.
    */
   peripheral?: boolean;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   sourceIds?: IdList;
   /**
    * Contract documents, or parts of them, that describe what the component offers.
@@ -448,6 +456,7 @@ export interface Interaction {
    */
   targets?: DocTarget[];
   environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   correlatesWith?: Id;
   /**
    * The tables or collections it reads or writes, for interactions with a data store.
@@ -504,6 +513,8 @@ export interface Flow {
    * What starts the flow, in one sentence.
    */
   trigger?: string;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   /**
    * The steps, in order.
    *
@@ -528,6 +539,8 @@ export interface Flow {
 export interface InteractionStep {
   type: 'interaction';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   interactionId: Id;
   /**
    * Which leg of a request-response interaction the step shows.
@@ -582,6 +595,8 @@ export interface FailurePath {
 export interface ActionStep {
   type: 'action';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   componentId: Id;
   description: Text;
   /**
@@ -600,6 +615,8 @@ export interface ActionStep {
 export interface ChoiceStep {
   type: 'choice';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   description?: Text;
   /**
    * The branches, each with its condition.
@@ -638,6 +655,8 @@ export interface ChoiceStep {
 export interface ParallelStep {
   type: 'parallel';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   description?: Text;
   /**
    * The branches that run at the same time.
@@ -692,6 +711,8 @@ export interface ParallelStep {
 export interface WaitStep {
   type: 'wait';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   description: Text;
   /**
    * For example "15 minutes".
@@ -708,6 +729,8 @@ export interface WaitStep {
 export interface SubflowStep {
   type: 'subflow';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   flowId: Id;
   description?: Text;
 }
@@ -720,6 +743,8 @@ export interface SubflowStep {
 export interface EndStep {
   type: 'end';
   id: Id;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
   /**
    * How the flow ends.
    */

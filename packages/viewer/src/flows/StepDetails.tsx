@@ -2,6 +2,7 @@ import { componentCoverage, coverageStatus, type Flow, type StepFacts } from '@d
 import { useModel } from '../app/dataset.tsx';
 import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
+import { presenceText } from '../components/Presence.tsx';
 import { ContractLink } from '../contracts/links.tsx';
 import './flows.css';
 
@@ -87,6 +88,7 @@ export function StepDetails({
     : facts.actor
       ? componentCoverage(model, facts.actor)
       : undefined;
+  const presence = presenceText(model, facts);
   const notes = [
     facts.type === 'interaction' && !facts.response && facts.synchronous
       ? 'Waits for the answer.'
@@ -131,6 +133,7 @@ export function StepDetails({
           )}
         </p>
       )}
+      {presence && <p className="flow-details-presence">Happens {presence}.</p>}
       {coverage && coverage !== 'covered' && (
         <p className="flow-details-coverage">
           <CoverageBadge status={{ coverage }} /> {COVERAGE_TEXT[coverage].title}.

@@ -1,10 +1,14 @@
 import type { Component, Interaction } from '@domain-map/schema';
 import type { Coverage } from './coverage.ts';
+import { existsIn } from './environments.ts';
 import type { DatasetModel } from './model.ts';
 
 /** Criteria for narrowing what a view shows. Empty or missing criteria match everything. */
 export interface ModelFilter {
-  /** Keep interactions that exist in this environment (or in all environments). */
+  /**
+   * Keep what exists in this environment: components, interactions, flows and their steps, each
+   * existing in every environment unless it says otherwise.
+   */
   environmentId?: string;
   /** Keep components of these business domains. */
   domainIds?: readonly string[];
@@ -31,9 +35,7 @@ export function interactionInEnvironment(
   interaction: Interaction,
   environmentId?: string,
 ): boolean {
-  if (environmentId === undefined) return true;
-  const environments = interaction.environmentIds ?? [];
-  return environments.length === 0 || environments.includes(environmentId);
+  return existsIn(interaction, environmentId);
 }
 
 /**
@@ -58,6 +60,7 @@ export function componentMatches(component: Component, context: FilterContext): 
   if (filter.coverage?.length && !filter.coverage.some((level) => level === component.coverage))
     return false;
   if (filter.withoutBackground && isBackground(component)) return false;
+  if (!existsIn(component, filter.environmentId)) return false;
   return true;
 }
 

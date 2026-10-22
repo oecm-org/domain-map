@@ -4,7 +4,7 @@
 # Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/grocery/src/grocery.source.yaml --output examples/grocery/grocery.dataset.yaml
-specVersion: '0.4'
+specVersion: '0.5'
 dataset:
   id: grocery-demo
   name: Online grocery (demo)
@@ -254,6 +254,7 @@ flows:
                                 id: notify
                                 interactionId: notification-receives-placed
                                 description: The customer gets an order confirmation.
+                                environmentIds: [production]
                       - type: interaction
                         id: confirm-order
                         interactionId: web-places-order

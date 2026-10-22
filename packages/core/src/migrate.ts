@@ -1,7 +1,7 @@
 import { isRecord } from './guards.ts';
 
 /** The format a dataset of an older version is converted to while it is read. */
-const CURRENT = '0.4';
+const CURRENT = '0.5';
 
 const STRONG_BASES = new Set(['observed', 'declared']);
 const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
@@ -26,8 +26,20 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
     dataset = from03(dataset);
     migrated = true;
   }
+  if (dataset['specVersion'] === '0.4') {
+    dataset = from04(dataset);
+    migrated = true;
+  }
   if (migrated) dataset['specVersion'] = CURRENT;
   return { value: dataset, migrated };
+}
+
+/**
+ * Format 0.5 lets components, flows and their steps say which environments they exist in, and
+ * interactions say it the other way too. A dataset of 0.4 says it of interactions only, as before.
+ */
+function from04(value: Record<string, unknown>): Record<string, unknown> {
+  return { ...value, specVersion: '0.5' };
 }
 
 /**
@@ -35,7 +47,7 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
  * neither: its components are active and part of the architecture, as they were.
  */
 function from03(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.4' };
+  return { ...value, specVersion: '0.5' };
 }
 
 /**

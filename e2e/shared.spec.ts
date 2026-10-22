@@ -21,7 +21,7 @@ test.describe('@shared journeys', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
     ).toBeVisible();
-    await expect(page.getByText(/18 components, 32 known interactions/)).toBeVisible();
+    await expect(page.getByText(/18 components, 33 known interactions/)).toBeVisible();
   });
 
   test('finds a component by codename and shows what it does', async ({ page }) => {
@@ -72,8 +72,7 @@ test.describe('@shared journeys', () => {
 
   test('keeps environments apart', async ({ page }) => {
     await open(page, '/#/component/transfer-service?dataset=demo');
-    await page.getByRole('button', { name: 'Filters' }).click();
-    await page.getByLabel('Environment').selectOption('staging');
+    await page.getByRole('banner').getByLabel('Environment').selectOption('staging');
     const sends = page.getByRole('region', { name: 'Sends to', exact: true });
     await expect(sends.getByRole('link', { name: 'Payment sandbox' })).toBeVisible();
     await expect(sends.getByRole('link', { name: 'Payment provider' })).toHaveCount(0);

@@ -1,8 +1,8 @@
 import { expect, test } from './guard.ts';
 
 // The inventory lists every component with what the dataset knows about it. The filters of the
-// top bar narrow it and take it to the map; a search and the lifecycle and contract filters work
-// on the page only; a column's header sorts by it.
+// top bar narrow it and take it to the map; a search and the page's own filters work on the page
+// only; a column's header sorts by it.
 
 test('lists every component, narrowed by the filters and sorted by a column', async ({ page }) => {
   await page.goto('/#/inventory?dataset=demo');

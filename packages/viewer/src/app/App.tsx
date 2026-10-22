@@ -17,6 +17,7 @@ import { demoById } from '../loading/load.ts';
 import { DatasetProvider, useDataset } from './dataset.tsx';
 import { PageBoundary } from './PageBoundary.tsx';
 import { buildHash, FILTER_PARAMS, navigate, useRoute } from './router.ts';
+import { EnvironmentSwitch } from './EnvironmentSwitch.tsx';
 
 // A flow page and its renderers load when a flow is opened, as the first view does not need them.
 const FlowView = lazy(() =>
@@ -84,7 +85,10 @@ function Shell() {
   }, [state.status]);
   const [folded, setFolded] = useFolded();
   // The filters fold away behind a button; active ones keep them open until folded by hand.
-  const activeFilters = FILTER_PARAMS.filter((key) => route.params.getAll(key).length > 0).length;
+  // The environment is a point of view of its own, in the top bar.
+  const activeFilters = FILTER_PARAMS.filter(
+    (key) => key !== 'env' && route.params.getAll(key).length > 0,
+  ).length;
   const [filtersToggled, setFiltersToggled] = useState<boolean>();
   // The inventory is where the filters are used most; they stay open there.
   const filtersOpen = route.name === 'inventory' || (filtersToggled ?? activeFilters > 0);
@@ -148,6 +152,7 @@ function Shell() {
         </span>
         {!tree && <SectionsNav />}
         <Palette />
+        <EnvironmentSwitch />
         <button
           type="button"
           className="filters-toggle"

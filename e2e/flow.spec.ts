@@ -123,7 +123,8 @@ for (const id of flowRenderersUnderTest()) {
     });
 
     test('opens the operation behind a step and comes back', async ({ page }) => {
-      await page.goto(address('/flow/top-up/step/charge-card'));
+      // In production, where the card is charged and the sandbox is not.
+      await page.goto(address('/flow/top-up/step/charge-card', '&env=production'));
       await drawnBy(page, id);
       await page
         .locator(`[data-flow-renderer="${id}"]`)
@@ -135,7 +136,7 @@ for (const id of flowRenderersUnderTest()) {
       ).toBeVisible();
       await page.getByRole('link', { name: 'Back to the flow step' }).click();
       await drawnBy(page, id);
-      await expect(page).toHaveURL(/\/step\/charge-card/);
+      await expect(page).toHaveURL(/\/step\/charge-card\?.*env=production/);
       await expect.poll(() => selected(page)).toBe('charge-card');
     });
 
@@ -253,7 +254,7 @@ if (flowRenderersUnderTest().includes('route')) {
         .getByRole('button', { name: 'The provider stays unreachable' })
         .click();
       await expect(page).toHaveURL(/route\.way=charge-card\.1/);
-      await expect(page.getByText('Step 7 of 9')).toBeVisible();
+      await expect(page.getByText('Step 8 of 10')).toBeVisible();
       const length = await page.evaluate(() => history.length);
       await page.getByRole('button', { name: 'Play' }).click();
       await expect(page).toHaveURL(/\/step\/(?!charge-card)/, { timeout: 10_000 });

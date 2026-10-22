@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.4/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.5/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -78,7 +78,7 @@ The person who starts the agent prepares the ground:
 | Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer, each with `targets` |
 | Database migrations, ORM entities, repositories or DAOs                             | A data-store component and a data store with its entities and a `migrations` snapshot; `dataAccess` on each database interaction                    |
 | Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment                               |
-| Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` on interactions that exist in some environments only; never the values of secrets                                |
+| Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` or `exceptEnvironmentIds` on what exists in some environments only, flow steps included; never secret values     |
 | Schedulers and cron definitions                                                     | Components of kind `job`, with `pattern: batch` on what they send                                                                                   |
 | Calls to outside services (payment providers, e-mail, partners)                     | Components of kind `external-system`                                                                                                                |
 | Orchestration code (sagas, process managers, step functions), documented scenarios  | Flows, only when asked for: every step uses a recorded interaction or is an action inside one component                                             |
@@ -159,7 +159,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.4/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.5/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

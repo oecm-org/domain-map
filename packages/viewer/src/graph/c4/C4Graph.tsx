@@ -40,6 +40,7 @@ import './c4.css';
 import { layoutC4, layoutMode, type EdgeLabel, type Laid, type Placed } from './layout.ts';
 import { buildC4View, type C4Edge, type C4Level, type C4Node, type C4View } from './views.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
+import { PresenceNote } from '../../components/Presence.tsx';
 
 type BoxNode = Node<{ node: C4Node; focus: boolean; dimmed: boolean }, 'box'>;
 type DomainNode = Node<{ node: C4Node; dimmed: boolean }, 'domain'>;
@@ -725,12 +726,7 @@ function Interactions({ edge }: { edge: GraphEdge }) {
               <span className="pattern">
                 {interaction.protocol}, {interaction.pattern}
               </span>
-              {interaction.environmentIds?.length ? (
-                <span className="environments">
-                  {' '}
-                  only in {interaction.environmentIds.join(', ')}
-                </span>
-              ) : null}
+              <PresenceNote element={interaction} />
             </li>
           );
         })}

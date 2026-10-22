@@ -97,6 +97,12 @@
   color: var(--danger);
 }
 
+/* Where the step happens, when not in every environment. */
+.flow-details p.flow-details-presence {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
 /* How well the step is known, when it is not fully covered. */
 .flow-details p.flow-details-coverage {
   color: var(--muted);

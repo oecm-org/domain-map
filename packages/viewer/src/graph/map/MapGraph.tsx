@@ -53,6 +53,7 @@ import type { GraphData, GraphEdge } from '../graph.ts';
 import type { GraphRendererProps, GraphSelection } from '../renderer.ts';
 import { cameraKey, keepCamera, keptCamera } from './camera.ts';
 import { lineContracts, type InteractionContract, type LineContracts } from './contracts.ts';
+import { PresenceNote } from '../../components/Presence.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
 /** The zoom of a component page, which fits the neighborhood within these limits. */
@@ -846,12 +847,7 @@ function EdgeLabel({
                   <span className="pattern">
                     {interaction.protocol}, {interaction.pattern}
                   </span>
-                  {interaction.environmentIds?.length ? (
-                    <span className="environments">
-                      {' '}
-                      only in {interaction.environmentIds.join(', ')}
-                    </span>
-                  ) : null}
+                  <PresenceNote element={interaction} />
                   <ContractLink contract={contracts?.get(interactionId)} />
                 </li>
               );

@@ -2,6 +2,7 @@ import { findStep, flowPhases, type Step } from '@domain-map/core';
 import { useEffect } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
+import { PresenceNote } from '../components/Presence.tsx';
 import { ContractLink } from '../contracts/links.tsx';
 import {
   FLOW_RENDERER_API_VERSION,
@@ -82,6 +83,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
               <span className="protocol">
                 {interaction.protocol}, {interaction.pattern}
               </span>
+              <PresenceNote element={step} />
             </p>
             {step.description && <p>{step.description}</p>}
             <StepMarks step={step} />
@@ -106,6 +108,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
           <div>
             <p className="step-title" data-step-label>
               {anchor} <ComponentLink id={step.componentId} /> does:
+              <PresenceNote element={step} />
             </p>
             <p>{step.description}</p>
             <StepMarks step={step} />
@@ -119,6 +122,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
           <div>
             <p className="step-title" data-step-label>
               {anchor} Decision{step.description ? `: ${step.description}` : ''}
+              <PresenceNote element={step} />
             </p>
             {step.branches.map((branch) => (
               <div key={branch.condition} className="branch">
@@ -133,6 +137,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
           <div>
             <p className="step-title" data-step-label>
               {anchor} At the same time{step.description ? `: ${step.description}` : ''}
+              <PresenceNote element={step} />
             </p>
             {step.branches.map((branch, index) => (
               <div key={index} className="branch">
@@ -147,6 +152,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
           <div>
             <p className="step-title" data-step-label>
               {anchor} Waits{step.timeout ? ` (at most ${step.timeout})` : ''}:
+              <PresenceNote element={step} />
             </p>
             <p>{step.description}</p>
             {step.onFailure && (
@@ -164,6 +170,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
             {anchor} Continues with the flow{' '}
             <a href={href(['flow', step.flowId])}>{target?.name ?? step.flowId}</a>
             {step.description ? `: ${step.description}` : ''}
+            <PresenceNote element={step} />
           </p>
         );
       }
@@ -172,6 +179,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
           <p className={`step-title end end-${step.outcome}`} data-step-label>
             {anchor} Ends: {step.outcome}
             {step.description ? `. ${step.description}` : ''}
+            <PresenceNote element={step} />
           </p>
         );
     }

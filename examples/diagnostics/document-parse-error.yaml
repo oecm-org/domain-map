@@ -1,5 +1,5 @@
 # document-parse-error: an embedded document cannot be parsed in its declared format.
-specVersion: '0.4'
+specVersion: '0.5'
 dataset: { id: fixture, name: Document parse error }
 documents:
   - id: broken-openapi

@@ -198,6 +198,12 @@ button.map-region-title:focus-visible,
   color: var(--muted);
 }
 
+/* Where a component exists, when not in every environment. */
+.map-card-presence {
+  font-weight: 650;
+  color: var(--accent);
+}
+
 .map-card.map-is-lit {
   box-shadow:
     0 0 0 2px var(--surface),
