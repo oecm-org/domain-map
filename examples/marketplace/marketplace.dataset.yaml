@@ -392,15 +392,6 @@ components:
     technology:
       product: PostgreSQL
     coverage: partial
-  - id: storefront-dead-letters
-    name: Storefront dead letters
-    kind: channel
-    purpose: Holds the messages the storefront domain could not handle.
-    domainId: storefront
-    technology:
-      product: Apache Kafka
-    parentId: event-bus
-    coverage: partial
   - id: storefront-metrics-job
     name: Storefront metrics job
     kind: job
@@ -2947,10 +2938,6 @@ deployments:
     componentId: storefront-audit-log
     resourceId: storefront-namespace
     environmentId: production
-  - id: storefront-dead-letters-production
-    componentId: storefront-dead-letters
-    resourceId: storefront-namespace
-    environmentId: production
   - id: storefront-metrics-job-production
     componentId: storefront-metrics-job
     resourceId: storefront-namespace
@@ -2959,14 +2946,14 @@ deployments:
     componentId: product-service
     resourceId: catalog-namespace
     environmentId: production
-  - id: product-service-staging
-    componentId: product-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: category-service-production
     componentId: category-service
     resourceId: catalog-namespace
     environmentId: production
+  - id: category-service-staging
+    componentId: category-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: media-service-production
     componentId: media-service
     resourceId: catalog-namespace
@@ -2975,14 +2962,14 @@ deployments:
     componentId: attribute-service
     resourceId: catalog-namespace
     environmentId: production
-  - id: attribute-service-staging
-    componentId: attribute-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: brand-service-production
     componentId: brand-service
     resourceId: catalog-namespace
     environmentId: production
+  - id: brand-service-staging
+    componentId: brand-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: catalog-import-service-production
     componentId: catalog-import-service
     resourceId: catalog-namespace
@@ -2991,10 +2978,6 @@ deployments:
     componentId: product-validation-service
     resourceId: catalog-namespace
     environmentId: production
-  - id: product-validation-service-staging
-    componentId: product-validation-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: product-database-production
     componentId: product-database
     resourceId: catalog-namespace
@@ -3035,6 +3018,10 @@ deployments:
     componentId: catalog-back-office-api
     resourceId: catalog-namespace
     environmentId: production
+  - id: catalog-back-office-api-staging
+    componentId: catalog-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: catalog-audit-log-production
     componentId: catalog-audit-log
     resourceId: catalog-namespace
@@ -3055,14 +3042,14 @@ deployments:
     componentId: suggestion-service
     resourceId: search-namespace
     environmentId: production
-  - id: suggestion-service-staging
-    componentId: suggestion-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: ranking-service-production
     componentId: ranking-service
     resourceId: search-namespace
     environmentId: production
+  - id: ranking-service-staging
+    componentId: ranking-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: indexing-service-production
     componentId: indexing-service
     resourceId: search-namespace
@@ -3071,10 +3058,6 @@ deployments:
     componentId: synonym-service
     resourceId: search-namespace
     environmentId: production
-  - id: synonym-service-staging
-    componentId: synonym-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: search-index-production
     componentId: search-index
     resourceId: search-namespace
@@ -3123,14 +3106,14 @@ deployments:
     componentId: price-service
     resourceId: pricing-namespace
     environmentId: production
-  - id: price-service-staging
-    componentId: price-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: promotion-service-production
     componentId: promotion-service
     resourceId: pricing-namespace
     environmentId: production
+  - id: promotion-service-staging
+    componentId: promotion-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: voucher-service-production
     componentId: voucher-service
     resourceId: pricing-namespace
@@ -3139,14 +3122,14 @@ deployments:
     componentId: tax-service
     resourceId: pricing-namespace
     environmentId: production
-  - id: tax-service-staging
-    componentId: tax-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: currency-service-production
     componentId: currency-service
     resourceId: pricing-namespace
     environmentId: production
+  - id: currency-service-staging
+    componentId: currency-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: price-rule-service-production
     componentId: price-rule-service
     resourceId: pricing-namespace
@@ -3203,14 +3186,14 @@ deployments:
     componentId: checkout-service
     resourceId: checkout-namespace
     environmentId: production
-  - id: checkout-service-staging
-    componentId: checkout-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: basket-service-production
     componentId: basket-service
     resourceId: checkout-namespace
     environmentId: production
+  - id: basket-service-staging
+    componentId: basket-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: delivery-option-service-production
     componentId: delivery-option-service
     resourceId: checkout-namespace
@@ -3219,14 +3202,14 @@ deployments:
     componentId: address-validation-service
     resourceId: checkout-namespace
     environmentId: production
-  - id: address-validation-service-staging
-    componentId: address-validation-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: checkout-rules-service-production
     componentId: checkout-rules-service
     resourceId: checkout-namespace
     environmentId: production
+  - id: checkout-rules-service-staging
+    componentId: checkout-rules-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: basket-database-production
     componentId: basket-database
     resourceId: checkout-namespace
@@ -3271,14 +3254,14 @@ deployments:
     componentId: order-service
     resourceId: orders-namespace
     environmentId: production
-  - id: order-service-staging
-    componentId: order-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: order-history-service-production
     componentId: order-history-service
     resourceId: orders-namespace
     environmentId: production
+  - id: order-history-service-staging
+    componentId: order-history-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: invoice-service-production
     componentId: invoice-service
     resourceId: orders-namespace
@@ -3287,14 +3270,14 @@ deployments:
     componentId: return-service
     resourceId: orders-namespace
     environmentId: production
-  - id: return-service-staging
-    componentId: return-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: order-split-service-production
     componentId: order-split-service
     resourceId: orders-namespace
     environmentId: production
+  - id: order-split-service-staging
+    componentId: order-split-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: cancellation-service-production
     componentId: cancellation-service
     resourceId: orders-namespace
@@ -3351,14 +3334,14 @@ deployments:
     componentId: payment-service
     resourceId: payments-namespace
     environmentId: production
-  - id: payment-service-staging
-    componentId: payment-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: refund-service-production
     componentId: refund-service
     resourceId: payments-namespace
     environmentId: production
+  - id: refund-service-staging
+    componentId: refund-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: fraud-check-service-production
     componentId: fraud-check-service
     resourceId: payments-namespace
@@ -3367,14 +3350,14 @@ deployments:
     componentId: payment-method-service
     resourceId: payments-namespace
     environmentId: production
-  - id: payment-method-service-staging
-    componentId: payment-method-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: ledger-service-production
     componentId: ledger-service
     resourceId: payments-namespace
     environmentId: production
+  - id: ledger-service-staging
+    componentId: ledger-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: reconciliation-service-production
     componentId: reconciliation-service
     resourceId: payments-namespace
@@ -3411,6 +3394,10 @@ deployments:
     componentId: payments-back-office-api
     resourceId: payments-namespace
     environmentId: production
+  - id: payments-back-office-api-staging
+    componentId: payments-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: payments-audit-log-production
     componentId: payments-audit-log
     resourceId: payments-namespace
@@ -3431,14 +3418,14 @@ deployments:
     componentId: fulfilment-planner
     resourceId: fulfilment-namespace
     environmentId: production
-  - id: fulfilment-planner-staging
-    componentId: fulfilment-planner
-    resourceId: staging-namespace
-    environmentId: staging
   - id: warehouse-service-production
     componentId: warehouse-service
     resourceId: fulfilment-namespace
     environmentId: production
+  - id: warehouse-service-staging
+    componentId: warehouse-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: inbound-service-production
     componentId: inbound-service
     resourceId: fulfilment-namespace
@@ -3447,14 +3434,14 @@ deployments:
     componentId: slotting-service
     resourceId: fulfilment-namespace
     environmentId: production
-  - id: slotting-service-staging
-    componentId: slotting-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: packaging-service-production
     componentId: packaging-service
     resourceId: fulfilment-namespace
     environmentId: production
+  - id: packaging-service-staging
+    componentId: packaging-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: stock-database-production
     componentId: stock-database
     resourceId: fulfilment-namespace
@@ -3491,6 +3478,10 @@ deployments:
     componentId: fulfilment-back-office-api
     resourceId: fulfilment-namespace
     environmentId: production
+  - id: fulfilment-back-office-api-staging
+    componentId: fulfilment-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: fulfilment-audit-log-production
     componentId: fulfilment-audit-log
     resourceId: fulfilment-namespace
@@ -3511,14 +3502,14 @@ deployments:
     componentId: tracking-service
     resourceId: shipping-namespace
     environmentId: production
-  - id: tracking-service-staging
-    componentId: tracking-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: carrier-selection-service-production
     componentId: carrier-selection-service
     resourceId: shipping-namespace
     environmentId: production
+  - id: carrier-selection-service-staging
+    componentId: carrier-selection-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: label-service-production
     componentId: label-service
     resourceId: shipping-namespace
@@ -3527,10 +3518,6 @@ deployments:
     componentId: delivery-promise-service
     resourceId: shipping-namespace
     environmentId: production
-  - id: delivery-promise-service-staging
-    componentId: delivery-promise-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: shipment-database-production
     componentId: shipment-database
     resourceId: shipping-namespace
@@ -3559,6 +3546,10 @@ deployments:
     componentId: shipping-back-office-api
     resourceId: shipping-namespace
     environmentId: production
+  - id: shipping-back-office-api-staging
+    componentId: shipping-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: shipping-audit-log-production
     componentId: shipping-audit-log
     resourceId: shipping-namespace
@@ -3579,14 +3570,14 @@ deployments:
     componentId: identity-service
     resourceId: customers-namespace
     environmentId: production
-  - id: identity-service-staging
-    componentId: identity-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: address-book-service-production
     componentId: address-book-service
     resourceId: customers-namespace
     environmentId: production
+  - id: address-book-service-staging
+    componentId: address-book-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: notification-service-production
     componentId: notification-service
     resourceId: customers-namespace
@@ -3595,14 +3586,14 @@ deployments:
     componentId: consent-service
     resourceId: customers-namespace
     environmentId: production
-  - id: consent-service-staging
-    componentId: consent-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: loyalty-service-production
     componentId: loyalty-service
     resourceId: customers-namespace
     environmentId: production
+  - id: loyalty-service-staging
+    componentId: loyalty-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: account-database-production
     componentId: account-database
     resourceId: customers-namespace
@@ -3639,6 +3630,10 @@ deployments:
     componentId: customers-back-office-api
     resourceId: customers-namespace
     environmentId: production
+  - id: customers-back-office-api-staging
+    componentId: customers-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: customers-audit-log-production
     componentId: customers-audit-log
     resourceId: customers-namespace
@@ -3659,14 +3654,14 @@ deployments:
     componentId: seller-service
     resourceId: sellers-namespace
     environmentId: production
-  - id: seller-service-staging
-    componentId: seller-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: listing-service-production
     componentId: listing-service
     resourceId: sellers-namespace
     environmentId: production
+  - id: listing-service-staging
+    componentId: listing-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: payout-service-production
     componentId: payout-service
     resourceId: sellers-namespace
@@ -3675,14 +3670,14 @@ deployments:
     componentId: seller-report-service
     resourceId: sellers-namespace
     environmentId: production
-  - id: seller-report-service-staging
-    componentId: seller-report-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: seller-onboarding-service-production
     componentId: seller-onboarding-service
     resourceId: sellers-namespace
     environmentId: production
+  - id: seller-onboarding-service-staging
+    componentId: seller-onboarding-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: commission-service-production
     componentId: commission-service
     resourceId: sellers-namespace
@@ -3719,6 +3714,10 @@ deployments:
     componentId: sellers-back-office-api
     resourceId: sellers-namespace
     environmentId: production
+  - id: sellers-back-office-api-staging
+    componentId: sellers-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: sellers-audit-log-production
     componentId: sellers-audit-log
     resourceId: sellers-namespace
@@ -3739,14 +3738,14 @@ deployments:
     componentId: ticket-service
     resourceId: customer-care-namespace
     environmentId: production
-  - id: ticket-service-staging
-    componentId: ticket-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: chat-service-production
     componentId: chat-service
     resourceId: customer-care-namespace
     environmentId: production
+  - id: chat-service-staging
+    componentId: chat-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: help-center-service-production
     componentId: help-center-service
     resourceId: customer-care-namespace
@@ -3755,14 +3754,14 @@ deployments:
     componentId: case-routing-service
     resourceId: customer-care-namespace
     environmentId: production
-  - id: case-routing-service-staging
-    componentId: case-routing-service
-    resourceId: staging-namespace
-    environmentId: staging
   - id: survey-service-production
     componentId: survey-service
     resourceId: customer-care-namespace
     environmentId: production
+  - id: survey-service-staging
+    componentId: survey-service
+    resourceId: staging-namespace
+    environmentId: staging
   - id: agent-service-production
     componentId: agent-service
     resourceId: customer-care-namespace
@@ -3799,6 +3798,10 @@ deployments:
     componentId: customer-care-back-office-api
     resourceId: customer-care-namespace
     environmentId: production
+  - id: customer-care-back-office-api-staging
+    componentId: customer-care-back-office-api
+    resourceId: staging-namespace
+    environmentId: staging
   - id: customer-care-audit-log-production
     componentId: customer-care-audit-log
     resourceId: customer-care-namespace
@@ -3819,10 +3822,6 @@ deployments:
     componentId: classic-shop
     resourceId: storefront-namespace
     environmentId: production
-  - id: classic-shop-staging
-    componentId: classic-shop
-    resourceId: staging-namespace
-    environmentId: staging
 interactions:
   - id: storefront-api-hide-review-review-service
     sourceId: storefront-api

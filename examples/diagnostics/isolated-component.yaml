@@ -1,0 +1,13 @@
+# isolated-component: a component takes part in no interaction, so the map draws no line to it.
+specVersion: '0.5'
+dataset: { id: fixture, name: Isolated component }
+components:
+  - { id: web, name: Web app, kind: web-client }
+  - { id: orders-api, name: Orders API, kind: service }
+  - { id: checkout, name: Checkout module, kind: service, parentId: orders-api }
+  - { id: billing, name: Billing, kind: service }
+  - { id: reports, name: Reports, kind: job }
+interactions:
+  - { id: place-order, sourceId: web, targetId: orders-api, protocol: http, pattern: request-response }
+relationships:
+  - { id: billing-needs-orders, kind: depends-on, sourceId: billing, targetId: orders-api }

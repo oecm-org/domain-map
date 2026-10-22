@@ -1395,16 +1395,18 @@ export function marketplaceDataset(): Dataset {
       technology: { product: 'PostgreSQL' },
       coverage: 'partial',
     });
-    add({
-      id: extras.deadLetters,
-      name: `${domain.name} dead letters`,
-      kind: 'channel',
-      purpose: `Holds the messages the ${lower} domain could not handle.`,
-      domainId: domain.id,
-      technology: { product: 'Apache Kafka' },
-      parentId: 'event-bus',
-      coverage: 'partial',
-    });
+    // A domain that hears no events has no messages to park.
+    if (domain.listens.length > 0)
+      add({
+        id: extras.deadLetters,
+        name: `${domain.name} dead letters`,
+        kind: 'channel',
+        purpose: `Holds the messages the ${lower} domain could not handle.`,
+        domainId: domain.id,
+        technology: { product: 'Apache Kafka' },
+        parentId: 'event-bus',
+        coverage: 'partial',
+      });
     add({
       id: extras.metrics,
       name: `${domain.name} metrics job`,
