@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.19.0](https://github.com/apostx/domain-map/compare/v0.18.0...v0.19.0) (2026-10-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.5. Datasets of 0.1 to 0.4 are converted while they are read, with the note migrated-spec-version, and their environmentIds on interactions keep their meaning.
+
+### Features
+
+* **schema:** say where things exist, per environment, and show one environment ([#111](https://github.com/apostx/domain-map/issues/111)) ([903744b](https://github.com/apostx/domain-map/commit/903744b7202d7caa4689e5d6a994d579a334366f))
+
+
+### Bug Fixes
+
+* **release:** keep the previous build's assets when the demo is published ([#109](https://github.com/apostx/domain-map/issues/109)) ([5170619](https://github.com/apostx/domain-map/commit/51706199f3cd8a4a591d8ce934bd7ab468923a62))
+* **viewer:** draw a selected domain's lines zoomed out only, and drill into its components ([#110](https://github.com/apostx/domain-map/issues/110)) ([1d3a687](https://github.com/apostx/domain-map/commit/1d3a6878243b2d7166e32bf361235e332644115b))
+
 ## [0.18.0](https://github.com/apostx/domain-map/compare/v0.17.0...v0.18.0) (2026-10-21)
 
 
