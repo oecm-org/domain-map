@@ -77,7 +77,7 @@ function MapDiagram(props: GraphRendererProps) {
   const { graph } = props;
   const { model } = useModel();
   const route = useRoute();
-  const focus = graph.focusId !== undefined;
+  const focus = graph.focusId !== undefined || graph.focusIds !== undefined;
   // A component page draws its neighborhood only, laid out at once: the callers, the component
   // and what it calls, from left to right. Other pages draw the map of every component.
   const local = useMemo(
@@ -208,6 +208,11 @@ function MapStage({
   // A line or band the test controller brought into view, drawn with its label.
   const [revealed, setRevealed] = useState<string>();
   const focusId = graph.focusId;
+  // What a neighbourhood starts from: one component, or the components of a system.
+  const focusIds = useMemo(
+    () => graph.focusIds ?? (focusId === undefined ? undefined : [focusId]),
+    [graph.focusIds, focusId],
+  );
   // A map too large to lay out in layers, or with too many lines to follow, draws its lines on
   // demand.
   const sparse = layout.mode === 'grid' || graph.edges.length > CROWDED_LINES;
@@ -293,16 +298,16 @@ function MapStage({
   }, [previewCard, previewed, graph.edges]);
   const quiet = lit.size > 0 || hinted !== undefined;
   const active = useMemo(() => {
-    if (focusId !== undefined) return new Set([focusId]);
+    if (focusIds !== undefined) return new Set(focusIds);
     if (selection?.kind === 'component') return new Set([selection.id]);
     if (selection?.kind === 'pair') return new Set([selection.sourceId, selection.targetId]);
     return undefined;
-  }, [focusId, selection]);
+  }, [focusIds, selection]);
   // On a component page the rest of the map is only the surroundings of the neighborhood.
   const outside = useMemo(
     () =>
-      focusId === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
-    [focusId, shown, distances],
+      focusIds === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
+    [focusIds, shown, distances],
   );
 
   // One label is open at a time, a line's or a band's, until it is closed or another opens;
@@ -553,17 +558,17 @@ function MapStage({
   // another level of detail on the way.
   const cameraFor = useCallback(
     (size: Size): Camera => {
-      const card = focusId === undefined ? undefined : layout.cards.get(focusId);
-      if (!card) return overviewCamera(size);
+      const cards = (focusIds ?? []).flatMap((id) => layout.cards.get(id) ?? []);
+      if (cards.length === 0) return overviewCamera(size);
       const around = [...distances.keys()].flatMap((id) => layout.cards.get(id) ?? []);
-      return focusCamera(card, around, size, FOCUS_ZOOM);
+      return focusCamera(boundsOf(cards), around, size, FOCUS_ZOOM);
     },
-    [focusId, layout, distances, overviewCamera],
+    [focusIds, layout, distances, overviewCamera],
   );
   // Back to a map page finds the camera where it was left in this tab.
   // A component page, opened afresh, arrives from a little further out, so that opening it from
   // the map is a move rather than a jump.
-  const arrival = focusId !== undefined && motion(1) > 0 ? ARRIVAL : 1;
+  const arrival = focusIds !== undefined && motion(1) > 0 ? ARRIVAL : 1;
   const [initialViewport] = useState<Viewport>(() => {
     const size = pane();
     const kept = keptCamera(cameraKey(window.location.hash), size);
@@ -697,7 +702,7 @@ function MapStage({
       defaultViewport={initialViewport}
       onInit={onInit}
       onMoveEnd={onMoveEnd}
-      zoomOnScroll={focusId === undefined}
+      zoomOnScroll={focusIds === undefined}
       cull={sparse}
     ></MapCanvas>
   );
@@ -760,7 +765,7 @@ function arrangementOf(value: string | undefined): Arrangement {
  */
 function neighborhoodEdges(graph: GraphData, distances: ReadonlyMap<string, number>) {
   const keys = new Set<string>();
-  if (graph.focusId === undefined) return keys;
+  if (graph.focusId === undefined && graph.focusIds === undefined) return keys;
   let down = 1;
   let up = 1;
   for (const distance of distances.values()) {

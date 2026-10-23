@@ -72,6 +72,8 @@ export interface GraphSystem {
 export interface GraphData {
   perspective: Perspective;
   focusId?: string;
+  /** The components a neighbourhood starts from, when it starts from several, such as a system's. */
+  focusIds?: readonly string[];
   nodes: readonly GraphNode[];
   groups: readonly GraphGroup[];
   /** The systems the nodes name, in dataset order; none in the deployment perspective. */
@@ -83,6 +85,8 @@ export interface GraphData {
 export interface GraphOptions {
   perspective: Perspective;
   focusId?: string;
+  /** Several components to start the neighbourhood from, in place of focusId. */
+  focusIds?: readonly string[];
   upstream?: number;
   downstream?: number;
   /**
@@ -114,8 +118,9 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
       .map((component) => component.id);
     return { ids, matching };
   };
-  if (options.focusId !== undefined) {
-    const result = neighborhood(context, options.focusId, {
+  const focus = options.focusIds ?? options.focusId;
+  if (focus !== undefined) {
+    const result = neighborhood(context, focus, {
       upstream: options.upstream ?? 1,
       downstream: options.downstream ?? 1,
     });
@@ -195,6 +200,7 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
       .filter((system) => usedSystems.has(system.id))
       .map((system) => ({ id: system.id, name: system.name }));
   if (options.focusId !== undefined) data.focusId = options.focusId;
+  if (options.focusIds !== undefined) data.focusIds = options.focusIds;
   return data;
 }
 

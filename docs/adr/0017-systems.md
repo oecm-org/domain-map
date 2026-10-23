@@ -65,5 +65,6 @@ what the reader most often looks for first, the application by the name everyone
 - Good: the format follows C4 and Backstage, which most readers and agents know.
 - Neutral: datasets are written in 0.6; one of 0.5 needs converting by hand to show its
   applications as systems, and the note says where.
-- Bad: the route of a flow and a component's neighborhood show the cards without the frames; a
-  system on its own zoom level, collapsed into one card, is left for later.
+- Bad: selecting a system lights all of its components' lines at once, which can be many; a
+  system on its own zoom level, collapsed into one card with its lines rolled up, is left for
+  later.

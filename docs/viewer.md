@@ -144,11 +144,13 @@ top. The name selects the system: its components stay lit with all their lines, 
 them and those to the rest, and zoomed out to the domains its lines roll up into bands, as a
 selected component's do. The inspector previews it with its components and whom it talks with,
 each counted once, and a double click on its name, or **Open** in the inspector, opens its page:
-`#/system/<id>`, with its components, the interactions with the rest grouped by the component at
-the other end and each naming the component of the system it belongs to, the interactions
-between its own components, and its flows, data stores and contracts. The tree of pages puts a
-system between its domain and its components, and search finds it by name, ID and alias. The
-route of a flow and a component's neighborhood show the cards without the frames.
+`#/system/<id>`. The page draws the system's neighborhood as a component's page draws its own,
+its components in its frame, with the inspector beside it; below are its components, the
+interactions with the rest grouped by the component at the other end and each naming the
+component of the system it belongs to, the interactions between its own components, and its
+flows, data stores and contracts. The route of a flow and a component's neighborhood draw the
+frames too, around the components of a system they show. The tree of pages puts a system
+between its domain and its components, and search finds it by name, ID and alias.
 
 A component's page draws only its neighborhood: its callers, the component and what it calls,
 from left to right, by domain. It works the same way: a click on a neighbor or a line selects it,

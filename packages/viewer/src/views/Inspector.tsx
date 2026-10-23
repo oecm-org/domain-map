@@ -31,6 +31,7 @@ export default function Inspector({
   selection,
   domainId,
   componentId,
+  systemId,
   onSelect,
   onZoomTo,
 }: {
@@ -40,6 +41,8 @@ export default function Inspector({
   domainId: string | undefined;
   /** The component a page is about, if one. */
   componentId?: string;
+  /** The system a page is about, if one. */
+  systemId?: string;
   onSelect(selection: GraphSelection): void;
   /** Zooms the map beside to a domain, where a map is drawn. */
   onZoomTo?(domainId: string): void;
@@ -51,6 +54,8 @@ export default function Inspector({
       )}
       {componentId ? (
         <ComponentSummary id={componentId} />
+      ) : systemId ? (
+        <SystemFacts id={systemId} eyebrow="This system" />
       ) : domainId ? (
         <Suspense fallback={null}>
           <DomainSummary domainId={domainId} />
@@ -59,6 +64,69 @@ export default function Inspector({
         <SystemSummary onSelect={onSelect} />
       )}
     </aside>
+  );
+}
+
+/**
+ * A system: its components, and whom it talks with, each interaction counted once. Selected on a
+ * map, with the link that opens its page; on its own page, as what the page is about.
+ */
+function SystemFacts({ id, eyebrow, open }: { id: string; eyebrow: string; open?: boolean }) {
+  const { model } = useModel();
+  const href = useHref();
+  const facts = describeSystem(model, id);
+  if (!facts) return null;
+  const name = (componentId: string) => model.components.get(componentId)?.name ?? componentId;
+  const outward = facts.sendsTo.reduce((sum, link) => sum + link.interactions.length, 0);
+  const inward = facts.receivesFrom.reduce((sum, link) => sum + link.interactions.length, 0);
+  return (
+    <section
+      className={open ? 'inspector-preview' : 'inspector-scope'}
+      aria-label={open ? 'Selected' : 'This system'}
+    >
+      <p className="inspector-eyebrow">{eyebrow}</p>
+      <h2>{facts.system.name}</h2>
+      {open && facts.system.purpose && <p>{facts.system.purpose}</p>}
+      {open && (
+        <a className="inspector-open" href={href(['system', facts.system.id])}>
+          Open {facts.system.name} →
+        </a>
+      )}
+      <p className="muted">
+        {count(facts.components.length, 'component')}; {count(inward, 'interaction')} in, {outward}{' '}
+        out
+      </p>
+      <Listed
+        title="Its components"
+        items={facts.components.map((component) => (
+          <a key={component.id} href={href(['component', component.id])}>
+            {component.name}
+          </a>
+        ))}
+      />
+      <Listed
+        title="Used by"
+        items={facts.receivesFrom.map((link) => (
+          <span key={link.componentId}>
+            {name(link.componentId)}{' '}
+            <span className="muted">
+              {link.protocols.join(', ')} · {link.interactions.length}
+            </span>
+          </span>
+        ))}
+      />
+      <Listed
+        title="Depends on"
+        items={facts.sendsTo.map((link) => (
+          <span key={link.componentId}>
+            {name(link.componentId)}{' '}
+            <span className="muted">
+              {link.protocols.join(', ')} · {link.interactions.length}
+            </span>
+          </span>
+        ))}
+      />
+    </section>
   );
 }
 
@@ -220,57 +288,8 @@ function Preview({
         </section>
       );
     }
-    case 'system': {
-      const facts = describeSystem(model, selection.id);
-      if (!facts) return null;
-      const name = (id: string) => model.components.get(id)?.name ?? id;
-      const outward = facts.sendsTo.reduce((sum, link) => sum + link.interactions.length, 0);
-      const inward = facts.receivesFrom.reduce((sum, link) => sum + link.interactions.length, 0);
-      return (
-        <section className="inspector-preview" aria-label="Selected">
-          <p className="inspector-eyebrow">Selected · System</p>
-          <h2>{facts.system.name}</h2>
-          {facts.system.purpose && <p>{facts.system.purpose}</p>}
-          <a className="inspector-open" href={href(['system', facts.system.id])}>
-            Open {facts.system.name} →
-          </a>
-          <p className="muted">
-            {count(facts.components.length, 'component')}; {count(inward, 'interaction')} in,{' '}
-            {outward} out
-          </p>
-          <Listed
-            title="Its components"
-            items={facts.components.map((component) => (
-              <a key={component.id} href={href(['component', component.id])}>
-                {component.name}
-              </a>
-            ))}
-          />
-          <Listed
-            title="Used by"
-            items={facts.receivesFrom.map((link) => (
-              <span key={link.componentId}>
-                {name(link.componentId)}{' '}
-                <span className="muted">
-                  {link.protocols.join(', ')} · {link.interactions.length}
-                </span>
-              </span>
-            ))}
-          />
-          <Listed
-            title="Depends on"
-            items={facts.sendsTo.map((link) => (
-              <span key={link.componentId}>
-                {name(link.componentId)}{' '}
-                <span className="muted">
-                  {link.protocols.join(', ')} · {link.interactions.length}
-                </span>
-              </span>
-            ))}
-          />
-        </section>
-      );
-    }
+    case 'system':
+      return <SystemFacts id={selection.id} eyebrow="Selected · System" open />;
     case 'pair': {
       const { sourceId, targetId } = selection;
       const between = [...model.interactions.values()].filter(

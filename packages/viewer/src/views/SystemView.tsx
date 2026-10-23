@@ -1,19 +1,111 @@
 import { componentLabel, describeSystem, type SystemLink } from '@domain-map/core';
-import { useMemo, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { useModel } from '../app/dataset.tsx';
+import { useFilterContext } from '../app/filters.ts';
+import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { ComponentLink, KindBadge, useHref } from '../components/links.tsx';
+import { buildGraph } from '../graph/graph.ts';
+import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
+import type { GraphSelection, GraphTarget } from '../graph/renderer.ts';
 import { NotFound } from './NotFound.tsx';
+import { toggle } from './Overview.tsx';
+import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
+
+const Inspector = lazy(() => import('./Inspector.tsx'));
+
+/** A system's neighbourhood is drawn as a component's is. */
+const GRAPH_TARGET: GraphTarget = { page: 'component', perspective: 'logical' };
 
 /**
- * A system: the components it is made of, and how it talks with the rest, each interaction once
- * and named by the component of the system it belongs to; then the interactions between its own
- * components, its flows, data stores and contracts.
+ * A system: its neighbourhood drawn as a component's is, its components in its frame, with the
+ * inspector beside; then the components it is made of, how it talks with the rest, each
+ * interaction once and named by the component of the system it belongs to, the interactions
+ * between its own components, and its flows, data stores and contracts.
  */
 export function SystemView({ id }: { id: string }) {
   const { model } = useModel();
+  const context = useFilterContext();
+  const route = useRoute();
   const href = useHref();
   const facts = useMemo(() => describeSystem(model, id), [model, id]);
+  const { renderer } = useGraphRenderer(GRAPH_TARGET);
+  const defaultDepth = renderer.defaultDepth ?? 1;
+  const depth = clampDepth(route.params.get('depth'), defaultDepth);
+  const scope = renderer.focusScope ?? 'neighborhood';
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const parts = useMemo(() => model.componentsBySystem.get(id) ?? [], [model, id]);
+  const graph = useMemo(
+    () =>
+      buildGraph(context, {
+        perspective: 'logical',
+        ...(parts[0] !== undefined ? { focusId: parts[0] } : {}),
+        focusIds: parts,
+        upstream: depth,
+        downstream: depth,
+        scope,
+      }),
+    [context, parts, depth, scope],
+  );
+  const selection = parseSelection(model, route.params.get('select'));
+  const clear = () => navigate(routeHash(route, { select: undefined }), { replace: true });
+  useClearOnEscape(selection !== undefined, clear);
   if (!facts) return <NotFound what={`system '${id}'`} />;
+
+  // A click on the neighbourhood selects; the system itself is the page, so selecting it clears.
+  const select = (next: GraphSelection) =>
+    navigate(
+      routeHash(route, {
+        select: next.kind === 'system' && next.id === id ? undefined : formatSelection(next),
+      }),
+      { replace: true },
+    );
+  const neighborhood = (
+    <section aria-labelledby="neighborhood-title" className="neighborhood">
+      <h2 id="neighborhood-title">Neighborhood</h2>
+      <p className="toolbar">
+        Hops:{' '}
+        {[1, 2, 3].map((value) => (
+          <a
+            key={value}
+            href={href(['system', id], {
+              depth: value === defaultDepth ? undefined : String(value),
+            })}
+            aria-current={depth === value ? 'page' : undefined}
+            className="chip"
+          >
+            {value}
+          </a>
+        ))}
+      </p>
+      <div className="map-page">
+        <div className="map-page-main">
+          <GraphPanel
+            target={GRAPH_TARGET}
+            graph={graph}
+            context={context}
+            expandedEdges={expanded}
+            onToggleEdge={(key) => setExpanded(toggle(expanded, key))}
+            onSelectComponent={(target) => select({ kind: 'component', id: target })}
+            onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
+            onSelectSystem={(target) => select({ kind: 'system', id: target })}
+            onOpenSystem={(target) => navigate(href(['system', target]))}
+            onClearSelection={clear}
+            onOpenComponent={(target) => navigate(href(['component', target]))}
+            {...(selection ? { selection } : {})}
+          />
+        </div>
+        <Suspense fallback={<aside className="inspector" aria-label="Selection" />}>
+          <Inspector
+            context={context}
+            selection={selection}
+            domainId={undefined}
+            systemId={id}
+            onSelect={select}
+          />
+        </Suspense>
+      </div>
+    </section>
+  );
   const { system } = facts;
   const name = (componentId: string) => model.components.get(componentId)?.name ?? componentId;
 
@@ -28,6 +120,8 @@ export function SystemView({ id }: { id: string }) {
           <a href={href([], { select: `system:${system.id}` })}>Show it on the map</a>
         </p>
       </header>
+
+      {renderer.stage && parts.length > 0 && neighborhood}
 
       <div className="detail-grid">
         {system.description && (
@@ -130,6 +224,9 @@ export function SystemView({ id }: { id: string }) {
           </section>
         )}
       </div>
+
+      {/* Drawn as a list, the neighbourhood comes after the facts, as on a component's page. */}
+      {!renderer.stage && parts.length > 0 && neighborhood}
     </article>
   );
 }
@@ -173,4 +270,9 @@ function Links({
       )}
     </section>
   );
+}
+
+function clampDepth(value: string | null, fallback: number): number {
+  const depth = Number(value ?? fallback);
+  return Number.isInteger(depth) && depth >= 1 && depth <= 3 ? depth : fallback;
 }

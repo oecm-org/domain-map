@@ -43,6 +43,7 @@ export interface NeighborhoodOptions {
 }
 
 export interface Neighborhood {
+  /** The component it starts from; the first, when it starts from several. */
   focusId: string;
   /** Component IDs mapped to their distance: negative upstream, positive downstream, 0 focus. */
   distances: ReadonlyMap<string, number>;
@@ -51,23 +52,27 @@ export interface Neighborhood {
 }
 
 /**
- * Follows interactions from a focused component: downstream to what it calls or sends to,
- * upstream to what calls or sends to it. Each direction is a breadth-first search with its
- * own depth, and cycles are handled. A component reached both ways gets the nearer distance,
- * downstream when they are equal; each search goes on through it either way.
+ * Follows interactions from a focused component, or from several at once such as the components
+ * of a system: downstream to what they call or send to, upstream to what calls or sends to them.
+ * Each direction is a breadth-first search with its own depth, and cycles are handled. A
+ * component reached both ways gets the nearer distance, downstream when they are equal; each
+ * search goes on through it either way. The interactions between the focused components count
+ * as followed.
  */
 export function neighborhood(
   context: FilterContext,
-  focusId: string,
+  focus: string | readonly string[],
   options: NeighborhoodOptions = {},
 ): Neighborhood {
   const { model } = context;
-  const distances = new Map<string, number>([[focusId, 0]]);
+  const focused = typeof focus === 'string' ? [focus] : [...focus];
+  const focusId = focused[0] ?? '';
+  const distances = new Map<string, number>(focused.map((id) => [id, 0]));
   const followed = new Map<string, Interaction>();
 
   const walk = (depth: number, sign: 1 | -1) => {
-    const seen = new Set([focusId]);
-    let frontier = [focusId];
+    const seen = new Set(focused);
+    let frontier = [...focused];
     for (let level = 1; level <= depth && frontier.length > 0; level++) {
       const next: string[] = [];
       for (const id of frontier) {
