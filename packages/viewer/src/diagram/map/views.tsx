@@ -2,9 +2,11 @@ import { componentLabel, targetLabel, type DatasetModel } from '@domain-map/core
 import { Handle, Position, useStore, type Node, type NodeProps } from '@xyflow/react';
 import { createContext, useContext, useMemo } from 'react';
 import { lifecycleOf } from '../../components/LifecycleBadge.tsx';
+import { useFilterContext } from '../../app/filters.ts';
 import { presenceText } from '../../components/Presence.tsx';
 import { kindInfo, KindIcon } from '../kinds.tsx';
 import type { MapRegion } from './layout.ts';
+import { PlaceTags } from './place.tsx';
 
 /** Zoomed out: regions. In between: components. Zoomed in: what each component offers. */
 export const LEVELS = [
@@ -189,6 +191,7 @@ export function CardView({ data }: NodeProps<CardNode>) {
   const lifecycle = lifecycleOf(model.components.get(componentId));
   const component = model.components.get(componentId);
   const presence = component ? presenceText(model, component) : undefined;
+  const { filter } = useFilterContext();
   const facts = useMemo(() => cardFacts(model, componentId), [model, componentId]);
   const kind = kindInfo(label.kind);
   const classes = [
@@ -245,6 +248,7 @@ export function CardView({ data }: NodeProps<CardNode>) {
           <FactList name="Holds" items={facts.holds} />
         </span>
       </button>
+      <PlaceTags model={model} componentId={componentId} environmentId={filter.environmentId} />
       {marks && marks.length > 0 && (
         <span className="map-card-marks" aria-hidden="true">
           {marks.slice(0, 6).map((mark) => (

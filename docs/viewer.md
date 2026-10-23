@@ -215,6 +215,10 @@ Components (`graph`):
   tab, for each kind of map (architecture, data, hosting).
   **Full screen** shows the map, with the inspector beside it, on the whole screen; Escape or
   **Exit full screen** gives it back.
+  A tag in the corner of a card says where the component runs, as its deployments record it:
+  **Cloud** or **On-premise**, in the environment chosen in the top bar or, with every
+  environment shown, both when its environments differ, which the tag names on hover. Outside
+  systems and components without a recorded place have none. The legend shows both tags.
   Each domain arranges its cards mixed by default: the cards that call one another inside it in
   layers, the caller above, and the others in a grid by kind and name. The view menu offers
   **In layers** and **In a grid** too, on trial (`map.layout=layered` or `grid`); the flow's
@@ -389,7 +393,7 @@ or a call with its two ends and the environments it exists in.
   place, and what differs between the environments; then the calls that exist in some
   environments only. `matrix.differences=only` leaves out the components that run the same
   way everywhere. It is a table and stays the accessible view.
-- `topology`: the outside systems, the cloud and the data center side by side, with the links
+- `topology`: the outside systems, the cloud and on-premise side by side, with the links
   between them, such as a VPN, and the components with no recorded place in between. The calls
   that cross from one place to another are drawn thick and listed by boundary below.
   `topology.calls=across` leaves out the calls inside one place.
@@ -404,7 +408,7 @@ guessed:
   deployment without an environment does. A component without any deployment, such as a
   channel or an outside system, takes part in an environment when a placed component calls it
   or is called by it there.
-- Its place is the data center when the outermost resource above it has the provider
+- Its place is on-premise when the outermost resource above it has the provider
   `on-premise`, and the cloud for any other provider. Outside systems are outside; a component
   without a deployment in the environment has no recorded place.
 - How it is hosted follows the kind of its resource: `bucket`, `managed-gateway`, `function`,

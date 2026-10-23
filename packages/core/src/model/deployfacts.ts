@@ -6,7 +6,7 @@ export type DeploymentSite = 'cloud' | 'datacenter' | 'outside' | 'unplaced';
 
 export const DEPLOYMENT_SITE_LABEL: Record<DeploymentSite, string> = {
   cloud: 'Cloud',
-  datacenter: 'Data center',
+  datacenter: 'On-premise',
   outside: 'Outside systems',
   unplaced: 'No recorded place',
 };
@@ -308,6 +308,44 @@ function deploymentRows(
 }
 
 /** "payments · Wallet cluster": the resource and the one that holds it, as a short label. */
+/** A place a component runs in, and the environments where it runs there. */
+export interface ComponentPlace {
+  site: 'cloud' | 'datacenter';
+  /** By ID, in dataset order; empty in a dataset without environments. */
+  environmentIds: string[];
+}
+
+/**
+ * Where a component runs, in the cloud or on-premise: in one environment, or in each of them
+ * with the environments of each place. Outside systems and components without a recorded place
+ * have none.
+ */
+export function componentPlaces(
+  model: DatasetModel,
+  componentId: string,
+  environmentId?: string,
+): ComponentPlace[] {
+  const facts = describeDeployment(model);
+  const environments =
+    environmentId !== undefined
+      ? [environmentId]
+      : facts.environments.length > 0
+        ? facts.environments.map((item) => item.id)
+        : [undefined];
+  const places: ComponentPlace[] = [];
+  for (const id of environments) {
+    const site = facts.site(componentId, id);
+    if (site !== 'cloud' && site !== 'datacenter') continue;
+    let place = places.find((item) => item.site === site);
+    if (!place) {
+      place = { site, environmentIds: [] };
+      places.push(place);
+    }
+    if (id !== undefined) place.environmentIds.push(id);
+  }
+  return places;
+}
+
 export function placementLabel(found: DeploymentPlacement | undefined): string {
   if (!found) return '';
   const parent = found.path.at(-2);

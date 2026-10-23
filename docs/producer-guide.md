@@ -606,9 +606,10 @@ where it runs. External systems run outside and need none.
 
 The deployment views read a few things from these fields, so it pays to set them consistently:
 
-- **The place.** A component runs in the data center when the outermost resource above it has
+- **The place.** A component runs on-premise when the outermost resource above it has
   `provider: on-premise`, and in the cloud for any other provider. Set `provider` on the
-  outermost resource at least; the views do not guess it from names.
+  outermost resource at least; the views do not guess it from names. The cards of the map say
+  it in their corner.
 - **The hosting.** The kind of the resource a component is deployed to says how it is hosted:
   `bucket`, `managed-gateway`, `function`, `managed-database` and `managed-queue` are managed
   services, `vm` and `host` machines, and every other kind a cluster or container platform.
