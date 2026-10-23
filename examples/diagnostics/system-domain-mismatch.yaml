@@ -1,0 +1,15 @@
+# system-domain-mismatch: a component serves another domain than its system, or none.
+specVersion: '0.6'
+dataset: { id: fixture, name: System domain mismatch }
+domains:
+  - { id: sales, name: Sales }
+  - { id: billing, name: Billing }
+systems:
+  - { id: orders, name: Orders, domainId: sales }
+components:
+  - { id: orders-api, name: Orders API, kind: service, domainId: sales, systemId: orders }
+  - { id: orders-worker, name: Orders worker, kind: job, domainId: billing, systemId: orders }
+  - { id: orders-db, name: Orders database, kind: data-store, systemId: orders }
+interactions:
+  - { id: write, sourceId: orders-api, targetId: orders-db, protocol: sql, pattern: request-response }
+  - { id: read, sourceId: orders-worker, targetId: orders-db, protocol: sql, pattern: request-response }

@@ -131,10 +131,13 @@ describe('the map layout', () => {
 
   it('keeps the cards that call one another in a domain above the ones they call, when mixed', async () => {
     const map = await layoutMap(whole, layout, undefined, 'mixed');
+    // Within one region and one system, or outside any, where cards are laid out together.
+    const systemOf = (id: string) => model.components.get(id)?.systemId;
     const inside = whole.edges.filter(
       (edge) =>
         edge.sourceId !== edge.targetId &&
-        map.cards.get(edge.sourceId)?.regionId === map.cards.get(edge.targetId)?.regionId,
+        map.cards.get(edge.sourceId)?.regionId === map.cards.get(edge.targetId)?.regionId &&
+        systemOf(edge.sourceId) === systemOf(edge.targetId),
     );
     expect(inside.length).toBeGreaterThan(0);
     const downward = inside.filter(
@@ -161,13 +164,18 @@ describe('the map layout', () => {
         'external-system',
         'unknown',
       ].indexOf(model.components.get(id)?.kind ?? '');
-    for (const region of map.regions.values()) {
-      const cards = [...map.cards.values()]
-        .filter((card) => card.regionId === region.id)
-        .sort((a, b) => a.y - b.y || a.x - b.x);
-      const ranks = cards.map((card) => rank(card.id));
-      expect(ranks, region.id).toEqual([...ranks].sort((a, b) => a - b));
-    }
+    // In each region, and in each system's frame on its own, which stands before the rest.
+    for (const region of map.regions.values())
+      for (const systemId of [undefined, ...model.systems.keys()]) {
+        const cards = [...map.cards.values()]
+          .filter(
+            (card) =>
+              card.regionId === region.id && model.components.get(card.id)?.systemId === systemId,
+          )
+          .sort((a, b) => a.y - b.y || a.x - b.x);
+        const ranks = cards.map((card) => rank(card.id));
+        expect(ranks, `${region.id} ${systemId ?? ''}`).toEqual([...ranks].sort((a, b) => a - b));
+      }
   });
 
   it('puts the retired and peripheral cards of a domain after all its others', async () => {

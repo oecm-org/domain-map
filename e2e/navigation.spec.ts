@@ -66,7 +66,12 @@ test.describe('@navigation journeys', () => {
     await inspector.getByRole('link', { name: 'Open Transfer service →' }).click();
     await expect(page).toHaveURL(/#\/component\/transfer-service/);
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumbs' });
-    await expect(crumbs.getByRole('link')).toHaveText(['Home', 'Architecture', 'Payments']);
+    await expect(crumbs.getByRole('link')).toHaveText([
+      'Home',
+      'Architecture',
+      'Payments',
+      'Money movement',
+    ]);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Transfer service');
     await crumbs.getByRole('link', { name: 'Home' }).click();
     await expect(page).toHaveURL(/#\/home/);

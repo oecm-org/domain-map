@@ -22,6 +22,8 @@ export interface GraphNode {
   groupId?: string;
   /** The component's domain, also in the deployment perspective. */
   domainId?: string;
+  /** The system the component is part of, in the logical perspective. */
+  systemId?: string;
   /** In focus graphs: negative upstream, positive downstream, 0 for the focus. */
   distance?: number;
   /** How well the component is known, when the dataset says. */
@@ -61,11 +63,21 @@ export interface DerivedEdge {
   protocol: string;
 }
 
+/** A system some of the components drawn are part of. */
+export interface GraphSystem {
+  id: string;
+  name: string;
+}
+
 export interface GraphData {
   perspective: Perspective;
   focusId?: string;
+  /** The components a neighbourhood starts from, when it starts from several, such as a system's. */
+  focusIds?: readonly string[];
   nodes: readonly GraphNode[];
   groups: readonly GraphGroup[];
+  /** The systems the nodes name, in dataset order; none in the deployment perspective. */
+  systems?: readonly GraphSystem[];
   edges: readonly GraphEdge[];
   derivedEdges: readonly DerivedEdge[];
 }
@@ -73,6 +85,8 @@ export interface GraphData {
 export interface GraphOptions {
   perspective: Perspective;
   focusId?: string;
+  /** Several components to start the neighbourhood from, in place of focusId. */
+  focusIds?: readonly string[];
   upstream?: number;
   downstream?: number;
   /**
@@ -104,8 +118,9 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
       .map((component) => component.id);
     return { ids, matching };
   };
-  if (options.focusId !== undefined) {
-    const result = neighborhood(context, options.focusId, {
+  const focus = options.focusIds ?? options.focusId;
+  if (focus !== undefined) {
+    const result = neighborhood(context, focus, {
       upstream: options.upstream ?? 1,
       downstream: options.downstream ?? 1,
     });
@@ -133,6 +148,9 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     const component = model.components.get(id);
     const domainId = component?.domainId;
     if (domainId !== undefined) node.domainId = domainId;
+    const systemId = component?.systemId;
+    if (options.perspective === 'logical' && systemId !== undefined && model.systems.has(systemId))
+      node.systemId = systemId;
     if (component && isBackground(component)) node.background = true;
     const distance = distances?.get(id);
     if (distance !== undefined) node.distance = distance;
@@ -169,6 +187,7 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     }));
 
   const usedGroups = new Set(nodes.map((node) => node.groupId).filter((id) => id !== undefined));
+  const usedSystems = new Set(nodes.flatMap((node) => node.systemId ?? []));
   const data: GraphData = {
     perspective: options.perspective,
     nodes,
@@ -176,7 +195,12 @@ export function buildGraph(context: FilterContext, options: GraphOptions): Graph
     edges,
     derivedEdges,
   };
+  if (usedSystems.size > 0)
+    data.systems = [...model.systems.values()]
+      .filter((system) => usedSystems.has(system.id))
+      .map((system) => ({ id: system.id, name: system.name }));
   if (options.focusId !== undefined) data.focusId = options.focusId;
+  if (options.focusIds !== undefined) data.focusIds = options.focusIds;
   return data;
 }
 

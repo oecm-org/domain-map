@@ -5,7 +5,7 @@ const files: Record<string, string> = { 'contracts/api.yaml': 'openapi: 3.1.0\n'
 const readFile = (path: string) => files[path];
 
 const source = (document: Record<string, unknown>) => ({
-  specVersion: '0.5',
+  specVersion: '0.6',
   dataset: { id: 'bundle', name: 'Bundle' },
   documents: [{ id: 'api', name: 'API', format: 'openapi', ...document }],
 });

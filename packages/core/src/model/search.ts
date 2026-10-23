@@ -2,6 +2,7 @@ import type { DatasetModel } from './model.ts';
 
 export type SearchResultType =
   | 'component'
+  | 'system'
   | 'interaction'
   | 'flow'
   | 'document'
@@ -76,6 +77,13 @@ export function createSearchIndex(model: DatasetModel): SearchIndex {
       ['name', 6, interaction.name],
       ['id', 5, interaction.id],
       ['protocol', 2, interaction.protocol],
+    ]);
+  }
+  for (const system of model.systems.values()) {
+    add(system.id, 'system', system.name, [
+      ['name', 9, system.name],
+      ['id', 7, system.id],
+      ['alias', 7, system.aliases],
     ]);
   }
   for (const flow of model.flows.values()) {

@@ -1,6 +1,6 @@
 # Part: the ordering team's order service, its database, the payment provider it calls and the
 # events it publishes.
-specVersion: '0.5'
+specVersion: '0.6'
 part:
   name: Ordering
   description: Orders, payments and the events that announce them.

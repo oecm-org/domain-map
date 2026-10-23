@@ -16,6 +16,8 @@ duplicate-id-phase.yaml:
   - { code: duplicate-id, line: 11, path: /flows/0/phases/1/id }
 duplicate-key.yaml:
   - { code: duplicate-key, line: 6, path: '' }
+empty-system.yaml:
+  - { code: empty-system, line: 5, path: /systems/0 }
 environment-mismatch.yaml:
   - { code: environment-mismatch, line: 12, path: /interactions/0 }
   - { code: environment-mismatch, line: 16, path: /deployments/0/environmentId }
@@ -69,6 +71,12 @@ subflow-cycle.yaml:
   - { code: subflow-cycle, line: 12, path: /flows/1/steps/0/flowId }
 uncovered-component.yaml:
   - { code: uncovered-component, line: 6, path: /components/1 }
+system-candidate.yaml:
+  - { code: system-candidate, line: 6, path: /components/1 }
+system-domain-mismatch.yaml:
+  - { code: system-domain-mismatch, line: 11, path: /components/1/domainId }
+  - { code: missing-domain, line: 12, path: /components/2 }
+  - { code: system-domain-mismatch, line: 12, path: /components/2/systemId }
 unknown-doc-target.yaml:
   - { code: unknown-doc-target, line: 15, path: /interactions/0/targets/0/operationId }
   - { code: unknown-doc-target, line: 16, path: /interactions/0/targets/1/path }

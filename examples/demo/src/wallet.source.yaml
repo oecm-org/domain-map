@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.5'
+specVersion: '0.6'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -83,6 +83,24 @@ repositories:
     name: notifications
     url: https://git.example.com/wallet/notifications
 
+systems:
+  - id: money-movement
+    name: Money movement
+    purpose: Keeps the wallets and moves money into them and between them.
+    description: >-
+      The wallet and transfer services share one database; they are built from the wallet
+      platform repository and released together.
+    domainId: payments
+    repositoryIds: [wallet-platform-repo]
+  - id: ledger
+    name: Ledger
+    purpose: Keeps the books of every money movement and checks them against the provider.
+    description: >-
+      The ledger service books the postings into its database; a nightly job reconciles them
+      with the provider's settlement file. Both come from the ledger repository.
+    domainId: accounting
+    repositoryIds: [ledger-repo]
+
 components:
   # Customer-facing parts in the cloud
   - id: web-wallet
@@ -128,6 +146,7 @@ components:
       - Apply balance changes exactly once
     technology: { language: Kotlin, runtime: JVM 21, framework: Spring Boot }
     domainId: payments
+    systemId: money-movement
     repositoryIds: [wallet-platform-repo]
     codenames: [purse]
     documentation:
@@ -146,6 +165,7 @@ components:
       - Send postings to the ledger
     technology: { language: Go, version: '1.23' }
     domainId: payments
+    systemId: money-movement
     repositoryIds: [wallet-platform-repo]
     aliases: [payments orchestrator]
     documentation:
@@ -198,6 +218,7 @@ components:
     purpose: Stores wallets, balances and transfer records.
     technology: { product: PostgreSQL, version: '16' }
     domainId: payments
+    systemId: money-movement
 
   # Accounting in the on-premise data center
   - id: onprem-broker
@@ -226,6 +247,7 @@ components:
     purpose: Books every money movement as balanced double-entry postings.
     technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
     domainId: accounting
+    systemId: ledger
     repositoryIds: [ledger-repo]
     documentation:
       - { documentId: ledger-api, label: Corrections API }
@@ -237,6 +259,7 @@ components:
     purpose: Every night, compares the provider's settlement file with the ledger.
     technology: { language: Java, runtime: JVM 21 }
     domainId: accounting
+    systemId: ledger
     repositoryIds: [ledger-repo]
     documentation:
       - { documentId: settlement-file, label: Settlement file format }
@@ -249,6 +272,7 @@ components:
     purpose: Stores accounts and journal entries.
     technology: { product: PostgreSQL, version: '15' }
     domainId: accounting
+    systemId: ledger
 
   # Outside parties
   - id: payment-provider

@@ -29,6 +29,8 @@ export function pageHref(page: SitePage, model: DatasetModel, params: URLSearchP
       return buildHash([], params, { domain: page.key === NO_DOMAIN_PAGE ? undefined : page.id });
     case 'component':
       return buildHash(['component', page.id], params);
+    case 'system':
+      return buildHash(['system', page.id], params);
     case 'flow':
       return buildHash(['flow', page.id], params);
     case 'store':
@@ -61,6 +63,8 @@ export function pageOfRoute(route: Route, site: SiteFacts): { key: string; extra
     }
     case 'component':
       return { key: known(`component/${route.id}`, 'section/architecture') };
+    case 'system':
+      return { key: known(`system/${route.id}`, 'section/architecture') };
     case 'pair':
       return {
         key: known(`component/${route.first}`, 'section/architecture'),

@@ -1,5 +1,5 @@
 # duplicate-id: an ID is used twice. Step IDs only need to be unique within their flow.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: Duplicate ID }
 components:
   - { id: api, name: API, kind: service }

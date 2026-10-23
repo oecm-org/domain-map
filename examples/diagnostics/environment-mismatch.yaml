@@ -1,6 +1,6 @@
 # environment-mismatch: an interaction, a deployment or a flow step exists where what it rests on
 # does not.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: Environment mismatch }
 environments:
   - { id: production, name: Production }

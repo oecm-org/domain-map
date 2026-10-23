@@ -51,9 +51,16 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
   dataset.domains?.forEach((domain, index) =>
     check(domain.parentId, joinPointer('', 'domains', index, 'parentId'), ['domain']),
   );
+  dataset.systems?.forEach((system, index) => {
+    const path = joinPointer('', 'systems', index);
+    check(system.domainId, joinPointer(path, 'domainId'), ['domain']);
+    checkAll(system.repositoryIds, joinPointer(path, 'repositoryIds'), ['repository']);
+    checkAll(system.sourceIds, joinPointer(path, 'sourceIds'), ['source']);
+  });
   dataset.components?.forEach((component, index) => {
     const path = joinPointer('', 'components', index);
     check(component.domainId, joinPointer(path, 'domainId'), ['domain']);
+    check(component.systemId, joinPointer(path, 'systemId'), ['system']);
     check(component.parentId, joinPointer(path, 'parentId'), ['component']);
     checkAll(component.repositoryIds, joinPointer(path, 'repositoryIds'), ['repository']);
     checkPresence(component, path);

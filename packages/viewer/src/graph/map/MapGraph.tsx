@@ -77,7 +77,7 @@ function MapDiagram(props: GraphRendererProps) {
   const { graph } = props;
   const { model } = useModel();
   const route = useRoute();
-  const focus = graph.focusId !== undefined;
+  const focus = graph.focusId !== undefined || graph.focusIds !== undefined;
   // A component page draws its neighborhood only, laid out at once: the callers, the component
   // and what it calls, from left to right. Other pages draw the map of every component.
   const local = useMemo(
@@ -185,6 +185,8 @@ function MapStage({
   onOpenPair,
   selection,
   onSelectDomain,
+  onSelectSystem,
+  onOpenSystem,
   onClearSelection,
   onOpenComponent,
   state,
@@ -206,11 +208,18 @@ function MapStage({
   // A line or band the test controller brought into view, drawn with its label.
   const [revealed, setRevealed] = useState<string>();
   const focusId = graph.focusId;
+  // What a neighbourhood starts from: one component, or the components of a system.
+  const focusIds = useMemo(
+    () => graph.focusIds ?? (focusId === undefined ? undefined : [focusId]),
+    [graph.focusIds, focusId],
+  );
   // A map too large to lay out in layers, or with too many lines to follow, draws its lines on
   // demand.
   const sparse = layout.mode === 'grid' || graph.edges.length > CROWDED_LINES;
   const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
   const selectedCard = selection?.kind === 'component' ? selection.id : undefined;
+  const selectedSystem = selection?.kind === 'system' ? selection.id : undefined;
+  const systemOf = useCallback((id: string) => model.components.get(id)?.systemId, [model]);
   // Pointing previews: a card or a region other than the one selected lights its lines lightly
   // and without labels, and what is selected stays lit.
   const previewCard = hoveredCard === selectedCard ? undefined : hoveredCard;
@@ -239,10 +248,10 @@ function MapStage({
     () =>
       new Set(
         graph.edges
-          .filter((edge) => selects(drawnSelection, edge, regionOf))
+          .filter((edge) => selects(drawnSelection, edge, regionOf, systemOf))
           .map((edge) => edge.key),
       ),
-    [graph.edges, drawnSelection, regionOf],
+    [graph.edges, drawnSelection, regionOf, systemOf],
   );
   const previewed = useMemo(
     () =>
@@ -268,13 +277,15 @@ function MapStage({
     }
     if (drawnSelection?.kind === 'domain')
       for (const id of layout.regions.get(drawnSelection.id)?.members ?? []) result.add(id);
+    if (selection?.kind === 'system')
+      for (const id of model.componentsBySystem.get(selection.id) ?? []) result.add(id);
     for (const edge of graph.edges)
       if (chosen.has(edge.key)) {
         result.add(edge.sourceId);
         result.add(edge.targetId);
       }
     return result;
-  }, [distances, selection, drawnSelection, layout, graph.edges, chosen]);
+  }, [distances, selection, drawnSelection, layout, model, graph.edges, chosen]);
   const hinted = useMemo(() => {
     if (previewCard === undefined) return undefined;
     const result = new Set([previewCard]);
@@ -287,16 +298,16 @@ function MapStage({
   }, [previewCard, previewed, graph.edges]);
   const quiet = lit.size > 0 || hinted !== undefined;
   const active = useMemo(() => {
-    if (focusId !== undefined) return new Set([focusId]);
+    if (focusIds !== undefined) return new Set(focusIds);
     if (selection?.kind === 'component') return new Set([selection.id]);
     if (selection?.kind === 'pair') return new Set([selection.sourceId, selection.targetId]);
     return undefined;
-  }, [focusId, selection]);
+  }, [focusIds, selection]);
   // On a component page the rest of the map is only the surroundings of the neighborhood.
   const outside = useMemo(
     () =>
-      focusId === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
-    [focusId, shown, distances],
+      focusIds === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
+    [focusIds, shown, distances],
   );
 
   // One label is open at a time, a line's or a band's, until it is closed or another opens;
@@ -379,7 +390,8 @@ function MapStage({
   // At the domains level a selected component or pair is its own lines, rolled up into bands
   // between the domains at their ends. Each runs along the band of all the traffic between them,
   // which steps back.
-  const rolledUp = selection?.kind === 'component' || selection?.kind === 'pair';
+  const rolledUp =
+    selection?.kind === 'component' || selection?.kind === 'pair' || selection?.kind === 'system';
   const selectionBands = useMemo<DrawnBand[]>(() => {
     if (!rolledUp) return [];
     const own = graph.edges.filter((edge) => chosen.has(edge.key));
@@ -393,6 +405,14 @@ function MapStage({
   // Zoomed out, the domain of a selected component says that it holds it.
   const regionNotes = useMemo(() => {
     const notes = new Map<string, string>();
+    if (selection?.kind === 'system') {
+      const name = model.systems.get(selection.id)?.name ?? selection.id;
+      for (const id of model.componentsBySystem.get(selection.id) ?? []) {
+        const region = regionOf(id);
+        if (region !== undefined) notes.set(region, `Selected: ${name}`);
+      }
+      return notes;
+    }
     const ids =
       selection?.kind === 'component'
         ? [selection.id]
@@ -538,17 +558,17 @@ function MapStage({
   // another level of detail on the way.
   const cameraFor = useCallback(
     (size: Size): Camera => {
-      const card = focusId === undefined ? undefined : layout.cards.get(focusId);
-      if (!card) return overviewCamera(size);
+      const cards = (focusIds ?? []).flatMap((id) => layout.cards.get(id) ?? []);
+      if (cards.length === 0) return overviewCamera(size);
       const around = [...distances.keys()].flatMap((id) => layout.cards.get(id) ?? []);
-      return focusCamera(card, around, size, FOCUS_ZOOM);
+      return focusCamera(boundsOf(cards), around, size, FOCUS_ZOOM);
     },
-    [focusId, layout, distances, overviewCamera],
+    [focusIds, layout, distances, overviewCamera],
   );
   // Back to a map page finds the camera where it was left in this tab.
   // A component page, opened afresh, arrives from a little further out, so that opening it from
   // the map is a move rather than a jump.
-  const arrival = focusId !== undefined && motion(1) > 0 ? ARRIVAL : 1;
+  const arrival = focusIds !== undefined && motion(1) > 0 ? ARRIVAL : 1;
   const [initialViewport] = useState<Viewport>(() => {
     const size = pane();
     const kept = keptCamera(cameraKey(window.location.hash), size);
@@ -672,6 +692,9 @@ function MapStage({
       onOpenRegion={openRegion}
       {...(onSelectDomain ? { onSelectRegion: onSelectDomain } : {})}
       {...(selectedRegion ? { selectedRegion } : {})}
+      {...(onSelectSystem ? { onSelectSystem } : {})}
+      {...(onOpenSystem ? { onOpenSystem } : {})}
+      {...(selectedSystem ? { selectedSystem } : {})}
       regionNotes={regionNotes}
       {...(selection && onClearSelection ? { onClickAway: onClearSelection } : {})}
       onHoverCard={setHoveredCard}
@@ -679,7 +702,7 @@ function MapStage({
       defaultViewport={initialViewport}
       onInit={onInit}
       onMoveEnd={onMoveEnd}
-      zoomOnScroll={focusId === undefined}
+      zoomOnScroll={focusIds === undefined}
       cull={sparse}
     ></MapCanvas>
   );
@@ -694,13 +717,14 @@ function touches(band: MapBand, region: string | undefined): boolean {
 }
 
 /**
- * Whether an edge is one of the lines of what is selected: a component's, a pair's, or one that
- * crosses the border of a selected domain.
+ * Whether an edge is one of the lines of what is selected: a component's, a pair's, one of a
+ * selected system's components, or one that crosses the border of a selected domain.
  */
 function selects(
   selection: GraphSelection | undefined,
   edge: GraphEdge,
   regionOf: (componentId: string) => string | undefined,
+  systemOf: (componentId: string) => string | undefined,
 ): boolean {
   const ends = [edge.sourceId, edge.targetId];
   switch (selection?.kind) {
@@ -712,6 +736,8 @@ function selects(
       return (
         (regionOf(edge.sourceId) === selection.id) !== (regionOf(edge.targetId) === selection.id)
       );
+    case 'system':
+      return ends.some((id) => systemOf(id) === selection.id);
     default:
       return false;
   }
@@ -739,7 +765,7 @@ function arrangementOf(value: string | undefined): Arrangement {
  */
 function neighborhoodEdges(graph: GraphData, distances: ReadonlyMap<string, number>) {
   const keys = new Set<string>();
-  if (graph.focusId === undefined) return keys;
+  if (graph.focusId === undefined && graph.focusIds === undefined) return keys;
   let down = 1;
   let up = 1;
   for (const distance of distances.values()) {

@@ -643,3 +643,65 @@ button.map-region-title:focus-visible,
   display: inline-flex;
   gap: 3px;
 }
+
+/* The frame of a system around its cards. Only its name takes clicks; the rest lets them through
+   to the map, so that a click inside it, away from the cards, is a click on the map. */
+.react-flow__node.map-system-node {
+  pointer-events: none;
+}
+
+.map-system {
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--map-region);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  transition: opacity 0.2s;
+}
+
+.map-system.map-is-dim {
+  opacity: 0.4;
+}
+
+.map-system.map-is-lit,
+.map-system-selected {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.map-system-title {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 36px);
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--map-region);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+
+button.map-system-title {
+  cursor: pointer;
+}
+
+button.map-system-title:hover,
+button.map-system-title:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.map-system-selected .map-system-title {
+  color: var(--accent);
+}

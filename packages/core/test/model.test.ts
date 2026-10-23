@@ -114,7 +114,7 @@ describe('filters', () => {
 
   it('leaves out retired and peripheral components when asked', () => {
     const small = buildModel({
-      specVersion: '0.5',
+      specVersion: '0.6',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'a', name: 'A', kind: 'service' },
@@ -228,8 +228,13 @@ describe('search', () => {
   const index = createSearchIndex(model);
 
   it('finds components by name, codename and alias', () => {
-    const ledger = index.search('ledger').map((result) => result.id);
+    const ledger = index
+      .search('ledger')
+      .filter((result) => result.type === 'component')
+      .map((result) => result.id);
     expect(ledger.slice(0, 3).sort()).toEqual(['ledger-db', 'ledger-postings', 'ledger-service']);
+    // The system of that name comes first.
+    expect(index.search('ledger')[0]).toMatchObject({ id: 'ledger', type: 'system' });
     expect(index.search('ledger service')[0]?.id).toBe('ledger-service');
     expect(index.search('purse')[0]).toMatchObject({ id: 'wallet-service', field: 'codename' });
     expect(index.search('orchestrator')[0]).toMatchObject({

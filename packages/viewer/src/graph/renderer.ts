@@ -15,6 +15,7 @@ export const GRAPH_RENDERER_API_VERSION = 2;
 export type GraphSelection =
   | { kind: 'component'; id: string }
   | { kind: 'domain'; id: string }
+  | { kind: 'system'; id: string }
   | { kind: 'pair'; sourceId: string; targetId: string };
 
 export interface GraphRendererProps {
@@ -31,6 +32,10 @@ export interface GraphRendererProps {
   selection?: GraphSelection;
   /** A domain chosen on the drawing; without it, renderers open the domain's page. */
   onSelectDomain?(id: string): void;
+  /** A system chosen on the drawing; without it, renderers open the system's page. */
+  onSelectSystem?(id: string): void;
+  /** Opens a system's page, as a double click on its name does. Optional. */
+  onOpenSystem?(id: string): void;
   /** Clears the selection, as a click on an empty part of the drawing does. Optional. */
   onClearSelection?(): void;
   /** Opens a component's page, as a double click on it does. Optional. */

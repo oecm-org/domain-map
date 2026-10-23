@@ -1,4 +1,4 @@
-// Generated from spec/0.5/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.6/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -83,7 +83,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.5';
+  specVersion: '0.6';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -101,6 +101,10 @@ export interface Dataset {
    * Source repositories; one repository can hold several components.
    */
   repositories?: Repository[];
+  /**
+   * Groups of components that are built and run together to provide one capability, such as an application made of an API, a worker and their database. A system does not run on its own.
+   */
+  systems?: System[];
   /**
    * Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems.
    */
@@ -245,7 +249,48 @@ export interface Repository {
   formerIds?: FormerIds;
 }
 /**
- * Anything that can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system.
+ * A group of components that work together to provide one capability and are usually built and released together, such as an application made of an API, a worker and its database. A system does not run on its own: its components do, and their interactions are recorded on them. Viewers draw it as a frame around its components and count their interactions with the rest as its own.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "system".
+ */
+export interface System {
+  id: Id;
+  /**
+   * The name people use for it, in sentence case, without technical prefixes or suffixes, such as "Order management" or "Ledger".
+   */
+  name: string;
+  /**
+   * One sentence about what the system is for, starting with a verb in the third person and ending with a full stop, such as "Takes orders and hands them to fulfilment."
+   */
+  purpose?: string;
+  description?: Text;
+  domainId?: Id;
+  repositoryIds?: IdList;
+  aliases?: StringList;
+  sourceIds?: IdList;
+  /**
+   * Links to further documentation, opened only when clicked.
+   */
+  links?: Link[];
+  tags?: StringList;
+  formerIds?: FormerIds;
+}
+/**
+ * A labeled link to further information.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "link".
+ */
+export interface Link {
+  /**
+   * What the link opens.
+   */
+  label: string;
+  url: Url;
+}
+/**
+ * Anything that runs or keeps data on its own and can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system. Modules inside one process are not components of their own.
  *
  * This interface was referenced by `Dataset`'s JSON-Schema
  * via the `definition` "component".
@@ -268,6 +313,7 @@ export interface Component {
   responsibilities?: StringList;
   technology?: Technology;
   domainId?: Id;
+  systemId?: Id;
   parentId?: Id;
   repositoryIds?: IdList;
   aliases?: StringList;
@@ -361,19 +407,6 @@ export interface DocTarget {
    * A name for the target, shown to readers. In formats without the locators above, such as protobuf or Markdown, it names the place, for example a gRPC method.
    */
   label?: string;
-}
-/**
- * A labeled link to further information.
- *
- * This interface was referenced by `Dataset`'s JSON-Schema
- * via the `definition` "link".
- */
-export interface Link {
-  /**
-   * What the link opens.
-   */
-  label: string;
-  url: Url;
 }
 /**
  * Something components run on or in: an account, a region, a network, a cluster, a namespace, a host or a managed service.
