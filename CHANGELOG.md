@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.22.0](https://github.com/apostx/domain-map/compare/v0.21.0...v0.22.0) (2026-10-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.6. Datasets of 0.1 to 0.5 are converted while they are read, with the note migrated-spec-version; the producer guide says how to turn a 0.5 component with parts into a system.
+
+### Features
+
+* **schema:** group the components built and run together into systems ([#118](https://github.com/apostx/domain-map/issues/118)) ([efe7f19](https://github.com/apostx/domain-map/commit/efe7f196aa997b3844d3ec55bf7deef20e4de4fb))
+
 ## [0.21.0](https://github.com/apostx/domain-map/compare/v0.20.0...v0.21.0) (2026-10-23)
 
 
