@@ -1,6 +1,7 @@
 import {
   coverageStatus,
   describeDomain,
+  describeSystem,
   flattenSteps,
   flowsInvolving,
   stepComponents,
@@ -212,6 +213,57 @@ function Preview({
                 {name(link.domainId)}{' '}
                 <span className="muted">
                   {link.protocols.join(', ')} · {link.interactions}
+                </span>
+              </span>
+            ))}
+          />
+        </section>
+      );
+    }
+    case 'system': {
+      const facts = describeSystem(model, selection.id);
+      if (!facts) return null;
+      const name = (id: string) => model.components.get(id)?.name ?? id;
+      const outward = facts.sendsTo.reduce((sum, link) => sum + link.interactions.length, 0);
+      const inward = facts.receivesFrom.reduce((sum, link) => sum + link.interactions.length, 0);
+      return (
+        <section className="inspector-preview" aria-label="Selected">
+          <p className="inspector-eyebrow">Selected · System</p>
+          <h2>{facts.system.name}</h2>
+          {facts.system.purpose && <p>{facts.system.purpose}</p>}
+          <a className="inspector-open" href={href(['system', facts.system.id])}>
+            Open {facts.system.name} →
+          </a>
+          <p className="muted">
+            {count(facts.components.length, 'component')}; {count(inward, 'interaction')} in,{' '}
+            {outward} out
+          </p>
+          <Listed
+            title="Its components"
+            items={facts.components.map((component) => (
+              <a key={component.id} href={href(['component', component.id])}>
+                {component.name}
+              </a>
+            ))}
+          />
+          <Listed
+            title="Used by"
+            items={facts.receivesFrom.map((link) => (
+              <span key={link.componentId}>
+                {name(link.componentId)}{' '}
+                <span className="muted">
+                  {link.protocols.join(', ')} · {link.interactions.length}
+                </span>
+              </span>
+            ))}
+          />
+          <Listed
+            title="Depends on"
+            items={facts.sendsTo.map((link) => (
+              <span key={link.componentId}>
+                {name(link.componentId)}{' '}
+                <span className="muted">
+                  {link.protocols.join(', ')} · {link.interactions.length}
                 </span>
               </span>
             ))}

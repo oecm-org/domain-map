@@ -154,6 +154,12 @@ export {
 } from './site.ts';
 export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
 export {
+  describeSystem,
+  type SystemFacts,
+  type SystemInteraction,
+  type SystemLink,
+} from './systemfacts.ts';
+export {
   picksTo,
   scenarios,
   stepFacts,

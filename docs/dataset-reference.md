@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.5, as the
-[schema](../packages/schema/spec/0.5/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.6, as the
+[schema](../packages/schema/spec/0.6/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -16,23 +16,24 @@ error.
 
 A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, how well each component is covered and the sources it rests on.
 
-| Field                 | Type                                                | Required | Description                                                                                                                                    |
-| --------------------- | --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.5` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                   |
-| `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                |
-| `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                     |
-| `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                               |
-| `environments`        | list of [Environment](#environment)                 |          | The environments the system runs in, such as production and staging.                                                                           |
-| `repositories`        | list of [Repository](#repository)                   |          | Source repositories; one repository can hold several components.                                                                               |
-| `components`          | list of [Component](#component)                     |          | Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems. |
-| `deploymentResources` | list of [Deployment resource](#deployment-resource) |          | Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.                                               |
-| `deployments`         | list of [Deployment](#deployment)                   |          | Which component runs on which resource, in which environment.                                                                                  |
-| `interactions`        | list of [Interaction](#interaction)                 |          | Communication between components, one per operation or message used.                                                                           |
-| `relationships`       | list of [Relationship](#relationship)               |          | Relationships that are not communication, such as ownership or replacement.                                                                    |
-| `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                        |
-| `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                      |
-| `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                               |
-| `sources`             | list of [Source](#source)                           |          | Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.                              |
+| Field                 | Type                                                | Required | Description                                                                                                                                                                           |
+| --------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `specVersion`         | `0.6` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
+| `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                                                       |
+| `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                                                            |
+| `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                                                                      |
+| `environments`        | list of [Environment](#environment)                 |          | The environments the system runs in, such as production and staging.                                                                                                                  |
+| `repositories`        | list of [Repository](#repository)                   |          | Source repositories; one repository can hold several components.                                                                                                                      |
+| `systems`             | list of [System](#system)                           |          | Groups of components that are built and run together to provide one capability, such as an application made of an API, a worker and their database. A system does not run on its own. |
+| `components`          | list of [Component](#component)                     |          | Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems.                                        |
+| `deploymentResources` | list of [Deployment resource](#deployment-resource) |          | Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.                                                                                      |
+| `deployments`         | list of [Deployment](#deployment)                   |          | Which component runs on which resource, in which environment.                                                                                                                         |
+| `interactions`        | list of [Interaction](#interaction)                 |          | Communication between components, one per operation or message used.                                                                                                                  |
+| `relationships`       | list of [Relationship](#relationship)               |          | Relationships that are not communication, such as ownership or replacement.                                                                                                           |
+| `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                                                               |
+| `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                                                             |
+| `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                                                                      |
+| `sources`             | list of [Source](#source)                           |          | Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.                                                                     |
 
 ## Dataset information
 
@@ -116,9 +117,40 @@ Used in: top level `repositories`.
 | `tags`          | list of strings |          | Free labels for grouping and for other tools; viewers do not use them yet.          |
 | `formerIds`     | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working. |
 
+## System
+
+A group of components that work together to provide one capability and are usually built and released together, such as an application made of an API, a worker and its database. A system does not run on its own: its components do, and their interactions are recorded on them. Viewers draw it as a frame around its components and count their interactions with the rest as its own.
+
+Used in: top level `systems`.
+
+| Field           | Type                  | Required | Description                                                                                                                                                           |
+| --------------- | --------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | ID                    | yes      |                                                                                                                                                                       |
+| `name`          | string                | yes      | The name people use for it, in sentence case, without technical prefixes or suffixes, such as "Order management" or "Ledger".                                         |
+| `purpose`       | string                |          | One sentence about what the system is for, starting with a verb in the third person and ending with a full stop, such as "Takes orders and hands them to fulfilment." |
+| `description`   | Markdown text         |          | More than the purpose, such as how its components share the work.                                                                                                     |
+| `domainId`      | ID                    |          | The domain the system serves. Its components serve the same domain and name it too.                                                                                   |
+| `repositoryIds` | list of IDs           |          | Repositories that hold the code of the system as a whole.                                                                                                             |
+| `aliases`       | list of strings       |          | Other names people use for it, such as a project name, found by search.                                                                                               |
+| `sourceIds`     | list of IDs           |          | The sources the system's description rests on.                                                                                                                        |
+| `links`         | list of [Link](#link) |          | Links to further documentation, opened only when clicked.                                                                                                             |
+| `tags`          | list of strings       |          | Free labels for grouping and for other tools; viewers do not use them yet.                                                                                            |
+| `formerIds`     | list of IDs           |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                   |
+
+## Link
+
+A labeled link to further information.
+
+Used in: [System](#system) `links`, [Component](#component) `links`.
+
+| Field   | Type   | Required | Description          |
+| ------- | ------ | -------- | -------------------- |
+| `label` | string | yes      | What the link opens. |
+| `url`   | URL    | yes      |                      |
+
 ## Component
 
-Anything that can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system.
+Anything that runs or keeps data on its own and can be addressed in the architecture: a client, a service, a function, a job, a data store, a broker, a channel or an external system. Modules inside one process are not components of their own.
 
 Used in: top level `components`.
 
@@ -132,7 +164,8 @@ Used in: top level `components`.
 | `responsibilities`     | list of strings                                       |          | What the component is responsible for, one short item each.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `technology`           | [Technology](#technology)                             |          | What the component is built with or runs on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `domainId`             | ID                                                    |          | The domain whose business capability the component serves. Leave it out only for a broker or channel that several domains share, an external system, or a dependency not identified yet.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `parentId`             | ID                                                    |          | Logical parent component, for example the application a module belongs to or the broker a channel lives in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `systemId`             | ID                                                    |          | The system the component is part of, when it is one of several components built and run together, such as the API and the worker of one application.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `parentId`             | ID                                                    |          | The component this one lives in, such as the broker a channel belongs to. Parts of an application that run on their own belong to a system instead (systemId).                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `repositoryIds`        | list of IDs                                           |          | Repositories that hold its code or configuration.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `aliases`              | list of strings                                       |          | Other names people use for it, found by search.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `codenames`            | list of strings                                       |          | Internal code names, found by search.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -201,17 +234,6 @@ Used in: [Component](#component) `documentation`, [Interaction](#interaction) `t
 `method` needs `path`.
 `path` needs `method`.
 `message` needs `channel`.
-
-## Link
-
-A labeled link to further information.
-
-Used in: [Component](#component) `links`.
-
-| Field   | Type   | Required | Description          |
-| ------- | ------ | -------- | -------------------- |
-| `label` | string | yes      | What the link opens. |
-| `url`   | URL    | yes      |                      |
 
 ## Deployment resource
 

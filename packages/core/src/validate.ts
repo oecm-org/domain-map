@@ -49,7 +49,9 @@ export function validateDataset(value: unknown, options: ValidationOptions = {})
       ? 'a coverage level per component replaces the evidence of each fact, and flows have phases'
       : written === '0.2'
         ? 'the phases of flows are read from x-phases'
-        : 'nothing changes, as the newer formats only add fields';
+        : written === '0.5'
+          ? 'nothing changes; a component with parts that do not run inside it can become a system'
+          : 'nothing changes, as the newer formats only add fields';
   const notes = migration.migrated
     ? [
         createDiagnostic(

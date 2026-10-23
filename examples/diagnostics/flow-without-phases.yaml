@@ -1,5 +1,5 @@
 # flow-without-phases: a flow of more than ten steps without phases.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: Flow without phases }
 components:
   - { id: shop, name: Shop, kind: service }

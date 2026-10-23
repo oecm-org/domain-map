@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.5/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.6/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.5'
+specVersion: '0.6'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.5/dataset.schema.json](../packages/schema/spec/0.5/dataset.schema.json):
+[packages/schema/spec/0.6/dataset.schema.json](../packages/schema/spec/0.6/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.5'
+specVersion: '0.6'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.5'
+specVersion: '0.6'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -308,6 +308,7 @@ validator warns about any other component without a domain (`missing-domain`).
 | `domains`             | Business domains, optionally nested with `parentId`                     |
 | `environments`        | Production, staging and other environments                              |
 | `repositories`        | Source repositories; one repository can hold several components         |
+| `systems`             | Components built and run together, such as an application's parts       |
 | `components`          | Services, clients, functions, jobs, data stores, brokers, channels, ... |
 | `deploymentResources` | Where things run: accounts, regions, clusters, namespaces, VMs, ...     |
 | `deployments`         | Which component runs on which resource in which environment             |
@@ -352,9 +353,13 @@ components:
       - { documentId: orders-openapi }
 ```
 
-`parentId` makes one component part of another: a module of an application, or a queue of a
-broker. Keep other names in their own searchable fields: `aliases`, `codenames`,
-`repositoryIds` and `infrastructureIds`.
+A component is something that runs or keeps data on its own: its own process, function, job,
+database, queue or outside system. Modules, packages and layers inside one process are not
+components; write them into the component's `responsibilities` or description. Several
+components built and released together, such as the API, the worker and the database of one
+application, belong to a [system](#systems) (`systemId`). `parentId` places a component inside
+another that runs it, such as a queue or topic inside its broker. Keep other names in their own
+searchable fields: `aliases`, `codenames`, `repositoryIds` and `infrastructureIds`.
 
 A dependency that is known to exist but could not be identified is still a component, with
 `coverage: uncovered` and what is known in `coverageNote`, such as a host name pattern. This is
@@ -389,6 +394,37 @@ components:
     purpose: Counts visits and sales for the marketing team.
     peripheral: true
 ```
+
+## Systems
+
+A system groups the components that work together to provide one capability and are usually
+built and released together, such as an application made of an API, a worker and its database.
+It is the software system of the C4 model and the system of Backstage's catalog. A system does
+not run on its own: its components do, and their interactions are recorded on them, never on the
+system. The viewer draws a system as a frame around its components on the map, selects it as a
+whole, and gives it a page that counts its interactions with the rest once each.
+
+```yaml
+systems:
+  - id: orders
+    name: Orders
+    purpose: Takes orders and hands them to fulfilment.
+    domainId: sales
+    repositoryIds: [orders-repo]
+components:
+  - { id: orders-api, name: Orders API, kind: service, domainId: sales, systemId: orders }
+  - { id: orders-worker, name: Orders worker, kind: job, domainId: sales, systemId: orders }
+  - { id: orders-db, name: Orders database, kind: data-store, domainId: sales, systemId: orders }
+```
+
+- Make a system when the material shows several components that belong together as one
+  application or project: one repository with several deployable units, one product name for an
+  API and its workers, one release for all of them. A component on its own needs no system.
+- A system and its components serve one domain: give each component the system's `domainId`.
+  The validator warns with `system-domain-mismatch` otherwise, and with `empty-system` about a
+  system that no component names.
+- A component belongs to one system at most. Systems do not nest; a larger grouping is a domain.
+- What several systems share, such as a broker or a database, stays outside every system.
 
 ## Interactions
 
@@ -831,8 +867,9 @@ sources:
 | A managed cloud service (queue, bucket, storage) | A component for what the system uses (`channel`, `data-store`) and a deployment resource of the matching kind (`managed-queue`, `bucket`, `managed-database`) for where it runs.                      |
 | A dependency found only as a host name           | A component with `coverage: uncovered` and the host pattern in `coverageNote`.                                                                                                                        |
 | A sandbox used only in staging                   | Two external systems, the real one and the sandbox, each with its `environmentIds`, as are their interactions and the flow steps that use them.                                                       |
-| A monolith with modules                          | The application as a component, each module as a component with the application as `parentId`; interactions between modules only where they cross a real boundary.                                    |
+| A monolith with modules                          | The application as one component, its modules in `responsibilities`; interactions only where something outside calls it or it calls out.                                                              |
 | A service owns its database                      | A relationship `owns` from the service to the data-store component. Ownership here is technical; teams and people are out of scope.                                                                   |
+| An application deployed as several parts         | A system, with each part that runs on its own as a component naming it in `systemId`: the API, the workers, the database.                                                                             |
 | A component replaced by a new one                | Both components, a relationship `replaces` from the new to the old one, the old one with `lifecycle: deprecated` while it still runs, and its interactions limited to the environments where it does. |
 | A project shut down, its code mapped             | A component with `lifecycle: retired`, its interactions kept as they were.                                                                                                                            |
 | An analytics, metrics or reporting tool          | A component with `peripheral: true`.                                                                                                                                                                  |
@@ -845,6 +882,7 @@ sources:
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Components with `name`, `kind`, `purpose`, technology | Every diagram card, the inspector, the component page, and search (names, aliases, code names, infrastructure IDs, technology)                                                                         |
 | Domains                                               | The regions of the map, a domain's page and its summary, the scope beside the breadcrumbs, the domain filter, the traffic between domains                                                              |
+| Systems and `systemId`                                | A frame around the components of each system on the map, selectable as a whole; the system's page with its components and its interactions with the rest; the tree of pages and search                 |
 | Interactions                                          | Every line and its label, the page of two components with where they meet in flows, the protocol filter                                                                                                |
 | Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), who calls or receives each operation, search by operation, the operation card beside each flow step, the contract marks on the map |
 | Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                                                                  |
@@ -887,9 +925,12 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.5. Datasets of formats 0.1 to 0.4 are still read: they are converted
+The current format is 0.6. Datasets of formats 0.1 to 0.5 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.5 to 0.6:** nothing changes while reading; 0.6 adds `systems` and a component's
+  `systemId`. A component whose parts run on their own is better a system: see
+  [from 0.5 to 0.6](#from-05-to-06).
 - **0.4 to 0.5:** nothing changes; 0.5 lets components, flows and steps say which environments
   they exist in, and interactions say it the other way too (`exceptEnvironmentIds`).
 - **0.3 to 0.4:** nothing changes; 0.4 adds a component's `lifecycle` and `peripheral`, and the
@@ -901,7 +942,49 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.5.
+Write new datasets in 0.6.
+
+### From 0.5 to 0.6
+
+A dataset of 0.5 opens as it is. To draw its applications as systems, convert it:
+
+1. Set `specVersion: '0.6'`.
+2. Validate it. A note `system-candidate` names each component that takes part in no
+   interaction while its parts (the components with its `parentId`) do: in 0.5 that was the way
+   to write an application made of several parts.
+3. For each one, decide whether its parts run on their own: their own process, deployment or
+   address.
+   - **They do**, such as the API and the worker of one project: the component becomes a
+     system. Move it from `components` to `systems` with the same `id`, and keep its `name`,
+     `purpose`, `description`, `domainId`, `repositoryIds`, `aliases`, `sourceIds`, `links`,
+     `tags` and `formerIds`; its `kind`, `technology`, `coverage` and the other fields of a
+     component go. Give each part `systemId` with that `id` in place of its `parentId`, and the
+     system's `domainId`. Move the interactions, deployments and flow steps that named the old
+     component to the part they belong to; the validator reports each one left
+     (`wrong-reference-type`), as the `id` now names a system.
+   - **They do not**, such as modules inside one process: the parent stays a component. Move
+     the modules' interactions with the rest to it, drop those between the modules, write the
+     modules into its `responsibilities`, and remove them as components; list their `id` in its
+     `formerIds` so that links to them still lead somewhere.
+4. A broker and its channels keep `parentId`: a channel lives in its broker.
+5. Validate again. `isolated-component` warns about a component left without interactions.
+
+Before and after, for an application with an API and a worker:
+
+```yaml
+# 0.5
+components:
+  - { id: orders-service, name: Orders service, kind: service, domainId: sales }
+  - { id: orders-api, name: Orders API, kind: service, domainId: sales, parentId: orders-service }
+  - { id: orders-worker, name: Orders worker, kind: job, domainId: sales, parentId: orders-service }
+
+# 0.6
+systems:
+  - { id: orders-service, name: Orders service, domainId: sales }
+components:
+  - { id: orders-api, name: Orders API, kind: service, domainId: sales, systemId: orders-service }
+  - { id: orders-worker, name: Orders worker, kind: job, domainId: sales, systemId: orders-service }
+```
 
 ## Privacy
 

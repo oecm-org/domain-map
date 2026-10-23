@@ -5,7 +5,7 @@ import { lifecycleOf } from '../../components/LifecycleBadge.tsx';
 import { useFilterContext } from '../../app/filters.ts';
 import { presenceText } from '../../components/Presence.tsx';
 import { kindInfo, KindIcon } from '../kinds.tsx';
-import type { MapRegion } from './layout.ts';
+import type { MapRegion, MapSystem } from './layout.ts';
 import { PlaceTags } from './place.tsx';
 
 /** Zoomed out: regions. In between: components. Zoomed in: what each component offers. */
@@ -60,6 +60,10 @@ export interface MapActions {
   openRegion?(id: string): void;
   /** Selects a domain; given, a region's name selects it instead of opening it. */
   selectRegion?(id: string): void;
+  /** Selects a system; given, the name of its frame selects it. */
+  selectSystem?(id: string): void;
+  /** Opens a system's page, on a double click on the name of its frame. */
+  openSystem?(id: string): void;
 }
 
 export const MapActionsContext = createContext<MapActions | undefined>(undefined);
@@ -88,6 +92,79 @@ export type RegionNode = Node<
   },
   'map-region'
 >;
+
+export type SystemNode = Node<
+  {
+    frame: MapSystem;
+    slot: number;
+    emphasis: Emphasis;
+    /** The system the page has selected. */
+    selected?: boolean;
+  },
+  'map-system'
+>;
+
+/**
+ * The frame of a system around its cards, with its name at the top: the name selects the system,
+ * or opens its page where the map cannot select, and opens it on a double click. The rest of the
+ * frame lets clicks through to the map.
+ */
+export function SystemView({ data }: NodeProps<SystemNode>) {
+  const actions = useMapActions();
+  const { frame, slot, emphasis, selected } = data;
+  const select = actions.selectSystem;
+  const open = actions.openSystem;
+  return (
+    <div
+      className={`map-system map-slot-${slot} map-is-${emphasis}${selected ? ' map-system-selected' : ''}`}
+      data-system-id={frame.systemId}
+    >
+      {select || open ? (
+        <button
+          type="button"
+          className="map-system-title"
+          title={
+            select
+              ? `Select ${frame.name}${open ? '; double-click to open it' : ''}`
+              : `Open ${frame.name}`
+          }
+          onClick={() => (select ?? open)?.(frame.systemId)}
+          {...(select && open ? { onDoubleClick: () => open(frame.systemId) } : {})}
+        >
+          <SystemIcon />
+          {frame.name}
+        </button>
+      ) : (
+        <span className="map-system-title">
+          <SystemIcon />
+          {frame.name}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** A system: a few parts inside one frame. */
+export function SystemIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="3" strokeDasharray="3 2.4" />
+      <rect x="7" y="7" width="4" height="4" rx="1" />
+      <rect x="13" y="7" width="4" height="4" rx="1" />
+      <rect x="7" y="13" width="10" height="4" rx="1" />
+    </svg>
+  );
+}
 
 export type CardNode = Node<
   {

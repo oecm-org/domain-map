@@ -1,5 +1,5 @@
 # missing-domain: a service outside every domain, in a dataset that has domains.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: Missing domain }
 domains:
   - { id: shop, name: Shop }

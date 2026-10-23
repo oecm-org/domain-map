@@ -141,6 +141,8 @@ export function Overview() {
             onSelectComponent={(id) => select({ kind: 'component', id })}
             onOpenPair={(sourceId, targetId) => select({ kind: 'pair', sourceId, targetId })}
             onSelectDomain={(id) => select({ kind: 'domain', id })}
+            onSelectSystem={(id) => select({ kind: 'system', id })}
+            onOpenSystem={(id) => navigate(href(['system', id]))}
             onClearSelection={clear}
             onOpenComponent={(id) => navigate(href(['component', id]))}
             {...(selection ? { selection } : {})}

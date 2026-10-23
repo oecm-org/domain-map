@@ -15,6 +15,7 @@ changes in a way that keeps old links working, or with a major version.
 | `#/home`                                 | The home page: everything the dataset records, at a look     |
 | `#/`                                     | Architecture, by domain or (`view=deployment`) where it runs |
 | `#/component/<id>`                       | Component details and its neighborhood (`depth=1..3`)        |
+| `#/system/<id>`                          | A system: its components and how it talks with the rest      |
 | `#/pair/<first>/<second>`                | Everything known between two components                      |
 | `#/flows`, `#/flow/<id>/step/<step>`     | Flows and the walkthrough of one flow                        |
 | `#/contracts`                            | Every contract document, and the calls without one           |
@@ -123,8 +124,9 @@ in), a component or a line between two. Selecting a domain leaves the map where 
 click on its box, or **Zoom to** in the inspector, zooms to its components, also when the domains
 level is kept. The inspector previews the selection, with the link that opens it:
 "Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
-selection is kept in the address (`select=domain:<id>`, `select=component:<id>`,
-`select=pair:<id>:<id>`), so Back from the page it opened finds the map as it was. What is
+selection is kept in the address (`select=domain:<id>`, `select=system:<id>`,
+`select=component:<id>`, `select=pair:<id>:<id>`), so Back from the page it opened finds the map
+as it was. What is
 selected stays lit wherever the pointer goes; pointing at another component or domain previews
 its lines lightly, without labels, and the inspector stays with the selection. A click on an
 empty part of the map, or Escape, clears the selection; a drag that moves the map does not. Each
@@ -136,6 +138,17 @@ or pointed at, so that a large domain's lines do not cover its cards. The map ke
 its camera too, for each address without the selection, in this browser tab: Back, or a link to
 the same address, finds it where it was left. A pane of another size by then starts on the usual
 view, as does a browser that keeps no session data.
+
+A system stands as a frame around its components, inside their domain, with its name at the
+top. The name selects the system: its components stay lit with all their lines, those between
+them and those to the rest, and zoomed out to the domains its lines roll up into bands, as a
+selected component's do. The inspector previews it with its components and whom it talks with,
+each counted once, and a double click on its name, or **Open** in the inspector, opens its page:
+`#/system/<id>`, with its components, the interactions with the rest grouped by the component at
+the other end and each naming the component of the system it belongs to, the interactions
+between its own components, and its flows, data stores and contracts. The tree of pages puts a
+system between its domain and its components, and search finds it by name, ID and alias. The
+route of a flow and a component's neighborhood show the cards without the frames.
 
 A component's page draws only its neighborhood: its callers, the component and what it calls,
 from left to right, by domain. It works the same way: a click on a neighbor or a line selects it,

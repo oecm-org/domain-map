@@ -19,6 +19,7 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...environments(dataset),
     ...uncoveredComponents(dataset),
     ...isolatedComponents(dataset),
+    ...systems(dataset),
     ...conventions(dataset),
     ...dataStructures(dataset, registry),
   ];
@@ -288,6 +289,66 @@ function uncoveredComponents(dataset: Dataset): Diagnostic[] {
 /** Kinds that may stand outside every domain: shared messaging, outside systems, the unknown. */
 const WITHOUT_DOMAIN = new Set(['broker', 'channel', 'external-system', 'unknown']);
 /** Document formats that describe operations or messages an interaction can point at. */
+/**
+ * Systems and their components: a system serves one domain, which its components share; a
+ * system without components says nothing. A component with parts that run on their own, as a
+ * dataset of 0.5 wrote an application, is better a system: a note says how.
+ */
+function systems(dataset: Dataset): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const systems = new Map((dataset.systems ?? []).map((item) => [item.id, item]));
+  const used = new Set<string>();
+  dataset.components?.forEach((component, index) => {
+    if (component.systemId === undefined) return;
+    used.add(component.systemId);
+    const system = systems.get(component.systemId);
+    if (system?.domainId === undefined || component.domainId === system.domainId) return;
+    diagnostics.push(
+      createDiagnostic(
+        'system-domain-mismatch',
+        joinPointer('', 'components', index, component.domainId ? 'domainId' : 'systemId'),
+        component.domainId
+          ? `component '${component.id}' serves domain '${component.domainId}', but its system '${system.id}' serves '${system.domainId}'; a system and its components serve one domain`
+          : `component '${component.id}' has no domain, but its system '${system.id}' serves '${system.domainId}'; give the component the same domainId`,
+      ),
+    );
+  });
+  dataset.systems?.forEach((system, index) => {
+    if (used.has(system.id)) return;
+    diagnostics.push(
+      createDiagnostic(
+        'empty-system',
+        joinPointer('', 'systems', index),
+        `system '${system.id}' has no components; name it in the systemId of the components it is made of`,
+      ),
+    );
+  });
+
+  const components = dataset.components ?? [];
+  const involved = new Set(
+    (dataset.interactions ?? []).flatMap((item) => [item.sourceId, item.targetId]),
+  );
+  const parts = new Map<string, string[]>();
+  for (const component of components)
+    if (component.parentId !== undefined)
+      parts.set(component.parentId, [...(parts.get(component.parentId) ?? []), component.id]);
+  const kindOf = new Map(components.map((item) => [item.id, item.kind]));
+  components.forEach((component, index) => {
+    const own = parts.get(component.id);
+    // A broker holds its channels; that is what parentId is for.
+    if (!own || component.kind === 'broker' || involved.has(component.id)) return;
+    if (own.every((id) => kindOf.get(id) === 'channel')) return;
+    diagnostics.push(
+      createDiagnostic(
+        'system-candidate',
+        joinPointer('', 'components', index),
+        `component '${component.id}' takes part in no interaction, while its parts (${own.join(', ')}) do; if they run on their own, make '${component.id}' a system: move it to systems and give its parts systemId '${component.id}' instead of parentId`,
+      ),
+    );
+  });
+  return diagnostics;
+}
+
 /**
  * Components that take part in no interaction, neither themselves nor through their parts or the
  * component they are part of: the map draws no line to them. Relationships and descriptions are

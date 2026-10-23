@@ -9,6 +9,7 @@ export type SitePageKind =
   | 'home'
   | 'section'
   | 'domain'
+  | 'system'
   | 'component'
   | 'flow'
   | 'store'
@@ -139,16 +140,27 @@ export function describeSite(model: DatasetModel): SiteFacts {
     });
   }
   const members = new Map<string, string[]>();
+  const domainKeyOf = (domainId: string | undefined) =>
+    domainId !== undefined && model.domains.has(domainId) ? `domain/${domainId}` : NO_DOMAIN_PAGE;
   for (const component of model.components.values()) {
-    const domainKey =
-      component.domainId !== undefined && model.domains.has(component.domainId)
-        ? `domain/${component.domainId}`
-        : NO_DOMAIN_PAGE;
+    const domainKey = domainKeyOf(component.domainId);
     const list = members.get(domainKey);
     if (list) list.push(component.id);
     else members.set(domainKey, [component.id]);
   }
-  if (members.has(NO_DOMAIN_PAGE)) {
+  // A system stands in its own domain, or else in that of its first component.
+  const systemParent = new Map<string, string>();
+  for (const system of model.systems.values()) {
+    const first = model.componentsBySystem.get(system.id)?.[0];
+    systemParent.set(
+      system.id,
+      domainKeyOf(
+        system.domainId ??
+          (first === undefined ? undefined : model.components.get(first)?.domainId),
+      ),
+    );
+  }
+  if (members.has(NO_DOMAIN_PAGE) || [...systemParent.values()].includes(NO_DOMAIN_PAGE)) {
     add({
       key: NO_DOMAIN_PAGE,
       kind: 'domain',
@@ -160,10 +172,29 @@ export function describeSite(model: DatasetModel): SiteFacts {
       parent: 'section/architecture',
     });
   }
+  for (const system of model.systems.values()) {
+    const domainId = system.domainId ?? undefined;
+    add({
+      key: `system/${system.id}`,
+      kind: 'system',
+      id: system.id,
+      title: system.name,
+      label: 'System',
+      summary: system.purpose ?? system.description ?? '',
+      family: 'architecture',
+      parent: systemParent.get(system.id) ?? NO_DOMAIN_PAGE,
+      ...(domainId !== undefined ? { domainId } : {}),
+    });
+  }
   for (const [domainKey, ids] of members) {
     for (const id of ids) {
       const component = model.components.get(id);
       if (!component) continue;
+      // A component of a system stands under its system.
+      const systemKey =
+        component.systemId !== undefined && model.systems.has(component.systemId)
+          ? `system/${component.systemId}`
+          : undefined;
       add({
         key: `component/${id}`,
         kind: 'component',
@@ -172,7 +203,7 @@ export function describeSite(model: DatasetModel): SiteFacts {
         label: '',
         summary: component.purpose ?? '',
         family: 'architecture',
-        parent: domainKey,
+        parent: systemKey ?? domainKey,
         componentKind: component.kind,
         ...(component.domainId !== undefined ? { domainId: component.domainId } : {}),
       });
@@ -356,6 +387,12 @@ export function describeSite(model: DatasetModel): SiteFacts {
       case 'domain': {
         const ids = members.get(key) ?? [];
         const inside = new Set(ids);
+        group(
+          'Systems',
+          current.children
+            .filter((child) => child.startsWith('system/'))
+            .map((child) => ({ key: child })),
+        );
         group('Components', components(ids));
         group(
           'Flows',
@@ -373,8 +410,55 @@ export function describeSite(model: DatasetModel): SiteFacts {
         );
         break;
       }
-      case 'component': {
+      case 'system': {
+        const ids = model.componentsBySystem.get(current.id) ?? [];
+        const inside = new Set(ids);
         group('Domain', current.parent ? [{ key: current.parent }] : []);
+        group('Components', components(ids));
+        group(
+          'Calls or sends to',
+          ids.flatMap((id) =>
+            (model.outgoing.get(id) ?? [])
+              .filter((item) => !inside.has(item.targetId))
+              .map((item) => ({ key: `component/${item.targetId}`, note: item.protocol })),
+          ),
+        );
+        group(
+          'Called by or receives from',
+          ids.flatMap((id) =>
+            (model.incoming.get(id) ?? [])
+              .filter((item) => !inside.has(item.sourceId))
+              .map((item) => ({ key: `component/${item.sourceId}`, note: item.protocol })),
+          ),
+        );
+        group(
+          'Takes part in',
+          flowKeys((flowId) => flowComponents(flowId).some((id) => inside.has(id))),
+        );
+        group(
+          'Data stores',
+          [...model.dataStores.values()]
+            .filter((store) => inside.has(store.componentId))
+            .map((store) => ({ key: `store/${store.id}` })),
+        );
+        group(
+          'Contracts',
+          ids.flatMap(contractsOffered).map((id) => ({ key: `contract/${id}` })),
+        );
+        break;
+      }
+      case 'component': {
+        const component = model.components.get(current.id);
+        const inSystem = current.parent?.startsWith('system/') === true;
+        if (inSystem) group('System', current.parent ? [{ key: current.parent }] : []);
+        group(
+          'Domain',
+          inSystem
+            ? [{ key: domainKeyOf(component?.domainId) }]
+            : current.parent
+              ? [{ key: current.parent }]
+              : [],
+        );
         group(
           'Calls or sends to',
           (model.outgoing.get(current.id) ?? []).map((item) => ({

@@ -8,6 +8,7 @@ export type Route =
   | { name: 'home'; params: URLSearchParams }
   | { name: 'overview'; params: URLSearchParams }
   | { name: 'component'; id: string; params: URLSearchParams }
+  | { name: 'system'; id: string; params: URLSearchParams }
   | { name: 'pair'; first: string; second: string; params: URLSearchParams }
   | { name: 'flows'; params: URLSearchParams }
   | { name: 'flow'; id: string; stepId?: string; params: URLSearchParams }
@@ -52,6 +53,9 @@ export function parseHash(hash: string): Route {
   if (first === undefined) return { name: 'overview', params };
   if (first === 'component' && second !== undefined && third === undefined) {
     return { name: 'component', id: second, params };
+  }
+  if (first === 'system' && second !== undefined && third === undefined) {
+    return { name: 'system', id: second, params };
   }
   if (first === 'pair' && second !== undefined && third !== undefined && fourth === undefined) {
     return { name: 'pair', first: second, second: third, params };
@@ -109,6 +113,8 @@ export function routeSegments(route: Route): string[] {
       return [];
     case 'component':
       return ['component', route.id];
+    case 'system':
+      return ['system', route.id];
     case 'pair':
       return ['pair', route.first, route.second];
     case 'flow':

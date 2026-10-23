@@ -13,6 +13,7 @@ import type {
   Interaction,
   Repository,
   Source,
+  System,
 } from '@domain-map/schema';
 
 /**
@@ -26,6 +27,7 @@ export interface DatasetModel {
   readonly domains: ReadonlyMap<string, Domain>;
   readonly environments: ReadonlyMap<string, Environment>;
   readonly repositories: ReadonlyMap<string, Repository>;
+  readonly systems: ReadonlyMap<string, System>;
   readonly deploymentResources: ReadonlyMap<string, DeploymentResource>;
   readonly documents: ReadonlyMap<string, Document>;
   readonly flows: ReadonlyMap<string, Flow>;
@@ -37,6 +39,8 @@ export interface DatasetModel {
   readonly outgoing: ReadonlyMap<string, readonly Interaction[]>;
   /** Interactions received by each component, in dataset order. */
   readonly incoming: ReadonlyMap<string, readonly Interaction[]>;
+  /** The components of each system, in dataset order. */
+  readonly componentsBySystem: ReadonlyMap<string, readonly string[]>;
   /** Logical children of each component (by parentId). */
   readonly childComponents: ReadonlyMap<string, readonly string[]>;
   /** Nested deployment resources (by parentId). */
@@ -61,8 +65,10 @@ export function buildModel(dataset: Dataset): DatasetModel {
   }
 
   const childComponents = new Map<string, string[]>();
+  const componentsBySystem = new Map<string, string[]>();
   for (const component of dataset.components ?? []) {
     if (component.parentId) push(childComponents, component.parentId, component.id);
+    if (component.systemId) push(componentsBySystem, component.systemId, component.id);
   }
   const childResources = new Map<string, string[]>();
   for (const resource of dataset.deploymentResources ?? []) {
@@ -98,6 +104,7 @@ export function buildModel(dataset: Dataset): DatasetModel {
     domains: byId(dataset.domains),
     environments: byId(dataset.environments),
     repositories: byId(dataset.repositories),
+    systems: byId(dataset.systems),
     deploymentResources: byId(dataset.deploymentResources),
     documents: byId(dataset.documents),
     flows: byId(dataset.flows),
@@ -107,6 +114,7 @@ export function buildModel(dataset: Dataset): DatasetModel {
     sources: byId(dataset.sources),
     outgoing,
     incoming,
+    componentsBySystem,
     childComponents,
     childResources,
     deploymentsByComponent,

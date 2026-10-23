@@ -1359,8 +1359,9 @@ export function marketplaceDataset(): Dataset {
         sourceIds: [sourceOf(domain.id)],
         repositoryIds: [`${domain.id}-repository`],
       });
-    // What every domain has besides: a console for its staff with the API behind it, an audit
-    // log, a topic for messages that could not be handled, and a job that counts what happened.
+    // What every domain has besides: a console for its staff with the API behind it and an audit
+    // log, built and released together as its back office; a topic for messages that could not
+    // be handled, and a job that counts what happened.
     const lower = domain.name.toLowerCase();
     const extras = extrasOf(domain);
     add({
@@ -1369,6 +1370,7 @@ export function marketplaceDataset(): Dataset {
       kind: 'web-client',
       purpose: `Lets staff look after the ${lower} domain.`,
       domainId: domain.id,
+      systemId: extras.backOffice,
       technology: technology('TypeScript/React'),
       coverage: 'covered',
       sourceIds: [sourceOf(domain.id)],
@@ -1380,6 +1382,7 @@ export function marketplaceDataset(): Dataset {
       kind: 'service',
       purpose: `Serves the ${lower} admin.`,
       domainId: domain.id,
+      systemId: extras.backOffice,
       technology: technology('Kotlin/Spring Boot'),
       coverage: 'covered',
       sourceIds: [sourceOf(domain.id)],
@@ -1392,6 +1395,7 @@ export function marketplaceDataset(): Dataset {
       kind: 'data-store',
       purpose: `Keeps who changed what in the ${lower} domain.`,
       domainId: domain.id,
+      systemId: extras.backOffice,
       technology: { product: 'PostgreSQL' },
       coverage: 'partial',
     });
@@ -1625,7 +1629,7 @@ export function marketplaceDataset(): Dataset {
   const { resources, deployments } = marketplaceDeployments(components);
 
   return {
-    specVersion: '0.5',
+    specVersion: '0.6',
     dataset: {
       id: 'marketplace-demo',
       name: 'Online marketplace (demo)',
@@ -1683,6 +1687,13 @@ export function marketplaceDataset(): Dataset {
       id: `${domain.id}-repository`,
       name: `${domain.id}-platform`,
       url: `https://git.example.com/marketplace/${domain.id}-platform`,
+    })),
+    systems: DOMAINS.map((domain) => ({
+      id: extrasOf(domain).backOffice,
+      name: `${domain.name} back office`,
+      purpose: `Lets staff look after the ${domain.name.toLowerCase()} domain and records what they change.`,
+      domainId: domain.id,
+      repositoryIds: [`${domain.id}-repository`],
     })),
     components,
     deploymentResources: resources,
@@ -2089,6 +2100,7 @@ function marketplaceFlows(interact: Interact, call: Call): Flow[] {
 /** The ids of what every domain has besides its own parts. */
 function extrasOf(domain: DomainSpec) {
   return {
+    backOffice: `${domain.id}-back-office`,
     console: `${domain.id}-admin`,
     api: `${domain.id}-back-office-api`,
     audit: `${domain.id}-audit-log`,

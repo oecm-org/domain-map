@@ -31,9 +31,25 @@ describe('the pages of the demo', () => {
   });
 
   test('put every component under its domain, or under the group without one', () => {
-    expect(site.page('component/wallet-service')?.parent).toBe('domain/payments');
+    expect(site.page('component/risk-service')?.parent).toBe('domain/payments');
     expect(site.page('component/payment-provider')?.parent).toBe(NO_DOMAIN_PAGE);
     expect(site.componentsIn('domain/payments')).toContain('transfer-service');
+  });
+
+  test('put a system between its domain and its components', () => {
+    expect(site.page('component/wallet-service')?.parent).toBe('system/money-movement');
+    expect(site.page('system/money-movement')).toMatchObject({
+      kind: 'system',
+      parent: 'domain/payments',
+      children: ['component/wallet-service', 'component/transfer-service', 'component/wallet-db'],
+    });
+    expect(site.related('system/money-movement').map((group) => group.title)).toEqual(
+      expect.arrayContaining(['Domain', 'Components', 'Called by or receives from']),
+    );
+    expect(site.related('component/ledger-service')[0]).toMatchObject({
+      title: 'System',
+      links: [{ key: 'system/ledger' }],
+    });
   });
 
   test('lead from the home page down to a table or a resource', () => {

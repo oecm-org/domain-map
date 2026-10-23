@@ -2,7 +2,7 @@
 # This is a dataset source: documents point at contract files with contentFile.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/feature-tour/src/feature-tour.source.yaml --output examples/feature-tour/feature-tour.dataset.yaml
-specVersion: '0.5'
+specVersion: '0.6'
 dataset:
   id: bookshop-feature-tour
   name: Bookshop feature tour
@@ -46,6 +46,14 @@ repositories:
     name: fulfilment
     url: https://git.example.com/bookshop/fulfilment
 
+systems:
+  - id: orders
+    name: Orders
+    purpose: Takes orders and keeps them until they are shipped.
+    description: The orders API and its database, released together from the orders repository.
+    domainId: sales
+    repositoryIds: [orders-repo]
+
 components:
   - id: storefront
     name: Storefront
@@ -68,6 +76,7 @@ components:
       - Announce paid orders to fulfilment
     technology: { language: Kotlin, runtime: JVM 21, framework: Spring Boot }
     domainId: sales
+    systemId: orders
     repositoryIds: [orders-repo]
     aliases: [order service]
     codenames: [quill]
@@ -83,6 +92,7 @@ components:
     purpose: Stores orders and their lines.
     technology: { product: PostgreSQL, version: '16' }
     domainId: sales
+    systemId: orders
   - id: message-broker
     name: Message broker
     kind: broker

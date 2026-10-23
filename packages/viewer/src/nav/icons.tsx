@@ -69,6 +69,14 @@ const PAGE_ICONS: Record<string, ReactNode> = {
       <rect x="7.5" y="8" width="9" height="8" rx="1.5" />
     </>
   ),
+  system: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" strokeDasharray="3 2.4" />
+      <rect x="7" y="7" width="4" height="4" rx="1" />
+      <rect x="13" y="7" width="4" height="4" rx="1" />
+      <rect x="7" y="13" width="10" height="4" rx="1" />
+    </>
+  ),
   inventory: (
     <>
       <rect x="3.5" y="4.5" width="17" height="15" rx="2" />

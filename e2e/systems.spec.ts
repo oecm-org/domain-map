@@ -1,0 +1,45 @@
+import { expect, test } from './guard.ts';
+
+// A system is a frame around its components on the map. Its name selects it, the inspector
+// previews it, and its page lists its components and how it talks with the rest.
+
+test('a system is a frame on the map that selects it and opens its page', async ({ page }) => {
+  await page.goto('/#/?dataset=demo');
+  await expect(page.locator('.map-card-node').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Components', exact: true }).click();
+  const frame = page.locator('.map-system[data-system-id="ledger"]');
+  await expect(frame).toBeVisible();
+
+  await frame.getByRole('button', { name: 'Ledger' }).click();
+  await expect(page).toHaveURL(/select=system%3Aledger/);
+  const inspector = page.getByRole('complementary', { name: 'Selection' });
+  await expect(inspector).toContainText('Selected · System');
+  await expect(inspector.getByRole('link', { name: 'Ledger service' })).toBeVisible();
+
+  await inspector.getByRole('link', { name: 'Open Ledger →' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ledger' })).toBeVisible();
+  const parts = page.getByRole('region', { name: 'Its components', exact: true });
+  for (const name of ['Ledger service', 'Reconciliation job', 'Ledger database'])
+    await expect(parts.getByRole('link', { name, exact: true })).toBeVisible();
+  // How it talks with the rest names the part each interaction belongs to.
+  await expect(page.getByRole('region', { name: 'Depends on' })).toContainText(
+    'from Reconciliation job',
+  );
+});
+
+test('the tree of pages and search know a system', async ({ page }) => {
+  await page.goto('/#/component/transfer-service?dataset=demo');
+  const tree = page.getByRole('tree', { name: 'Pages' });
+  await expect(tree.getByRole('treeitem', { name: /^Money movement/ })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumbs' })).toContainText(
+    'Money movement',
+  );
+
+  await page.getByRole('button', { name: /Search or jump to/ }).click();
+  await page
+    .getByRole('dialog', { name: 'Search or jump to' })
+    .getByRole('combobox')
+    .fill('ledger');
+  await page.getByRole('option', { name: /^Ledger System/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ledger' })).toBeVisible();
+});

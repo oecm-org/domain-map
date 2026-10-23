@@ -185,6 +185,8 @@ function MapStage({
   onOpenPair,
   selection,
   onSelectDomain,
+  onSelectSystem,
+  onOpenSystem,
   onClearSelection,
   onOpenComponent,
   state,
@@ -211,6 +213,8 @@ function MapStage({
   const sparse = layout.mode === 'grid' || graph.edges.length > CROWDED_LINES;
   const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
   const selectedCard = selection?.kind === 'component' ? selection.id : undefined;
+  const selectedSystem = selection?.kind === 'system' ? selection.id : undefined;
+  const systemOf = useCallback((id: string) => model.components.get(id)?.systemId, [model]);
   // Pointing previews: a card or a region other than the one selected lights its lines lightly
   // and without labels, and what is selected stays lit.
   const previewCard = hoveredCard === selectedCard ? undefined : hoveredCard;
@@ -239,10 +243,10 @@ function MapStage({
     () =>
       new Set(
         graph.edges
-          .filter((edge) => selects(drawnSelection, edge, regionOf))
+          .filter((edge) => selects(drawnSelection, edge, regionOf, systemOf))
           .map((edge) => edge.key),
       ),
-    [graph.edges, drawnSelection, regionOf],
+    [graph.edges, drawnSelection, regionOf, systemOf],
   );
   const previewed = useMemo(
     () =>
@@ -268,13 +272,15 @@ function MapStage({
     }
     if (drawnSelection?.kind === 'domain')
       for (const id of layout.regions.get(drawnSelection.id)?.members ?? []) result.add(id);
+    if (selection?.kind === 'system')
+      for (const id of model.componentsBySystem.get(selection.id) ?? []) result.add(id);
     for (const edge of graph.edges)
       if (chosen.has(edge.key)) {
         result.add(edge.sourceId);
         result.add(edge.targetId);
       }
     return result;
-  }, [distances, selection, drawnSelection, layout, graph.edges, chosen]);
+  }, [distances, selection, drawnSelection, layout, model, graph.edges, chosen]);
   const hinted = useMemo(() => {
     if (previewCard === undefined) return undefined;
     const result = new Set([previewCard]);
@@ -379,7 +385,8 @@ function MapStage({
   // At the domains level a selected component or pair is its own lines, rolled up into bands
   // between the domains at their ends. Each runs along the band of all the traffic between them,
   // which steps back.
-  const rolledUp = selection?.kind === 'component' || selection?.kind === 'pair';
+  const rolledUp =
+    selection?.kind === 'component' || selection?.kind === 'pair' || selection?.kind === 'system';
   const selectionBands = useMemo<DrawnBand[]>(() => {
     if (!rolledUp) return [];
     const own = graph.edges.filter((edge) => chosen.has(edge.key));
@@ -393,6 +400,14 @@ function MapStage({
   // Zoomed out, the domain of a selected component says that it holds it.
   const regionNotes = useMemo(() => {
     const notes = new Map<string, string>();
+    if (selection?.kind === 'system') {
+      const name = model.systems.get(selection.id)?.name ?? selection.id;
+      for (const id of model.componentsBySystem.get(selection.id) ?? []) {
+        const region = regionOf(id);
+        if (region !== undefined) notes.set(region, `Selected: ${name}`);
+      }
+      return notes;
+    }
     const ids =
       selection?.kind === 'component'
         ? [selection.id]
@@ -672,6 +687,9 @@ function MapStage({
       onOpenRegion={openRegion}
       {...(onSelectDomain ? { onSelectRegion: onSelectDomain } : {})}
       {...(selectedRegion ? { selectedRegion } : {})}
+      {...(onSelectSystem ? { onSelectSystem } : {})}
+      {...(onOpenSystem ? { onOpenSystem } : {})}
+      {...(selectedSystem ? { selectedSystem } : {})}
       regionNotes={regionNotes}
       {...(selection && onClearSelection ? { onClickAway: onClearSelection } : {})}
       onHoverCard={setHoveredCard}
@@ -694,13 +712,14 @@ function touches(band: MapBand, region: string | undefined): boolean {
 }
 
 /**
- * Whether an edge is one of the lines of what is selected: a component's, a pair's, or one that
- * crosses the border of a selected domain.
+ * Whether an edge is one of the lines of what is selected: a component's, a pair's, one of a
+ * selected system's components, or one that crosses the border of a selected domain.
  */
 function selects(
   selection: GraphSelection | undefined,
   edge: GraphEdge,
   regionOf: (componentId: string) => string | undefined,
+  systemOf: (componentId: string) => string | undefined,
 ): boolean {
   const ends = [edge.sourceId, edge.targetId];
   switch (selection?.kind) {
@@ -712,6 +731,8 @@ function selects(
       return (
         (regionOf(edge.sourceId) === selection.id) !== (regionOf(edge.targetId) === selection.id)
       );
+    case 'system':
+      return ends.some((id) => systemOf(id) === selection.id);
     default:
       return false;
   }

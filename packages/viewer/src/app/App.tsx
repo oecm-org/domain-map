@@ -6,6 +6,7 @@ import { ScopeChip, useSectionCounts } from '../nav/ScopeBar.tsx';
 import { SavedViews } from '../saved/SavedViews.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { ComponentView } from '../views/ComponentView.tsx';
+import { SystemView } from '../views/SystemView.tsx';
 import { DiagnosticsView } from '../views/DiagnosticsView.tsx';
 import { FlowsView } from '../views/FlowsView.tsx';
 import { GlossaryView } from '../views/GlossaryView.tsx';
@@ -274,6 +275,7 @@ function Page() {
     <>
       {(route.name === 'overview' || route.name === 'home') && <Overview />}
       {route.name === 'component' && <ComponentView key={route.id} id={route.id} />}
+      {route.name === 'system' && <SystemView key={route.id} id={route.id} />}
       {route.name === 'pair' && <PairView first={route.first} second={route.second} />}
       {route.name === 'flows' && <FlowsView />}
       {route.name === 'flow' && (

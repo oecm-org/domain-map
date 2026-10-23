@@ -2,7 +2,10 @@ import type { DatasetModel } from '@domain-map/core';
 import { useEffect, useRef } from 'react';
 import type { GraphSelection } from '../graph/renderer.ts';
 
-/** Reads the selection of a map page from its address ("component:<id>", "pair:<a>:<b>"). */
+/**
+ * Reads the selection of a map page from its address ("component:<id>", "domain:<id>",
+ * "system:<id>", "pair:<a>:<b>").
+ */
 export function parseSelection(
   model: DatasetModel,
   text: string | null,
@@ -10,6 +13,7 @@ export function parseSelection(
   const [kind, first, second] = (text ?? '').split(':');
   if (kind === 'component' && first && model.components.has(first)) return { kind, id: first };
   if (kind === 'domain' && first && model.domains.has(first)) return { kind, id: first };
+  if (kind === 'system' && first && model.systems.has(first)) return { kind, id: first };
   if (kind === 'pair' && first && second && model.components.has(first))
     return model.components.has(second) ? { kind, sourceId: first, targetId: second } : undefined;
   return undefined;

@@ -38,7 +38,7 @@ describe('the inventory of components', () => {
 
   it('takes the lifecycle and whether a component is peripheral', () => {
     const small = buildModel({
-      specVersion: '0.5',
+      specVersion: '0.6',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'old', name: 'Old', kind: 'service', lifecycle: 'retired' },

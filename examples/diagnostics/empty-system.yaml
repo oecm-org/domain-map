@@ -1,0 +1,7 @@
+# empty-system: no component names the system.
+specVersion: '0.6'
+dataset: { id: fixture, name: Empty system }
+systems:
+  - { id: orders, name: Orders }
+components:
+  - { id: orders-api, name: Orders API, kind: service }

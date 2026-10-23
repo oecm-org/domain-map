@@ -99,6 +99,8 @@ export function compactLayout(model: DatasetModel, order: readonly string[]): Ma
     arrangement: 'grid',
     regions,
     cards,
+    // A route or a neighbourhood shows its components without the frames of their systems.
+    systems: new Map(),
     bounds: boundsOf(regions.values()),
   };
 }

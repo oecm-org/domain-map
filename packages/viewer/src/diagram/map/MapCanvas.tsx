@@ -42,11 +42,13 @@ import {
   LEVELS,
   MapActionsContext,
   RegionView,
+  SystemView,
   type CardNode,
   type Emphasis,
   type Level,
   type MapActions,
   type RegionNode,
+  type SystemNode,
 } from './views.tsx';
 import { Bubble } from '../Bubble.tsx';
 
@@ -117,6 +119,12 @@ export interface MapCanvasProps {
   onSelectRegion?(id: string): void;
   /** The region drawn as selected. */
   selectedRegion?: string;
+  /** The name of a system's frame selects it when this is given. */
+  onSelectSystem?(id: string): void;
+  /** Opens a system's page, from the name of its frame. */
+  onOpenSystem?(id: string): void;
+  /** The system drawn as selected. */
+  selectedSystem?: string;
   /** What regions hold of the selection, such as a selected component, said when zoomed out. */
   regionNotes?: ReadonlyMap<string, string>;
   /**
@@ -158,7 +166,7 @@ type ArcEdge = Edge<
 
 const NONE: readonly never[] = [];
 
-const nodeTypes = { 'map-region': RegionView, 'map-card': CardView };
+const nodeTypes = { 'map-region': RegionView, 'map-system': SystemView, 'map-card': CardView };
 const arcTypes = { 'map-arc': ArcView };
 
 /** The node ID of a component's card, for extra edges. */
@@ -231,6 +239,9 @@ export function MapCanvas({
   onOpenRegion,
   onSelectRegion,
   selectedRegion,
+  onSelectSystem,
+  onOpenSystem,
+  selectedSystem,
   regionNotes,
   onClickAway,
   onHoverCard,
@@ -323,6 +334,8 @@ export function MapCanvas({
       },
       ...(onOpenRegion ? { openRegion: onOpenRegion } : {}),
       ...(onSelectRegion ? { selectRegion: onSelectRegion } : {}),
+      ...(onSelectSystem ? { selectSystem: onSelectSystem } : {}),
+      ...(onOpenSystem ? { openSystem: onOpenSystem } : {}),
     };
   }, [
     model,
@@ -392,6 +405,34 @@ export function MapCanvas({
         draggable: false,
       } satisfies RegionNode);
     }
+    for (const frame of layout.systems.values()) {
+      if (!frame.members.some((id) => shown.has(id))) continue;
+      const region = layout.regions.get(frame.regionId);
+      const selected = frame.systemId === selectedSystem;
+      result.push({
+        id: `system:${frame.key}`,
+        type: 'map-system',
+        position: { x: frame.x, y: frame.y },
+        width: frame.width,
+        height: frame.height,
+        hidden: level === 0,
+        data: {
+          frame,
+          slot: domainSlot(model, region?.domain ? region.id : undefined),
+          emphasis: selected
+            ? 'lit'
+            : lit === undefined || frame.members.some((id) => lit.has(id))
+              ? 'normal'
+              : 'dim',
+          selected,
+        },
+        className: 'map-system-node',
+        zIndex: 1,
+        selectable: false,
+        focusable: false,
+        draggable: false,
+      } satisfies SystemNode);
+    }
     for (const card of layout.cards.values()) {
       if (!shown.has(card.id)) continue;
       const region = layout.regions.get(card.regionId);
@@ -439,6 +480,7 @@ export function MapCanvas({
     marks,
     customizeCard,
     selectedRegion,
+    selectedSystem,
     regionNotes,
     room,
   ]);

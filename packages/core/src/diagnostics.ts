@@ -31,7 +31,10 @@ export const DIAGNOSTIC_SEVERITY = {
   'missing-targets': 'warning',
   'environment-mismatch': 'warning',
   'isolated-component': 'warning',
+  'system-domain-mismatch': 'warning',
+  'empty-system': 'warning',
   'uncovered-component': 'info',
+  'system-candidate': 'info',
   'flow-without-phases': 'info',
   'migrated-spec-version': 'info',
 } as const satisfies Record<string, Severity>;

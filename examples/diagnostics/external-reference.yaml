@@ -1,5 +1,5 @@
 # external-reference: an embedded document refers to another file or URL, which is never fetched.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: External reference }
 documents:
   - id: orders-openapi

@@ -29,6 +29,8 @@ function pageKeyOf(result: SearchResult): string | undefined {
   switch (result.type) {
     case 'component':
       return `component/${result.id}`;
+    case 'system':
+      return `system/${result.id}`;
     case 'flow':
       return `flow/${result.id}`;
     case 'document':

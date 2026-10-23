@@ -7,6 +7,8 @@ import { boundsOf, type Box, type Point } from '../paths.ts';
 export const CARD = { width: 240, height: 164 };
 /** Room for the region name above its cards. */
 export const REGION_PADDING = { top: 92, side: 48, bottom: 48 };
+/** Room for a system's name above its cards, and around them inside its frame. */
+export const SYSTEM_PADDING = { top: 52, side: 24, bottom: 24 };
 /** Space between cards, and between regions. */
 const GAP = 40;
 /**
@@ -45,6 +47,20 @@ export interface MapCard extends Box {
   regionId: string;
 }
 
+/**
+ * The frame of a system around its cards, inside a region. A system whose components serve
+ * several domains has a frame in each of their regions.
+ */
+export interface MapSystem extends Box {
+  /** "<region>|<system>" */
+  key: string;
+  systemId: string;
+  name: string;
+  regionId: string;
+  /** Its components in the region, in dataset order. */
+  members: readonly string[];
+}
+
 /** One picture for every zoom level and every page; filters only hide cards. */
 /**
  * How each region arranges its cards: in layers along the interactions inside it, in a grid, or
@@ -59,6 +75,8 @@ export interface MapLayout {
   arrangement: Arrangement;
   regions: ReadonlyMap<string, MapRegion>;
   cards: ReadonlyMap<string, MapCard>;
+  /** The frames of systems, by key. */
+  systems: ReadonlyMap<string, MapSystem>;
   bounds: Box;
 }
 
@@ -123,75 +141,154 @@ export async function layoutMap(
     'elk.randomSeed': '3',
   });
 
+  const standsBack = (id: string) => nodes.get(id)?.background === true;
   // Mixed: each chain of cards linked by interactions inside their region is laid out in layers,
   // as a tile of its own. Retired and peripheral cards stay out of the chains and stand last,
   // so that the map of the system, which leaves them out, has no gaps between the others.
+  const chainsOf = async (key: string, ids: readonly string[]): Promise<Block[]> => {
+    const core = ids.filter((id) => !standsBack(id));
+    const edges = innerEdges(core);
+    const groups = linkedGroups(core, edges);
+    if (groups.length === 0) return [];
+    const linked = groups.flat();
+    const result = await elk({
+      id: `chains:${key}`,
+      layoutOptions: layered('[top=0,left=0,bottom=0,right=0]'),
+      children: linked.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
+      edges,
+    });
+    const at = new Map(
+      (result.children ?? []).map((card) => [
+        card.id.slice('card:'.length),
+        { x: card.x ?? 0, y: card.y ?? 0 },
+      ]),
+    );
+    return groups.map((group) => {
+      const boxes = group.map((id) => ({ ...(at.get(id) ?? { x: 0, y: 0 }), ...sizeOf(id) }));
+      const box = boundsOf(boxes);
+      return {
+        width: box.width,
+        height: box.height,
+        places: new Map(
+          group.map((id) => {
+            const point = at.get(id) ?? { x: 0, y: 0 };
+            return [id, { x: point.x - box.x, y: point.y - box.y }];
+          }),
+        ),
+      };
+    });
+  };
+
+  // A system's cards stand together inside its frame, arranged as a region arranges its own.
+  const systemNames = new Map((graph.systems ?? []).map((system) => [system.id, system.name]));
+  const systemOf = (id: string) => {
+    const systemId = nodes.get(id)?.systemId;
+    return systemId !== undefined && systemNames.has(systemId) ? systemId : undefined;
+  };
+  const systemBlock = async (key: string, systemId: string, ids: string[]): Promise<Block> => {
+    const content =
+      mode === 'grid'
+        ? gridOf(ids, sizeOf)
+        : arranged === 'grid'
+          ? gridOf(tidy(ids), sizeOf)
+          : mixedOf(await chainsOf(key, ids), tidy(ids), sizeOf, standsBack);
+    return {
+      width: content.width + SYSTEM_PADDING.side * 2,
+      height: content.height + SYSTEM_PADDING.top + SYSTEM_PADDING.bottom,
+      places: new Map(
+        [...content.places].map(([id, at]) => [
+          id,
+          { x: at.x + SYSTEM_PADDING.side, y: at.y + SYSTEM_PADDING.top },
+        ]),
+      ),
+      systemId,
+    };
+  };
+  const systemBlocks = new Map<string, Block[]>();
   const chains = new Map<string, Block[]>();
-  if (arranged === 'mixed')
-    await Promise.all(
-      places.map(async (place) => {
-        const core = place.members.filter((id) => !nodes.get(id)?.background);
-        const edges = innerEdges(core);
-        const groups = linkedGroups(core, edges);
-        if (groups.length === 0) return;
-        const linked = groups.flat();
-        const result = await elk({
-          id: `chains:${place.id}`,
-          layoutOptions: layered('[top=0,left=0,bottom=0,right=0]'),
-          children: linked.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
-          edges,
-        });
-        const at = new Map(
-          (result.children ?? []).map((card) => [
-            card.id.slice('card:'.length),
-            { x: card.x ?? 0, y: card.y ?? 0 },
-          ]),
-        );
+  await Promise.all(
+    places.map(async (place) => {
+      const bySystem = new Map<string, string[]>();
+      for (const id of place.members) {
+        const systemId = systemOf(id);
+        if (systemId !== undefined) bySystem.set(systemId, [...(bySystem.get(systemId) ?? []), id]);
+      }
+      systemBlocks.set(
+        place.id,
+        await Promise.all(
+          [...bySystem].map(([systemId, ids]) =>
+            systemBlock(`${place.id}|${systemId}`, systemId, ids),
+          ),
+        ),
+      );
+      if (arranged === 'mixed')
         chains.set(
           place.id,
-          groups.map((group) => {
-            const boxes = group.map((id) => ({ ...(at.get(id) ?? { x: 0, y: 0 }), ...sizeOf(id) }));
-            const box = boundsOf(boxes);
-            return {
-              width: box.width,
-              height: box.height,
-              places: new Map(
-                group.map((id) => {
-                  const point = at.get(id) ?? { x: 0, y: 0 };
-                  return [id, { x: point.x - box.x, y: point.y - box.y }];
-                }),
-              ),
-            };
-          }),
+          await chainsOf(
+            place.id,
+            place.members.filter((id) => systemOf(id) === undefined),
+          ),
         );
-      }),
-    );
+    }),
+  );
 
   // In a grid, and in a mixed region, cards stand at fixed places inside their region before
-  // packing.
+  // packing; so do the frames of systems, wherever they are.
   const grids = new Map<string, Map<string, Point>>();
+  const frames = new Map<string, Map<Block, Point>>();
   const children: ElkNode[] = places.map((place) => {
-    if (arranged === 'layered')
+    const blocks = systemBlocks.get(place.id) ?? [];
+    if (arranged === 'layered') {
+      // A system stands in the layers as one node the size of its frame.
+      const nodeOf = (id: string) => {
+        const systemId = systemOf(id);
+        return systemId === undefined ? `card:${id}` : `system:${systemId}`;
+      };
+      const seen = new Set<string>();
+      const edges = innerEdges(place.members).flatMap((edge) => {
+        const source = nodeOf((edge.sources[0] ?? '').slice('card:'.length));
+        const target = nodeOf((edge.targets[0] ?? '').slice('card:'.length));
+        const key = `${source}>${target}`;
+        if (source === target || seen.has(key)) return [];
+        seen.add(key);
+        return [{ id: `edge:${key}`, sources: [source], targets: [target] }];
+      });
       return {
         id: `region:${place.id}`,
         layoutOptions: layered(
           `[top=${REGION_PADDING.top},left=${REGION_PADDING.side},bottom=${REGION_PADDING.bottom},right=${REGION_PADDING.side}]`,
         ),
-        children: place.members.map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
-        edges: innerEdges(place.members),
+        children: [
+          ...blocks.map((block) => ({
+            id: `system:${block.systemId}`,
+            width: block.width,
+            height: block.height,
+          })),
+          ...place.members
+            .filter((id) => systemOf(id) === undefined)
+            .map((id) => ({ id: `card:${id}`, ...sizeOf(id) })),
+        ],
+        edges,
       };
-    const content =
-      mode === 'grid'
-        ? gridOf(place.members, sizeOf)
-        : arranged === 'grid'
-          ? gridOf(tidy(place.members), sizeOf)
-          : mixedOf(
-              chains.get(place.id) ?? [],
-              tidy(place.members),
-              sizeOf,
-              (id) => nodes.get(id)?.background === true,
-            );
+    }
+    const order = mode === 'grid' ? place.members : tidy(place.members);
+    if (blocks.length === 0 && arranged === 'grid') {
+      const content = gridOf(order, sizeOf);
+      grids.set(place.id, content.places);
+      return {
+        id: `region:${place.id}`,
+        width: content.width + REGION_PADDING.side * 2,
+        height: content.height + REGION_PADDING.top + REGION_PADDING.bottom,
+      };
+    }
+    const content = mixedOf(
+      [...blocks, ...(chains.get(place.id) ?? [])],
+      order,
+      sizeOf,
+      mode === 'grid' ? undefined : standsBack,
+    );
     grids.set(place.id, content.places);
+    frames.set(place.id, content.blocks);
     return {
       id: `region:${place.id}`,
       width: content.width + REGION_PADDING.side * 2,
@@ -213,6 +310,7 @@ export async function layoutMap(
 
   const regions = new Map<string, MapRegion>();
   const cards = new Map<string, MapCard>();
+  const systems = new Map<string, MapSystem>();
   const byId = new Map(places.map((place) => [`region:${place.id}`, place]));
   for (const child of result.children ?? []) {
     const place = byId.get(child.id);
@@ -225,29 +323,79 @@ export async function layoutMap(
       height: child.height ?? 0,
     };
     regions.set(place.id, region);
+    const blocks = systemBlocks.get(place.id) ?? [];
+    // Where each system's block stands in the region, before the cards move to the middle.
+    const blockAt = new Map<Block, Point>(frames.get(place.id) ?? []);
     const grid = grids.get(place.id);
-    const inner: MapCard[] = grid
-      ? place.members.map((id) => {
-          const at = grid.get(id) ?? { x: 0, y: 0 };
-          return { id, regionId: place.id, ...sizeOf(id), x: at.x, y: at.y };
-        })
-      : (child.children ?? []).map((card) => ({
-          id: card.id.slice('card:'.length),
-          regionId: place.id,
-          x: card.x ?? 0,
-          y: card.y ?? 0,
-          width: card.width ?? CARD.width,
-          height: card.height ?? CARD.height,
-        }));
-    const extent = boundsOf(inner);
+    const inner: MapCard[] = [];
+    if (grid) {
+      for (const id of place.members) {
+        const at = grid.get(id) ?? { x: 0, y: 0 };
+        inner.push({ id, regionId: place.id, ...sizeOf(id), x: at.x, y: at.y });
+      }
+    } else {
+      for (const node of child.children ?? []) {
+        if (node.id.startsWith('system:')) {
+          const block = blocks.find((item) => `system:${item.systemId}` === node.id);
+          if (!block) continue;
+          const at = { x: node.x ?? 0, y: node.y ?? 0 };
+          blockAt.set(block, at);
+          for (const [id, point] of block.places)
+            inner.push({
+              id,
+              regionId: place.id,
+              ...sizeOf(id),
+              x: at.x + point.x,
+              y: at.y + point.y,
+            });
+        } else
+          inner.push({
+            id: node.id.slice('card:'.length),
+            regionId: place.id,
+            x: node.x ?? 0,
+            y: node.y ?? 0,
+            width: node.width ?? CARD.width,
+            height: node.height ?? CARD.height,
+          });
+      }
+    }
+    const boxes = blocks.flatMap((block) => {
+      const at = blockAt.get(block);
+      return at
+        ? [{ block, box: { x: at.x, y: at.y, width: block.width, height: block.height } }]
+        : [];
+    });
+    const extent = boundsOf([...inner, ...boxes.map((item) => item.box)]);
     const shiftX = (region.width - extent.width) / 2 - extent.x;
     const room = region.height - REGION_PADDING.top - REGION_PADDING.bottom;
     const shiftY = REGION_PADDING.top + Math.max(0, (room - extent.height) / 2) - extent.y;
     for (const card of inner) {
       cards.set(card.id, { ...card, x: region.x + card.x + shiftX, y: region.y + card.y + shiftY });
     }
+    for (const { block, box } of boxes) {
+      const systemId = block.systemId ?? '';
+      const key = `${place.id}|${systemId}`;
+      systems.set(key, {
+        key,
+        systemId,
+        name: systemNames.get(systemId) ?? systemId,
+        regionId: place.id,
+        members: place.members.filter((id) => block.places.has(id)),
+        x: region.x + box.x + shiftX,
+        y: region.y + box.y + shiftY,
+        width: box.width,
+        height: box.height,
+      });
+    }
   }
-  return { mode, arrangement: arranged, regions, cards, bounds: boundsOf(regions.values()) };
+  return {
+    mode,
+    arrangement: arranged,
+    regions,
+    cards,
+    systems,
+    bounds: boundsOf(regions.values()),
+  };
 }
 
 /** Cards laid out together, with their size. */
@@ -255,6 +403,8 @@ interface Block {
   width: number;
   height: number;
   places: Map<string, Point>;
+  /** The system whose frame the block is. */
+  systemId?: string;
 }
 
 /**
@@ -378,8 +528,10 @@ function mixedOf(
     x = 0;
     rowHeight = 0;
   };
+  const blocks = new Map<Block, Point>();
   for (const chain of chains) {
     if (x > 0 && x + chain.width > rowWidth) endRow();
+    blocks.set(chain, { x, y });
     for (const [id, at] of chain.places) places.set(id, { x: x + at.x, y: y + at.y });
     width = Math.max(width, x + chain.width);
     x += chain.width + GAP;
@@ -394,7 +546,7 @@ function mixedOf(
     fill(0, y, { width: rowWidth, height: rows * (cell.height + GAP) - GAP });
     y += rows * (cell.height + GAP);
   }
-  return { places, width, height: Math.max(0, y - GAP) };
+  return { places, blocks, width, height: Math.max(0, y - GAP) };
 }
 
 /**

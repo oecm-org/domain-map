@@ -1,5 +1,5 @@
 # The smallest useful dataset: two components and one interaction between them.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset:
   id: minimal-example
   name: Minimal example

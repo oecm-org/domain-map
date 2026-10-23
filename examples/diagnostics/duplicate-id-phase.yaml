@@ -1,5 +1,5 @@
 # duplicate-id: two phases of one flow share an ID.
-specVersion: '0.5'
+specVersion: '0.6'
 dataset: { id: fixture, name: Duplicate phase ID }
 components:
   - { id: shop, name: Shop, kind: service }
