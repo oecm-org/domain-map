@@ -34,6 +34,7 @@ import {
 } from './layout.ts';
 import type { Box } from '../paths.ts';
 import { useLevel, useLevelPin } from './level.tsx';
+import { PlaceTag } from './place.tsx';
 import { onMapZoom } from './zoom.ts';
 import './map.css';
 import {
@@ -752,6 +753,13 @@ export function MapLegend() {
             {text}
           </li>
         ))}
+        <li>
+          <span className="map-legend-places">
+            <PlaceTag site="cloud" />
+            <PlaceTag site="datacenter" />
+          </span>
+          Where it runs, as deployed
+        </li>
       </ul>
     </Bubble>
   );

@@ -610,3 +610,36 @@ button.map-region-title:focus-visible,
   background: var(--accent-soft);
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--accent) 55%, transparent);
 }
+
+/* Where a component runs: in the cloud, on-premise, or both, in the corner of its card. */
+.map-card-place {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 3px;
+}
+
+.map-card-place-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+  background: rgb(127 127 127 / 12%);
+}
+
+/* On-premise stands out a little more, as most systems now run mostly in the cloud. */
+.map-card-place-datacenter {
+  color: var(--text);
+  background: rgb(127 127 127 / 22%);
+}
+
+.map-legend-places {
+  display: inline-flex;
+  gap: 3px;
+}

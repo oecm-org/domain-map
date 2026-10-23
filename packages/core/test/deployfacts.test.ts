@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import {
   boundaryOf,
   buildModel,
+  componentPlaces,
   describeDeployment,
   placementLabel,
   validateText,
@@ -23,7 +24,7 @@ const ids = (nodes: readonly DeploymentResourceNode[]): string[] =>
   nodes.flatMap((node) => [node.resource.id, ...ids(node.children)]);
 
 describe('where the demo runs', () => {
-  test('a component runs in the cloud, in the data center, outside or nowhere recorded', () => {
+  test('a component runs in the cloud, on-premise, outside or nowhere recorded', () => {
     expect(facts.site('wallet-service', 'production')).toBe('cloud');
     expect(facts.site('ledger-service', 'production')).toBe('datacenter');
     expect(facts.site('payment-provider', 'production')).toBe('outside');
@@ -123,9 +124,61 @@ describe('deployment without environments', () => {
     expect(only.environment).toBeUndefined();
     expect(only.running).toEqual(new Set(['app', 'partner']));
     expect(only.crossings.map((item) => boundaryOf(item))).toEqual([
-      'Data center ↔ Outside systems',
+      'On-premise ↔ Outside systems',
     ]);
     expect(tiny.hosting('app', undefined)).toBe('machine');
     expect(tiny.rows().map((row) => row.notes)).toEqual([[], ['Outside: run by someone else.']]);
+  });
+});
+
+describe('the places a component runs in', () => {
+  const model = buildModel({
+    specVersion: '0.5',
+    dataset: { id: 'places', name: 'Places' },
+    environments: [
+      { id: 'production', name: 'Production' },
+      { id: 'staging', name: 'Staging' },
+    ],
+    components: [
+      { id: 'reports', name: 'Reports', kind: 'job' },
+      { id: 'shop', name: 'Shop', kind: 'service' },
+      { id: 'provider', name: 'Provider', kind: 'external-system' },
+    ],
+    deploymentResources: [
+      { id: 'hall', name: 'Server hall', kind: 'datacenter', provider: 'on-premise' },
+      { id: 'account', name: 'Cloud account', kind: 'cloud-account', provider: 'aws' },
+    ],
+    deployments: [
+      {
+        id: 'reports-production',
+        componentId: 'reports',
+        resourceId: 'hall',
+        environmentId: 'production',
+      },
+      {
+        id: 'reports-staging',
+        componentId: 'reports',
+        resourceId: 'account',
+        environmentId: 'staging',
+      },
+      { id: 'shop-everywhere', componentId: 'shop', resourceId: 'account' },
+    ],
+  } as Dataset);
+
+  test('are one place in every environment, or each place with its environments', () => {
+    expect(componentPlaces(model, 'shop')).toEqual([
+      { site: 'cloud', environmentIds: ['production', 'staging'] },
+    ]);
+    expect(componentPlaces(model, 'reports')).toEqual([
+      { site: 'datacenter', environmentIds: ['production'] },
+      { site: 'cloud', environmentIds: ['staging'] },
+    ]);
+  });
+
+  test('are the place of the environment chosen, and none for an outside system', () => {
+    expect(componentPlaces(model, 'reports', 'staging')).toEqual([
+      { site: 'cloud', environmentIds: ['staging'] },
+    ]);
+    expect(componentPlaces(model, 'provider')).toEqual([]);
   });
 });

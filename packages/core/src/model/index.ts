@@ -75,10 +75,12 @@ export {
 } from './datafacts.ts';
 export {
   boundaryOf,
+  componentPlaces,
   DEPLOYMENT_HOSTING_LABEL,
   DEPLOYMENT_SITE_LABEL,
   describeDeployment,
   placementLabel,
+  type ComponentPlace,
   type DeploymentCrossing,
   type DeploymentFacts,
   type DeploymentHosting,
