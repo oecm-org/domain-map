@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/apostx/domain-map/compare/v0.20.0...v0.21.0) (2026-10-23)
+
+
+### Features
+
+* **viewer:** say on each map card whether its component runs in the cloud or on-premise ([#116](https://github.com/apostx/domain-map/issues/116)) ([dfe6a6c](https://github.com/apostx/domain-map/commit/dfe6a6c4ecff14fed4ba6f6c406a0203cb6eaed4))
+
 ## [0.20.0](https://github.com/apostx/domain-map/compare/v0.19.0...v0.20.0) (2026-10-22)
 
 
