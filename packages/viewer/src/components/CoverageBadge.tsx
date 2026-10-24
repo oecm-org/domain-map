@@ -1,15 +1,16 @@
 import {
   componentVersions,
   coverageStatus,
+  sourceAgeInDays,
   type Coverage,
   type CoverageStatus,
-  type DatasetModel,
   type RunningVersion,
 } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
+import { HoverCard } from './HoverCard.tsx';
 import { useHref } from './links.tsx';
-import { sourceSummary } from './Sources.tsx';
+import { ageText, sourceLabel } from './Sources.tsx';
 
 export const COVERAGE_TEXT: Record<Coverage, { label: string; title: string; tone: string }> = {
   covered: { label: 'covered', title: 'Its own code or configuration was analyzed', tone: 'info' },
@@ -48,57 +49,94 @@ export function CoverageBadge({
   );
 }
 
-/** Where a version runs, in words: "Production runs 3.9.0". */
-function runsText(model: DatasetModel, running: RunningVersion): string {
-  const where =
-    running.environmentId === undefined
-      ? 'Every environment'
-      : (model.environments.get(running.environmentId)?.name ?? running.environmentId);
-  return `${where} runs ${running.version}`;
-}
-
 /**
- * The coverage of a component, as a link to its row in the inventory; on hover, what it rests on:
- * each source with its version and commit and when it was read. When a version runs that its
- * description was not read at, a second badge says that the description may be out of date.
+ * The coverage of a component, as a chip that leads to its row in the inventory. Resting on it
+ * opens what its description rests on, one fact a line: each source with its version, commit and
+ * when it was read, and the versions that run, a version no source was read at marked.
  */
 export function ComponentCoverageBadge({ id }: { id: string }) {
   const { model } = useModel();
   const { now } = useFilterContext();
   const href = useHref();
   const status = coverageStatus(model, id);
+  if (!status.coverage) return null;
+  const text = COVERAGE_TEXT[status.coverage];
   const versions = componentVersions(model, id);
-  const read = versions.described.map((item) => item.version).join(', ');
-  const behind =
-    versions.newer.length > 0
-      ? `${versions.newer.map((item) => runsText(model, item)).join('; ')}; its description was read at ${read}.`
-      : undefined;
-  if (!status.coverage && !behind) return null;
-  const text = status.coverage ? COVERAGE_TEXT[status.coverage] : undefined;
-  const title = [
-    text ? `${text.title}.` : '',
-    ...status.sources.map((source) => `From ${sourceSummary(model, source, now)}.`),
-    ...versions.running.map((item) => `${runsText(model, item)}.`),
-    'Opens its row in the inventory.',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const newer = new Set(versions.newer);
+  const where = (running: RunningVersion) =>
+    running.environmentId === undefined
+      ? 'Everywhere'
+      : (model.environments.get(running.environmentId)?.name ?? running.environmentId);
   return (
     <span className="badges">
-      {text && (
-        <a
-          className={`badge badge-${text.tone} badge-link`}
-          href={href(['inventory'], { q: id })}
-          title={title}
-        >
-          {text.label}
-        </a>
-      )}
-      {behind && (
-        <span className="badge badge-warning" title={behind}>
-          may be out of date
-        </span>
-      )}
+      <HoverCard
+        label={`How well ${model.components.get(id)?.name ?? id} is known`}
+        trigger={(describedBy) => (
+          <a
+            className={`badge badge-${text.tone} badge-link`}
+            href={href(['inventory'], { q: id })}
+            aria-describedby={describedBy}
+          >
+            {text.label}
+          </a>
+        )}
+      >
+        <span className={`hovercard-title tone-${text.tone}`}>{text.label}</span>
+        <span className="hovercard-lead">{text.title}.</span>
+        {status.sources.map((source) => {
+          const age = sourceAgeInDays(source, now);
+          return (
+            <dl key={source.id} className="hovercard-facts">
+              <dt>Source</dt>
+              <dd>{sourceLabel(model, source).replace(/\.$/, '')}</dd>
+              {source.version !== undefined && (
+                <>
+                  <dt>Version</dt>
+                  <dd>
+                    <code className="hovercard-version">{source.version}</code>
+                  </dd>
+                </>
+              )}
+              {source.commit !== undefined && (
+                <>
+                  <dt>Commit</dt>
+                  <dd>
+                    <code>{source.commit.slice(0, 12)}</code>
+                  </dd>
+                </>
+              )}
+              {source.capturedAt !== undefined && (
+                <>
+                  <dt>Read</dt>
+                  <dd>
+                    {source.capturedAt}
+                    {age !== undefined && <span className="muted"> · {ageText(age)}</span>}
+                  </dd>
+                </>
+              )}
+            </dl>
+          );
+        })}
+        {versions.running.length > 0 && (
+          <dl className="hovercard-facts">
+            <dt>Runs</dt>
+            <dd>
+              {versions.running.map((running, index) => (
+                <span key={`${running.environmentId ?? ''}-${index}`} className="hovercard-run">
+                  {where(running)}{' '}
+                  <code
+                    className={newer.has(running) ? 'hovercard-version-other' : 'hovercard-version'}
+                    title={newer.has(running) ? 'No source was read at this version' : undefined}
+                  >
+                    {running.version}
+                  </code>
+                </span>
+              ))}
+            </dd>
+          </dl>
+        )}
+        <span className="hovercard-hint">Opens its row in the inventory</span>
+      </HoverCard>
     </span>
   );
 }
