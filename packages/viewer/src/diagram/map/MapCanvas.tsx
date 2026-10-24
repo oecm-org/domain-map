@@ -39,6 +39,7 @@ import { onMapZoom } from './zoom.ts';
 import './map.css';
 import {
   CardView,
+  LEVEL_RETURNS,
   LEVELS,
   MapActionsContext,
   RegionView,
@@ -729,17 +730,25 @@ function startAngle(curve: Arc): number {
 }
 
 /**
- * Buttons that zoom to the domains, the components or their details. Where the map lets the
- * reader keep a level, Auto comes first: it follows the zoom and marks the level shown lightly,
- * and a level chosen is kept whatever the zoom, until Auto is chosen again.
+ * Buttons for the domains, the components or their details. Where the map lets the reader keep a
+ * level, Auto comes first: it follows the zoom and marks the level shown lightly, and a level
+ * chosen is kept whatever the zoom, until Auto is chosen again. Choosing a level leaves the
+ * camera where it is, as the reader chooses it to see more of what is in view; only cards too
+ * small to read there bring the camera in to the level's own zoom, around the same point. Where a
+ * level cannot be kept, its button zooms to it.
  */
 export function LevelControl({ domains }: { domains?: () => Camera | undefined }) {
   const flow = useReactFlow();
   const level = useLevel();
   const keep = useLevelPin();
   const go = (index: number) => {
-    keep?.pin(index as Level);
     const zoom = LEVELS[index]?.zoom ?? 1;
+    if (keep) {
+      keep.pin(index as Level);
+      if (index > 0 && flow.getZoom() < (LEVEL_RETURNS[0] ?? 0))
+        void flow.zoomTo(zoom, { duration: motion(400) });
+      return;
+    }
     // On a large map the domains need less than the usual zoom to be seen together.
     const whole = index === 0 ? domains?.() : undefined;
     if (whole && whole.zoom < zoom)
