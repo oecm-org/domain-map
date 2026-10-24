@@ -9,7 +9,7 @@ import {
 } from '@domain-map/core';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { CoverageBadge } from '../components/CoverageBadge.tsx';
+import { ComponentCoverageBadge, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
@@ -214,7 +214,7 @@ function Preview({
           {component.purpose && <p>{component.purpose}</p>}
           <p className="inspector-facts">
             {Object.values(component.technology ?? {}).join(', ')}{' '}
-            <CoverageBadge status={coverageStatus(model, component.id)} />
+            <ComponentCoverageBadge id={component.id} />
             <LifecycleBadge component={component} />
             <PresenceBadge element={component} />
           </p>

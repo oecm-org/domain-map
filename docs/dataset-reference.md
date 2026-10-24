@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.6, as the
-[schema](../packages/schema/spec/0.6/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.7, as the
+[schema](../packages/schema/spec/0.7/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -18,7 +18,7 @@ A self-contained description of a software system: its components, where they ru
 
 | Field                 | Type                                                | Required | Description                                                                                                                                                                           |
 | --------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.6` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
+| `specVersion`         | `0.7` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
 | `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                                                       |
 | `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                                                            |
 | `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                                                                      |
@@ -260,13 +260,14 @@ A component running on a resource, in one environment or in all of them.
 
 Used in: top level `deployments`.
 
-| Field           | Type          | Required | Description                                                                     |
-| --------------- | ------------- | -------- | ------------------------------------------------------------------------------- |
-| `id`            | ID            | yes      |                                                                                 |
-| `componentId`   | ID            | yes      | The component that runs.                                                        |
-| `resourceId`    | ID            | yes      | The resource it runs on, as deep as known: a namespace rather than its cluster. |
-| `environmentId` | ID            |          | The environment of this deployment; missing means every environment.            |
-| `description`   | Markdown text |          | Details such as the number of instances or how it is started.                   |
+| Field           | Type          | Required | Description                                                                                                                                                                   |
+| --------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | ID            | yes      |                                                                                                                                                                               |
+| `componentId`   | ID            | yes      | The component that runs.                                                                                                                                                      |
+| `resourceId`    | ID            | yes      | The resource it runs on, as deep as known: a namespace rather than its cluster.                                                                                               |
+| `environmentId` | ID            |          | The environment of this deployment; missing means every environment.                                                                                                          |
+| `version`       | string        |          | The version that runs there, as the deployment names it, such as an image tag or the app version of a chart. Viewers compare it with the version the description was read at. |
+| `description`   | Markdown text |          | Details such as the number of instances or how it is started.                                                                                                                 |
 
 ## Interaction
 
@@ -663,17 +664,18 @@ Where facts come from, with the date it was read and, for a repository, the comm
 
 Used in: top level `sources`.
 
-| Field          | Type                                     | Required | Description                                                                                                                                              |
-| -------------- | ---------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`           | ID                                       | yes      |                                                                                                                                                          |
-| `kind`         | one of `repository`, `document`, `other` | yes      | repository: code or configuration at a commit. document: documentation or a contract. other: anything else, such as a database export or a conversation. |
-| `repositoryId` | ID                                       |          | The repository, for code and configuration.                                                                                                              |
-| `commit`       | string                                   |          | The commit the facts were read at, so that an update can tell what changed.                                                                              |
-| `path`         | string                                   |          | A file or folder within the repository.                                                                                                                  |
-| `documentId`   | ID                                       |          | The embedded document, for a document source.                                                                                                            |
-| `url`          | URL                                      |          | Where people can see the source.                                                                                                                         |
-| `capturedAt`   | date or date-time                        |          | When the source was read.                                                                                                                                |
-| `description`  | Markdown text                            |          | What the source is.                                                                                                                                      |
+| Field          | Type                                     | Required | Description                                                                                                                                                            |
+| -------------- | ---------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | ID                                       | yes      |                                                                                                                                                                        |
+| `kind`         | one of `repository`, `document`, `other` | yes      | repository: code or configuration at a commit. document: documentation or a contract. other: anything else, such as a database export or a conversation.               |
+| `repositoryId` | ID                                       |          | The repository, for code and configuration.                                                                                                                            |
+| `commit`       | string                                   |          | The commit the facts were read at, so that an update can tell what changed.                                                                                            |
+| `version`      | string                                   |          | The version of what was read, as its project names it: the release tag at the commit or the version in its build file, such as 2.4.0; for a document, its own version. |
+| `path`         | string                                   |          | A file or folder within the repository.                                                                                                                                |
+| `documentId`   | ID                                       |          | The embedded document, for a document source.                                                                                                                          |
+| `url`          | URL                                      |          | Where people can see the source.                                                                                                                                       |
+| `capturedAt`   | date or date-time                        |          | When the source was read.                                                                                                                                              |
+| `description`  | Markdown text                            |          | What the source is.                                                                                                                                                    |
 
 ## Value types
 

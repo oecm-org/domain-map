@@ -1629,7 +1629,7 @@ export function marketplaceDataset(): Dataset {
   const { resources, deployments } = marketplaceDeployments(components);
 
   return {
-    specVersion: '0.6',
+    specVersion: '0.7',
     dataset: {
       id: 'marketplace-demo',
       name: 'Online marketplace (demo)',

@@ -153,6 +153,7 @@ export {
   type SitePageKind,
 } from './site.ts';
 export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
+export { componentVersions, type ComponentVersions, type RunningVersion } from './versions.ts';
 export {
   describeSystem,
   type SystemFacts,

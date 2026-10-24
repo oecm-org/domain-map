@@ -1,5 +1,6 @@
 import {
   componentInventory,
+  componentVersions,
   componentMatches,
   COVERAGE_LEVELS,
   sourceAgeInDays,
@@ -15,7 +16,7 @@ import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { useHref } from '../components/links.tsx';
 import { presenceText } from '../components/Presence.tsx';
-import { ageText, sourceLabel } from '../components/Sources.tsx';
+import { ageText, SourceCommit, sourceLabel, SourceVersion } from '../components/Sources.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 
 type Column =
@@ -249,6 +250,9 @@ export function InventoryView() {
                 <td>{row.technology}</td>
                 <td>
                   <CoverageBadge status={row.coverage ? { coverage: row.coverage } : {}} />
+                  {behind(model, row.id) && (
+                    <span className="inventory-note inventory-behind">{behind(model, row.id)}</span>
+                  )}
                   {model.components.get(row.id)?.coverageNote && (
                     <span className="inventory-note">
                       {model.components.get(row.id)?.coverageNote}
@@ -309,6 +313,7 @@ export function InventoryView() {
               <tr>
                 <th scope="col">Source</th>
                 <th scope="col">Kind</th>
+                <th scope="col">Version</th>
                 <th scope="col">Commit</th>
                 <th scope="col">Read</th>
               </tr>
@@ -325,7 +330,12 @@ export function InventoryView() {
                       )}
                     </td>
                     <td>{source.kind}</td>
-                    <td>{source.commit ? <code>{source.commit}</code> : ''}</td>
+                    <td>
+                      <SourceVersion model={model} source={source} />
+                    </td>
+                    <td>
+                      <SourceCommit model={model} source={source} />
+                    </td>
                     <td>
                       {source.capturedAt ?? ''}
                       {age !== undefined && <div className="muted">{ageText(age)}</div>}
@@ -339,6 +349,21 @@ export function InventoryView() {
       </section>
     </section>
   );
+}
+
+/** Where a version runs that a component's description was not read at, in a few words. */
+function behind(model: DatasetModel, id: string): string | undefined {
+  const versions = componentVersions(model, id);
+  if (versions.newer.length === 0) return undefined;
+  const where = versions.newer
+    .map(
+      (item) =>
+        `${item.version} in ${item.environmentId === undefined ? 'every environment' : (model.environments.get(item.environmentId)?.name ?? item.environmentId)}`,
+    )
+    .join(', ');
+  return `May be out of date: ${where} runs; described from ${versions.described
+    .map((item) => item.version)
+    .join(', ')}.`;
 }
 
 /** Where a component exists: in every environment, or as it says. */

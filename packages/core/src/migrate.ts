@@ -1,7 +1,7 @@
 import { isRecord } from './guards.ts';
 
 /** The format a dataset of an older version is converted to while it is read. */
-const CURRENT = '0.6';
+const CURRENT = '0.7';
 
 const STRONG_BASES = new Set(['observed', 'declared']);
 const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
@@ -34,8 +34,20 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
     dataset = from05(dataset);
     migrated = true;
   }
+  if (dataset['specVersion'] === '0.6') {
+    dataset = from06(dataset);
+    migrated = true;
+  }
   if (migrated) dataset['specVersion'] = CURRENT;
   return { value: dataset, migrated };
+}
+
+/**
+ * Format 0.7 adds the version a source was read at and the version a deployment runs. A dataset
+ * of 0.6 names neither, as before.
+ */
+function from06(value: Record<string, unknown>): Record<string, unknown> {
+  return { ...value, specVersion: '0.7' };
 }
 
 /**
@@ -43,7 +55,7 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
  * none; a component with parts keeps them as parts, as before.
  */
 function from05(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.6' };
+  return { ...value, specVersion: '0.7' };
 }
 
 /**
@@ -51,7 +63,7 @@ function from05(value: Record<string, unknown>): Record<string, unknown> {
  * interactions say it the other way too. A dataset of 0.4 says it of interactions only, as before.
  */
 function from04(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.6' };
+  return { ...value, specVersion: '0.7' };
 }
 
 /**
@@ -59,7 +71,7 @@ function from04(value: Record<string, unknown>): Record<string, unknown> {
  * neither: its components are active and part of the architecture, as they were.
  */
 function from03(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.6' };
+  return { ...value, specVersion: '0.7' };
 }
 
 /**

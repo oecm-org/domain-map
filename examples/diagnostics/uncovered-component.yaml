@@ -1,5 +1,5 @@
 # uncovered-component: a dependency is known to exist, but nothing specific enough is known yet.
-specVersion: '0.6'
+specVersion: '0.7'
 dataset: { id: fixture, name: Uncovered component }
 components:
   - { id: api, name: API, kind: service, coverage: covered }

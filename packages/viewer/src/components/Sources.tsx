@@ -12,6 +12,82 @@ export function sourceLabel(model: DatasetModel, source: Source): string {
   return source.description ?? source.id;
 }
 
+/**
+ * Where the repository of a source shows its commit and its version, for the hosts whose
+ * addresses are known: GitHub, GitLab, Bitbucket and Azure DevOps. The version is shown as a tag
+ * of that name. Nothing for other hosts, as their addresses would be guessed.
+ */
+export function repositoryLinks(
+  model: DatasetModel,
+  source: Source,
+): { commit?: string; version?: string } {
+  const url = source.repositoryId ? model.repositories.get(source.repositoryId)?.url : undefined;
+  if (!url) return {};
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return {};
+  }
+  const base = url.replace(/\/+$/, '').replace(/\.git$/, '');
+  const commit = source.commit === undefined ? undefined : encodeURIComponent(source.commit);
+  const version = source.version === undefined ? undefined : encodeURIComponent(source.version);
+  const pick = (commitPath: (id: string) => string, versionPath: (tag: string) => string) => ({
+    ...(commit !== undefined ? { commit: `${base}${commitPath(commit)}` } : {}),
+    ...(version !== undefined ? { version: `${base}${versionPath(version)}` } : {}),
+  });
+  if (host.includes('github'))
+    return pick(
+      (id) => `/commit/${id}`,
+      (tag) => `/tree/${tag}`,
+    );
+  if (host.includes('gitlab'))
+    return pick(
+      (id) => `/-/commit/${id}`,
+      (tag) => `/-/tree/${tag}`,
+    );
+  if (host.includes('bitbucket'))
+    return pick(
+      (id) => `/commits/${id}`,
+      (tag) => `/src/${tag}`,
+    );
+  if (host === 'dev.azure.com' || host.endsWith('.visualstudio.com'))
+    return pick(
+      (id) => `/commit/${id}`,
+      (tag) => `?version=GT${tag}`,
+    );
+  return {};
+}
+
+/** A source's commit, short, linked to it where the repository's host is known. */
+export function SourceCommit({ model, source }: { model: DatasetModel; source: Source }) {
+  if (source.commit === undefined) return null;
+  const href = repositoryLinks(model, source).commit;
+  const code = <code title={source.commit}>{source.commit.slice(0, 12)}</code>;
+  return href ? <ExternalLink url={href}>{code}</ExternalLink> : code;
+}
+
+/** The version a source was read at, linked to its tag where the repository's host is known. */
+export function SourceVersion({ model, source }: { model: DatasetModel; source: Source }) {
+  if (source.version === undefined) return null;
+  const href = repositoryLinks(model, source).version;
+  const code = <code>{source.version}</code>;
+  return href ? <ExternalLink url={href}>{code}</ExternalLink> : code;
+}
+
+/** One line about a source: what it is, its version and commit, and when it was read. */
+export function sourceSummary(model: DatasetModel, source: Source, now: Date): string {
+  const age = sourceAgeInDays(source, now);
+  return [
+    sourceLabel(model, source).replace(/\.$/, ''),
+    source.version !== undefined ? ` ${source.version}` : '',
+    source.commit !== undefined ? ` at ${source.commit.slice(0, 12)}` : '',
+    source.capturedAt !== undefined
+      ? `, read ${source.capturedAt}${age !== undefined ? ` (${ageText(age)})` : ''}`
+      : '',
+  ].join('');
+}
+
 /** How long ago, in words a reader takes in at a glance. */
 export function ageText(days: number): string {
   if (days < 1) return 'today';
@@ -41,10 +117,16 @@ export function SourceList({
         return (
           <li key={source.id}>
             {source.url ? <ExternalLink url={source.url}>{label}</ExternalLink> : label}
+            {source.version && (
+              <>
+                {' '}
+                <SourceVersion model={model} source={source} />
+              </>
+            )}
             {source.commit && (
               <>
                 {' '}
-                at <code>{source.commit}</code>
+                at <SourceCommit model={model} source={source} />
               </>
             )}
             {source.capturedAt && (

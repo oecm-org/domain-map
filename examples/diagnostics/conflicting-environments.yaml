@@ -1,5 +1,5 @@
 # conflicting-environments: an element names both the environments it exists in and those it does not.
-specVersion: '0.6'
+specVersion: '0.7'
 dataset: { id: fixture, name: Conflicting environments }
 environments:
   - { id: production, name: Production }

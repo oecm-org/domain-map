@@ -2,7 +2,7 @@
 # This is a dataset source: documents point at contract files with contentFile.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/feature-tour/src/feature-tour.source.yaml --output examples/feature-tour/feature-tour.dataset.yaml
-specVersion: '0.6'
+specVersion: '0.7'
 dataset:
   id: bookshop-feature-tour
   name: Bookshop feature tour
