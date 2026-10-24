@@ -140,10 +140,10 @@ the same address, finds it where it was left. A pane of another size by then sta
 view, as does a browser that keeps no session data.
 
 A system stands as a frame around its components, inside their domain, with its name at the
-top. The name selects the system: its components stay lit with all their lines, those between
-them and those to the rest, and zoomed out to the domains its lines roll up into bands, as a
-selected component's do. The inspector previews it with its components and whom it talks with,
-each counted once, and a double click on its name, or **Open** in the inspector, opens its page:
+top. The name selects the system: its frame stands out, and like a domain zoomed in it draws no
+lines of its own, so that its components' many lines do not cover the map; the lines are those of
+the component selected or pointed at. The inspector previews it with its components and whom it
+talks with, each counted once, and a double click on its name, or **Open** in the inspector, opens its page:
 `#/system/<id>`. The page draws the system's neighborhood as a component's page draws its own,
 its components in its frame, with the inspector beside it; below are its components, the
 interactions with the rest grouped by the component at the other end and each naming the
