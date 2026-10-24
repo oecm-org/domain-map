@@ -55,6 +55,28 @@ test('a level stays while zooming out a little and gives way further out', async
   await expect(shown(page)).toHaveText('Components');
 });
 
+test('choosing a level leaves the camera where it is, unless the cards are too small', async ({
+  page,
+}) => {
+  await openMap(page);
+  // Zoomed in on the components, choosing their level keeps the view as it is.
+  await wheelUntil(page, false, (value) => value > 1);
+  const transform = () =>
+    page
+      .locator('.react-flow__viewport')
+      .evaluate((element) => (element as HTMLElement).style.transform);
+  const before = await transform();
+  await levels(page).getByRole('button', { name: 'Components' }).click();
+  await expect(shown(page)).toHaveText('Components');
+  await page.waitForTimeout(600);
+  expect(await transform()).toBe(before);
+
+  // Zoomed far out, the details come with the zoom that makes them readable.
+  await wheelUntil(page, true, (value) => value < 0.4);
+  await levels(page).getByRole('button', { name: 'Details' }).click();
+  await expect.poll(() => zoom(page)).toBeGreaterThan(1);
+});
+
 test('a chosen level stays whatever the zoom, until Auto is chosen', async ({ page }) => {
   await openMap(page);
   await levels(page).getByRole('button', { name: 'Components' }).click();

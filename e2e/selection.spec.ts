@@ -120,11 +120,22 @@ test('a click selects a domain where it is; a double click or the inspector zoom
 }) => {
   await page.goto('/#/?dataset=demo');
   await expect(page.locator('.map-card-node').first()).toBeVisible();
-  await level(page, 'Domains').click();
   const zoom = () =>
     page
       .locator('.react-flow__viewport')
       .evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a);
+  // Out to the domains, as a level chosen leaves the camera where it is.
+  const zoomOut = async () => {
+    const box = await page.locator('.react-flow').boundingBox();
+    if (!box) throw new Error('no map');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let turn = 0; turn < 60 && (await zoom()) >= 0.45; turn += 1) {
+      await page.mouse.wheel(0, 40);
+      await page.waitForTimeout(40);
+    }
+    await level(page, 'Domains').click();
+  };
+  await zoomOut();
   // The zoom once the camera has stopped moving.
   const settled = async () => {
     let last = Number.NaN;
@@ -141,7 +152,6 @@ test('a click selects a domain where it is; a double click or the inspector zoom
       .toBe(true);
     return last;
   };
-  await expect.poll(zoom).toBeLessThan(0.45);
   const before = await settled();
   const payments = page.locator('.react-flow__node[data-id="region:payments"]').getByRole('button');
 
@@ -159,11 +169,10 @@ test('a click selects a domain where it is; a double click or the inspector zoom
   await expect.poll(zoom).toBeGreaterThan(before + 0.2);
 
   // So does a double click, from the domains again.
-  await level(page, 'Domains').click();
-  await expect.poll(zoom).toBeLessThan(0.45);
-  expect(await settled()).toBeCloseTo(before, 3);
+  await zoomOut();
+  const out = await settled();
   await payments.first().dblclick();
-  await expect.poll(zoom).toBeGreaterThan(before + 0.2);
+  await expect.poll(zoom).toBeGreaterThan(out + 0.2);
   await expect(page).toHaveURL(/select=domain(:|%3A)payments/);
   // The domains level was kept; zooming to a domain keeps the components level instead.
   await expect(

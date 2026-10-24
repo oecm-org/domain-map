@@ -226,7 +226,9 @@ Components (`graph`):
   and Collapse all; the other views keep them. Zooming out, a level gives way a little further
   out than where it appeared, so zooming out to see more components keeps them. The level
   buttons start with **Auto**, which follows the zoom and marks the level shown lightly; a level
-  chosen is kept whatever the zoom, until Auto is chosen again. The choice lasts in the browser
+  chosen is kept whatever the zoom, until Auto is chosen again. Choosing a level leaves the camera
+  where it is, as it is chosen to see more of what is in view; only cards too small to read there
+  bring the camera in to the level's own zoom, around the same point. The choice lasts in the browser
   tab, for each kind of map (architecture, data, hosting).
   **Full screen** shows the map, with the inspector beside it, on the whole screen; Escape or
   **Exit full screen** gives it back.
