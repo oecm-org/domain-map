@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/apostx/domain-map/compare/v0.23.0...v0.23.1) (2026-10-24)
+
+
+### Bug Fixes
+
+* **viewer:** show a component's coverage details in a card, without a warning badge ([#125](https://github.com/apostx/domain-map/issues/125)) ([e7704ee](https://github.com/apostx/domain-map/commit/e7704eedb028577f54e5478c2585a65fae165220))
+
 ## [0.23.0](https://github.com/apostx/domain-map/compare/v0.22.1...v0.23.0) (2026-10-24)
 
 
