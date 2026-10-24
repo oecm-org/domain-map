@@ -178,12 +178,12 @@ a product.
 
 ### Versions
 
-The coverage badge of a component, on its page and in the inspector, leads to its row in the
-inventory (`#/inventory?q=<id>`), and says on hover what its description rests on: each source
-with its version, commit and the date it was read, and the versions that run in each
-environment. When a version runs that none of its sources was read at, a second badge says that
-the description may be out of date. A component's page lists the version that runs with each
-deployment.
+The coverage chip of a component, on its page and in the inspector, leads to its row in the
+inventory (`#/inventory?q=<id>`). Resting on it, or focusing it, opens what its description
+rests on, a fact a line: each source with its version, its commit and when it was read, and the
+version that runs in each environment, a version that no source was read at in another color.
+The details stay open while the pointer moves onto them, and Escape closes them. A component's
+page lists the version that runs with each deployment.
 
 ### Inventory
 
@@ -191,8 +191,7 @@ The inventory (`#/inventory`, in the tree below the sections) lists every compon
 its domain, kind and technology, how well it is known and what that rests on, whether it is
 deprecated, retired or peripheral, the environments it exists in and the places it runs in, the
 protocols of its interactions, and the contract documents that describe it, with how many
-interactions reach it without one. A row whose description may be out of date says so: a
-version runs somewhere that none of its sources was read at. Above the table it counts the
+interactions reach it without one. Above the table it counts the
 components covered, partially covered and uncovered, each count choosing that level in the
 filter; below it, the sources the dataset rests on, with the version each was read at, its
 commit and how long ago it was read. The version and the commit link to the repository where its

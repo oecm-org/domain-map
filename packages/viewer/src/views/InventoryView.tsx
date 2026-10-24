@@ -1,6 +1,5 @@
 import {
   componentInventory,
-  componentVersions,
   componentMatches,
   COVERAGE_LEVELS,
   sourceAgeInDays,
@@ -250,9 +249,6 @@ export function InventoryView() {
                 <td>{row.technology}</td>
                 <td>
                   <CoverageBadge status={row.coverage ? { coverage: row.coverage } : {}} />
-                  {behind(model, row.id) && (
-                    <span className="inventory-note inventory-behind">{behind(model, row.id)}</span>
-                  )}
                   {model.components.get(row.id)?.coverageNote && (
                     <span className="inventory-note">
                       {model.components.get(row.id)?.coverageNote}
@@ -349,21 +345,6 @@ export function InventoryView() {
       </section>
     </section>
   );
-}
-
-/** Where a version runs that a component's description was not read at, in a few words. */
-function behind(model: DatasetModel, id: string): string | undefined {
-  const versions = componentVersions(model, id);
-  if (versions.newer.length === 0) return undefined;
-  const where = versions.newer
-    .map(
-      (item) =>
-        `${item.version} in ${item.environmentId === undefined ? 'every environment' : (model.environments.get(item.environmentId)?.name ?? item.environmentId)}`,
-    )
-    .join(', ');
-  return `May be out of date: ${where} runs; described from ${versions.described
-    .map((item) => item.version)
-    .join(', ')}.`;
 }
 
 /** Where a component exists: in every environment, or as it says. */

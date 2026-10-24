@@ -829,8 +829,8 @@ show how long ago each source was read, its version and its commit, linked to th
 where its host is GitHub, GitLab, Bitbucket or Azure DevOps.
 
 A deployment can say which `version` runs there, as the deployment names it: an image tag or
-the app version of a chart. Where a version runs that no source of the component's description
-was read at, the viewer says that the description may be out of date.
+the app version of a chart. The viewer shows it beside the versions the description was read at,
+so that a reader sees when another version runs.
 
 ```yaml
 components:

@@ -75,19 +75,6 @@ export function SourceVersion({ model, source }: { model: DatasetModel; source: 
   return href ? <ExternalLink url={href}>{code}</ExternalLink> : code;
 }
 
-/** One line about a source: what it is, its version and commit, and when it was read. */
-export function sourceSummary(model: DatasetModel, source: Source, now: Date): string {
-  const age = sourceAgeInDays(source, now);
-  return [
-    sourceLabel(model, source).replace(/\.$/, ''),
-    source.version !== undefined ? ` ${source.version}` : '',
-    source.commit !== undefined ? ` at ${source.commit.slice(0, 12)}` : '',
-    source.capturedAt !== undefined
-      ? `, read ${source.capturedAt}${age !== undefined ? ` (${ageText(age)})` : ''}`
-      : '',
-  ].join('');
-}
-
 /** How long ago, in words a reader takes in at a glance. */
 export function ageText(days: number): string {
   if (days < 1) return 'today';

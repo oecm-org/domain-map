@@ -799,19 +799,111 @@ button {
   border-color: var(--border);
 }
 
-/* A badge that leads somewhere, such as a component's coverage to its row in the inventory. */
+/* A badge that leads somewhere, such as a component's coverage to its row in the inventory: the
+   pointer says so, and the keyboard focus shows; it has no hover state, as it is a chip. */
 a.badge-link {
   text-decoration: none;
+  cursor: pointer;
 }
 
-a.badge-link:hover,
 a.badge-link:focus-visible {
-  border-color: currentColor;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
-/* A row whose description may be behind the version that runs. */
-.inventory-behind {
+/* Details that open beside a small element while the pointer rests on it. */
+.hovercard {
+  position: relative;
+  display: inline-flex;
+}
+
+.hovercard-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 16px));
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+.hovercard-panel[hidden] {
+  display: none;
+}
+
+.hovercard-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tone-info {
+  color: var(--info);
+}
+
+.tone-muted {
+  color: var(--muted);
+}
+
+.tone-warning {
   color: var(--warning);
+}
+
+.hovercard-lead {
+  color: var(--muted);
+}
+
+.hovercard-facts {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.hovercard-facts dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding-top: 0.1rem;
+}
+
+.hovercard-facts dd {
+  margin: 0;
+}
+
+.hovercard-run {
+  display: block;
+}
+
+.hovercard-version {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hovercard-version-other {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.hovercard-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .technology {

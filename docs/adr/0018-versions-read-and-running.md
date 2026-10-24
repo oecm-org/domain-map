@@ -30,10 +30,10 @@ Chosen option: 2, as format 0.7.
   at the commit, or the version in its build file; for a document, its own version.
 - `deployments[].version`: the version that runs there, as the deployment names it, such as an
   image tag.
-- The viewer shows them with the coverage of a component: on hover of its coverage badge, which
-  leads to its row in the inventory, in the inventory's sources, and with each deployment. Where
-  a version runs that no source of the component's description was read at, it says that the
-  description may be out of date.
+- The viewer shows them with the coverage of a component: in the details of its coverage chip,
+  which leads to its row in the inventory, in the inventory's sources, and with each deployment.
+  A version that runs and that no source of the description was read at stands out in another
+  color; the viewer does not judge further whether the description is out of date.
 - Commits and versions link to the repository where its host is GitHub, GitLab, Bitbucket or
   Azure DevOps, whose addresses are known; other hosts get no link rather than a guessed one.
 
