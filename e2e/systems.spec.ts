@@ -12,6 +12,9 @@ test('a system is a frame on the map that selects it and opens its page', async 
 
   await frame.getByRole('button', { name: 'Ledger' }).click();
   await expect(page).toHaveURL(/select=system%3Aledger/);
+  // Its frame stands out, and it draws no lines of its own.
+  await expect(frame).toHaveClass(/map-system-selected/);
+  await expect(page.locator('.map-arc.map-is-lit')).toHaveCount(0);
   const inspector = page.getByRole('complementary', { name: 'Selection' });
   await expect(inspector).toContainText('Selected · System');
   await expect(inspector.getByRole('link', { name: 'Ledger service' })).toBeVisible();

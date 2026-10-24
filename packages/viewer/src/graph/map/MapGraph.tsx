@@ -219,7 +219,6 @@ function MapStage({
   const selectedRegion = selection?.kind === 'domain' ? selection.id : undefined;
   const selectedCard = selection?.kind === 'component' ? selection.id : undefined;
   const selectedSystem = selection?.kind === 'system' ? selection.id : undefined;
-  const systemOf = useCallback((id: string) => model.components.get(id)?.systemId, [model]);
   // Pointing previews: a card or a region other than the one selected lights its lines lightly
   // and without labels, and what is selected stays lit.
   const previewCard = hoveredCard === selectedCard ? undefined : hoveredCard;
@@ -248,10 +247,10 @@ function MapStage({
     () =>
       new Set(
         graph.edges
-          .filter((edge) => selects(drawnSelection, edge, regionOf, systemOf))
+          .filter((edge) => selects(drawnSelection, edge, regionOf))
           .map((edge) => edge.key),
       ),
-    [graph.edges, drawnSelection, regionOf, systemOf],
+    [graph.edges, drawnSelection, regionOf],
   );
   const previewed = useMemo(
     () =>
@@ -277,15 +276,13 @@ function MapStage({
     }
     if (drawnSelection?.kind === 'domain')
       for (const id of layout.regions.get(drawnSelection.id)?.members ?? []) result.add(id);
-    if (selection?.kind === 'system')
-      for (const id of model.componentsBySystem.get(selection.id) ?? []) result.add(id);
     for (const edge of graph.edges)
       if (chosen.has(edge.key)) {
         result.add(edge.sourceId);
         result.add(edge.targetId);
       }
     return result;
-  }, [distances, selection, drawnSelection, layout, model, graph.edges, chosen]);
+  }, [distances, selection, drawnSelection, layout, graph.edges, chosen]);
   const hinted = useMemo(() => {
     if (previewCard === undefined) return undefined;
     const result = new Set([previewCard]);
@@ -390,8 +387,7 @@ function MapStage({
   // At the domains level a selected component or pair is its own lines, rolled up into bands
   // between the domains at their ends. Each runs along the band of all the traffic between them,
   // which steps back.
-  const rolledUp =
-    selection?.kind === 'component' || selection?.kind === 'pair' || selection?.kind === 'system';
+  const rolledUp = selection?.kind === 'component' || selection?.kind === 'pair';
   const selectionBands = useMemo<DrawnBand[]>(() => {
     if (!rolledUp) return [];
     const own = graph.edges.filter((edge) => chosen.has(edge.key));
@@ -717,14 +713,14 @@ function touches(band: MapBand, region: string | undefined): boolean {
 }
 
 /**
- * Whether an edge is one of the lines of what is selected: a component's, a pair's, one of a
- * selected system's components, or one that crosses the border of a selected domain.
+ * Whether an edge is one of the lines of what is selected: a component's, a pair's, or one that
+ * crosses the border of a selected domain. A selected system draws none: its frame stands out,
+ * and the lines are those of the component selected or pointed at, as in a domain zoomed in.
  */
 function selects(
   selection: GraphSelection | undefined,
   edge: GraphEdge,
   regionOf: (componentId: string) => string | undefined,
-  systemOf: (componentId: string) => string | undefined,
 ): boolean {
   const ends = [edge.sourceId, edge.targetId];
   switch (selection?.kind) {
@@ -736,8 +732,6 @@ function selects(
       return (
         (regionOf(edge.sourceId) === selection.id) !== (regionOf(edge.targetId) === selection.id)
       );
-    case 'system':
-      return ends.some((id) => systemOf(id) === selection.id);
     default:
       return false;
   }
