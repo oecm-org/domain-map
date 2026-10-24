@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.23.0](https://github.com/apostx/domain-map/compare/v0.22.1...v0.23.0) (2026-10-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.7. Datasets of 0.1 to 0.6 are converted while they are read, with the note migrated-spec-version.
+
+### Features
+
+* **schema:** record the version read and the version that runs ([#123](https://github.com/apostx/domain-map/issues/123)) ([a558af0](https://github.com/apostx/domain-map/commit/a558af0acc7284d81ddcf8009fdd3be588353cee))
+
 ## [0.22.1](https://github.com/apostx/domain-map/compare/v0.22.0...v0.22.1) (2026-10-24)
 
 
