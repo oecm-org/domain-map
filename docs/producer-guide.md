@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.6/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.7/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.6'
+specVersion: '0.7'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.6/dataset.schema.json](../packages/schema/spec/0.6/dataset.schema.json):
+[packages/schema/spec/0.7/dataset.schema.json](../packages/schema/spec/0.7/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.6'
+specVersion: '0.7'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.6'
+specVersion: '0.7'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -635,8 +635,9 @@ deployments:
     environmentId: production
 ```
 
-Deploy each component to the deepest resource you know, once per environment. A deployment
-without `environmentId` applies to every environment. A component without any deployment, such
+Deploy each component to the deepest resource you know, once per environment, with the
+`version` that runs there when the deployment names it. A deployment without `environmentId`
+applies to every environment. A component without any deployment, such
 as a topic whose broker is not described, has no recorded place; record one when you know
 where it runs. External systems run outside and need none.
 
@@ -821,8 +822,15 @@ as its component; a contract as the component it documents.
 `sources` lists what was read: a repository at a `commit`, a `document`, or anything `other`,
 such as a database export or a conversation, each with `capturedAt`, the date it was read. The
 commit is what an update starts from: it tells which state of a repository the dataset
-describes, so that only what changed since needs reading again. Viewers show how long ago each
-source was read.
+describes, so that only what changed since needs reading again. `version` says which version
+that state is, as the project names it: the release tag at the commit, or the version in its
+build file (`package.json`, `pom.xml`, `Chart.yaml`); for a document, its own version. Viewers
+show how long ago each source was read, its version and its commit, linked to the repository
+where its host is GitHub, GitLab, Bitbucket or Azure DevOps.
+
+A deployment can say which `version` runs there, as the deployment names it: an image tag or
+the app version of a chart. Where a version runs that no source of the component's description
+was read at, the viewer says that the description may be out of date.
 
 ```yaml
 components:
@@ -846,6 +854,7 @@ sources:
     kind: repository
     repositoryId: orders-repo
     commit: 4f2a9c1
+    version: 2.4.0
     capturedAt: '2026-10-01'
   - id: ops-conversation
     kind: other
@@ -925,9 +934,11 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.6. Datasets of formats 0.1 to 0.5 are still read: they are converted
+The current format is 0.7. Datasets of formats 0.1 to 0.6 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.6 to 0.7:** nothing changes; 0.7 adds the `version` a source was read at and the
+  `version` a deployment runs.
 - **0.5 to 0.6:** nothing changes while reading; 0.6 adds `systems` and a component's
   `systemId`. A component whose parts run on their own is better a system: see
   [from 0.5 to 0.6](#from-05-to-06).
@@ -942,13 +953,13 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.6.
+Write new datasets in 0.7.
 
 ### From 0.5 to 0.6
 
 A dataset of 0.5 opens as it is. To draw its applications as systems, convert it:
 
-1. Set `specVersion: '0.6'`.
+1. Set `specVersion: '0.7'`.
 2. Validate it. A note `system-candidate` names each component that takes part in no
    interaction while its parts (the components with its `parentId`) do: in 0.5 that was the way
    to write an application made of several parts.

@@ -4,7 +4,7 @@
 # Every name and value is invented.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/grocery/src/grocery.source.yaml --output examples/grocery/grocery.dataset.yaml
-specVersion: '0.6'
+specVersion: '0.7'
 dataset:
   id: grocery-demo
   name: Online grocery (demo)

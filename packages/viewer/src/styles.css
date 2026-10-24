@@ -799,6 +799,21 @@ button {
   border-color: var(--border);
 }
 
+/* A badge that leads somewhere, such as a component's coverage to its row in the inventory. */
+a.badge-link {
+  text-decoration: none;
+}
+
+a.badge-link:hover,
+a.badge-link:focus-visible {
+  border-color: currentColor;
+}
+
+/* A row whose description may be behind the version that runs. */
+.inventory-behind {
+  color: var(--warning);
+}
+
 .technology {
   color: var(--muted);
   font-size: 0.9rem;

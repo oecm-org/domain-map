@@ -15,7 +15,11 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
-import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
+import {
+  COVERAGE_TEXT,
+  ComponentCoverageBadge,
+  CoverageBadge,
+} from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { SourceList } from '../components/Sources.tsx';
@@ -146,7 +150,7 @@ export function ComponentView({ id }: { id: string }) {
         <p className="label-line">
           <KindBadge kind={label.kind} />
           {label.technology && <span className="technology">{label.technology}</span>}
-          <CoverageBadge status={status} />
+          <ComponentCoverageBadge id={id} />
           <LifecycleBadge component={component} />
           <PresenceBadge element={component} />
           <LikeC4Link target={{ kind: 'component', id }} />
@@ -260,6 +264,12 @@ export function ComponentView({ id }: { id: string }) {
                       : 'Any environment'}
                   </strong>
                   : {resourcePath(model, deployment.resourceId)}
+                  {deployment.version && (
+                    <>
+                      {' '}
+                      <span className="muted">version</span> <code>{deployment.version}</code>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

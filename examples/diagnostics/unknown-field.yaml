@@ -1,5 +1,5 @@
 # unknown-field: a key, index or relation names a field that the structure does not define.
-specVersion: '0.6'
+specVersion: '0.7'
 dataset: { id: fixture, name: Unknown field }
 components:
   - { id: orders-db, name: Orders database, kind: data-store }

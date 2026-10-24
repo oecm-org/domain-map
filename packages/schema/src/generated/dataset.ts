@@ -1,4 +1,4 @@
-// Generated from spec/0.6/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.7/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -83,7 +83,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.6';
+  specVersion: '0.7';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -446,6 +446,10 @@ export interface Deployment {
   componentId: Id;
   resourceId: Id;
   environmentId?: Id;
+  /**
+   * The version that runs there, as the deployment names it, such as an image tag or the app version of a chart. Viewers compare it with the version the description was read at.
+   */
+  version?: string;
   description?: Text;
 }
 /**
@@ -1067,6 +1071,10 @@ export interface Source {
    * The commit the facts were read at, so that an update can tell what changed.
    */
   commit?: string;
+  /**
+   * The version of what was read, as its project names it: the release tag at the commit or the version in its build file, such as 2.4.0; for a document, its own version.
+   */
+  version?: string;
   /**
    * A file or folder within the repository.
    */

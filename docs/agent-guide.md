@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.6/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.7/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -42,7 +42,9 @@ The person who starts the agent prepares the ground:
    `coverage`: `covered` when its own repository was read, `partial` when it is described from
    elsewhere (the code of its callers, its contracts, documents; outside systems and managed
    services are usually here), `uncovered` when it is only known to exist. Record one `source`
-   per repository and commit (`kind: repository`, `repositoryId`, `commit`, `capturedAt`), and
+   per repository and commit (`kind: repository`, `repositoryId`, `commit`, `capturedAt`, and
+   the `version`: the tag at the commit from `git describe --tags`, or the version in the build
+   file), and
    one per document or other material you used (`kind: document` or `other`, with
    `capturedAt`), and name them in each component's `sourceIds`. When sources disagree, keep the
    value the code gives and say so in `coverageNote`.
@@ -79,7 +81,7 @@ The person who starts the agent prepares the ground:
 | Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with `contentFile`, `documentation` on the component that offers them, the operations that `targets` point at                                                                                                                                  |
 | Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parentId`; an interaction from each producer to the channel and from the channel to each consumer, each with `targets`                                                                                                      |
 | Database migrations, ORM entities, repositories or DAOs                             | A data-store component and a data store with its entities and a `migrations` snapshot; `dataAccess` on each database interaction                                                                                                                         |
-| Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment                                                                                                                                    |
+| Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Deployment resources (account, region, cluster, namespace, function) and one deployment per component and environment, with the `version` (image tag, chart app version) where it says                                                                   |
 | Configuration per environment (`application-prod.yaml`, `.env.example`)             | Environments, and `environmentIds` or `exceptEnvironmentIds` on what exists in some environments only, flow steps included; never secret values                                                                                                          |
 | Schedulers and cron definitions                                                     | Components of kind `job`, with `pattern: batch` on what they send                                                                                                                                                                                        |
 | Calls to outside services (payment providers, e-mail, partners)                     | Components of kind `external-system`                                                                                                                                                                                                                     |
@@ -148,8 +150,8 @@ dataset describes, so an update does not need to read everything again:
 2. Read the changed files again, and what depends on them: a changed client means its
    interactions, a new migration means the snapshot, a changed manifest means the deployments.
 3. Update the facts, keep every ID, and record renames in `formerIds`.
-4. Set the part's `revision` and the source's `commit` and `capturedAt` to the new commit and
-   today, and raise the coverage of what the new reading covers.
+4. Set the part's `revision` and the source's `commit`, `version` and `capturedAt` to the new
+   commit, its version and today, and raise the coverage of what the new reading covers.
 5. Run the loop from step 2 and compare with the previous bundle.
 
 A repository without changes keeps its part as it is.
@@ -162,7 +164,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.6/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.7/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.6'
+specVersion: '0.7'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -67,21 +67,21 @@ environments:
 repositories:
   - id: web-wallet-repo
     name: web-wallet
-    url: https://git.example.com/wallet/web-wallet
+    url: https://gitlab.example.com/wallet/web-wallet
   - id: wallet-platform-repo
     name: wallet-platform
-    url: https://git.example.com/wallet/wallet-platform
+    url: https://gitlab.example.com/wallet/wallet-platform
     description: One repository with the wallet, transfer, risk and quote services.
   - id: identity-repo
     name: identity
-    url: https://git.example.com/wallet/identity
+    url: https://gitlab.example.com/wallet/identity
   - id: ledger-repo
     name: ledger
-    url: https://git.example.com/accounting/ledger
+    url: https://gitlab.example.com/accounting/ledger
     description: The ledger service and the nightly reconciliation job.
   - id: notifications-repo
     name: notifications
-    url: https://git.example.com/wallet/notifications
+    url: https://gitlab.example.com/wallet/notifications
 
 systems:
   - id: money-movement
@@ -415,6 +415,7 @@ deployments:
     componentId: web-wallet
     resourceId: web-hosting
     environmentId: production
+    version: 5.2.0
   - id: api-gateway-production
     componentId: api-gateway
     resourceId: public-api
@@ -427,10 +428,12 @@ deployments:
     componentId: wallet-service
     resourceId: payments-namespace
     environmentId: production
+    version: 3.8.0
   - id: transfer-production
     componentId: transfer-service
     resourceId: payments-namespace
     environmentId: production
+    version: 3.8.0
   - id: risk-production
     componentId: risk-service
     resourceId: payments-namespace
@@ -455,10 +458,12 @@ deployments:
     componentId: wallet-service
     resourceId: staging-namespace
     environmentId: staging
+    version: 3.9.0
   - id: transfer-staging
     componentId: transfer-service
     resourceId: staging-namespace
     environmentId: staging
+    version: 3.9.0
   - id: broker-production
     componentId: onprem-broker
     resourceId: broker-hosts
@@ -467,6 +472,7 @@ deployments:
     componentId: ledger-service
     resourceId: accounting-namespace
     environmentId: production
+    version: 2.4.1
   - id: reconciliation-production
     componentId: reconciliation-job
     resourceId: batch-vm
@@ -1524,6 +1530,7 @@ sources:
     kind: repository
     repositoryId: web-wallet-repo
     commit: 41d07c2
+    version: 5.2.0
     capturedAt: '2026-10-08'
   - id: identity-head
     kind: repository
@@ -1534,6 +1541,7 @@ sources:
     kind: repository
     repositoryId: wallet-platform-repo
     commit: 7c1e5aa
+    version: 3.8.0
     capturedAt: '2026-10-08'
   - id: notifications-head
     kind: repository
@@ -1544,6 +1552,7 @@ sources:
     kind: repository
     repositoryId: ledger-repo
     commit: e03b9f2
+    version: 2.4.1
     capturedAt: '2026-10-08'
   - id: broker-configuration
     kind: repository
