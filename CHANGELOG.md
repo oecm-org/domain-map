@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.1](https://github.com/apostx/domain-map/compare/v0.22.0...v0.22.1) (2026-10-24)
+
+
+### Bug Fixes
+
+* **viewer:** draw no lines for a selected system ([#120](https://github.com/apostx/domain-map/issues/120)) ([c15056c](https://github.com/apostx/domain-map/commit/c15056ce9de2492b66fb28c5814e929b706e82ce))
+* **viewer:** leave the camera where it is when a level is chosen ([#121](https://github.com/apostx/domain-map/issues/121)) ([2b5e8c8](https://github.com/apostx/domain-map/commit/2b5e8c84a5ddadec27185a8f9e5257212d419dd5))
+
 ## [0.22.0](https://github.com/apostx/domain-map/compare/v0.21.0...v0.22.0) (2026-10-23)
 
 
