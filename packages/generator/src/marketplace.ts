@@ -2254,16 +2254,18 @@ function openApi(id: string, serviceName: string, operations: string[]): Documen
       },
     };
   }
+  // "Storefront API" is the name of its own API already.
+  const title = /\bAPI$/.test(serviceName) ? serviceName : `${serviceName} API`;
   return {
     id,
-    name: `${serviceName} API`,
+    name: title,
     format: 'openapi',
     formatVersion: '3.1.0',
     documentVersion: '1.0.0',
     mediaType: 'application/json',
     content: JSON.stringify({
       openapi: '3.1.0',
-      info: { title: `${serviceName} API`, version: '1.0.0' },
+      info: { title, version: '1.0.0' },
       paths,
       components: {
         schemas: {
