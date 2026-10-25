@@ -80,6 +80,7 @@ export {
   DEPLOYMENT_SITE_LABEL,
   describeDeployment,
   placementLabel,
+  providerName,
   type ComponentPlace,
   type DeploymentCrossing,
   type DeploymentFacts,

@@ -311,14 +311,34 @@ function deploymentRows(
 /** A place a component runs in, and the environments where it runs there. */
 export interface ComponentPlace {
   site: 'cloud' | 'datacenter';
+  /** For the cloud: the provider of the outermost resource above it, when it names one. */
+  provider?: string;
   /** By ID, in dataset order; empty in a dataset without environments. */
   environmentIds: string[];
 }
 
+const PROVIDER_NAMES: Record<string, string> = {
+  aws: 'AWS',
+  azure: 'Azure',
+  gcp: 'Google Cloud',
+  google: 'Google Cloud',
+  oci: 'Oracle Cloud',
+  oracle: 'Oracle Cloud',
+  ibm: 'IBM Cloud',
+  alibaba: 'Alibaba Cloud',
+  digitalocean: 'DigitalOcean',
+  hetzner: 'Hetzner',
+};
+
+/** A cloud provider as people name it: "AWS" for aws; others as the dataset writes them. */
+export function providerName(provider: string): string {
+  return PROVIDER_NAMES[provider.toLowerCase()] ?? provider;
+}
+
 /**
- * Where a component runs, in the cloud or on-premise: in one environment, or in each of them
- * with the environments of each place. Outside systems and components without a recorded place
- * have none.
+ * Where a component runs, on-premise or in the cloud of a provider: in one environment, or in
+ * each of them with the environments of each place. A system that runs in several clouds has a
+ * place for each. Outside systems and components without a recorded place have none.
  */
 export function componentPlaces(
   model: DatasetModel,
@@ -336,9 +356,12 @@ export function componentPlaces(
   for (const id of environments) {
     const site = facts.site(componentId, id);
     if (site !== 'cloud' && site !== 'datacenter') continue;
-    let place = places.find((item) => item.site === site);
+    const found = facts.environment(id).placements.get(componentId);
+    const root = found ? facts.resourcePath(found.resource.id)[0] : undefined;
+    const provider = site === 'cloud' ? root?.provider : undefined;
+    let place = places.find((item) => item.site === site && item.provider === provider);
     if (!place) {
-      place = { site, environmentIds: [] };
+      place = { site, ...(provider !== undefined ? { provider } : {}), environmentIds: [] };
       places.push(place);
     }
     if (id !== undefined) place.environmentIds.push(id);

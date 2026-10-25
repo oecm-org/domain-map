@@ -6,11 +6,12 @@ import {
   type CoverageStatus,
   type RunningVersion,
 } from '@domain-map/core';
+import type { ReactNode } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { HoverCard } from './HoverCard.tsx';
-import { useHref } from './links.tsx';
-import { ageText, sourceLabel } from './Sources.tsx';
+import { ExternalLink, useHref } from './links.tsx';
+import { ageText, repositoryLinks, sourceLabel } from './Sources.tsx';
 
 export const COVERAGE_TEXT: Record<Coverage, { label: string; title: string; tone: string }> = {
   covered: { label: 'covered', title: 'Its own code or configuration was analyzed', tone: 'info' },
@@ -63,6 +64,10 @@ export function ComponentCoverageBadge({ id }: { id: string }) {
   const text = COVERAGE_TEXT[status.coverage];
   const versions = componentVersions(model, id);
   const newer = new Set(versions.newer);
+  const links = new Map(
+    status.sources.map((source) => [source.id, repositoryLinks(model, source)]),
+  );
+  const interactive = [...links.values()].some((item) => item.commit ?? item.version);
   const where = (running: RunningVersion) =>
     running.environmentId === undefined
       ? 'Everywhere'
@@ -71,6 +76,7 @@ export function ComponentCoverageBadge({ id }: { id: string }) {
     <span className="badges">
       <HoverCard
         label={`How well ${model.components.get(id)?.name ?? id} is known`}
+        interactive={interactive}
         trigger={(describedBy) => (
           <a
             className={`badge badge-${text.tone} badge-link`}
@@ -93,7 +99,9 @@ export function ComponentCoverageBadge({ id }: { id: string }) {
                 <>
                   <dt>Version</dt>
                   <dd>
-                    <code className="hovercard-version">{source.version}</code>
+                    <Linked href={links.get(source.id)?.version}>
+                      <code className="hovercard-version">{source.version}</code>
+                    </Linked>
                   </dd>
                 </>
               )}
@@ -101,7 +109,9 @@ export function ComponentCoverageBadge({ id }: { id: string }) {
                 <>
                   <dt>Commit</dt>
                   <dd>
-                    <code>{source.commit.slice(0, 12)}</code>
+                    <Linked href={links.get(source.id)?.commit}>
+                      <code>{source.commit.slice(0, 12)}</code>
+                    </Linked>
                   </dd>
                 </>
               )}
@@ -139,4 +149,9 @@ export function ComponentCoverageBadge({ id }: { id: string }) {
       </HoverCard>
     </span>
   );
+}
+
+/** A value that links to the repository where its host is known. */
+function Linked({ href, children }: { href: string | undefined; children: ReactNode }) {
+  return href ? <ExternalLink url={href}>{children}</ExternalLink> : children;
 }

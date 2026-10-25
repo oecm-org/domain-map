@@ -806,10 +806,10 @@ export function MapLegend() {
         ))}
         <li>
           <span className="map-legend-places">
-            <PlaceTag site="cloud" />
-            <PlaceTag site="datacenter" />
+            <PlaceTag place={{ site: 'cloud' }} />
+            <PlaceTag place={{ site: 'datacenter' }} />
           </span>
-          Where it runs, as deployed
+          Where it runs, as deployed: its cloud provider, or on-premise
         </li>
       </ul>
     </Bubble>

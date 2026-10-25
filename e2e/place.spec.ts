@@ -13,7 +13,9 @@ test('a card says whether its component runs in the cloud or on-premise', async 
   await expect(tag(page, 'ledger-service')).toHaveAttribute('title', 'Runs on-premise');
 
   await page.goto('/#/component/transfer-service?dataset=demo');
-  await expect(tag(page, 'transfer-service')).toHaveText('Cloud');
+  // In the cloud, the tag names the provider.
+  await expect(tag(page, 'transfer-service')).toHaveText('AWS');
+  await expect(tag(page, 'transfer-service')).toHaveAttribute('title', 'Runs in AWS');
   await expect(page.locator('.map-card[data-component-id="payment-provider"]')).toBeAttached();
   await expect(tag(page, 'payment-provider')).toHaveCount(0);
 

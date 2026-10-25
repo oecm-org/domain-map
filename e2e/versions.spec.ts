@@ -21,7 +21,11 @@ test('the coverage of a component shows its versions and leads to the inventory'
   await expect(card).toContainText('Version3.8.0');
   await expect(card).toContainText('Commit7c1e5aa');
   await expect(card).toContainText('Staging 3.9.0');
-  // The card stays open while the pointer moves onto it.
+  // Its version and commit link to the repository, so it stays open under the pointer.
+  await expect(card.getByRole('link', { name: '3.8.0' })).toHaveAttribute(
+    'href',
+    'https://gitlab.example.com/wallet/wallet-platform/-/tree/3.8.0',
+  );
   await card.hover();
   await expect(card).toBeVisible();
   await expect(header.getByText('may be out of date')).toHaveCount(0);

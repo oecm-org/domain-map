@@ -105,7 +105,7 @@ function focusOf(
   return focus;
 }
 
-/** Only what is missing: interactions without a contract and operations nobody uses. */
+/** Only what is missing: interactions without a contract and unused operations. */
 function gapFocus(graph: Graph): Focus {
   const focus: Focus = { nodes: new Set(), rows: new Set(), edges: new Set() };
   for (const edge of graph.gaps) {
@@ -224,7 +224,7 @@ export default function ContractGraph({
               className="stat stat-unused"
               href={selectionHref({ type: 'operation', key: firstUnused.key })}
             >
-              {unused} operation{unused === 1 ? '' : 's'} nobody uses
+              {unused} unused operation{unused === 1 ? '' : 's'}
             </a>
           )}
         </p>
