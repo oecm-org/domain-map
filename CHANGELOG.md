@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.24.0](https://github.com/apostx/domain-map/compare/v0.23.1...v0.24.0) (2026-10-25)
+
+
+### Features
+
+* **core:** warn about a covered component that answers calls no contract describes ([#130](https://github.com/apostx/domain-map/issues/130)) ([e61a2ce](https://github.com/apostx/domain-map/commit/e61a2ce4d0d4df678a1009cb2d6e502b5103dab3))
+
+
+### Bug Fixes
+
+* **viewer:** one word for unused, cloud providers on tags, links in the coverage card ([#129](https://github.com/apostx/domain-map/issues/129)) ([2da1f31](https://github.com/apostx/domain-map/commit/2da1f31a76e0bbed0112b8ba82cb147345296558))
+
 ## [0.23.1](https://github.com/apostx/domain-map/compare/v0.23.0...v0.23.1) (2026-10-24)
 
 
