@@ -910,6 +910,9 @@ sources:
   its `domainId` unless [the domain rules](#domains) leave it out.
 - Every interaction has a `name`, `unknown` only where it truly is unknown, and `targets` on
   every hop whose operation or message a document describes.
+- Every covered component that others call has its contract in `documentation`, written from
+  its routes when the repository has none, and the calls point at its operations; the validator
+  warns with `missing-contract` otherwise.
 - Every component takes part in an interaction, itself or through its parts, unless it truly
   talks to nothing.
 - Flows of more than about ten steps have phases.

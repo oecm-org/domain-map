@@ -70,6 +70,20 @@ The person who starts the agent prepares the ground:
    they start, the contracts they offer, their data stores, deployments and sources. Domains,
    environments, shared deployment resources, flows that cross repositories and shared sources
    belong in the main source. IDs are unique across all parts.
+9. **Give every API its contract, and every call its operation.** A component whose code you
+   read (`coverage: covered`) and that others call over HTTP, gRPC or the like offers an API.
+   - Embed its OpenAPI, AsyncAPI or protobuf file as a document (`contentFile`, the path relative
+     to the part) and name it in the component's `documentation`.
+   - When the repository has no such file, write an OpenAPI 3.1 document from its routes and
+     controllers: every path and method, its parameters, and the request and response bodies as
+     far as the code shows them. Embed that, and say in the document's description that it was
+     written from the code.
+   - Point each interaction that calls the API at the operation it uses: `targets` with the
+     `documentId` and the `operationId`, or the `method` and `path`. Name the interaction after
+     the operation, such as "Create order"; never "HTTP call" or the protocol.
+   - An interaction without `targets` shows as a call without a contract, and the operation as
+     unused. The validator warns with `missing-contract` and `missing-targets` where this is
+     missing; fix them before you report.
 
 ## What to read, and what it becomes
 
@@ -109,7 +123,9 @@ with a step of the flow, in the order the steps are written.
    domain-map validate parts/<repository>.yaml --format json
    ```
 
-3. **Check the whole** and fix every error; read every warning and fix it or say why it stays:
+3. **Check the whole** and fix every error; read every warning and fix it or say why it stays.
+   Look at `missing-contract`, `missing-targets`, `isolated-component` and `system-candidate`
+   first: they mark what the viewer cannot draw or connect:
 
    ```sh
    domain-map validate <system>.source.yaml --format json
@@ -177,9 +193,11 @@ Environments: <list>.
 This run: <a first run | an update since the revisions recorded in the parts>.
 Flows: <none for now | the scenarios to describe>. Phases: <none | for the long flows>.
 
-Follow the rules, the loop and, for an update, the update steps of the agent guide. Stop when
-the whole dataset validates without errors and is bundled, and report what you added and
-changed, what you could not identify, and what you did not analyze.
+Follow the rules, the loop and, for an update, the update steps of the agent guide. Give every
+API you read its contract and point every call at its operation (rule 9). Stop when the whole
+dataset validates without errors and without missing-contract or missing-targets warnings you
+could fix, and is bundled; report what you added and changed, what you could not identify, and
+what you did not analyze.
 ```
 
 Open the bundled dataset in the viewer (`npm run viewer:build` once, then `npm run viewer`, and

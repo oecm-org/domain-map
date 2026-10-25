@@ -323,11 +323,12 @@ components:
     domainId: storefront
     technology:
       language: Go
-    coverage: covered
+    coverage: partial
     sourceIds:
       - storefront-repository-source
     repositoryIds:
       - storefront-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: feature-flag-service
     name: Feature flag service
     kind: service
@@ -459,6 +460,8 @@ components:
       - storefront-repository-source
     repositoryIds:
       - storefront-repository
+    documentation:
+      - documentId: storefront-back-office-api-api
   - id: storefront-audit-log
     name: Storefront audit log
     kind: data-store
@@ -533,11 +536,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - catalog-repository-source
     repositoryIds:
       - catalog-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: brand-service
     name: Brand service
     kind: service
@@ -686,6 +690,8 @@ components:
       - catalog-repository-source
     repositoryIds:
       - catalog-repository
+    documentation:
+      - documentId: catalog-back-office-api-api
   - id: catalog-audit-log
     name: Catalog audit log
     kind: data-store
@@ -754,11 +760,12 @@ components:
     technology:
       language: Python
       framework: FastAPI
-    coverage: covered
+    coverage: partial
     sourceIds:
       - search-repository-source
     repositoryIds:
       - search-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: indexing-service
     name: Indexing service
     kind: service
@@ -874,6 +881,8 @@ components:
       - search-repository-source
     repositoryIds:
       - search-repository
+    documentation:
+      - documentId: search-back-office-api-api
   - id: search-audit-log
     name: Search audit log
     kind: data-store
@@ -958,11 +967,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - pricing-repository-source
     repositoryIds:
       - pricing-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: currency-service
     name: Currency service
     kind: service
@@ -1083,6 +1093,8 @@ components:
       - pricing-repository-source
     repositoryIds:
       - pricing-repository
+    documentation:
+      - documentId: pricing-back-office-api-api
   - id: pricing-audit-log
     name: Pricing audit log
     kind: data-store
@@ -1165,11 +1177,12 @@ components:
     domainId: checkout
     technology:
       language: Go
-    coverage: covered
+    coverage: partial
     sourceIds:
       - checkout-repository-source
     repositoryIds:
       - checkout-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: checkout-rules-service
     name: Checkout rules service
     kind: service
@@ -1262,6 +1275,8 @@ components:
       - checkout-repository-source
     repositoryIds:
       - checkout-repository
+    documentation:
+      - documentId: checkout-back-office-api-api
   - id: checkout-audit-log
     name: Checkout audit log
     kind: data-store
@@ -1361,11 +1376,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - orders-repository-source
     repositoryIds:
       - orders-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: cancellation-service
     name: Cancellation service
     kind: service
@@ -1476,6 +1492,8 @@ components:
       - orders-repository-source
     repositoryIds:
       - orders-repository
+    documentation:
+      - documentId: orders-back-office-api-api
   - id: orders-audit-log
     name: Orders audit log
     kind: data-store
@@ -1575,11 +1593,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - payments-repository-source
     repositoryIds:
       - payments-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: reconciliation-service
     name: Reconciliation service
     kind: service
@@ -1681,6 +1700,8 @@ components:
       - payments-repository-source
     repositoryIds:
       - payments-repository
+    documentation:
+      - documentId: payments-back-office-api-api
   - id: payments-audit-log
     name: Payments audit log
     kind: data-store
@@ -1780,11 +1801,12 @@ components:
     technology:
       language: Python
       framework: FastAPI
-    coverage: covered
+    coverage: partial
     sourceIds:
       - fulfilment-repository-source
     repositoryIds:
       - fulfilment-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: packaging-service
     name: Packaging service
     kind: service
@@ -1893,6 +1915,8 @@ components:
       - fulfilment-repository-source
     repositoryIds:
       - fulfilment-repository
+    documentation:
+      - documentId: fulfilment-back-office-api-api
   - id: fulfilment-audit-log
     name: Fulfilment audit log
     kind: data-store
@@ -1990,11 +2014,12 @@ components:
     technology:
       language: Kotlin
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - shipping-repository-source
     repositoryIds:
       - shipping-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: shipment-database
     name: Shipment database
     kind: data-store
@@ -2073,6 +2098,8 @@ components:
       - shipping-repository-source
     repositoryIds:
       - shipping-repository
+    documentation:
+      - documentId: shipping-back-office-api-api
   - id: shipping-audit-log
     name: Shipping audit log
     kind: data-store
@@ -2186,11 +2213,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - customers-repository-source
     repositoryIds:
       - customers-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: account-database
     name: Account database
     kind: data-store
@@ -2285,6 +2313,8 @@ components:
       - customers-repository-source
     repositoryIds:
       - customers-repository
+    documentation:
+      - documentId: customers-back-office-api-api
   - id: customers-audit-log
     name: Customers audit log
     kind: data-store
@@ -2412,11 +2442,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - sellers-repository-source
     repositoryIds:
       - sellers-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: seller-database
     name: Seller database
     kind: data-store
@@ -2502,6 +2533,8 @@ components:
       - sellers-repository-source
     repositoryIds:
       - sellers-repository
+    documentation:
+      - documentId: sellers-back-office-api-api
   - id: sellers-audit-log
     name: Sellers audit log
     kind: data-store
@@ -2628,11 +2661,12 @@ components:
     technology:
       language: Java
       framework: Spring Boot
-    coverage: covered
+    coverage: partial
     sourceIds:
       - customer-care-repository-source
     repositoryIds:
       - customer-care-repository
+    coverageNote: Known from the calls made to it; its repository was not read.
   - id: ticket-database
     name: Ticket database
     kind: data-store
@@ -2719,6 +2753,8 @@ components:
       - customer-care-repository-source
     repositoryIds:
       - customer-care-repository
+    documentation:
+      - documentId: customer-care-back-office-api-api
   - id: customer-care-audit-log
     name: Customer care audit log
     kind: data-store
@@ -4178,12 +4214,18 @@ interactions:
     name: Search storefront records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: storefront-back-office-api-api
+        operationId: searchStorefrontRecords
   - id: storefront-admin-update-storefront-record-storefront-back-office-api
     sourceId: storefront-admin
     targetId: storefront-back-office-api
     name: Update storefront record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: storefront-back-office-api-api
+        operationId: updateStorefrontRecord
   - id: storefront-back-office-api-get-home-page-storefront-api
     sourceId: storefront-back-office-api
     targetId: storefront-api
@@ -4604,12 +4646,18 @@ interactions:
     name: Search catalog records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: catalog-back-office-api-api
+        operationId: searchCatalogRecords
   - id: catalog-admin-update-catalog-record-catalog-back-office-api
     sourceId: catalog-admin
     targetId: catalog-back-office-api
     name: Update catalog record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: catalog-back-office-api-api
+        operationId: updateCatalogRecord
   - id: catalog-back-office-api-create-product-product-service
     sourceId: catalog-back-office-api
     targetId: product-service
@@ -4814,12 +4862,18 @@ interactions:
     name: Search search records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: search-back-office-api-api
+        operationId: searchSearchRecords
   - id: search-admin-update-search-record-search-back-office-api
     sourceId: search-admin
     targetId: search-back-office-api
     name: Update search record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: search-back-office-api-api
+        operationId: updateSearchRecord
   - id: search-back-office-api-get-facets-search-service
     sourceId: search-back-office-api
     targetId: search-service
@@ -5090,12 +5144,18 @@ interactions:
     name: Search pricing records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: pricing-back-office-api-api
+        operationId: searchPricingRecords
   - id: pricing-admin-update-pricing-record-pricing-back-office-api
     sourceId: pricing-admin
     targetId: pricing-back-office-api
     name: Update pricing record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: pricing-back-office-api-api
+        operationId: updatePricingRecord
   - id: pricing-back-office-api-get-price-price-service
     sourceId: pricing-back-office-api
     targetId: price-service
@@ -5285,12 +5345,18 @@ interactions:
     name: Search checkout records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: checkout-back-office-api-api
+        operationId: searchCheckoutRecords
   - id: checkout-admin-update-checkout-record-checkout-back-office-api
     sourceId: checkout-admin
     targetId: checkout-back-office-api
     name: Update checkout record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: checkout-back-office-api-api
+        operationId: updateCheckoutRecord
   - id: checkout-back-office-api-get-checkout-checkout-service
     sourceId: checkout-back-office-api
     targetId: checkout-service
@@ -5546,12 +5612,18 @@ interactions:
     name: Search orders records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: orders-back-office-api-api
+        operationId: searchOrdersRecords
   - id: orders-admin-update-orders-record-orders-back-office-api
     sourceId: orders-admin
     targetId: orders-back-office-api
     name: Update orders record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: orders-back-office-api-api
+        operationId: updateOrdersRecord
   - id: orders-back-office-api-get-order-order-service
     sourceId: orders-back-office-api
     targetId: order-service
@@ -5765,12 +5837,18 @@ interactions:
     name: Search payments records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: payments-back-office-api-api
+        operationId: searchPaymentsRecords
   - id: payments-admin-update-payments-record-payments-back-office-api
     sourceId: payments-admin
     targetId: payments-back-office-api
     name: Update payments record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: payments-back-office-api-api
+        operationId: updatePaymentsRecord
   - id: payments-back-office-api-authorize-payment-payment-service
     sourceId: payments-back-office-api
     targetId: payment-service
@@ -6035,12 +6113,18 @@ interactions:
     name: Search fulfilment records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: fulfilment-back-office-api-api
+        operationId: searchFulfilmentRecords
   - id: fulfilment-admin-update-fulfilment-record-fulfilment-back-office-api
     sourceId: fulfilment-admin
     targetId: fulfilment-back-office-api
     name: Update fulfilment record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: fulfilment-back-office-api-api
+        operationId: updateFulfilmentRecord
   - id: fulfilment-back-office-api-get-stock-stock-service
     sourceId: fulfilment-back-office-api
     targetId: stock-service
@@ -6212,12 +6296,18 @@ interactions:
     name: Search shipping records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: shipping-back-office-api-api
+        operationId: searchShippingRecords
   - id: shipping-admin-update-shipping-record-shipping-back-office-api
     sourceId: shipping-admin
     targetId: shipping-back-office-api
     name: Update shipping record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: shipping-back-office-api-api
+        operationId: updateShippingRecord
   - id: shipping-back-office-api-get-shipment-shipment-service
     sourceId: shipping-back-office-api
     targetId: shipment-service
@@ -6515,12 +6605,18 @@ interactions:
     name: Search customers records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: customers-back-office-api-api
+        operationId: searchCustomersRecords
   - id: customers-admin-update-customers-record-customers-back-office-api
     sourceId: customers-admin
     targetId: customers-back-office-api
     name: Update customers record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: customers-back-office-api-api
+        operationId: updateCustomersRecord
   - id: customers-back-office-api-create-account-account-service
     sourceId: customers-back-office-api
     targetId: account-service
@@ -6770,12 +6866,18 @@ interactions:
     name: Search sellers records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: sellers-back-office-api-api
+        operationId: searchSellersRecords
   - id: sellers-admin-update-sellers-record-sellers-back-office-api
     sourceId: sellers-admin
     targetId: sellers-back-office-api
     name: Update sellers record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: sellers-back-office-api-api
+        operationId: updateSellersRecord
   - id: sellers-back-office-api-get-seller-seller-service
     sourceId: sellers-back-office-api
     targetId: seller-service
@@ -7043,12 +7145,18 @@ interactions:
     name: Search customer care records
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: customer-care-back-office-api-api
+        operationId: searchCustomerCareRecords
   - id: customer-care-admin-update-customer-care-record-customer-care-back-office-api
     sourceId: customer-care-admin
     targetId: customer-care-back-office-api
     name: Update customer care record
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: customer-care-back-office-api-api
+        operationId: updateCustomerCareRecord
   - id: customer-care-back-office-api-get-ticket-ticket-service
     sourceId: customer-care-back-office-api
     targetId: ticket-service
@@ -10244,6 +10352,90 @@ documents:
     documentVersion: 1.0.0
     mediaType: application/json
     content: '{"openapi":"3.1.0","info":{"title":"Survey service API","version":"1.0.0"},"paths":{"/answer/record":{"post":{"operationId":"recordAnswer","summary":"Record answer","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: storefront-back-office-api-api
+    name: Storefront back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Storefront back-office API API","version":"1.0.0"},"paths":{"/storefront-records":{"get":{"operationId":"searchStorefrontRecords","summary":"Search storefront records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/storefront-record/{id}":{"put":{"operationId":"updateStorefrontRecord","summary":"Update storefront record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: catalog-back-office-api-api
+    name: Catalog back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Catalog back-office API API","version":"1.0.0"},"paths":{"/catalog-records":{"get":{"operationId":"searchCatalogRecords","summary":"Search catalog records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/catalog-record/{id}":{"put":{"operationId":"updateCatalogRecord","summary":"Update catalog record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: search-back-office-api-api
+    name: Search back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Search back-office API API","version":"1.0.0"},"paths":{"/search-records":{"get":{"operationId":"searchSearchRecords","summary":"Search search records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/search-record/{id}":{"put":{"operationId":"updateSearchRecord","summary":"Update search record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: pricing-back-office-api-api
+    name: Pricing back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Pricing back-office API API","version":"1.0.0"},"paths":{"/pricing-records":{"get":{"operationId":"searchPricingRecords","summary":"Search pricing records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/pricing-record/{id}":{"put":{"operationId":"updatePricingRecord","summary":"Update pricing record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: checkout-back-office-api-api
+    name: Checkout back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Checkout back-office API API","version":"1.0.0"},"paths":{"/checkout-records":{"get":{"operationId":"searchCheckoutRecords","summary":"Search checkout records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/checkout-record/{id}":{"put":{"operationId":"updateCheckoutRecord","summary":"Update checkout record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: orders-back-office-api-api
+    name: Orders back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Orders back-office API API","version":"1.0.0"},"paths":{"/orders-records":{"get":{"operationId":"searchOrdersRecords","summary":"Search orders records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/orders-record/{id}":{"put":{"operationId":"updateOrdersRecord","summary":"Update orders record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: payments-back-office-api-api
+    name: Payments back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Payments back-office API API","version":"1.0.0"},"paths":{"/payments-records":{"get":{"operationId":"searchPaymentsRecords","summary":"Search payments records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/payments-record/{id}":{"put":{"operationId":"updatePaymentsRecord","summary":"Update payments record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: fulfilment-back-office-api-api
+    name: Fulfilment back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Fulfilment back-office API API","version":"1.0.0"},"paths":{"/fulfilment-records":{"get":{"operationId":"searchFulfilmentRecords","summary":"Search fulfilment records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/fulfilment-record/{id}":{"put":{"operationId":"updateFulfilmentRecord","summary":"Update fulfilment record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: shipping-back-office-api-api
+    name: Shipping back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Shipping back-office API API","version":"1.0.0"},"paths":{"/shipping-records":{"get":{"operationId":"searchShippingRecords","summary":"Search shipping records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/shipping-record/{id}":{"put":{"operationId":"updateShippingRecord","summary":"Update shipping record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: customers-back-office-api-api
+    name: Customers back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Customers back-office API API","version":"1.0.0"},"paths":{"/customers-records":{"get":{"operationId":"searchCustomersRecords","summary":"Search customers records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/customers-record/{id}":{"put":{"operationId":"updateCustomersRecord","summary":"Update customers record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: sellers-back-office-api-api
+    name: Sellers back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Sellers back-office API API","version":"1.0.0"},"paths":{"/sellers-records":{"get":{"operationId":"searchSellersRecords","summary":"Search sellers records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/sellers-record/{id}":{"put":{"operationId":"updateSellersRecord","summary":"Update sellers record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
+  - id: customer-care-back-office-api-api
+    name: Customer care back-office API API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 1.0.0
+    mediaType: application/json
+    content: '{"openapi":"3.1.0","info":{"title":"Customer care back-office API API","version":"1.0.0"},"paths":{"/customer-care-records":{"get":{"operationId":"searchCustomerCareRecords","summary":"Search customer care records","responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}},"/customer-care-record/{id}":{"put":{"operationId":"updateCustomerCareRecord","summary":"Update customer care record","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"responses":{"200":{"description":"Done.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Resource"}}}},"404":{"description":"Not found."}}}}},"components":{"schemas":{"Resource":{"type":"object","required":["id"],"properties":{"id":{"type":"string"},"status":{"type":"string"},"updatedAt":{"type":"string","format":"date-time"}}}}}}'
 sources:
   - id: storefront-repository-source
     kind: repository

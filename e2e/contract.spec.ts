@@ -25,6 +25,7 @@ const DEFAULT = CONTRACT_RENDERERS_UNDER_TEST[0]?.id ?? 'raw';
 /** The documents of the demo, in dataset order. */
 const DOCUMENTS = [
   'public-api-openapi',
+  'identity-api',
   'transfer-api',
   'wallet-api',
   'wallet-funds-grpc',

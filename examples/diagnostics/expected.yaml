@@ -43,6 +43,8 @@ isolated-component.yaml:
   - { code: isolated-component, line: 9, path: /components/4 }
 migrated-spec-version.yaml:
   - { code: migrated-spec-version, line: 2, path: /specVersion }
+missing-contract.yaml:
+  - { code: missing-contract, line: 6, path: /components/1 }
 missing-domain.yaml:
   - { code: missing-domain, line: 8, path: /components/1 }
 missing-targets.yaml:

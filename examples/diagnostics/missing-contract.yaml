@@ -1,0 +1,11 @@
+# missing-contract: a covered component answers calls that no contract describes.
+specVersion: '0.7'
+dataset: { id: fixture, name: Missing contract }
+components:
+  - { id: web, name: Web app, kind: web-client }
+  - { id: orders-api, name: Orders API, kind: service, coverage: covered }
+  - { id: stock-api, name: Stock API, kind: service, coverage: partial }
+interactions:
+  - { id: place, sourceId: web, targetId: orders-api, name: Place order, protocol: http, pattern: request-response }
+  - { id: track, sourceId: web, targetId: orders-api, name: Track order, protocol: http, pattern: request-response }
+  - { id: reserve, sourceId: orders-api, targetId: stock-api, name: Reserve stock, protocol: http, pattern: request-response }

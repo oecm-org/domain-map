@@ -144,6 +144,8 @@ components:
     domainId: customer-experience
     repositoryIds:
       - identity-repo
+    documentation:
+      - documentId: identity-api
   - id: wallet-service
     name: Wallet service
     kind: service
@@ -197,7 +199,8 @@ components:
   - id: risk-service
     name: Risk service
     kind: service
-    coverage: covered
+    coverage: partial
+    coverageNote: Known from the transfer service, which calls it; its rules engine lives outside the platform repository and was not read.
     sourceIds:
       - wallet-platform-head
     purpose: Approves or rejects money movements using risk rules.
@@ -595,12 +598,18 @@ interactions:
     name: Sign in
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: identity-api
+        operationId: signIn
   - id: gateway-checks-token
     sourceId: api-gateway
     targetId: identity-service
     name: Check access token
     protocol: http
     pattern: request-response
+    targets:
+      - documentId: identity-api
+        operationId: checkToken
   - id: gateway-routes-balances
     sourceId: api-gateway
     targetId: wallet-service
@@ -1753,6 +1762,82 @@ documents:
       message ReleaseFundsRequest {
         string reservation_id = 1;
       }
+  - id: identity-api
+    name: Identity service API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 4.1.0
+    mediaType: application/yaml
+    sourceId: identity-head
+    content: |
+      openapi: 3.1.0
+      info:
+        title: Identity service API
+        version: 4.1.0
+        description: Fictional; part of the DomainMap demo.
+      paths:
+        /sessions:
+          post:
+            operationId: signIn
+            summary: Sign a customer in and issue an access token
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required: [email, password]
+                    properties:
+                      email:
+                        type: string
+                      password:
+                        type: string
+            responses:
+              '201':
+                description: The access token.
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Token'
+              '401':
+                description: The email or the password is wrong.
+        /tokens/introspection:
+          post:
+            operationId: checkToken
+            summary: Check that an access token is valid and say whom it belongs to
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required: [token]
+                    properties:
+                      token:
+                        type: string
+            responses:
+              '200':
+                description: Whether the token is active, and its customer.
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      required: [active]
+                      properties:
+                        active:
+                          type: boolean
+                        customerId:
+                          type: string
+      components:
+        schemas:
+          Token:
+            type: object
+            required: [accessToken, expiresIn]
+            properties:
+              accessToken:
+                type: string
+              expiresIn:
+                type: integer
   - id: fx-api
     name: Exchange quote service API
     format: openapi

@@ -402,6 +402,10 @@ function isolatedComponents(dataset: Dataset): Diagnostic[] {
 }
 
 const API_FORMATS = new Set(['openapi', 'asyncapi', 'graphql', 'protobuf']);
+/** Ways of talking in which the receiver answers, and so offers an API. */
+const ANSWERED = new Set(['request-response', 'callback', 'polling', 'streaming']);
+/** Kinds that keep or carry data, or are run by others, rather than offer an API of their own. */
+const WITHOUT_API = new Set(['data-store', 'cache', 'channel', 'broker', 'external-system']);
 /** Flows longer than this many steps get phases, for an outline before the steps. */
 const PHASES_FROM = 10;
 
@@ -459,6 +463,31 @@ function conventions(dataset: Dataset): Diagnostic[] {
           `interaction '${interaction.id}' has no targets: ${reason}`,
         ),
       );
+  });
+
+  // A component whose own code was read and that answers calls offers an API: a contract says
+  // what it offers, and the calls point at its operations. Calls that point at an operation have
+  // their contract, such as those a gateway passes on to the services behind it.
+  dataset.components?.forEach((component, index) => {
+    if (component.coverage !== 'covered' || (component.documentation ?? []).length > 0) return;
+    if (WITHOUT_API.has(component.kind)) return;
+    const calls = interactions.filter(
+      (item) =>
+        item.targetId === component.id &&
+        ANSWERED.has(item.pattern) &&
+        item.protocol !== 'sql' &&
+        !isChannel(item.sourceId) &&
+        (item.targets ?? []).length === 0,
+    );
+    if (calls.length === 0) return;
+    const protocols = [...new Set(calls.map((item) => item.protocol))].join(', ');
+    diagnostics.push(
+      createDiagnostic(
+        'missing-contract',
+        joinPointer('', 'components', index),
+        `component '${component.id}' is covered and answers ${calls.length} call${calls.length === 1 ? '' : 's'} (${protocols}) that no contract describes: embed its OpenAPI, AsyncAPI or protobuf document, or write one from its routes, name it in documentation, and point the calls at its operations`,
+      ),
+    );
   });
 
   dataset.flows?.forEach((flow, index) => {

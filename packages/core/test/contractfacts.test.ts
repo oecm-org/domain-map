@@ -29,8 +29,8 @@ const op = (key: string) => {
 
 describe('the contract facts of the demo', () => {
   it('reads the operations of every document, whatever the format', () => {
-    expect(contracts.documents).toHaveLength(10);
-    expect(contracts.operations.size).toBe(24);
+    expect(contracts.documents).toHaveLength(11);
+    expect(contracts.operations.size).toBe(26);
     const kinds = new Set([...contracts.operations.values()].map((item) => item.kind));
     expect([...kinds].sort()).toEqual(['file', 'http', 'receive', 'rpc', 'send']);
     expect(
@@ -45,7 +45,7 @@ describe('the contract facts of the demo', () => {
   });
 
   it('finds the operation of every documented interaction', () => {
-    expect([...contracts.byInteraction.keys()]).toHaveLength(25);
+    expect([...contracts.byInteraction.keys()]).toHaveLength(27);
     expect(contracts.byInteraction.get('transfer-reserves-funds')).toEqual([
       'wallet-funds-grpc/WalletFunds.ReserveFunds',
     ]);
@@ -82,10 +82,8 @@ describe('the contract facts of the demo', () => {
     ).toEqual([['notification-function', 'transfer-events']]);
   });
 
-  it('finds the interactions without a contract, and the operations nobody uses', () => {
+  it('finds the interactions without a contract, and the unused operations', () => {
     expect(contracts.gaps.map((gap) => gap.interactionId)).toEqual([
-      'gateway-routes-sign-in',
-      'gateway-checks-token',
       'transfer-asks-risk',
       'ledger-reports-tax',
     ]);
