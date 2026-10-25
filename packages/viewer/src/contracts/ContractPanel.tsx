@@ -174,9 +174,7 @@ function OperationDetails({
       </header>
       {(operation.uses.length === 0 || operation.deprecated) && (
         <p className="details-chips">
-          {operation.uses.length === 0 && (
-            <span className="chip warn">No interaction in the dataset uses it</span>
-          )}
+          {operation.uses.length === 0 && <span className="chip warn">unused</span>}
           {operation.deprecated && <span className="chip warn">deprecated</span>}
         </p>
       )}
@@ -202,7 +200,7 @@ function OperationDetails({
         </h3>
         {operation.uses.length === 0 ? (
           <p className="muted">
-            Nothing in the dataset; it may be used from outside, or by nobody any more.
+            Unused: no interaction in the dataset uses it. It may be used from outside the dataset.
           </p>
         ) : (
           <UseList uses={operation.uses} selectionHref={selectionHref} />
@@ -355,7 +353,7 @@ function DocumentDetails({
         <p className="details-meta">
           {document.version ? `Version ${document.version} · ` : ''}
           {document.operations.length} operation{document.operations.length === 1 ? '' : 's'}
-          {unused > 0 && ` · ${unused} not used`}
+          {unused > 0 && ` · ${unused} unused`}
         </p>
       </header>
       {document.description && <p className="details-purpose">{document.description}</p>}
@@ -394,7 +392,7 @@ function DocumentDetails({
                   <span>{operation.title}</span>
                   <code>{operation.name}</code>
                 </span>
-                {operation.uses.length === 0 && <span className="chip warn">not used</span>}
+                {operation.uses.length === 0 && <span className="chip warn">unused</span>}
               </a>
             </li>
           ))}

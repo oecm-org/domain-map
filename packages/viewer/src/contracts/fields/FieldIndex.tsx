@@ -460,7 +460,7 @@ function RowContent({ node, query }: { node: Node; query: string }) {
           </code>
           <span className="tree-type">
             {node.definition.usedBy.length === 0
-              ? 'not used'
+              ? 'unused'
               : `${node.definition.usedBy.length} operation${node.definition.usedBy.length === 1 ? '' : 's'}`}
           </span>
         </span>

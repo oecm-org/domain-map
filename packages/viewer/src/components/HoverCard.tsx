@@ -14,20 +14,23 @@ const CLOSE_DELAY = 150;
 
 /**
  * Details that open beside a small element, such as a badge, while the pointer rests on it or it
- * has the keyboard focus: at once, and staying open while the pointer moves onto them, so that
- * they can be read and their links followed. Escape closes them. They move nothing else on the
- * page and keep on the screen.
+ * has the keyboard focus, at once. With links in them they stay open while the pointer moves onto
+ * them, so that the links can be followed; without, they close as soon as the pointer leaves the
+ * element. Escape closes them. They move nothing else on the page and keep on the screen.
  */
 export function HoverCard({
   trigger,
   children,
   label,
+  interactive = false,
 }: {
   /** What the card is about; it gets the card as its description. */
   trigger: (describedBy: string) => ReactElement;
   children: ReactNode;
   /** A name for the card, for assistive technology. */
   label: string;
+  /** Whether the card holds links to follow, and so stays open under the pointer. */
+  interactive?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
@@ -74,7 +77,7 @@ export function HoverCard({
         id={id}
         role="tooltip"
         aria-label={label}
-        className="hovercard-panel"
+        className={interactive ? 'hovercard-panel' : 'hovercard-panel hovercard-passive'}
         hidden={!open}
         style={shift ? { transform: `translateX(${shift}px)` } : undefined}
       >

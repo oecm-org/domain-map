@@ -21,7 +21,7 @@ function LazyGraph(props: ContractRendererProps) {
 /**
  * Each contract as a box with its operations, between the components that use them and the one
  * that offers it, filtered by kind (HTTP, gRPC, events, files), with a switch that lights up only
- * what is missing: interactions without a contract and operations nobody uses.
+ * what is missing: interactions without a contract and unused operations.
  */
 export const graphContractRenderer: ContractRenderer = {
   id: 'graph',

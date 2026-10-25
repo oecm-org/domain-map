@@ -167,17 +167,17 @@ describe('the places a component runs in', () => {
 
   test('are one place in every environment, or each place with its environments', () => {
     expect(componentPlaces(model, 'shop')).toEqual([
-      { site: 'cloud', environmentIds: ['production', 'staging'] },
+      { site: 'cloud', provider: 'aws', environmentIds: ['production', 'staging'] },
     ]);
     expect(componentPlaces(model, 'reports')).toEqual([
       { site: 'datacenter', environmentIds: ['production'] },
-      { site: 'cloud', environmentIds: ['staging'] },
+      { site: 'cloud', provider: 'aws', environmentIds: ['staging'] },
     ]);
   });
 
   test('are the place of the environment chosen, and none for an outside system', () => {
     expect(componentPlaces(model, 'reports', 'staging')).toEqual([
-      { site: 'cloud', environmentIds: ['staging'] },
+      { site: 'cloud', provider: 'aws', environmentIds: ['staging'] },
     ]);
     expect(componentPlaces(model, 'provider')).toEqual([]);
   });

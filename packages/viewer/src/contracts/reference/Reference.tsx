@@ -209,7 +209,10 @@ export default function Reference({ documentId, selection, selectionHref }: Cont
                                   )}
                                 </span>
                                 {operation.uses.length === 0 && (
-                                  <span className="nav-unused" title="No interaction uses it">
+                                  <span
+                                    className="nav-unused"
+                                    title="No interaction in the dataset uses it"
+                                  >
                                     unused
                                   </span>
                                 )}
@@ -283,7 +286,7 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
         <h2>Every documented interface</h2>
         <p className="ov-lead">
           {scope.documents.length} documents describe {operations.length} operations. {used} of them
-          are used by an interaction in the dataset; {scope.unused.length} nobody uses, and{' '}
+          are used by an interaction in the dataset; {scope.unused.length} unused, and{' '}
           {scope.gaps.length} calls between components have no contract at all.
         </p>
       </header>
@@ -333,7 +336,7 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
                       </a>
                     ))}
                   </span>
-                  {idle > 0 && <span className="ov-sub ov-warn">{idle} nobody uses</span>}
+                  {idle > 0 && <span className="ov-sub ov-warn">{idle} unused</span>}
                 </td>
                 <td>
                   {users.map((user, index) => (
@@ -478,8 +481,8 @@ function DocumentPage({
         </table>
         {unused.length > 0 && (
           <p className="ref-callout">
-            {unused.length === 1 ? 'One operation is' : `${unused.length} operations are`} not used
-            by any interaction in the dataset:{' '}
+            {unused.length === 1 ? 'One operation is' : `${unused.length} operations are`} unused,
+            as no interaction in the dataset uses them:{' '}
             {unused.map((operation) => operation.name).join(', ')}.
           </p>
         )}
@@ -513,7 +516,7 @@ function DocumentPage({
                         : 'schema'}
                   {' · '}
                   {definition.usedBy.length === 0
-                    ? 'not used by an operation'
+                    ? 'unused'
                     : `in ${definition.usedBy.length} operation${definition.usedBy.length === 1 ? '' : 's'}`}
                 </span>
               </h3>
@@ -541,7 +544,7 @@ function DocumentPage({
 
 function UsedByNames({ operation }: { operation: ContractOperation }) {
   const scope = useContracts();
-  if (operation.uses.length === 0) return <span className="chip warn">nobody</span>;
+  if (operation.uses.length === 0) return <span className="chip warn">unused</span>;
   return (
     <>
       {[...new Set(operation.uses.map((use) => use.user))]
@@ -598,8 +601,8 @@ function OperationSection({
           <h3>{usersHeading(operation)}</h3>
           {operation.uses.length === 0 ? (
             <p>
-              No interaction in the dataset uses this operation. It may be called from outside the
-              dataset, or by nobody any more.
+              Unused: no interaction in the dataset uses this operation. It may be called from
+              outside the dataset.
             </p>
           ) : (
             <ul>

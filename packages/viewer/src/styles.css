@@ -843,6 +843,11 @@ a.badge-link:focus-visible {
   display: none;
 }
 
+/* Without links to follow, the card does not catch the pointer, and closes as it leaves. */
+.hovercard-passive {
+  pointer-events: none;
+}
+
 .hovercard-title {
   font-size: 0.75rem;
   font-weight: 700;

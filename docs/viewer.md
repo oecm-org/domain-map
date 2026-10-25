@@ -182,7 +182,9 @@ The coverage chip of a component, on its page and in the inspector, leads to its
 inventory (`#/inventory?q=<id>`). Resting on it, or focusing it, opens what its description
 rests on, a fact a line: each source with its version, its commit and when it was read, and the
 version that runs in each environment, a version that no source was read at in another color.
-The details stay open while the pointer moves onto them, and Escape closes them. A component's
+The version and the commit link to the repository where its host is known; with such links the
+details stay open while the pointer moves onto them, and without they close as it leaves the
+chip. Escape closes them. A component's
 page lists the version that runs with each deployment.
 
 ### Inventory
@@ -243,7 +245,8 @@ Components (`graph`):
   **Full screen** shows the map, with the inspector beside it, on the whole screen; Escape or
   **Exit full screen** gives it back.
   A tag in the corner of a card says where the component runs, as its deployments record it:
-  **Cloud** or **On-premise**, in the environment chosen in the top bar or, with every
+  its cloud provider (**AWS**, **Azure**, **Google Cloud**, or **Cloud** when the dataset names
+  none) or **On-premise**, in the environment chosen in the top bar or, with every
   environment shown, both when its environments differ, which the tag names on hover. Outside
   systems and components without a recorded place have none. The legend shows both tags.
   Each domain arranges its cards mixed by default: the cards that call one another inside it in
@@ -379,7 +382,7 @@ filters, with the uses that count. The operation cards beside flow steps are not
   and response example made from the schema.
 - `graph`: each document as a box with its operations, between the components that use them on
   the left and the one that offers it on the right; interactions without a contract are red
-  dashed lines, operations nobody uses amber rows. `graph.family` shows one kind of document
+  dashed lines, unused operations amber rows. `graph.family` shows one kind of document
   (`http`, `grpc`, `events` or `files`), `graph.gaps=only` lights up only what is missing.
 - `payloads`: the payloads by operation. A chosen payload (`payloads.payload`, its position in
   the operation) or definition (`payloads.definition`) shows field by field with type, limits
