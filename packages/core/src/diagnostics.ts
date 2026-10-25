@@ -29,6 +29,7 @@ export const DIAGNOSTIC_SEVERITY = {
   'phase-order': 'warning',
   'missing-domain': 'warning',
   'missing-targets': 'warning',
+  'missing-contract': 'warning',
   'environment-mismatch': 'warning',
   'isolated-component': 'warning',
   'system-domain-mismatch': 'warning',

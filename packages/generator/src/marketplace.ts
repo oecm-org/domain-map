@@ -1590,12 +1590,26 @@ export function marketplaceDataset(): Dataset {
   // The steps of the flows, named so that they read as a story.
   const flows = marketplaceFlows(interact, call);
 
-  // Contracts: an OpenAPI document for most services, with every call they receive as an
-  // operation; a few services stay without one.
+  // Contracts: an OpenAPI document for most services and every back office, with every call they
+  // receive as an operation. A few services stay without one: their repositories were not read,
+  // and they are known from the calls made to them.
   const documents: Document[] = [];
-  const services = DOMAINS.flatMap((domain) => domain.services.map(([id, name]) => ({ id, name })));
+  const services = [
+    ...DOMAINS.flatMap((domain) => domain.services.map(([id, name]) => ({ id, name }))),
+    ...DOMAINS.map((domain) => ({
+      id: extrasOf(domain).api,
+      name: `${domain.name} back-office API`,
+    })),
+  ];
   services.forEach((service, index) => {
-    if (index % 6 === 5) return;
+    if (index % 6 === 5 && !service.id.endsWith('-back-office-api')) {
+      const component = components.find((item) => item.id === service.id);
+      if (component) {
+        component.coverage = 'partial';
+        component.coverageNote = 'Known from the calls made to it; its repository was not read.';
+      }
+      return;
+    }
     const incoming = interactions.filter(
       (item) => item.targetId === service.id && item.pattern === 'request-response',
     );

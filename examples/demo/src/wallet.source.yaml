@@ -132,6 +132,8 @@ components:
     technology: { language: Java, runtime: JVM 21, framework: Spring Boot }
     domainId: customer-experience
     repositoryIds: [identity-repo]
+    documentation:
+      - { documentId: identity-api }
 
   # Payment services in the cloud
   - id: wallet-service
@@ -173,7 +175,8 @@ components:
   - id: risk-service
     name: Risk service
     kind: service
-    coverage: covered
+    coverage: partial
+    coverageNote: 'Known from the transfer service, which calls it; its rules engine lives outside the platform repository and was not read.'
     sourceIds: [wallet-platform-head]
     purpose: Approves or rejects money movements using risk rules.
     technology: { language: Python, runtime: CPython 3.12, framework: FastAPI }
@@ -532,12 +535,16 @@ interactions:
     name: Sign in
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: identity-api, operationId: signIn }
   - id: gateway-checks-token
     sourceId: api-gateway
     targetId: identity-service
     name: Check access token
     protocol: http
     pattern: request-response
+    targets:
+      - { documentId: identity-api, operationId: checkToken }
   - id: gateway-routes-balances
     sourceId: api-gateway
     targetId: wallet-service
@@ -1223,6 +1230,14 @@ documents:
     mediaType: text/plain
     sourceId: wallet-platform-head
     contentFile: contracts/wallet-funds.proto
+  - id: identity-api
+    name: Identity service API
+    format: openapi
+    formatVersion: 3.1.0
+    documentVersion: 4.1.0
+    mediaType: application/yaml
+    sourceId: identity-head
+    contentFile: contracts/identity-api.openapi.yaml
   - id: fx-api
     name: Exchange quote service API
     format: openapi
