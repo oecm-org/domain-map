@@ -376,10 +376,13 @@ set; an operation without a use that counts is listed as unused. A line under th
 how many documents the filters leave, and a document opened directly is shown whatever the
 filters, with the uses that count. The operation cards beside flow steps are not filtered.
 
-- `reference`, the default: API documentation. The page of every contract is an overview of the
-  documents, who serves and who uses each one, and the calls without a contract; a document's
-  page lists its operations with their callers, parameters, payloads and answers, and a request
-  and response example made from the schema.
+- `reference`, the default: API documentation. The page of every contract is an overview: how
+  many documents, operations, unused operations and calls without a contract there are, then the
+  documents, who serves each and how many components use it (resting on the number lists them),
+  and the calls without a contract, each with why in a word. A document's page lists its
+  operations with their callers, parameters, payloads and answers, and a request and response
+  example made from the schema; a long description shows its first lines until it is opened. The
+  panel of what is selected stands beside the page only while something is selected.
 - `graph`: each document as a box with its operations, between the components that use them on
   the left and the one that offers it on the right; interactions without a contract are red
   dashed lines, unused operations amber rows. `graph.family` shows one kind of document

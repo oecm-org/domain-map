@@ -93,6 +93,11 @@ export interface ContractUse {
 
 /** An interaction between components that no contract describes, and why. */
 export interface ContractGap extends ContractUse {
+  /**
+   * Why in a word: the other end is not identified, it has no contract, or the call points at
+   * none of the operations of its contracts.
+   */
+  kind: 'unidentified' | 'no-contract' | 'no-operation';
   reason: string;
 }
 
@@ -241,7 +246,7 @@ function build(model: DatasetModel): ContractFacts {
         stores.has(interaction.targetId) ||
         model.components.get(interaction.targetId)?.kind === 'data-store';
       if (toData) dataAccess.push(interaction.id);
-      else gaps.push({ ...use, reason: gapReason(model, interaction) });
+      else gaps.push({ ...use, ...gapReason(model, interaction) });
       continue;
     }
     let matched = false;
@@ -266,6 +271,7 @@ function build(model: DatasetModel): ContractFacts {
       ];
       gaps.push({
         ...use,
+        kind: 'no-operation',
         reason: `It points at ${names.join(' and ')}, but at none of its operations.`,
       });
     }
@@ -378,16 +384,22 @@ function describeUse(
   };
 }
 
-function gapReason(model: DatasetModel, interaction: Interaction): string {
+function gapReason(
+  model: DatasetModel,
+  interaction: Interaction,
+): Pick<ContractGap, 'kind' | 'reason'> {
   // A message delivered by a channel falls under the channel's contract, not the consumer's.
   const id = fromChannel(model, interaction) ? interaction.sourceId : interaction.targetId;
   const subject = model.components.get(id);
   const name = subject?.name ?? id;
   if (subject?.kind === 'unknown' || subject?.coverage === 'uncovered')
-    return `Nobody has identified ${name} yet.`;
+    return { kind: 'unidentified', reason: `Nobody has identified ${name} yet.` };
   if (!subject?.documentation || subject.documentation.length === 0)
-    return `${name} has no documented contract.`;
-  return `${name} has contracts, but this call does not point at one of their operations.`;
+    return { kind: 'no-contract', reason: `${name} has no documented contract.` };
+  return {
+    kind: 'no-operation',
+    reason: `${name} has contracts, but this call does not point at one of their operations.`,
+  };
 }
 
 /**

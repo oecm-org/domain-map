@@ -843,6 +843,12 @@ a.badge-link:focus-visible {
   display: none;
 }
 
+/* Lined up with the end of its element, for one near a right edge. */
+.hovercard-end {
+  left: auto;
+  right: 0;
+}
+
 /* Without links to follow, the card does not catch the pointer, and closes as it leaves. */
 .hovercard-passive {
   pointer-events: none;

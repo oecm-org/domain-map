@@ -23,6 +23,7 @@ export function HoverCard({
   children,
   label,
   interactive = false,
+  align = 'start',
 }: {
   /** What the card is about; it gets the card as its description. */
   trigger: (describedBy: string) => ReactElement;
@@ -31,6 +32,8 @@ export function HoverCard({
   label: string;
   /** Whether the card holds links to follow, and so stays open under the pointer. */
   interactive?: boolean;
+  /** Which edge of the element the card lines up with: its start, or its end near a right edge. */
+  align?: 'start' | 'end';
 }) {
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
@@ -56,11 +59,11 @@ export function HoverCard({
   }, [open]);
   // Near the right edge of the screen, the card moves left to stay on it.
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || align === 'end') return;
     const left = root.current?.getBoundingClientRect().left ?? 0;
     const width = card.current?.offsetWidth ?? 0;
     setShift(Math.min(0, window.innerWidth - 8 - (left + width)));
-  }, [open]);
+  }, [open, align]);
 
   return (
     <span
@@ -77,7 +80,13 @@ export function HoverCard({
         id={id}
         role="tooltip"
         aria-label={label}
-        className={interactive ? 'hovercard-panel' : 'hovercard-panel hovercard-passive'}
+        className={[
+          'hovercard-panel',
+          interactive ? '' : 'hovercard-passive',
+          align === 'end' ? 'hovercard-end' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         hidden={!open}
         style={shift ? { transform: `translateX(${shift}px)` } : undefined}
       >

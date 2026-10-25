@@ -8,6 +8,7 @@ import {
   type ContractOperation,
 } from '@domain-map/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { HoverCard } from '../../components/HoverCard.tsx';
 import { ContractPanel, FormatBadge, OperationBadge, Party } from '../ContractPanel.tsx';
 import { FieldTree } from '../FieldTree.tsx';
 import { placeOf, usersHeading } from '../present.ts';
@@ -268,7 +269,9 @@ export default function Reference({ documentId, selection, selectionHref }: Cont
             <Overview selectionHref={selectionHref} />
           )}
         </div>
-        <ContractPanel selection={panelSelection} selectionHref={selectionHref} />
+        {panelSelection && (
+          <ContractPanel selection={panelSelection} selectionHref={selectionHref} />
+        )}
       </div>
     </div>
   );
@@ -278,16 +281,24 @@ export default function Reference({ documentId, selection, selectionHref }: Cont
 function Overview({ selectionHref }: { selectionHref: Href }) {
   const scope = useContracts();
   const operations = [...scope.operations.values()];
-  const used = operations.length - scope.unused.length;
   return (
     <article className="ov-article">
       <header className="ov-head">
         <p className="ov-eyebrow">Contracts</p>
         <h2>Every documented interface</h2>
-        <p className="ov-lead">
-          {scope.documents.length} documents describe {operations.length} operations. {used} of them
-          are used by an interaction in the dataset; {scope.unused.length} unused, and{' '}
-          {scope.gaps.length} calls between components have no contract at all.
+        <p className="ov-stats">
+          <span>
+            <strong>{scope.documents.length}</strong> documents
+          </span>
+          <span>
+            <strong>{operations.length}</strong> operations
+          </span>
+          <span className={scope.unused.length > 0 ? 'ov-warn' : undefined}>
+            <strong>{scope.unused.length}</strong> unused
+          </span>
+          <span className={scope.gaps.length > 0 ? 'ov-warn' : undefined}>
+            <strong>{scope.gaps.length}</strong> calls without a contract
+          </span>
         </p>
       </header>
       <table className="ov-table" aria-label="Contract documents">
@@ -325,8 +336,9 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
                   {document.providers.map((id) => scope.componentName(id)).join(', ')}
                 </td>
                 <td>
+                  <span className="ov-count">{document.operations.length}</span>
                   <span className="ov-ops">
-                    {document.operations.map((item) => (
+                    {document.operations.slice(0, OPS_SHOWN).map((item) => (
                       <a
                         key={item.key}
                         href={selectionHref({ type: 'operation', key: item.key })}
@@ -335,21 +347,44 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
                         <OperationBadge operation={item} />
                       </a>
                     ))}
+                    {document.operations.length > OPS_SHOWN && (
+                      <span className="ov-more">+{document.operations.length - OPS_SHOWN}</span>
+                    )}
                   </span>
                   {idle > 0 && <span className="ov-sub ov-warn">{idle} unused</span>}
                 </td>
                 <td>
-                  {users.map((user, index) => (
-                    <span key={user}>
-                      {index > 0 && ', '}
-                      <a
-                        className="ov-link ov-quiet"
-                        href={selectionHref({ type: 'component', id: user })}
-                      >
-                        {scope.componentName(user)}
-                      </a>
-                    </span>
-                  ))}
+                  {users.length === 0 ? (
+                    <span className="muted">none</span>
+                  ) : (
+                    <HoverCard
+                      label={`Who uses ${document.name}`}
+                      interactive
+                      align="end"
+                      trigger={(describedBy) => (
+                        <span
+                          className="ov-count ov-users"
+                          tabIndex={0}
+                          aria-describedby={describedBy}
+                        >
+                          {users.length} {users.length === 1 ? 'component' : 'components'}
+                        </span>
+                      )}
+                    >
+                      <span className="hovercard-title">Used by</span>
+                      <span className="ov-user-list">
+                        {users.map((user) => (
+                          <a
+                            key={user}
+                            className="ov-link ov-quiet"
+                            href={selectionHref({ type: 'component', id: user })}
+                          >
+                            {scope.componentName(user)}
+                          </a>
+                        ))}
+                      </span>
+                    </HoverCard>
+                  )}
                 </td>
               </tr>
             );
@@ -390,11 +425,13 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
                     {scope.componentName(gap.from)} {'→'} {scope.componentName(gap.to)}
                   </td>
                   <td>
-                    {[...new Set(gap.steps.map((step) => step.flowName))].join(', ') || (
-                      <span className="muted">none</span>
-                    )}
+                    <FlowNames names={[...new Set(gap.steps.map((step) => step.flowName))]} />
                   </td>
-                  <td className="muted">{gap.reason}</td>
+                  <td>
+                    <span className={`chip ov-why ov-why-${gap.kind}`} title={gap.reason}>
+                      {GAP_WHY[gap.kind]}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -402,6 +439,48 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
         </section>
       )}
     </article>
+  );
+}
+
+/** How many operation badges a row of the overview shows before it sums up the rest. */
+const OPS_SHOWN = 8;
+
+/** Why a call has no contract, in a word. */
+const GAP_WHY: Record<'unidentified' | 'no-contract' | 'no-operation', string> = {
+  unidentified: 'not identified',
+  'no-contract': 'no contract',
+  'no-operation': 'no such operation',
+};
+
+/** The flows a call takes part in: the first by name, the others counted. */
+function FlowNames({ names }: { names: readonly string[] }) {
+  const [first, ...rest] = names;
+  if (first === undefined) return <span className="muted">none</span>;
+  return (
+    <span title={names.join(', ')}>
+      {first}
+      {rest.length > 0 && <span className="muted"> +{rest.length}</span>}
+    </span>
+  );
+}
+
+/** A document's description, folded to a few lines when it is long. */
+function Lead({ text }: { text: string }) {
+  const long = text.length > 280;
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={long && !open ? 'ref-lead-folded' : undefined}>
+      <MarkdownText className="ref-lead" text={text} />
+      {long && (
+        <button
+          type="button"
+          className="link-button ref-lead-toggle"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Show less' : 'Show all'}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -440,7 +519,7 @@ function DocumentPage({
           </span>
         </p>
         {document.description && document.format !== 'markdown' && (
-          <MarkdownText className="ref-lead" text={document.description} />
+          <Lead text={document.description} />
         )}
       </header>
 
