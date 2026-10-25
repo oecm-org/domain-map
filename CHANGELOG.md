@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/apostx/domain-map/compare/v0.24.0...v0.25.0) (2026-10-25)
+
+
+### Features
+
+* **viewer:** list the contracts by path, procedure and channel across documents ([#133](https://github.com/apostx/domain-map/issues/133)) ([cc7520a](https://github.com/apostx/domain-map/commit/cc7520ab6f33f4d09ae1a6c8c5b92a40109ddf4b))
+
+
+### Bug Fixes
+
+* **viewer:** give the contracts overview room, and say its counts and gaps briefly ([#132](https://github.com/apostx/domain-map/issues/132)) ([a30dbbe](https://github.com/apostx/domain-map/commit/a30dbbed88222d170c393e48739ff452aeb82a70))
+
 ## [0.24.0](https://github.com/apostx/domain-map/compare/v0.23.1...v0.24.0) (2026-10-25)
 
 
