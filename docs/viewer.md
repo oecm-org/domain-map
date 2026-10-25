@@ -382,7 +382,13 @@ filters, with the uses that count. The operation cards beside flow steps are not
   and the calls without a contract, each with why in a word. A document's page lists its
   operations with their callers, parameters, payloads and answers, and a request and response
   example made from the schema; a long description shows its first lines until it is opened. The
-  panel of what is selected stands beside the page only while something is selected.
+  panel of what is selected stands beside the page only while something is selected. The side
+  list goes by document or, with **Paths** at its top (`reference.nav=paths`), by place across
+  every document: trees of HTTP paths, gRPC methods and channels, a segment a row, a chain of
+  segments that holds nothing else joined into one, the branches in alphabetical order. A path's
+  name lists everything under it on the page (`reference.path`), from every document that has
+  it, with who serves each operation and how many components use it; an operation opens in its
+  document.
 - `graph`: each document as a box with its operations, between the components that use them on
   the left and the one that offers it on the right; interactions without a contract are red
   dashed lines, unused operations amber rows. `graph.family` shows one kind of document
