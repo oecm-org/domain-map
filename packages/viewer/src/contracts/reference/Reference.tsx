@@ -9,6 +9,7 @@ import {
 } from '@domain-map/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HoverCard } from '../../components/HoverCard.tsx';
+import { PathPage, PathTreeNav } from './PathTree.tsx';
 import { ContractPanel, FormatBadge, OperationBadge, Party } from '../ContractPanel.tsx';
 import { FieldTree } from '../FieldTree.tsx';
 import { placeOf, usersHeading } from '../present.ts';
@@ -72,7 +73,18 @@ function matchOf(
  * contract or one document as a page to read, with examples beside each operation, and the
  * shared panel.
  */
-export default function Reference({ documentId, selection, selectionHref }: ContractRendererProps) {
+export default function Reference({
+  documentId,
+  selection,
+  selectionHref,
+  onSelect,
+  state,
+  onStateChange,
+}: ContractRendererProps) {
+  // The side list goes by document, or by path ("reference.nav=paths"), and a path chosen
+  // there lists everything under it on the page ("reference.path").
+  const byPath = state['nav'] === 'paths';
+  const pathKey = byPath ? state['path'] : undefined;
   const scope = useContracts();
   const [current, setCurrent] = useState<string>();
   const [query, setQuery] = useState('');
@@ -158,76 +170,106 @@ export default function Reference({ documentId, selection, selectionHref }: Cont
               </p>
             )}
           </form>
+          <div className="nav-mode" role="group" aria-label="List the operations by">
+            <button
+              type="button"
+              aria-pressed={!byPath}
+              onClick={() => onStateChange({ ...state, nav: '', path: '' })}
+            >
+              Documents
+            </button>
+            <button
+              type="button"
+              aria-pressed={byPath}
+              onClick={() => onStateChange({ ...state, nav: 'paths' })}
+            >
+              Paths
+            </button>
+          </div>
           <a
             className="nav-doc-title nav-home"
-            href={selectionHref(undefined)}
-            aria-current={documentId === undefined ? 'page' : undefined}
+            href={selectionHref(undefined, { ...state, path: '' })}
+            aria-current={documentId === undefined && !pathKey ? 'page' : undefined}
           >
             <span>Every contract</span>
           </a>
-          {FAMILIES.map(({ family, title }) => {
-            const documents = scope.documents.filter(
-              (item) =>
-                item.family === family &&
-                (!searching || item.operations.some((operation) => matches.has(operation.key))),
-            );
-            if (documents.length === 0) return null;
-            return (
-              <section key={family} className="nav-family">
-                <h2>{title}</h2>
-                {documents.map((item) => (
-                  <div key={item.id} className="nav-doc" data-item={`document:${item.id}`}>
-                    <a
-                      className="nav-doc-title"
-                      href={selectionHref({ type: 'document', id: item.id })}
-                      aria-current={item.id === documentId ? 'page' : undefined}
-                      data-item-target
-                    >
-                      <span data-item-label>{item.name}</span>
-                      {item.version && <span className="nav-version">{item.version}</span>}
-                    </a>
-                    {(item.id === documentId || searching) && (
-                      <ul>
-                        {item.operations
-                          .filter((operation) => !searching || matches.has(operation.key))
-                          .map((operation) => (
-                            <li key={operation.key} data-item={`operation:${operation.key}`}>
-                              <a
-                                className="nav-op"
-                                href={selectionHref({ type: 'operation', key: operation.key })}
-                                aria-current={
-                                  operation.key === (selectedOperation ?? current)
-                                    ? 'true'
-                                    : undefined
-                                }
-                                data-item-target
-                              >
-                                <OperationBadge operation={operation} />
-                                <span className="nav-op-text" data-item-label>
-                                  {operation.title}
-                                  {searching && matches.get(operation.key) && (
-                                    <small>{matches.get(operation.key)}</small>
-                                  )}
-                                </span>
-                                {operation.uses.length === 0 && (
-                                  <span
-                                    className="nav-unused"
-                                    title="No interaction in the dataset uses it"
-                                  >
-                                    unused
+          {byPath && (
+            <PathTreeNav
+              operations={[...scope.operations.values()].filter(
+                (operation) => !searching || matches.has(operation.key),
+              )}
+              selectedPath={pathKey}
+              selectedOperation={selectedOperation}
+              onPath={(key) =>
+                onSelect(undefined, { state: { ...state, nav: 'paths', path: key } })
+              }
+              selectionHref={selectionHref}
+            />
+          )}
+          {!byPath &&
+            FAMILIES.map(({ family, title }) => {
+              const documents = scope.documents.filter(
+                (item) =>
+                  item.family === family &&
+                  (!searching || item.operations.some((operation) => matches.has(operation.key))),
+              );
+              if (documents.length === 0) return null;
+              return (
+                <section key={family} className="nav-family">
+                  <h2>{title}</h2>
+                  {documents.map((item) => (
+                    <div key={item.id} className="nav-doc" data-item={`document:${item.id}`}>
+                      <a
+                        className="nav-doc-title"
+                        href={selectionHref({ type: 'document', id: item.id })}
+                        aria-current={item.id === documentId ? 'page' : undefined}
+                        data-item-target
+                      >
+                        <span data-item-label>{item.name}</span>
+                        {item.version && <span className="nav-version">{item.version}</span>}
+                      </a>
+                      {(item.id === documentId || searching) && (
+                        <ul>
+                          {item.operations
+                            .filter((operation) => !searching || matches.has(operation.key))
+                            .map((operation) => (
+                              <li key={operation.key} data-item={`operation:${operation.key}`}>
+                                <a
+                                  className="nav-op"
+                                  href={selectionHref({ type: 'operation', key: operation.key })}
+                                  aria-current={
+                                    operation.key === (selectedOperation ?? current)
+                                      ? 'true'
+                                      : undefined
+                                  }
+                                  data-item-target
+                                >
+                                  <OperationBadge operation={operation} />
+                                  <span className="nav-op-text" data-item-label>
+                                    {operation.title}
+                                    {searching && matches.get(operation.key) && (
+                                      <small>{matches.get(operation.key)}</small>
+                                    )}
                                   </span>
-                                )}
-                              </a>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </section>
-            );
-          })}
-          {scope.gaps.length > 0 && (
+                                  {operation.uses.length === 0 && (
+                                    <span
+                                      className="nav-unused"
+                                      title="No interaction in the dataset uses it"
+                                    >
+                                      unused
+                                    </span>
+                                  )}
+                                </a>
+                              </li>
+                            ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              );
+            })}
+          {!byPath && scope.gaps.length > 0 && (
             <section className="nav-family nav-gaps">
               <h2>Without a contract</h2>
               <ul>
@@ -265,6 +307,8 @@ export default function Reference({ documentId, selection, selectionHref }: Cont
               selectionHref={selectionHref}
               onDefinition={onDefinition}
             />
+          ) : pathKey ? (
+            <PathPage pathKey={pathKey} selectionHref={selectionHref} />
           ) : (
             <Overview selectionHref={selectionHref} />
           )}
