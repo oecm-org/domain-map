@@ -226,6 +226,23 @@ them to the map. A search by name, identifier, alias or technology (`q`), the li
 environment, the components missing from some of them (`presence=partial`) narrow the table
 only. A column's header sorts by it, and again the other way (`sort=<column>` or `-<column>`).
 
+### Glossary
+
+The glossary (`#/glossary`, in the tree below the sections) lists the business terms with their
+definitions, other names and what they relate to. Each term shows who uses it with its meaning
+(Common, Industry, or Company for the organisation's own words, which stand out), how much
+prior knowledge it takes on a scale of four (Basic to Expert), and its topics. Above the list, a
+search (`q`), the topics (`topic=<topic>,<topic>`, any of them), who uses it (`scope`), the level
+(`level`) and what it concerns (`of=<id>`: a domain, a system or a component, counting the terms
+of its components and systems too) narrow it, and it sorts by name or from basic to expert
+(`sort=level`). A component's page leads to its terms. The terms shown download as two sheets
+of comma-separated values to import into a spreadsheet: **Download as flashcards**, a header
+and a card per term with the term on the front and the definition on the back, then sound and
+repetition columns left empty and the scope, level and topics as label and description pairs;
+and **Download as a quiz**, a question per term without a header: the definition, a note with
+its scope, level and topics, the right answer as 1, then the term and three other terms of the
+glossary, those of the same topics first, each with its own definition as the hint.
+
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow

@@ -1,5 +1,5 @@
 # parse-error: the text is not valid YAML or JSON.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: Parse error
 components:
   - { id: api, name: API, kind: service }

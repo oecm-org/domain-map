@@ -16,7 +16,7 @@ import {
 } from '../src/index.ts';
 
 const dataset: Dataset = {
-  specVersion: '0.7',
+  specVersion: '0.8',
   dataset: { id: 'shop', name: 'Shop' },
   environments: [
     { id: 'production', name: 'Production' },

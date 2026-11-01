@@ -1545,3 +1545,96 @@ pre.source {
   color: var(--muted);
   font-size: 0.8rem;
 }
+
+/* The glossary: its filters, the topics to pick, and on each term who uses it, its level and its
+   topics. A company's own term stands out, as the one a newcomer cannot know from elsewhere. */
+.glossary-filters,
+.glossary-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.glossary-search {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.glossary-grades {
+  margin-top: 0;
+}
+
+.glossary-topic {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.glossary-topic[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.glossary-topic[aria-pressed='true'] .muted {
+  color: inherit;
+}
+
+.glossary-count {
+  margin: 0 0 0.75rem;
+}
+
+.glossary-marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
+
+.glossary-scope,
+.glossary-level,
+.glossary-topic-mark {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  background: var(--accent-soft);
+  color: var(--muted);
+}
+
+.glossary-scope-company {
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.glossary-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.glossary-meter span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.glossary-meter span.is-on {
+  background: currentColor;
+}
+
+.glossary-topic-mark {
+  background: transparent;
+  border: 1px solid var(--border);
+}

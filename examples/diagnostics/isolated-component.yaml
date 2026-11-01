@@ -1,5 +1,5 @@
 # isolated-component: a component takes part in no interaction, so the map draws no line to it.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: Isolated component }
 components:
   - { id: web, name: Web app, kind: web-client }

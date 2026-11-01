@@ -1,5 +1,5 @@
 # schema-violation: the dataset does not match the JSON Schema.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: Fixture One, name: Schema violation }
 components:
   - id: api

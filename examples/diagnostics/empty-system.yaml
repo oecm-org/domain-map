@@ -1,5 +1,5 @@
 # empty-system: no component names the system.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: Empty system }
 systems:
   - { id: orders, name: Orders }

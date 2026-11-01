@@ -6,6 +6,10 @@ export function ObjectLink({ id }: { id: string }) {
   const { model } = useModel();
   const href = useHref();
   if (model.components.has(id)) return <ComponentLink id={id} />;
+  const system = model.systems.get(id);
+  if (system) return <a href={href(['system', id])}>{system.name}</a>;
+  const domain = model.domains.get(id);
+  if (domain) return <a href={href([], { domain: id })}>{domain.name}</a>;
   const flow = model.flows.get(id);
   if (flow) return <a href={href(['flow', id])}>{flow.name}</a>;
   const entity = model.dataEntities.get(id);

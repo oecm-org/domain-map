@@ -366,6 +366,9 @@ export function ComponentView({ id }: { id: string }) {
                 </div>
               ))}
             </dl>
+            <p>
+              <a href={href(['glossary'], { of: id })}>Its terms in the glossary →</a>
+            </p>
           </section>
         )}
 

@@ -114,6 +114,19 @@ export {
   type ModelFilter,
 } from './filter.ts';
 export {
+  flashcardRows,
+  GLOSSARY_LEVELS,
+  GLOSSARY_SCOPES,
+  glossaryTopics,
+  quizRows,
+  termReach,
+  toCsv,
+  type GlossaryGrade,
+  type GlossaryLevel,
+  type GlossaryScope,
+  type TermReach,
+} from './glossary.ts';
+export {
   environmentsOf,
   existsIn,
   flowInEnvironment,

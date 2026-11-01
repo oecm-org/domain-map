@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.7/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.8/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.7'
+specVersion: '0.8'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.7/dataset.schema.json](../packages/schema/spec/0.7/dataset.schema.json):
+[packages/schema/spec/0.8/dataset.schema.json](../packages/schema/spec/0.8/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.7'
+specVersion: '0.8'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.7'
+specVersion: '0.8'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -298,6 +298,43 @@ validator warns about any other component without a domain (`missing-domain`).
   `outcome`.
 - A flow of more than about ten steps gets three to seven [phases](#phases); the validator notes
   one without them (`flow-without-phases`).
+
+### Glossary
+
+The glossary explains the words of names and flows to a reader who does not know them yet, and
+can be learned from: the viewer filters it and downloads it as flashcards or a quiz.
+
+- `term` as people say it, in sentence case unless it is an abbreviation; `definition` in one or
+  two plain sentences of what it means here, not how a system implements it; other spellings and
+  abbreviations as `synonyms`.
+- `relatedIds` names what the term is about: the components, systems, domains, flows, tables or
+  contracts. The viewer rolls a component up to its system and domain, so name the most specific
+  object.
+- `topics` are the subject areas, one or two per term, such as "Payments" or "Accounting". Reuse
+  the same few topics across the glossary, spelled exactly the same; a topic is not a domain
+  name by rule, though it is often close to one.
+- `scope` says who uses the term with this meaning:
+
+  | Scope      | When                                                                                       | Example                             |
+  | ---------- | ------------------------------------------------------------------------------------------ | ----------------------------------- |
+  | `common`   | Everyone uses it so, in everyday language                                                  | Wallet, Order, Refund               |
+  | `industry` | The trade or profession uses it so, in any company of it; standards and textbooks name it  | Chargeback, Idempotency key, SKU    |
+  | `company`  | Only this organisation: its own jargon, nicknames of systems, product names, abbreviations | A system's team nickname, Risk hold |
+
+  When a term is a common or industry word with a meaning of its own here, it is `company`, and
+  the definition says how it differs.
+
+- `level` says how much prior knowledge the term takes, for someone new to the organisation:
+
+  | Level          | Who knows it already               |
+  | -------------- | ---------------------------------- |
+  | `basic`        | Anyone; general knowledge          |
+  | `intermediate` | Anyone who works in business or IT |
+  | `advanced`     | People who work in this field      |
+  | `expert`       | Specialists of a narrow area       |
+
+  Scope and level are separate: a company nickname can be `basic` once explained, and an
+  industry term can be `expert`.
 
 ## Sections
 
@@ -937,9 +974,11 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.7. Datasets of formats 0.1 to 0.6 are still read: they are converted
+The current format is 0.8. Datasets of formats 0.1 to 0.7 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.7 to 0.8:** nothing changes; 0.8 adds the `topics`, `scope` and `level` of a glossary
+  term (see [Glossary](#glossary)).
 - **0.6 to 0.7:** nothing changes; 0.7 adds the `version` a source was read at and the
   `version` a deployment runs.
 - **0.5 to 0.6:** nothing changes while reading; 0.6 adds `systems` and a component's
@@ -956,13 +995,13 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.7.
+Write new datasets in 0.8.
 
 ### From 0.5 to 0.6
 
 A dataset of 0.5 opens as it is. To draw its applications as systems, convert it:
 
-1. Set `specVersion: '0.7'`.
+1. Set `specVersion: '0.8'`.
 2. Validate it. A note `system-candidate` names each component that takes part in no
    interaction while its parts (the components with its `parentId`) do: in 0.5 that was the way
    to write an application made of several parts.

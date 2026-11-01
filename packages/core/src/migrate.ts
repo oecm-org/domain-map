@@ -1,7 +1,7 @@
 import { isRecord } from './guards.ts';
 
 /** The format a dataset of an older version is converted to while it is read. */
-const CURRENT = '0.7';
+const CURRENT = '0.8';
 
 const STRONG_BASES = new Set(['observed', 'declared']);
 const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
@@ -38,8 +38,20 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
     dataset = from06(dataset);
     migrated = true;
   }
+  if (dataset['specVersion'] === '0.7') {
+    dataset = from07(dataset);
+    migrated = true;
+  }
   if (migrated) dataset['specVersion'] = CURRENT;
   return { value: dataset, migrated };
+}
+
+/**
+ * Format 0.8 adds the topics of a glossary term, who uses it with its meaning and how much prior
+ * knowledge it takes. A dataset of 0.7 says none of them, as before.
+ */
+function from07(value: Record<string, unknown>): Record<string, unknown> {
+  return { ...value, specVersion: '0.8' };
 }
 
 /**
@@ -47,7 +59,7 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
  * of 0.6 names neither, as before.
  */
 function from06(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.7' };
+  return { ...value, specVersion: '0.8' };
 }
 
 /**
@@ -55,7 +67,7 @@ function from06(value: Record<string, unknown>): Record<string, unknown> {
  * none; a component with parts keeps them as parts, as before.
  */
 function from05(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.7' };
+  return { ...value, specVersion: '0.8' };
 }
 
 /**
@@ -63,7 +75,7 @@ function from05(value: Record<string, unknown>): Record<string, unknown> {
  * interactions say it the other way too. A dataset of 0.4 says it of interactions only, as before.
  */
 function from04(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.7' };
+  return { ...value, specVersion: '0.8' };
 }
 
 /**
@@ -71,7 +83,7 @@ function from04(value: Record<string, unknown>): Record<string, unknown> {
  * neither: its components are active and part of the architecture, as they were.
  */
 function from03(value: Record<string, unknown>): Record<string, unknown> {
-  return { ...value, specVersion: '0.7' };
+  return { ...value, specVersion: '0.8' };
 }
 
 /**

@@ -5,7 +5,7 @@ up to date. This page is the agent's working method: what to read, what it becom
 what is uncertain, how to check the result, and how to update a dataset from the commits that
 changed since the last run. Give it to the agent together with the
 [producer guide](producer-guide.md), the [dataset reference](dataset-reference.md) and the
-[schema](../packages/schema/spec/0.7/dataset.schema.json). The producer guide and the schema are
+[schema](../packages/schema/spec/0.8/dataset.schema.json). The producer guide and the schema are
 the authority on the format; this page is about the process. [A prompt](#a-prompt-to-start-with)
 at the end starts a run.
 
@@ -84,6 +84,13 @@ The person who starts the agent prepares the ground:
    - An interaction without `targets` shows as a call without a contract, and the operation as
      unused. The validator warns with `missing-contract` and `missing-targets` where this is
      missing; fix them before you report.
+10. **Explain the words a newcomer would not know.** Add a glossary term for each business word
+    in names, flows and documents, and for the organisation's own jargon: nicknames of systems,
+    internal abbreviations, words used with a meaning of their own. Give each one `topics` from
+    a short shared list, a `scope` (`common`, `industry` or `company`) and a `level` (`basic` to
+    `expert`), as the [glossary rules](producer-guide.md#glossary) say, and name what it is
+    about in `relatedIds`. Mark a term `company` only when the material shows the organisation
+    using it so, such as a README, a code name or a comment.
 
 ## What to read, and what it becomes
 
@@ -180,7 +187,7 @@ Fill in the angle brackets and give the agent this text:
 You are documenting a software system as a DomainMap dataset.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/dataset-reference.md in
-<path to a DomainMap checkout>. The schema in packages/schema/spec/0.7/dataset.schema.json
+<path to a DomainMap checkout>. The schema in packages/schema/spec/0.8/dataset.schema.json
 is the authority on the format.
 
 The repositories are checked out under <folder>: <repository names>. The dataset lives in

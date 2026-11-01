@@ -1,4 +1,4 @@
-// Generated from spec/0.7/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.8/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -83,7 +83,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.7';
+  specVersion: '0.8';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -189,6 +189,15 @@ export interface GlossaryTerm {
   definition: Text;
   synonyms?: StringList;
   relatedIds?: IdList;
+  topics?: StringList;
+  /**
+   * Who uses the term with this meaning. common: everyone, in everyday language. industry: the trade or profession, the same in any company of it. company: this organisation only, such as its own jargon, product names and abbreviations.
+   */
+  scope?: 'common' | 'industry' | 'company';
+  /**
+   * How much prior knowledge the term takes. basic: general knowledge. intermediate: known to anyone who works in business or IT. advanced: known to people who work in this field. expert: narrow specialist knowledge.
+   */
+  level?: 'basic' | 'intermediate' | 'advanced' | 'expert';
   formerIds?: FormerIds;
 }
 /**

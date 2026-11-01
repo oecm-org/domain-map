@@ -1,5 +1,5 @@
 # Part: the catalog team's service, its database and its contract.
-specVersion: '0.7'
+specVersion: '0.8'
 part:
   name: Catalog
   description: Products, categories and prices.

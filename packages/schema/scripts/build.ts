@@ -9,7 +9,7 @@ import { format, resolveConfig } from 'prettier';
 import { parse } from 'yaml';
 import { renderReference } from './reference.ts';
 
-const SPEC_VERSION = '0.7';
+const SPEC_VERSION = '0.8';
 const root = join(import.meta.dirname, '..');
 const specDir = join(root, 'spec', SPEC_VERSION);
 const generatedDir = join(root, 'src', 'generated');
