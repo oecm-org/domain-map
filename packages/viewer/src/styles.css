@@ -354,7 +354,9 @@ button {
   white-space: nowrap;
 }
 
+/* The name keeps its width, up to a limit, while the search field gives way. */
 .dataset-name {
+  flex-shrink: 0;
   color: var(--muted);
   max-width: 18rem;
   overflow: hidden;

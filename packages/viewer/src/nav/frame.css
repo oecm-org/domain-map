@@ -38,6 +38,7 @@
 .nav-trigger {
   display: inline-flex;
   flex: 1 1 280px;
+  min-width: 10rem;
   max-width: 520px;
   gap: 6px;
   align-items: center;
@@ -51,6 +52,13 @@
   font-size: 0.875rem;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* A crowded bar shortens the label before anything else gives way. */
+.nav-trigger .nav-trigger-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* On a narrow bar the field keeps its icon and its shortcut. */
