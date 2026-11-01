@@ -1,5 +1,5 @@
 # system-candidate: a component takes part in no interaction while its parts do.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: System candidate }
 components:
   - { id: web, name: Web app, kind: web-client }

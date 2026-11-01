@@ -1,5 +1,5 @@
 # phase-order: the first phase does not start with the first step, and the next one starts earlier.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: Phase order }
 components:
   - { id: shop, name: Shop, kind: service }

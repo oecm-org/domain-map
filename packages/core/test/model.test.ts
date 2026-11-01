@@ -114,7 +114,7 @@ describe('filters', () => {
 
   it('leaves out retired and peripheral components when asked', () => {
     const small = buildModel({
-      specVersion: '0.7',
+      specVersion: '0.8',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'a', name: 'A', kind: 'service' },
@@ -244,7 +244,7 @@ describe('search', () => {
   });
 
   it('finds data entities and requires every word to match', () => {
-    expect(index.search('journal')[0]).toMatchObject({
+    expect(index.search('journal entries')[0]).toMatchObject({
       id: 'journal-entries-table',
       type: 'dataEntity',
     });

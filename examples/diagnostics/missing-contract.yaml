@@ -1,5 +1,5 @@
 # missing-contract: a covered component answers calls that no contract describes.
-specVersion: '0.7'
+specVersion: '0.8'
 dataset: { id: fixture, name: Missing contract }
 components:
   - { id: web, name: Web app, kind: web-client }

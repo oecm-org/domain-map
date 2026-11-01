@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.7, as the
-[schema](../packages/schema/spec/0.7/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.8, as the
+[schema](../packages/schema/spec/0.8/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -18,7 +18,7 @@ A self-contained description of a software system: its components, where they ru
 
 | Field                 | Type                                                | Required | Description                                                                                                                                                                           |
 | --------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.7` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
+| `specVersion`         | `0.8` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
 | `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                                                       |
 | `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                                                            |
 | `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                                                                      |
@@ -63,14 +63,17 @@ A business term, so that readers understand the words used in names and flows.
 
 Used in: top level `glossary`.
 
-| Field        | Type            | Required | Description                                                                         |
-| ------------ | --------------- | -------- | ----------------------------------------------------------------------------------- |
-| `id`         | ID              | yes      |                                                                                     |
-| `term`       | string          | yes      | The term as people use it.                                                          |
-| `definition` | Markdown text   | yes      | What the term means in this business.                                               |
-| `synonyms`   | list of strings |          | Other words for the same thing, found by search.                                    |
-| `relatedIds` | list of IDs     |          | Objects this term is relevant to, such as components or flows.                      |
-| `formerIds`  | list of IDs     |          | Identifiers this object had before a rename, so links and saved views keep working. |
+| Field        | Type                                                 | Required | Description                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | ID                                                   | yes      |                                                                                                                                                                                                                                          |
+| `term`       | string                                               | yes      | The term as people use it.                                                                                                                                                                                                               |
+| `definition` | Markdown text                                        | yes      | What the term means in this business.                                                                                                                                                                                                    |
+| `synonyms`   | list of strings                                      |          | Other words for the same thing, found by search.                                                                                                                                                                                         |
+| `relatedIds` | list of IDs                                          |          | Objects this term is relevant to, such as components or flows.                                                                                                                                                                           |
+| `topics`     | list of strings                                      |          | The subject areas the term belongs to, such as "Payments" or "Risk", in sentence case and spelled the same on every term, so that readers can list the terms of one topic.                                                               |
+| `scope`      | one of `common`, `industry`, `company`               |          | Who uses the term with this meaning. common: everyone, in everyday language. industry: the trade or profession, the same in any company of it. company: this organisation only, such as its own jargon, product names and abbreviations. |
+| `level`      | one of `basic`, `intermediate`, `advanced`, `expert` |          | How much prior knowledge the term takes. basic: general knowledge. intermediate: known to anyone who works in business or IT. advanced: known to people who work in this field. expert: narrow specialist knowledge.                     |
+| `formerIds`  | list of IDs                                          |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                                                                                      |
 
 ## Domain
 

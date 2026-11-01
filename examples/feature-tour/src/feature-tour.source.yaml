@@ -2,7 +2,7 @@
 # This is a dataset source: documents point at contract files with contentFile.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/feature-tour/src/feature-tour.source.yaml --output examples/feature-tour/feature-tour.dataset.yaml
-specVersion: '0.7'
+specVersion: '0.8'
 dataset:
   id: bookshop-feature-tour
   name: Bookshop feature tour
@@ -16,11 +16,17 @@ glossary:
     term: Order
     definition: A customer's request to buy one or more books.
     relatedIds: [orders-api, place-order]
+    topics: [Sales]
+    scope: common
+    level: basic
   - id: fulfilment
     term: Fulfilment
     definition: Picking, packing and shipping the books of a paid order.
     synonyms: [shipping]
     relatedIds: [fulfilment-worker, ship-order]
+    topics: [Logistics]
+    scope: industry
+    level: intermediate
 
 domains:
   - id: sales
