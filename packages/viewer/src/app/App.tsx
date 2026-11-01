@@ -165,7 +165,9 @@ function Shell() {
         <SavedViews />
         <ThemeToggle />
         <a className="diagnostics-link" href={diagnosticsHref}>
-          {errors + warnings === 0 ? 'Valid' : `${errors} errors, ${warnings} warnings`}
+          {errors + warnings === 0
+            ? 'Valid'
+            : [count(errors, 'error'), count(warnings, 'warning')].filter(Boolean).join(', ')}
         </a>
         {!fixed && (
           <button type="button" className="link-button" onClick={() => leave(close)}>
@@ -348,4 +350,9 @@ function useFolded(): [boolean, (value: boolean) => void] {
 function leave(close: () => void) {
   navigate('#/');
   close();
+}
+
+/** "3 warnings", "1 error", or nothing for none, so that the top bar says only what there is. */
+function count(value: number, noun: string): string {
+  return value === 0 ? '' : `${value} ${noun}${value === 1 ? '' : 's'}`;
 }
