@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.26.0](https://github.com/apostx/domain-map/compare/v0.25.0...v0.26.0) (2026-11-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** datasets are written in format 0.8. Datasets of 0.1 to 0.7 are converted while they are read, with the note migrated-spec-version.
+
+### Features
+
+* **schema:** give glossary terms topics, who uses them and how much they take to know ([#137](https://github.com/apostx/domain-map/issues/137)) ([1154ef3](https://github.com/apostx/domain-map/commit/1154ef384c5f6d377ae0adc163cf0a2f9e4fc0c4))
+* **viewer:** narrow the map by hand to some domains, systems and components, kept in the address ([#136](https://github.com/apostx/domain-map/issues/136)) ([f593900](https://github.com/apostx/domain-map/commit/f59390059c1294b03373e46bfae640501dd9c460))
+
+
+### Bug Fixes
+
+* **viewer:** draw the lines of one component at a time on component and system pages ([#135](https://github.com/apostx/domain-map/issues/135)) ([df88edd](https://github.com/apostx/domain-map/commit/df88edd774a3d0120ffa796b3d84f2d43e8786d7))
+* **viewer:** keep the dataset name readable in a crowded top bar ([#138](https://github.com/apostx/domain-map/issues/138)) ([a8621df](https://github.com/apostx/domain-map/commit/a8621df54f18652c02dcc82da9c8eca1f3a6e60b))
+
 ## [0.25.0](https://github.com/apostx/domain-map/compare/v0.24.0...v0.25.0) (2026-10-25)
 
 
