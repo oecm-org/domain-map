@@ -15,6 +15,8 @@ import { useHref } from '../components/links.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
 import { PresenceBadge } from '../components/Presence.tsx';
+import type { MapScope } from '../app/scope.ts';
+import { ScopeActions, ScopeSummary } from './ScopeActions.tsx';
 
 const DomainSummary = lazy(() => import('./DomainSummary.tsx'));
 
@@ -34,6 +36,8 @@ export default function Inspector({
   systemId,
   onSelect,
   onZoomTo,
+  scope,
+  pickable,
 }: {
   context: FilterContext;
   selection: GraphSelection | undefined;
@@ -46,16 +50,27 @@ export default function Inspector({
   onSelect(selection: GraphSelection): void;
   /** Zooms the map beside to a domain, where a map is drawn. */
   onZoomTo?(domainId: string): void;
+  /** The map's own scope, picked by hand, where the map beside has one. */
+  scope?: MapScope | undefined;
+  /** Whether what is selected can be added to the map's own scope or taken out of it. */
+  pickable?: boolean;
 }) {
   return (
     <aside className="inspector" aria-label="Selection">
       {selection && (
-        <Preview context={context} selection={selection} {...(onZoomTo ? { onZoomTo } : {})} />
+        <Preview
+          context={context}
+          selection={selection}
+          pickable={pickable ?? false}
+          {...(onZoomTo ? { onZoomTo } : {})}
+        />
       )}
       {componentId ? (
         <ComponentSummary id={componentId} />
       ) : systemId ? (
         <SystemFacts id={systemId} eyebrow="This system" />
+      ) : scope ? (
+        <ScopeSummary scope={scope} />
       ) : domainId ? (
         <Suspense fallback={null}>
           <DomainSummary domainId={domainId} />
@@ -71,7 +86,17 @@ export default function Inspector({
  * A system: its components, and whom it talks with, each interaction counted once. Selected on a
  * map, with the link that opens its page; on its own page, as what the page is about.
  */
-function SystemFacts({ id, eyebrow, open }: { id: string; eyebrow: string; open?: boolean }) {
+function SystemFacts({
+  id,
+  eyebrow,
+  open,
+  pickable,
+}: {
+  id: string;
+  eyebrow: string;
+  open?: boolean;
+  pickable?: boolean;
+}) {
   const { model } = useModel();
   const href = useHref();
   const facts = describeSystem(model, id);
@@ -92,6 +117,7 @@ function SystemFacts({ id, eyebrow, open }: { id: string; eyebrow: string; open?
           Open {facts.system.name} →
         </a>
       )}
+      {pickable && <ScopeActions id={facts.system.id} name={facts.system.name} />}
       <p className="muted">
         {count(facts.components.length, 'component')}; {count(inward, 'interaction')} in, {outward}{' '}
         out
@@ -188,10 +214,12 @@ function ComponentSummary({ id }: { id: string }) {
 function Preview({
   context,
   selection,
+  pickable,
   onZoomTo,
 }: {
   context: FilterContext;
   selection: GraphSelection;
+  pickable: boolean;
   onZoomTo?(domainId: string): void;
 }) {
   const { model } = context;
@@ -221,6 +249,7 @@ function Preview({
           <a className="inspector-open" href={href(['component', component.id])}>
             Open {component.name} →
           </a>
+          {pickable && <ScopeActions id={component.id} name={component.name} />}
           <p className="muted">
             {callers.size} {callers.size === 1 ? 'caller' : 'callers'}, {callees.size} it calls
           </p>
@@ -258,6 +287,7 @@ function Preview({
                 Zoom to {facts.domain.name}
               </button>
             )}
+            {pickable && <ScopeActions id={facts.domain.id} name={facts.domain.name} />}
           </div>
           <p className="muted">
             {count(facts.components.length, 'component')}, {count(facts.flows.length, 'flow')},{' '}
@@ -289,7 +319,7 @@ function Preview({
       );
     }
     case 'system':
-      return <SystemFacts id={selection.id} eyebrow="Selected · System" open />;
+      return <SystemFacts id={selection.id} eyebrow="Selected · System" open pickable={pickable} />;
     case 'pair': {
       const { sourceId, targetId } = selection;
       const between = [...model.interactions.values()].filter(

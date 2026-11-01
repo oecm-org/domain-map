@@ -6,12 +6,22 @@ import {
   RENDERER_PARAMS,
   routeHash,
   routeSegments,
+  SCOPE_PARAMS,
 } from '../src/app/router.ts';
 import { readRendererState, rendererChanges } from '../src/renderers/state.ts';
 
 describe('address parameters', () => {
-  it('keep the dataset, the filters and the renderer choices across views', () => {
-    expect(GLOBAL_PARAMS).toEqual(['dataset', ...FILTER_PARAMS, ...RENDERER_PARAMS]);
+  it('keep the dataset, the filters, the scope of the map and the renderer choices across views', () => {
+    expect(GLOBAL_PARAMS).toEqual([
+      'dataset',
+      ...FILTER_PARAMS,
+      ...SCOPE_PARAMS,
+      ...RENDERER_PARAMS,
+    ]);
+  });
+
+  it('do not count the scope of the map as a filter of every page', () => {
+    for (const name of SCOPE_PARAMS) expect(FILTER_PARAMS).not.toContain(name);
   });
 
   it('do not count renderer choices as filters', () => {

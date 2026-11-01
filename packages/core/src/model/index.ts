@@ -153,6 +153,7 @@ export {
   type SitePage,
   type SitePageKind,
 } from './site.ts';
+export { neighborsOf, pickedComponents, type PickedScope } from './scope.ts';
 export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
 export { componentVersions, type ComponentVersions, type RunningVersion } from './versions.ts';
 export {

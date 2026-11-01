@@ -193,6 +193,13 @@ button.map-region-title:focus-visible,
   background: color-mix(in srgb, var(--surface) 70%, var(--background));
 }
 
+/* Drawn only as the surroundings of what the map is narrowed to: it steps back the same way. */
+.map-card[data-outside] {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--surface) 70%, var(--background));
+  opacity: 0.75;
+}
+
 .map-is-retired .map-card-status,
 .map-is-peripheral .map-card-status {
   color: var(--muted);

@@ -549,6 +549,74 @@ button {
   align-items: center;
 }
 
+/* The map's own scope, picked by hand: what it shows, and the picker below. */
+.scope-bar {
+  margin-top: 0.5rem;
+}
+
+.scope-summary {
+  margin: 0;
+}
+
+.scope-picker {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  max-width: 44rem;
+}
+
+.scope-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.scope-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.scope-hint {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.scope-tree,
+.scope-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scope-tree {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.scope-tree ul {
+  padding-left: 1.4rem;
+}
+
+.scope-row {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.1rem 0;
+}
+
+.scope-expand {
+  width: 1.4rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
 @media (max-width: 1100px) {
   .map-page {
     grid-template-columns: minmax(0, 1fr);

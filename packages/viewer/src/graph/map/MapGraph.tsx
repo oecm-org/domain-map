@@ -79,12 +79,18 @@ function MapDiagram(props: GraphRendererProps) {
   const route = useRoute();
   const focus = graph.focusId !== undefined || graph.focusIds !== undefined;
   // A component page draws its neighborhood only, laid out at once: the callers, the component
-  // and what it calls, from left to right. Other pages draw the map of every component.
+  // and what it calls, from left to right. A map narrowed by hand lays out only what it shows, in
+  // the dataset's order. Other pages draw the map of every component.
   const local = useMemo(
-    () => (focus ? compactLayout(model, neighborhoodOrder(graph)) : undefined),
+    () =>
+      focus
+        ? compactLayout(model, neighborhoodOrder(graph))
+        : graph.picked
+          ? compactLayout(model, datasetOrder(model, graph))
+          : undefined,
     [focus, model, graph],
   );
-  const whole = useMapLayout(model, undefined, arrangementOf(props.state['layout']), !focus);
+  const whole = useMapLayout(model, undefined, arrangementOf(props.state['layout']), !local);
   const state: MapLayoutState = local ? { status: 'ready', layout: local } : whole;
   const container = useRef<HTMLDivElement>(null);
 
@@ -300,11 +306,16 @@ function MapStage({
     if (selection?.kind === 'pair') return new Set([selection.sourceId, selection.targetId]);
     return undefined;
   }, [focusIds, selection]);
-  // On a component page the rest of the map is only the surroundings of the neighborhood.
+  // On a component page the rest of the map is only the surroundings of the neighborhood, and on
+  // a map narrowed by hand so is what the scope only talks with.
   const outside = useMemo(
     () =>
-      focusIds === undefined ? undefined : new Set([...shown].filter((id) => !distances.has(id))),
-    [focusIds, shown, distances],
+      focusIds !== undefined
+        ? new Set([...shown].filter((id) => !distances.has(id)))
+        : graph.picked && graph.picked.surroundingIds.length > 0
+          ? new Set(graph.picked.surroundingIds)
+          : undefined,
+    [focusIds, shown, distances, graph.picked],
   );
 
   // One label is open at a time, a line's or a band's, until it is closed or another opens;
@@ -746,6 +757,12 @@ function neighborhoodOrder(graph: GraphData): string[] {
     .filter((node) => node.distance !== undefined)
     .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0) || a.name.localeCompare(b.name))
     .map((node) => node.id);
+}
+
+/** The components drawn, in the order the dataset lists them. */
+function datasetOrder(model: DatasetModel, graph: GraphData): string[] {
+  const drawn = new Set(graph.nodes.map((node) => node.id));
+  return [...model.components.keys()].filter((id) => drawn.has(id));
 }
 
 /** The arrangement the address asks for; mixed unless it names another. */

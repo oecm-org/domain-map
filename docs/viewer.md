@@ -176,6 +176,23 @@ stores and contracts, and how well its components are known. A domain's page tak
 name and description. A domain stays a technical grouping; the dataset has no separate notion of
 a product.
 
+### Your view: the map narrowed by hand
+
+**Choose what to show** above the map narrows it to some domains, systems and components: a
+newcomer sees only the few systems they work with, and a reader can mark what they already know
+and see how it connects. The picker lists the domains with their systems and components, with a
+search; checking a domain or a system takes all of its components. **Also show what they talk
+with** adds the components one interaction away, drawn dashed around them. The map lays out only
+what it shows, so that it stays compact, and the line above it says what it holds, with
+**Edit** and **Show everything**. With nothing selected the inspector lists what is picked,
+each with **remove**; with a domain, system or component selected it offers **Show only** it, or
+to add it to the view or take it out.
+
+The address keeps the view: `show=<id>,<id>` lists the domains, systems and components picked,
+by their IDs, and `around=1` adds what they talk with. It stays from page to page, so the map is
+the same when the reader comes back to it, and a link or a saved view shows it to someone else.
+The view narrows only the map; the other pages show everything the filters keep.
+
 ### Versions
 
 The coverage chip of a component, on its page and in the inspector, leads to its row in the
