@@ -114,6 +114,19 @@ export {
   type ModelFilter,
 } from './filter.ts';
 export {
+  flashcardRows,
+  GLOSSARY_LEVELS,
+  GLOSSARY_SCOPES,
+  glossaryTopics,
+  quizRows,
+  termReach,
+  toCsv,
+  type GlossaryGrade,
+  type GlossaryLevel,
+  type GlossaryScope,
+  type TermReach,
+} from './glossary.ts';
+export {
   environmentsOf,
   existsIn,
   flowInEnvironment,
@@ -153,19 +166,6 @@ export {
   type SitePage,
   type SitePageKind,
 } from './site.ts';
-export {
-  flashcardRows,
-  GLOSSARY_LEVELS,
-  GLOSSARY_SCOPES,
-  glossaryTopics,
-  quizRows,
-  termReach,
-  toCsv,
-  type GlossaryGrade,
-  type GlossaryLevel,
-  type GlossaryScope,
-  type TermReach,
-} from './glossary.ts';
 export { findStep, stepKey, type FoundStep, type StepKey } from './steps.ts';
 export { componentVersions, type ComponentVersions, type RunningVersion } from './versions.ts';
 export {
