@@ -80,6 +80,11 @@ export interface GraphData {
   systems?: readonly GraphSystem[];
   edges: readonly GraphEdge[];
   derivedEdges: readonly DerivedEdge[];
+  /**
+   * A scope picked by hand, which a map lays out on its own; the components shown only because
+   * the scope talks with them stand around it.
+   */
+  picked?: { surroundingIds: readonly string[] };
 }
 
 export interface GraphOptions {

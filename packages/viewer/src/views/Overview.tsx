@@ -9,6 +9,8 @@ import { buildGraph, type Perspective } from '../graph/graph.ts';
 import { GraphPanel, useGraphRenderer } from '../graph/GraphPanel.tsx';
 import type { GraphSelection } from '../graph/renderer.ts';
 import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
+import { useMapScope } from '../app/scope.ts';
+import { MapScopeBar } from './ScopePicker.tsx';
 import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
 
 // The inspector loads beside the map, which loads on its own too.
@@ -35,12 +37,23 @@ export function Overview() {
       ).length,
     [model, context],
   );
+  // A scope picked by hand narrows the map to what it holds, with what that talks with around it.
+  const scope = useMapScope();
   const drawn = useMemo(
-    () =>
-      background ? context : { ...context, filter: { ...context.filter, withoutBackground: true } },
-    [context, background],
+    () => ({
+      ...context,
+      filter: {
+        ...context.filter,
+        ...(background ? {} : { withoutBackground: true }),
+        ...(scope ? { componentIds: scope.componentIds } : {}),
+      },
+    }),
+    [context, background, scope],
   );
-  const graph = useMemo(() => buildGraph(drawn, { perspective }), [drawn, perspective]);
+  const graph = useMemo(() => {
+    const data = buildGraph(drawn, { perspective });
+    return scope ? { ...data, picked: { surroundingIds: [...scope.around] } } : data;
+  }, [drawn, perspective, scope]);
   // The map opens one label at a time in place; the other views list interactions under lines.
   const { renderer } = useGraphRenderer({ page: 'overview', perspective });
   const expandable = renderer.id !== 'map';
@@ -121,6 +134,7 @@ export function Overview() {
           )}
           <LikeC4Link target={likec4} />
         </div>
+        <MapScopeBar scope={scope} shown={graph.nodes.length} />
         <p className="counts">
           {graph.nodes.length} components, {interactionCount} known interactions
           {hasActiveFilter(context.filter) ? ' match the filters' : ''}
@@ -154,6 +168,8 @@ export function Overview() {
             selection={selection}
             domainId={shownDomain?.id}
             onSelect={select}
+            scope={scope}
+            pickable
             {...(renderer.id === 'map' ? { onZoomTo: zoomMapTo } : {})}
           />
         </Suspense>

@@ -41,8 +41,20 @@ export const RENDERER_PARAMS: readonly string[] = [
   'deployment',
 ];
 
+/**
+ * Parameters of the map's own scope, picked by hand: what it shows (`show`) and whether what
+ * that talks with stands around it (`around`). They narrow only the map, and stay from page to
+ * page so that the map is the same when the reader comes back to it.
+ */
+export const SCOPE_PARAMS: readonly string[] = ['show', 'around'];
+
 /** Parameters that stay in place when moving between views. */
-export const GLOBAL_PARAMS: readonly string[] = ['dataset', ...FILTER_PARAMS, ...RENDERER_PARAMS];
+export const GLOBAL_PARAMS: readonly string[] = [
+  'dataset',
+  ...FILTER_PARAMS,
+  ...SCOPE_PARAMS,
+  ...RENDERER_PARAMS,
+];
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '') || '/';

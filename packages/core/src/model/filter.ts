@@ -22,6 +22,8 @@ export interface ModelFilter {
   coverage?: readonly Coverage[];
   /** Leave out retired and peripheral components, as the map of the system does unless asked. */
   withoutBackground?: boolean;
+  /** Keep only these components, such as those of a scope picked by hand for the map. */
+  componentIds?: ReadonlySet<string>;
 }
 
 export interface FilterContext {
@@ -49,6 +51,7 @@ export function isBackground(component: Component): boolean {
 /** Whether a component fits the domain, kind, technology and coverage criteria. */
 export function componentMatches(component: Component, context: FilterContext): boolean {
   const { filter } = context;
+  if (filter.componentIds && !filter.componentIds.has(component.id)) return false;
   if (filter.domainIds?.length && !filter.domainIds.includes(component.domainId ?? ''))
     return false;
   if (filter.kinds?.length && !filter.kinds.includes(component.kind)) return false;
