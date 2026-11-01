@@ -37,6 +37,28 @@ test('a system is a frame on the map that selects it and opens its page', async 
   );
 });
 
+test('a system page draws the lines of one component at a time', async ({ page }) => {
+  await page.goto('/#/system/money-movement?dataset=demo');
+  const neighborhood = page.getByRole('region', { name: 'Neighborhood' });
+  const wallet = neighborhood.locator('.map-card[data-component-id="wallet-service"]');
+  await expect(wallet).toBeVisible();
+  // With nothing selected it draws no lines: those of all its components would cover it.
+  await expect(neighborhood.locator('.map-arc')).toHaveCount(0);
+  await expect(neighborhood).toContainText('The lines are drawn for one component at a time');
+
+  await wallet.locator('.map-card-button').click();
+  await expect(page).toHaveURL(/select=component%3Awallet-service/);
+  const lines = neighborhood.locator('.map-edge[data-source-id]');
+  await expect(lines.first()).toBeAttached();
+  for (const line of await lines.all()) {
+    const ends = [
+      await line.getAttribute('data-source-id'),
+      await line.getAttribute('data-target-id'),
+    ];
+    expect(ends).toContain('wallet-service');
+  }
+});
+
 test('the tree of pages and search know a system', async ({ page }) => {
   await page.goto('/#/component/transfer-service?dataset=demo');
   const tree = page.getByRole('tree', { name: 'Pages' });

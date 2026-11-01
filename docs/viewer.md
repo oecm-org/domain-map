@@ -145,7 +145,9 @@ lines of its own, so that its components' many lines do not cover the map; the l
 the component selected or pointed at. The inspector previews it with its components and whom it
 talks with, each counted once, and a double click on its name, or **Open** in the inspector, opens its page:
 `#/system/<id>`. The page draws the system's neighborhood as a component's page draws its own,
-its components in its frame, with the inspector beside it; below are its components, the
+its components in its frame, with the inspector beside it. It draws the lines of one component
+at a time, the one selected or pointed at, out to the hops chosen; with nothing selected it draws
+none, since the lines of all its components at once would cover it. Below are its components, the
 interactions with the rest grouped by the component at the other end and each naming the
 component of the system it belongs to, the interactions between its own components, and its
 flows, data stores and contracts. The route of a flow and a component's neighborhood draw the
@@ -153,8 +155,10 @@ frames too, around the components of a system they show. The tree of pages puts 
 between its domain and its components, and search finds it by name, ID and alias.
 
 A component's page draws only its neighborhood: its callers, the component and what it calls,
-from left to right, by domain. It works the same way: a click on a neighbor or a line selects it,
-and a double click on a card opens its page, here as on the map of the system. Opened afresh, the
+from left to right, by domain, with the component's lines out to the hops chosen. It works the
+same way: a click on a neighbor or a line selects it, and a double click on a card opens its page,
+here as on the map of the system. A neighbor selected takes the lines over: the page draws its
+lines out to the hops chosen instead of the component's, one component at a time. Opened afresh, the
 page arrives from a little further out, so that opening it from the map is a move rather than a
 jump. With nothing selected the inspector sums up the component itself: whom it talks
 with and how many of them are outside its domain, the flows it takes part in with how many of
