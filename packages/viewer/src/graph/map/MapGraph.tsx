@@ -138,6 +138,12 @@ function MapDiagram(props: GraphRendererProps) {
           neighborhood.
         </p>
       )}
+      {graph.focusIds !== undefined && props.selection?.kind !== 'component' && (
+        <p className="dm-note">
+          The lines are drawn for one component at a time. Select a component, or point at one, to
+          see its lines out to the hops chosen.
+        </p>
+      )}
       {crowded && (
         <p className="dm-note">
           {graph.edges.length.toLocaleString('en')} connections are too many to draw at once. Point
@@ -237,7 +243,21 @@ function MapStage({
     [graph.edges],
   );
   const styles = useMemo(() => edgeStyles(model, graph.edges), [model, graph.edges]);
-  const near = useMemo(() => neighborhoodEdges(graph, distances), [graph, distances]);
+  // A page about a component or a system draws the lines of one component at a time, out to the
+  // hops chosen: the one selected, else the page's component. A system's page with nothing
+  // selected draws none, since the lines of all its components at once are too many to follow.
+  const anchor =
+    focusIds === undefined
+      ? undefined
+      : selection?.kind === 'component'
+        ? selection.id
+        : graph.focusIds === undefined
+          ? focusId
+          : undefined;
+  const reach = useMemo(() => reachOf(graph, distances, anchor), [graph, distances, anchor]);
+  const near = reach.edges;
+  // A component selected there takes the light from the rest of the neighborhood.
+  const anchored = anchor !== undefined && selection?.kind === 'component';
   // A selection draws its lines on its own level: a domain's bands zoomed out, but no lines of
   // its components zoomed in, where it keeps only its ring, so that the cards and their lines
   // stay readable; zoomed out again, its bands are back.
@@ -268,7 +288,7 @@ function MapStage({
   // the neighborhood of a component page, a selected component or pair, a selected domain's
   // cards. The card pointed at lights its own lightly. With either, the rest steps back.
   const lit = useMemo(() => {
-    const result = new Set<string>(distances.keys());
+    const result = new Set<string>(anchored ? reach.nodes : distances.keys());
     if (selection?.kind === 'component') result.add(selection.id);
     if (selection?.kind === 'pair') {
       result.add(selection.sourceId);
@@ -282,7 +302,7 @@ function MapStage({
         result.add(edge.targetId);
       }
     return result;
-  }, [distances, selection, drawnSelection, layout, graph.edges, chosen]);
+  }, [anchored, reach, distances, selection, drawnSelection, layout, graph.edges, chosen]);
   const hinted = useMemo(() => {
     if (previewCard === undefined) return undefined;
     const result = new Set([previewCard]);
@@ -320,10 +340,12 @@ function MapStage({
     // The lines of the neighborhood, of what is selected and of what the test controller brought
     // into view, which a sparse map draws with their labels.
     const told = (key: string) => near.has(key) || chosen.has(key) || key === revealed;
-    // A sparse map draws only those, and those of the card pointed at.
-    const drawn = sparse
-      ? graph.edges.filter((edge) => told(edge.key) || previewed.has(edge.key))
-      : graph.edges;
+    // A sparse map draws only those, and those of the card pointed at; so does a page about a
+    // component or a system, which draws the lines of one component at a time.
+    const drawn =
+      sparse || focusIds !== undefined
+        ? graph.edges.filter((edge) => told(edge.key) || previewed.has(edge.key))
+        : graph.edges;
     // The lines inside a selected domain belong to it as much as its cards do.
     const within = (edge: GraphEdge) =>
       selectedRegion !== undefined &&
@@ -364,6 +386,7 @@ function MapStage({
   }, [
     graph.edges,
     sparse,
+    focusIds,
     near,
     chosen,
     previewed,
@@ -754,25 +777,58 @@ function arrangementOf(value: string | undefined): Arrangement {
 }
 
 /**
- * The arcs a component page lights: the interactions its neighborhood follows, out of the
- * components downstream and into the components upstream, up to the depth shown.
+ * The arcs one component of a neighborhood lights, and the cards at their ends: the interactions
+ * out of it and on downstream, and into it from upstream, up to the depth the neighborhood is
+ * drawn to.
  */
-function neighborhoodEdges(graph: GraphData, distances: ReadonlyMap<string, number>) {
-  const keys = new Set<string>();
-  if (graph.focusId === undefined && graph.focusIds === undefined) return keys;
+function reachOf(
+  graph: GraphData,
+  distances: ReadonlyMap<string, number>,
+  anchor: string | undefined,
+): { edges: Set<string>; nodes: Set<string> } {
+  const edges = new Set<string>();
+  const nodes = new Set<string>();
+  if (anchor === undefined) return { edges, nodes };
+  nodes.add(anchor);
   let down = 1;
   let up = 1;
   for (const distance of distances.values()) {
     down = Math.max(down, distance);
     up = Math.max(up, -distance);
   }
-  for (const edge of graph.edges) {
-    const source = distances.get(edge.sourceId);
-    const target = distances.get(edge.targetId);
-    if (source === undefined || target === undefined) continue;
-    if ((source >= 0 && source < down) || (target <= 0 && -target < up)) keys.add(edge.key);
-  }
-  return keys;
+  const walk = (
+    steps: number,
+    from: (edge: GraphEdge) => string,
+    to: (edge: GraphEdge) => string,
+  ) => {
+    const seen = new Set([anchor]);
+    let frontier = new Set([anchor]);
+    for (let step = 0; step < steps && frontier.size > 0; step += 1) {
+      const next = new Set<string>();
+      for (const edge of graph.edges) {
+        if (!frontier.has(from(edge))) continue;
+        const end = to(edge);
+        edges.add(edge.key);
+        nodes.add(end);
+        if (!seen.has(end)) {
+          seen.add(end);
+          next.add(end);
+        }
+      }
+      frontier = next;
+    }
+  };
+  walk(
+    down,
+    (edge) => edge.sourceId,
+    (edge) => edge.targetId,
+  );
+  walk(
+    up,
+    (edge) => edge.targetId,
+    (edge) => edge.sourceId,
+  );
+  return { edges, nodes };
 }
 
 /** How an edge is drawn: the way most of its interactions move things. */
