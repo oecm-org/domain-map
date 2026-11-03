@@ -85,7 +85,7 @@ describe('flashcardRows', () => {
     expect(rows[1]).toEqual([
       'Alpha',
       '',
-      'First, with a comma\nAlso called: A',
+      'First, with a comma<br>Also called: A',
       '',
       '',
       'Company',
@@ -115,6 +115,24 @@ describe('quizRows', () => {
     expect(alpha[5]).toBe('Beta');
     expect(alpha[6]).toBe('Second');
     expect(quizRows(terms)).toEqual(rows);
+  });
+
+  it('writes cells as the HTML the learning apps show', () => {
+    const tricky: GlossaryTerm[] = [
+      { id: 'x', term: 'P&L', definition: 'Under <100 ms\nor later', synonyms: ['A & B'] },
+      { id: 'y', term: 'Other', definition: 'Another one' },
+    ];
+    expect(flashcardRows(tricky)[1]?.slice(0, 3)).toEqual([
+      'P&amp;L',
+      '',
+      'Under &lt;100 ms<br>or later<br>Also called: A &amp; B',
+    ]);
+    expect(quizRows(tricky)[0]?.slice(0, 4)).toEqual([
+      'Which term means this? Under &lt;100 ms<br>or later',
+      '',
+      '1',
+      'P&amp;L',
+    ]);
   });
 
   it('asks nothing when there is no other term to choose', () => {

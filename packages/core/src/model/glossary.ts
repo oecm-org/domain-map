@@ -112,17 +112,29 @@ export function glossaryTopics(terms: Iterable<GlossaryTerm>): { topic: string; 
 const gradeOf = <T extends string>(grades: readonly GlossaryGrade<T>[], id: T | undefined) =>
   id === undefined ? undefined : grades.find((grade) => grade.id === id);
 
+/**
+ * Text as a cell of a learning sheet. The flashcard and quiz apps show cells as HTML, so the
+ * characters that would start markup are escaped and line breaks become <br>.
+ */
+function cell(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r?\n/g, '<br>');
+}
+
 /** The back of a card: the definition, and the other words for the term. */
 function backOf(term: GlossaryTerm): string {
   return term.synonyms?.length
-    ? `${term.definition}\nAlso called: ${term.synonyms.join(', ')}`
-    : term.definition;
+    ? `${cell(term.definition)}<br>Also called: ${cell(term.synonyms.join(', '))}`
+    : cell(term.definition);
 }
 
 /**
  * The glossary as rows of a flashcard sheet: a header, then a card per term with the term on the
  * front and its definition on the back, columns for sound and repetitions left empty, and its
- * scope, level and topics as label and description pairs.
+ * scope, level and topics as label and description pairs. Cells are HTML, as the app shows them.
  */
 export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
   const rows: string[][] = [['Term', '', 'Definition', '', '']];
@@ -132,9 +144,9 @@ export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
       gradeOf(GLOSSARY_SCOPES, term.scope),
       gradeOf(GLOSSARY_LEVELS, term.level),
     ])
-      if (grade) tags.push(grade.label, grade.description);
-    for (const topic of term.topics ?? []) tags.push(topic, '');
-    rows.push([term.term, '', backOf(term), '', '', ...tags]);
+      if (grade) tags.push(cell(grade.label), cell(grade.description));
+    for (const topic of term.topics ?? []) tags.push(cell(topic), '');
+    rows.push([cell(term.term), '', backOf(term), '', '', ...tags]);
   }
   return rows;
 }
@@ -144,7 +156,8 @@ export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
  * with the term as the first answer and up to three others as the wrong ones, each with its own
  * definition as the hint. The wrong answers come first from the same topics, then from the same
  * level, in an order that stays the same from one export to the next. A quiz shuffles the
- * answers itself. Terms are asked only when there is another term to choose from.
+ * answers itself. Terms are asked only when there is another term to choose from. Cells are HTML,
+ * as the app shows them.
  */
 export function quizRows(
   terms: readonly GlossaryTerm[],
@@ -173,12 +186,12 @@ export function quizRows(
       .filter(Boolean)
       .join(' · ');
     rows.push([
-      `Which term means this? ${term.definition}`,
-      note,
+      `Which term means this? ${cell(term.definition)}`,
+      cell(note),
       '1',
-      term.term,
+      cell(term.term),
       '',
-      ...others.flatMap((other) => [other.term, other.definition]),
+      ...others.flatMap((other) => [cell(other.term), cell(other.definition)]),
     ]);
   }
   return rows;

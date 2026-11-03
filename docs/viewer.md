@@ -241,7 +241,9 @@ and a card per term with the term on the front and the definition on the back, t
 repetition columns left empty and the scope, level and topics as label and description pairs;
 and **Download as a quiz**, a question per term without a header: the definition, a note with
 its scope, level and topics, the right answer as 1, then the term and three other terms of the
-glossary, those of the same topics first, each with its own definition as the hint.
+glossary, those of the same topics first, each with its own definition as the hint. Cells are
+written as the HTML the flashcard and quiz apps show: `<`, `>` and `&` are escaped and line
+breaks become `<br>`.
 
 ## How components and flows are drawn
 
