@@ -67,6 +67,8 @@ describe('loopback server', () => {
     expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['cache-control']).toBe('no-store');
+    // Other sites' pages cannot reach the viewer; a learning app it opens can (ADR 0020).
+    expect(response.headers['cross-origin-opener-policy']).toBe('same-origin-allow-popups');
     expect((await get('/assets/app.js')).headers['content-type']).toContain('text/javascript');
   });
 

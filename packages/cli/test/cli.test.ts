@@ -313,6 +313,36 @@ describe('domain-map site', () => {
     expect(existsSync(join(output, 'assets', 'wallet.dataset-AbC12_x.yaml'))).toBe(false);
   });
 
+  it('lists the learning apps of --integrations next to the viewer', () => {
+    const output = join(work, 'integrations');
+    const list = join(work, 'apps.json');
+    writeFileSync(
+      list,
+      JSON.stringify({
+        integrations: [{ title: 'Quiz', url: 'https://quiz.example.com/receive', format: 'quiz' }],
+      }),
+    );
+    expect(site(output, '--integrations', list).code).toBe(EXIT.ok);
+    expect(JSON.parse(readFileSync(join(output, 'integrations.json'), 'utf8'))).toEqual({
+      integrations: [{ title: 'Quiz', url: 'https://quiz.example.com/receive', format: 'quiz' }],
+    });
+  });
+
+  it('refuses an --integrations file with an entry it cannot use', () => {
+    const output = join(work, 'bad-integrations');
+    const list = join(work, 'bad-apps.json');
+    writeFileSync(
+      list,
+      JSON.stringify({
+        integrations: [{ title: 'Quiz', url: 'ftp://quiz.example.com/', format: 'quiz' }],
+      }),
+    );
+    const result = site(output, '--integrations', list);
+    expect(result.code).toBe(EXIT.usage);
+    expect(result.stderr).toContain('integrations[0]: url must be an http or https address');
+    expect(existsSync(output)).toBe(false);
+  });
+
   it('assembles a source in parts with its contract files', () => {
     const output = join(work, 'parts');
     const result = cli('site', featureTourSource, '--output', output, '--viewer', viewer);
