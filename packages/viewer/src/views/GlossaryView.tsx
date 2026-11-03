@@ -10,10 +10,12 @@ import {
   type TermReach,
 } from '@domain-map/core';
 import type { GlossaryTerm } from '@domain-map/schema';
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { ObjectLink } from '../components/ObjectLink.tsx';
+
+const LearningApps = lazy(() => import('../integrations/LearningApps.tsx'));
 
 const LEVEL_ORDER = new Map(GLOSSARY_LEVELS.map((grade, index) => [grade.id, index]));
 
@@ -21,7 +23,7 @@ const LEVEL_ORDER = new Map(GLOSSARY_LEVELS.map((grade, index) => [grade.id, ind
  * The business vocabulary of the dataset, to read and to learn: filtered by words, topic, who
  * uses a term with its meaning, how much it takes to know it and what it concerns, and sorted by
  * name or from basic to expert. The filter stays in the address, and the terms shown download as
- * a flashcard sheet or a quiz sheet.
+ * a flashcard sheet or a quiz sheet, or go to the learning apps listed next to the viewer.
  */
 export function GlossaryView() {
   const { model } = useModel();
@@ -197,6 +199,21 @@ export function GlossaryView() {
                 >
                   Download as a quiz
                 </button>
+                <Suspense fallback={null}>
+                  <LearningApps
+                    shown={shown}
+                    all={all}
+                    selection={{
+                      words: query,
+                      topics,
+                      scope,
+                      level,
+                      concerns: subjects
+                        .flatMap((group) => group.items)
+                        .find((item) => item.id === of)?.name,
+                    }}
+                  />
+                </Suspense>
               </>
             )}
           </p>

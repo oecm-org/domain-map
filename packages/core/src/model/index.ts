@@ -127,6 +127,17 @@ export {
   type TermReach,
 } from './glossary.ts';
 export {
+  EXPORT_PROTOCOL_VERSION,
+  GLOSSARY_EXPORT_FORMATS,
+  glossaryExportTitle,
+  parseIntegrations,
+  readExportReply,
+  type ExportMessage,
+  type ExportReply,
+  type GlossaryExportFormat,
+  type Integration,
+} from './integrations.ts';
+export {
   environmentsOf,
   existsIn,
   flowInEnvironment,

@@ -245,6 +245,32 @@ glossary, those of the same topics first, each with its own definition as the hi
 written as the HTML the flashcard and quiz apps show: `<`, `>` and `&` are escaped and line
 breaks become `<br>`.
 
+Next to the downloads, **Open in** hands the terms shown to a learning app, such as a flashcard
+or a quiz app, without a file ([ADR 0020](adr/0020-learning-apps-for-the-glossary.md)). It
+opens the app's page in a new tab and passes it the same sheet inside the browser; the app
+keeps it and lists it under the dataset's name and the filter in use, so it can be opened again
+later without the viewer. The line under the filters says whether the app took the terms, or
+why not. The apps come from `integrations.json` next to the viewer's page:
+
+```json
+{
+  "integrations": [
+    {
+      "title": "Example Cards",
+      "url": "https://cards.example.com/?receive",
+      "format": "flashcards"
+    },
+    { "title": "Example Quiz", "url": "https://quiz.example.com/receive", "format": "quiz" }
+  ]
+}
+```
+
+`format` is the sheet the app takes (`flashcards` or `quiz`) and `url` the app's page that
+receives it. The viewer's build lists two apps by default; a
+[site](#a-site-with-your-dataset) can list others, or none with an empty list. An app takes
+part by implementing the export protocol of ADR 0020: its page tells its opener that it is
+ready, receives the export with `postMessage`, and answers whether it took it.
+
 ## How components and flows are drawn
 
 The overview and component pages draw components with the renderer named by `graph`; flow
@@ -557,6 +583,10 @@ npx domain-map site my-system.dataset.yaml --output site
   `dataset.json` by hand works as well: the viewer asks the server for it on every load.
 - `--likec4 <directory>` adds a [LikeC4](likec4.md) page of the dataset under `likec4/`, and
   `--viewer <directory>` takes the viewer from elsewhere than `packages/viewer/dist`.
+- `--integrations <file>` writes the [learning apps](#glossary) the glossary offers its terms
+  to as the site's `integrations.json`, instead of the viewer's list; a file with
+  `{"integrations": []}` offers none. Each entry is checked, and one that cannot be used stops
+  the command. Replacing `integrations.json` by hand works as well.
 
 Serve the directory with any web server: `npm run viewer -- --dir site` on this computer, or an
 internal web server for a team. Opened from the disk, the page cannot read its dataset. On
@@ -572,7 +602,12 @@ How the viewer finds the dataset is in [ADR 0014](adr/0014-a-site-with-its-datas
   no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
   dataset. External links open only when clicked. To offer LikeC4 links, the viewer reads
   `likec4/views.json` from the server it was loaded from, once per page load, and a
-  [site](#a-site-with-your-dataset) reads its dataset from there too.
+  [site](#a-site-with-your-dataset) reads its dataset from there too. The glossary reads
+  `integrations.json` from there in the same way.
+- **Open in** in the glossary opens a learning app's page, which is on another site, only when
+  clicked, and hands that page the terms shown inside the browser. The app keeps them in the
+  browser; whatever else it does with them is up to the app, so a site lists only the apps it
+  trusts, or none.
 - A Content Security Policy enforces this in the browser, and the browser tests fail on
   any request outside the viewer.
 - Dataset text is shown as text; no markup or scripts from a dataset are executed.

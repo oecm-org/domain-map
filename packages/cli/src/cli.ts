@@ -18,6 +18,7 @@ import {
   hasParts,
   isPart,
   pageWithDataset,
+  parseIntegrations,
   parseText,
   summarize,
   validateText,
@@ -25,6 +26,7 @@ import {
   ViewerUrlError,
   type Dataset,
   type Diagnostic,
+  type Integration,
   type SourceHost,
 } from '@domain-map/core';
 import { stringify } from 'yaml';
@@ -43,6 +45,7 @@ const USAGE = `Usage:
   domain-map bundle <source> --output <dataset> [--format text|json] [--strict]
   domain-map export likec4 <dataset> --output <directory> [--viewer-url <url>]
   domain-map site <source> --output <directory> [--viewer <directory>] [--likec4 <directory>]
+                  [--integrations <file>]
 
 Commands:
   validate        Check a dataset (JSON or YAML) against the format and its semantic rules.
@@ -64,6 +67,10 @@ Options:
                       a site written before, which is then replaced.
   --viewer <dir>      site: the built viewer (default: packages/viewer/dist).
   --likec4 <dir>      site: a built LikeC4 page to serve under likec4/ next to the viewer.
+  --integrations <file>
+                      site: the learning apps the glossary offers its terms to, as JSON
+                      ({"integrations": [{"title", "url", "format"}]}) instead of the viewer's
+                      list; an empty list offers none.
   --viewer-url <url>  export: where the DomainMap viewer runs, as an http(s) URL or a path
                       starting with /, ./ or ../; LikeC4 elements then link to their viewer pages.
   --format <format>   How to print diagnostics: text (default) or json.
@@ -86,6 +93,7 @@ export function run(argv: string[], io: Io): number {
         'viewer-url': { type: 'string' },
         viewer: { type: 'string' },
         likec4: { type: 'string' },
+        integrations: { type: 'string' },
         format: { type: 'string', default: 'text' },
         strict: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
@@ -135,6 +143,7 @@ export function run(argv: string[], io: Io): number {
           output: values.output,
           viewer: values.viewer ?? DEFAULT_VIEWER,
           likec4: values.likec4,
+          integrations: values.integrations,
         });
       default:
         throw new UsageError(`unknown command '${command}'`);
@@ -281,17 +290,27 @@ export const DEFAULT_VIEWER = resolve(import.meta.dirname, '..', '..', 'viewer',
 /** The file of a site that holds its dataset, next to the viewer's page. */
 export const SITE_DATASET = 'dataset.json';
 
+/** The file next to the viewer's page that lists the glossary's learning apps (ADR 0020). */
+export const SITE_INTEGRATIONS = 'integrations.json';
+
 /** The demo datasets of a viewer build, which a site leaves out. */
 const DEMO_FILE = /\.dataset-[\w-]+\.ya?ml$/;
 
 function siteCommand(
   io: Io,
   source: string,
-  options: CommonOptions & { output: string; viewer: string; likec4: string | undefined },
+  options: CommonOptions & {
+    output: string;
+    viewer: string;
+    likec4: string | undefined;
+    integrations: string | undefined;
+  },
 ): number {
   const page = readViewerPage(options.viewer);
   if (options.likec4 !== undefined && !existsSync(join(options.likec4, 'index.html')))
     throw new UsageError(`--likec4: no LikeC4 page in ${options.likec4}`);
+  const integrations =
+    options.integrations === undefined ? undefined : readIntegrations(options.integrations);
   const previous = previousSite(options.output);
 
   const assembled = assembleSource(source, readText(source), HOST);
@@ -314,6 +333,11 @@ function siteCommand(
     throw new FileError(`cannot write ${options.output} (${reason})`);
   }
   writeText(join(options.output, SITE_DATASET), JSON.stringify(assembled.value));
+  if (integrations !== undefined)
+    writeText(
+      join(options.output, SITE_INTEGRATIONS),
+      `${JSON.stringify({ integrations }, null, 2)}\n`,
+    );
   writeText(join(options.output, 'index.html'), pageWithDataset(page, SITE_DATASET));
   if (options.format === 'text')
     io.stdout(
@@ -321,6 +345,13 @@ function siteCommand(
         `cannot read its dataset\n`,
     );
   return EXIT.ok;
+}
+
+/** The learning apps of an --integrations file; any entry that cannot be used is an error. */
+function readIntegrations(file: string): Integration[] {
+  const { integrations, problems } = parseIntegrations(readText(file));
+  if (problems.length > 0) throw new UsageError(`--integrations ${file}: ${problems.join('; ')}`);
+  return integrations;
 }
 
 /** The page of a built viewer, checked to be one a site can be made from. */
