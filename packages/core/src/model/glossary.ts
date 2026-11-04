@@ -156,8 +156,9 @@ export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
 
 /**
  * The glossary as rows of a quiz sheet, one question per term: which term a definition means,
- * with the term as the first answer and up to three others as the wrong ones, each with its own
- * definition as the hint. The wrong answers come first from the same topics, then from the same
+ * with the term as the first answer and up to three others as the wrong ones, every answer with
+ * its own definition as the hint, the right one too: the sheets are for learning, and an answer
+ * without a hint would stand out. The wrong answers come first from the same topics, then from the same
  * level, in an order that stays the same from one export to the next. A quiz shuffles the
  * answers itself. Terms are asked only when there is another term to choose from. Cells are HTML,
  * as the app shows them.
@@ -193,7 +194,7 @@ export function quizRows(
       cell(note),
       '1',
       termOf(term),
-      '',
+      cell(term.definition),
       ...others.flatMap((other) => [termOf(other), cell(other.definition)]),
     ]);
   }

@@ -108,7 +108,8 @@ describe('quizRows', () => {
       'Company · Basic · Greek',
       '1',
       'Alpha<br><small><em>Also called: A</em></small>',
-      '',
+      // Every answer has its definition as the hint, so that the right one does not stand out.
+      'First, with a comma',
     ]);
     expect(alpha).toHaveLength(11);
     // The other Greek term at the same level comes first among the wrong answers.

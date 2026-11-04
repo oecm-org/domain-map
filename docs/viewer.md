@@ -243,8 +243,9 @@ topics as label and description pairs; and **Download as a quiz**, a question pe
 header: "Which term means this?" in small print on a line of its own above the definition, a
 note with its scope, level and topics, the right answer as 1, then the term and three other
 terms of the glossary, those of the same topics first, each with its other names below it in
-small print and its own definition as the hint. Cells are written as the HTML the flashcard and
-quiz apps show: `<`, `>` and `&` are escaped and line breaks become `<br>`.
+small print and its own definition as the hint, the right answer too. Cells are written as the
+HTML the flashcard and quiz apps show: `<`, `>` and `&` are escaped and line breaks become
+`<br>`.
 
 Next to the downloads, **Open in** hands the terms shown to a learning app, such as a flashcard
 or a quiz app, without a file ([ADR 0020](adr/0020-learning-apps-for-the-glossary.md)). It
