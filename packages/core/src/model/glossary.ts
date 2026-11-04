@@ -124,19 +124,19 @@ function cell(text: string): string {
     .replace(/\r?\n/g, '<br>');
 }
 
-/** The back of a card: the definition, and below it, set apart, the other words for the term. */
-function backOf(term: GlossaryTerm): string {
+/** A term as a card's front or a quiz answer: its name, and below it, set apart, its other names. */
+function termOf(term: GlossaryTerm): string {
   return term.synonyms?.length
-    ? `${cell(term.definition)}<br><small><em>Also called: ${cell(term.synonyms.join(', '))}</em></small>`
-    : cell(term.definition);
+    ? `${cell(term.term)}<br><small><em>Also called: ${cell(term.synonyms.join(', '))}</em></small>`
+    : cell(term.term);
 }
 
 /** What a quiz asks, in small print on a line of its own above the definition. */
 const QUIZ_PROMPT = '<small>Which term means this?</small><br>';
 
 /**
- * The glossary as rows of a flashcard sheet: a header, then a card per term with the term on the
- * front and its definition on the back, columns for sound and repetitions left empty, and its
+ * The glossary as rows of a flashcard sheet: a header, then a card per term with the term and its
+ * other names on the front and its definition on the back, columns for sound and repetitions left empty, and its
  * scope, level and topics as label and description pairs. Cells are HTML, as the app shows them.
  */
 export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
@@ -149,7 +149,7 @@ export function flashcardRows(terms: readonly GlossaryTerm[]): string[][] {
     ])
       if (grade) tags.push(cell(grade.label), cell(grade.description));
     for (const topic of term.topics ?? []) tags.push(cell(topic), '');
-    rows.push([cell(term.term), '', backOf(term), '', '', ...tags]);
+    rows.push([termOf(term), '', cell(term.definition), '', '', ...tags]);
   }
   return rows;
 }
@@ -192,9 +192,9 @@ export function quizRows(
       `${QUIZ_PROMPT}${cell(term.definition)}`,
       cell(note),
       '1',
-      cell(term.term),
+      termOf(term),
       '',
-      ...others.flatMap((other) => [cell(other.term), cell(other.definition)]),
+      ...others.flatMap((other) => [termOf(other), cell(other.definition)]),
     ]);
   }
   return rows;
