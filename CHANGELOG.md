@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.1](https://github.com/apostx/domain-map/compare/v0.27.0...v0.27.1) (2026-11-04)
+
+
+### Bug Fixes
+
+* **core:** lay out the learning sheets the way the quiz and flashcard apps show them ([#142](https://github.com/apostx/domain-map/issues/142)) ([9ac2a81](https://github.com/apostx/domain-map/commit/9ac2a817605c0847bf4e5dfd7cce0a82ffb68c33))
+
 ## [0.27.0](https://github.com/apostx/domain-map/compare/v0.26.0...v0.27.0) (2026-11-03)
 
 
