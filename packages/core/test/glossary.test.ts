@@ -83,9 +83,9 @@ describe('flashcardRows', () => {
     const rows = flashcardRows(terms);
     expect(rows[0]).toEqual(['Term', '', 'Definition', '', '']);
     expect(rows[1]).toEqual([
-      'Alpha',
+      'Alpha<br><small><em>Also called: A</em></small>',
       '',
-      'First, with a comma<br>Also called: A',
+      'First, with a comma',
       '',
       '',
       'Company',
@@ -104,11 +104,12 @@ describe('quizRows', () => {
     expect(rows).toHaveLength(5);
     const alpha = rows[0] ?? [];
     expect(alpha.slice(0, 5)).toEqual([
-      'Which term means this? First, with a comma',
+      '<small>Which term means this?</small><br>First, with a comma',
       'Company · Basic · Greek',
       '1',
-      'Alpha',
-      '',
+      'Alpha<br><small><em>Also called: A</em></small>',
+      // Every answer has its definition as the hint, so that the right one does not stand out.
+      'First, with a comma',
     ]);
     expect(alpha).toHaveLength(11);
     // The other Greek term at the same level comes first among the wrong answers.
@@ -123,15 +124,15 @@ describe('quizRows', () => {
       { id: 'y', term: 'Other', definition: 'Another one' },
     ];
     expect(flashcardRows(tricky)[1]?.slice(0, 3)).toEqual([
-      'P&amp;L',
+      'P&amp;L<br><small><em>Also called: A &amp; B</em></small>',
       '',
-      'Under &lt;100 ms<br>or later<br>Also called: A &amp; B',
+      'Under &lt;100 ms<br>or later',
     ]);
     expect(quizRows(tricky)[0]?.slice(0, 4)).toEqual([
-      'Which term means this? Under &lt;100 ms<br>or later',
+      '<small>Which term means this?</small><br>Under &lt;100 ms<br>or later',
       '',
       '1',
-      'P&amp;L',
+      'P&amp;L<br><small><em>Also called: A &amp; B</em></small>',
     ]);
   });
 
