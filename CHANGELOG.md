@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.27.0](https://github.com/apostx/domain-map/compare/v0.26.0...v0.27.0) (2026-11-03)
+
+
+### Features
+
+* **viewer:** hand the glossary's terms to learning apps listed next to the viewer ([#140](https://github.com/apostx/domain-map/issues/140)) ([d36e643](https://github.com/apostx/domain-map/commit/d36e64395d7b571862f3abece29a5e14df51c786))
+
+
+### Bug Fixes
+
+* **core:** write the glossary sheets as the HTML the learning apps show ([d36e643](https://github.com/apostx/domain-map/commit/d36e64395d7b571862f3abece29a5e14df51c786))
+
 ## [0.26.0](https://github.com/apostx/domain-map/compare/v0.25.0...v0.26.0) (2026-11-01)
 
 
