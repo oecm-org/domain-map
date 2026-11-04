@@ -124,12 +124,15 @@ function cell(text: string): string {
     .replace(/\r?\n/g, '<br>');
 }
 
-/** The back of a card: the definition, and the other words for the term. */
+/** The back of a card: the definition, and below it, set apart, the other words for the term. */
 function backOf(term: GlossaryTerm): string {
   return term.synonyms?.length
-    ? `${cell(term.definition)}<br>Also called: ${cell(term.synonyms.join(', '))}`
+    ? `${cell(term.definition)}<br><small><em>Also called: ${cell(term.synonyms.join(', '))}</em></small>`
     : cell(term.definition);
 }
+
+/** What a quiz asks, in small print on a line of its own above the definition. */
+const QUIZ_PROMPT = '<small>Which term means this?</small><br>';
 
 /**
  * The glossary as rows of a flashcard sheet: a header, then a card per term with the term on the
@@ -186,7 +189,7 @@ export function quizRows(
       .filter(Boolean)
       .join(' · ');
     rows.push([
-      `Which term means this? ${cell(term.definition)}`,
+      `${QUIZ_PROMPT}${cell(term.definition)}`,
       cell(note),
       '1',
       cell(term.term),

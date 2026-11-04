@@ -237,13 +237,14 @@ search (`q`), the topics (`topic=<topic>,<topic>`, any of them), who uses it (`s
 of its components and systems too) narrow it, and it sorts by name or from basic to expert
 (`sort=level`). A component's page leads to its terms. The terms shown download as two sheets
 of comma-separated values to import into a spreadsheet: **Download as flashcards**, a header
-and a card per term with the term on the front and the definition on the back, then sound and
-repetition columns left empty and the scope, level and topics as label and description pairs;
-and **Download as a quiz**, a question per term without a header: the definition, a note with
-its scope, level and topics, the right answer as 1, then the term and three other terms of the
-glossary, those of the same topics first, each with its own definition as the hint. Cells are
-written as the HTML the flashcard and quiz apps show: `<`, `>` and `&` are escaped and line
-breaks become `<br>`.
+and a card per term with the term on the front and the definition on the back, its other names
+below it in small print, then sound and repetition columns left empty and the scope, level and
+topics as label and description pairs; and **Download as a quiz**, a question per term without a
+header: "Which term means this?" in small print on a line of its own above the definition, a
+note with its scope, level and topics, the right answer as 1, then the term and three other
+terms of the glossary, those of the same topics first, each with its own definition as the hint.
+Cells are written as the HTML the flashcard and quiz apps show: `<`, `>` and `&` are escaped and
+line breaks become `<br>`.
 
 Next to the downloads, **Open in** hands the terms shown to a learning app, such as a flashcard
 or a quiz app, without a file ([ADR 0020](adr/0020-learning-apps-for-the-glossary.md)). It

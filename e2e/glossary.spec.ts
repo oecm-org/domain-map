@@ -55,7 +55,7 @@ test('downloads the terms shown as flashcards and as a quiz', async ({ page }) =
   const download = await quiz;
   expect(download.suggestedFilename()).toBe('wallet-demo.quiz.csv');
   const questions = await readFile((await download.path()) ?? '', 'utf8');
-  expect(questions).toContain('Which term means this? A card payment');
+  expect(questions).toContain('<small>Which term means this?</small><br>A card payment');
   expect(questions.trim().split('\r\n')).toHaveLength(2);
 });
 

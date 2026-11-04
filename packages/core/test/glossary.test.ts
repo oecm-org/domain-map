@@ -85,7 +85,7 @@ describe('flashcardRows', () => {
     expect(rows[1]).toEqual([
       'Alpha',
       '',
-      'First, with a comma<br>Also called: A',
+      'First, with a comma<br><small><em>Also called: A</em></small>',
       '',
       '',
       'Company',
@@ -104,7 +104,7 @@ describe('quizRows', () => {
     expect(rows).toHaveLength(5);
     const alpha = rows[0] ?? [];
     expect(alpha.slice(0, 5)).toEqual([
-      'Which term means this? First, with a comma',
+      '<small>Which term means this?</small><br>First, with a comma',
       'Company · Basic · Greek',
       '1',
       'Alpha',
@@ -125,10 +125,10 @@ describe('quizRows', () => {
     expect(flashcardRows(tricky)[1]?.slice(0, 3)).toEqual([
       'P&amp;L',
       '',
-      'Under &lt;100 ms<br>or later<br>Also called: A &amp; B',
+      'Under &lt;100 ms<br>or later<br><small><em>Also called: A &amp; B</em></small>',
     ]);
     expect(quizRows(tricky)[0]?.slice(0, 4)).toEqual([
-      'Which term means this? Under &lt;100 ms<br>or later',
+      '<small>Which term means this?</small><br>Under &lt;100 ms<br>or later',
       '',
       '1',
       'P&amp;L',
