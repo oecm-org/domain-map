@@ -301,8 +301,10 @@ Components (`graph`):
   band alike, what runs there as the legend names it: how many calls, messages and data accesses,
   such as "3 calls, 1 message"; where one band's label has no room, every band of the view says
   only how many interactions. Its list names each interaction with its protocol and links it to
-  its operation or, in red, to the gap where no contract describes it. One label is open at a
-  time, with its interactions, until it is closed or another opens. The map has no Expand all
+  its operation or, in red, to the gap where no contract describes it. A line's open label lists
+  its first five interactions and below them leads to the **details** of the pair, saying how
+  many more they hold; a long list scrolls, and the map pans to show an open label whole. One label is
+  open at a time, with its interactions, until it is closed or another opens. The map has no Expand all
   and Collapse all; the other views keep them. Zooming out, a level gives way a little further
   out than where it appeared, so zooming out to see more components keeps them. The level
   buttons start with **Auto**, which follows the zoom and marks the level shown lightly; a level
@@ -325,9 +327,9 @@ Components (`graph`):
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),
   draws its lines on demand, as drawn whole they would hide one another and the domains. At the
-  domains level it outlines how the domains hang together with the heaviest band of each, without
-  labels; pointing at a domain previews all of its bands without labels, and selecting it draws
-  them lit, with their labels toward the other domains. Between components it draws the lines of
+  domains level it draws no bands while nothing is selected or pointed at; pointing at a domain
+  previews all of its bands without labels, and selecting it draws them lit, with their labels
+  toward the other domains. Between components it draws the lines of
   the component selected, with their labels, of the one pointed at, without, and of the
   neighborhood on a component page. A note above the map says so.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.

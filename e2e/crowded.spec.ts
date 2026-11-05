@@ -2,10 +2,9 @@ import type { Page } from '@playwright/test';
 import { generateDataset } from '../packages/generator/src/generate.ts';
 import { expect, test } from './guard.ts';
 
-// A map with too many lines to follow draws them on demand: at rest an outline of the heaviest
-// band of each domain, without labels; the bands of a domain pointed at as a preview without
-// labels, of one selected with labels; and between components only the lines of the card
-// pointed at or selected.
+// A map with too many lines to follow draws them on demand: at rest none, as the note above it
+// says; the bands of a domain pointed at as a preview without labels, of one selected with
+// labels; and between components only the lines of the card pointed at or selected.
 
 const dataset = generateDataset({ components: 250, interactions: 650, seed: 1, domains: 12 });
 
@@ -30,13 +29,11 @@ async function openCrowded(page: Page) {
 const bands = (page: Page) => page.locator('.map-arc-band');
 const bandLabels = (page: Page) => page.locator('.map-arc-label-band');
 
-test('a crowded map outlines its domains and draws a domain’s bands on demand', async ({
-  page,
-}) => {
+test('a crowded map draws a domain’s bands on demand and none at rest', async ({ page }) => {
   await openCrowded(page);
-  // At rest: the heaviest band of each domain, at most one per domain, and no labels.
-  await expect(bands(page).first()).toBeAttached();
-  expect(await bands(page).count()).toBeLessThanOrEqual(13);
+  // At rest, with nothing selected or pointed at: no bands between the domains.
+  await page.mouse.move(2, 2);
+  await expect(bands(page)).toHaveCount(0);
   await expect(bandLabels(page)).toHaveCount(0);
 
   // Pointing at a domain previews all of its bands, one per other domain, without labels.

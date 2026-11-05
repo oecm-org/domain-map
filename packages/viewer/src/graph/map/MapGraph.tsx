@@ -25,7 +25,6 @@ import {
   focusCamera,
   joinDirections,
   LAYERED_LIMIT,
-  outlineBands,
   overlaps,
   placeBandLabels,
   placeGraph,
@@ -458,11 +457,9 @@ function MapStage({
     return notes;
   }, [selection, regionOf, model]);
 
-  // A sparse map with nothing selected or pointed at outlines the heaviest bands, without labels.
-  const outline = useMemo(() => outlineBands(traffic), [traffic]);
-  const resting = sparse && selection === undefined && hoveredRegion === undefined;
   // Each band drawn, how it stands out and whether it says what it carries. A sparse map draws
-  // the bands of the region selected or pointed at, and one opened. A selected region's bands are
+  // only the bands of the region selected or pointed at, and one opened: with nothing selected or
+  // pointed at, none, as the note above the map says. A selected region's bands are
   // lit and say what they carry, those of a region pointed at are a preview, and a selection
   // rolled up takes the labels from all the traffic.
   const drawnBands = useMemo(
@@ -473,9 +470,8 @@ function MapStage({
             !sparse ||
             open === band.key ||
             band.key === revealed ||
-            (resting
-              ? outline.has(band.key)
-              : touches(band, selectedRegion) || touches(band, previewRegion)),
+            touches(band, selectedRegion) ||
+            touches(band, previewRegion),
         )
         .map((band) => ({
           band: band as DrawnBand,
@@ -499,8 +495,6 @@ function MapStage({
       sparse,
       open,
       revealed,
-      resting,
-      outline,
       selectedRegion,
       previewRegion,
       selection,
@@ -882,9 +876,14 @@ function protocolNames(counts: readonly Count[]): string {
 
 const nameOf = (model: DatasetModel, id: string) => model.components.get(id)?.name ?? id;
 
+/** How many interactions an open label lists; the details of the pair list them all. */
+const LISTED = 5;
+
 /**
  * The label of an edge between components: how many calls, messages and data accesses. It
- * expands into the interactions behind it, with their protocols and contracts.
+ * expands into the first few interactions behind it, with their protocols and contracts, and below
+ * them the details of the pair, which say how many more they hold, so that a line with many does
+ * not push its list off the screen.
  */
 function EdgeLabel({
   edge,
@@ -904,6 +903,15 @@ function EdgeLabel({
   const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
   const count = edge.interactionIds.length;
   const between = `from ${nameOf(model, edge.sourceId)} to ${nameOf(model, edge.targetId)}`;
+  const detailsButton = (
+    <button
+      type="button"
+      className="link-button small"
+      onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
+    >
+      details
+    </button>
+  );
   return (
     <div
       className={expanded ? 'map-edge map-is-expanded' : 'map-edge'}
@@ -931,7 +939,7 @@ function EdgeLabel({
       {expanded && (
         <div className="dm-interactions">
           <ul>
-            {edge.interactionIds.map((interactionId) => {
+            {edge.interactionIds.slice(0, LISTED).map((interactionId) => {
               const interaction = model.interactions.get(interactionId);
               if (!interaction) return null;
               return (
@@ -946,13 +954,13 @@ function EdgeLabel({
               );
             })}
           </ul>
-          <button
-            type="button"
-            className="link-button small"
-            onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
-          >
-            details
-          </button>
+          {count > LISTED ? (
+            <p className="muted">
+              and {count - LISTED} more, in the {detailsButton}
+            </p>
+          ) : (
+            detailsButton
+          )}
         </div>
       )}
     </div>

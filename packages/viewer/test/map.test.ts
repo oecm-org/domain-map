@@ -12,7 +12,6 @@ import {
   joinDirections,
   layoutMap,
   NO_DOMAIN,
-  outlineBands,
   placeArcLabels,
   placeBandLabels,
   placeGraph,
@@ -352,20 +351,6 @@ describe('the map', () => {
           expect(band).toBe(forth);
           expect(band.back).toBeUndefined();
         }
-      }
-    });
-
-    it('outlines the regions with the heaviest band of each', async () => {
-      const { map, bands } = await trafficOf();
-      const joined = joinDirections(bands);
-      const outline = outlineBands(joined);
-      expect(outline.size).toBeGreaterThan(0);
-      expect(outline.size).toBeLessThanOrEqual(map.regions.size);
-      for (const region of map.regions.keys()) {
-        const own = joined.filter((band) => band.sourceId === region || band.targetId === region);
-        if (own.length === 0) continue;
-        const heaviest = Math.max(...own.map((band) => band.count));
-        expect(own.some((band) => outline.has(band.key) && band.count === heaviest)).toBe(true);
       }
     });
 

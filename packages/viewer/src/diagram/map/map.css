@@ -511,6 +511,17 @@ button.map-region-title:focus-visible,
   transform: translateX(-50%);
 }
 
+/* A long list, such as a band's, scrolls under the line above it, which stays in view. */
+.map-arc-label .map-edge .dm-interactions ul {
+  max-height: min(18rem, 50vh);
+  overflow-y: auto;
+}
+
+.map-arc-label .map-edge .dm-interactions > p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
 /* The pointer crosses the gap between the toggle and its list without leaving the label. */
 .map-arc-label .map-edge .dm-interactions::before {
   position: absolute;
