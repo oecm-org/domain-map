@@ -881,8 +881,9 @@ const LISTED = 5;
 
 /**
  * The label of an edge between components: how many calls, messages and data accesses. It
- * expands into the details of the pair first, then the first few interactions behind it, with
- * their protocols and contracts, so that a line with many does not push its list off the screen.
+ * expands into the first few interactions behind it, with their protocols and contracts, and below
+ * them the details of the pair, which say how many more they hold, so that a line with many does
+ * not push its list off the screen.
  */
 function EdgeLabel({
   edge,
@@ -902,6 +903,15 @@ function EdgeLabel({
   const names = edge.interactionIds.map((id) => model.interactions.get(id)?.name ?? id);
   const count = edge.interactionIds.length;
   const between = `from ${nameOf(model, edge.sourceId)} to ${nameOf(model, edge.targetId)}`;
+  const detailsButton = (
+    <button
+      type="button"
+      className="link-button small"
+      onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
+    >
+      details
+    </button>
+  );
   return (
     <div
       className={expanded ? 'map-edge map-is-expanded' : 'map-edge'}
@@ -928,13 +938,6 @@ function EdgeLabel({
       </button>
       {expanded && (
         <div className="dm-interactions">
-          <button
-            type="button"
-            className="link-button small"
-            onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
-          >
-            details
-          </button>
           <ul>
             {edge.interactionIds.slice(0, LISTED).map((interactionId) => {
               const interaction = model.interactions.get(interactionId);
@@ -951,7 +954,13 @@ function EdgeLabel({
               );
             })}
           </ul>
-          {count > LISTED && <p className="muted">and {count - LISTED} more, in the details</p>}
+          {count > LISTED ? (
+            <p className="muted">
+              and {count - LISTED} more, in the {detailsButton}
+            </p>
+          ) : (
+            detailsButton
+          )}
         </div>
       )}
     </div>
