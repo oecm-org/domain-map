@@ -395,6 +395,7 @@ C4 chart draws instead and says so. Diagram code loads only when a diagram is sh
 The data pages draw the stores, their tables and who uses them with the renderer named by
 `data` (ADR 0006): Diagram, Matrix, Focus, Map and List. All of them show the same details
 beside the drawing: a table's fields, keys and links, who writes and reads it in which flows,
+each component with the project it is built from and each list with how many projects it spans,
 and what each snapshot of its store says differently; a store with its tables; or a component
 with the tables it uses. A search finds tables and fields by name.
 

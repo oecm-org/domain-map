@@ -339,10 +339,15 @@ function AccessList({
   selectionHref: DataDetailsProps['selectionHref'];
 }) {
   const scope = useDataScope();
+  const projects = new Set(items.flatMap((item) => scope.projectsOf(item.componentId)));
   return (
     <section aria-label={title}>
       <h3>
-        {title} <span className="muted">({items.length})</span>
+        {title}{' '}
+        <span className="muted">
+          ({items.length}
+          {projects.size > 0 && ` in ${projects.size} project${projects.size === 1 ? '' : 's'}`})
+        </span>
       </h3>
       {items.length === 0 ? (
         <p className="data-details-none">Nothing in the dataset.</p>
@@ -354,6 +359,7 @@ function AccessList({
                 {scope.componentName(item.componentId)}
               </a>{' '}
               <ModeChip mode={item.mode} />
+              <ProjectChips componentId={item.componentId} />
               <span className="data-details-sub">
                 {item.interactions.map((interaction) => interaction.name).join(', ')}
               </span>
@@ -375,6 +381,17 @@ function AccessList({
       )}
     </section>
   );
+}
+
+/** The projects (repositories) a component is built from, as small labels beside its name. */
+function ProjectChips({ componentId }: { componentId: string }) {
+  return useDataScope()
+    .projectsOf(componentId)
+    .map((name) => (
+      <span key={name} className="data-project-chip" title="Project">
+        {name}
+      </span>
+    ));
 }
 
 function LinkList({

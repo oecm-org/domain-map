@@ -132,6 +132,14 @@ for (const renderer of dataRenderersUnderTest()) {
       await expect(heading(page, 'payments.transfers')).toBeVisible();
       await expect(page.locator('#main')).toContainText('idempotency_key');
       await expect(page.locator('#main')).toContainText('Store transfer records');
+      // Each component says which project it is built from.
+      await expect(page.locator('#main')).toContainText('wallet-platform');
+      if (id !== 'list') {
+        // The details beside a drawing also say how many projects a list spans.
+        const writers = page.getByRole('region', { name: 'Written by' });
+        await expect(writers.getByRole('heading')).toHaveText('Written by (1 in 1 project)');
+        await expect(writers.locator('.data-project-chip')).toHaveText('wallet-platform');
+      }
     });
 
     if (draws('component')) {

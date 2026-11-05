@@ -29,6 +29,8 @@ test('filters the terms and keeps the filter in the address', async ({ page }) =
   await expect(terms.first()).toContainText('Company');
 
   await count.getByRole('button', { name: 'Show all' }).click();
+  // The next filter starts from the address the page has drawn, so wait until it shows all.
+  await expect(count).toHaveText(/^14 terms/);
   await page.getByRole('combobox', { name: 'Concerns' }).selectOption({ label: 'Ledger' });
   await expect(page).toHaveURL(/of=ledger/);
   await expect(page.locator('dl.glossary dt')).toHaveText([
