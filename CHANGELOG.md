@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.2](https://github.com/apostx/domain-map/compare/v0.27.1...v0.27.2) (2026-11-05)
+
+
+### Bug Fixes
+
+* **viewer:** draw no bands between domains on a crowded map at rest ([#149](https://github.com/apostx/domain-map/issues/149)) ([0884f42](https://github.com/apostx/domain-map/commit/0884f426f889066ccc5def06f01f89a002e7474c)), closes [#144](https://github.com/apostx/domain-map/issues/144)
+* **viewer:** keep an open map label on the screen, with the details below its list ([0884f42](https://github.com/apostx/domain-map/commit/0884f426f889066ccc5def06f01f89a002e7474c))
+
 ## [0.27.1](https://github.com/apostx/domain-map/compare/v0.27.0...v0.27.1) (2026-11-04)
 
 
