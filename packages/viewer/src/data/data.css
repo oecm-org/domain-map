@@ -176,6 +176,16 @@
   font-size: 0.8rem;
 }
 
+.data-project-chip {
+  margin-left: 4px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .data-details-none {
   margin: 0;
   color: var(--muted);

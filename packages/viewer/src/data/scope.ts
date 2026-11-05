@@ -51,6 +51,8 @@ export interface DataScope {
   entityName(id: string): string;
   qualifiedName(id: string): string;
   componentName(id: string): string;
+  /** The names of the projects (repositories) a component is built from, none when unknown. */
+  projectsOf(componentId: string): string[];
   /** The domain color slot of a component (0 without a domain). */
   slotOf(componentId: string): number;
 }
@@ -91,6 +93,10 @@ export function dataScope(model: DatasetModel): DataScope {
     entityName: (id) => model.dataEntities.get(id)?.entity.name ?? id,
     qualifiedName: (id) => entityQualifiedName(model, id),
     componentName: (id) => model.components.get(id)?.name ?? id,
+    projectsOf: (id) =>
+      (model.components.get(id)?.repositoryIds ?? []).map(
+        (repositoryId) => model.repositories.get(repositoryId)?.name ?? repositoryId,
+      ),
     slotOf: (id) => domainSlot(model, model.components.get(id)?.domainId),
   };
   scopes.set(model, scope);

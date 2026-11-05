@@ -199,7 +199,8 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
           <ul>
             {usage.map(({ interaction, mode }) => (
               <li key={`${interaction.id}:${mode}`}>
-                <ComponentLink id={interaction.sourceId} /> {modeText(mode)} it:{' '}
+                <ComponentLink id={interaction.sourceId} />
+                <Projects componentId={interaction.sourceId} /> {modeText(mode)} it:{' '}
                 <PairLink first={interaction.sourceId} second={interaction.targetId}>
                   {interaction.name ?? interaction.id}
                 </PairLink>
@@ -492,4 +493,10 @@ function modeText(mode: string): string {
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** The projects (repositories) a component is built from, in brackets after its name. */
+function Projects({ componentId }: { componentId: string }) {
+  const names = useDataScope().projectsOf(componentId);
+  return names.length > 0 ? <span className="muted"> ({names.join(', ')})</span> : null;
 }
