@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/apostx/domain-map/compare/v0.27.2...v0.28.0) (2026-11-05)
+
+
+### Features
+
+* **viewer:** show the project each reader and writer of a table is built from ([#151](https://github.com/apostx/domain-map/issues/151)) ([79206b8](https://github.com/apostx/domain-map/commit/79206b8146bbf27d39dfc6e4805d88c30f7f61a8)), closes [#145](https://github.com/apostx/domain-map/issues/145)
+
 ## [0.27.2](https://github.com/apostx/domain-map/compare/v0.27.1...v0.27.2) (2026-11-05)
 
 
