@@ -25,7 +25,6 @@ import {
   focusCamera,
   joinDirections,
   LAYERED_LIMIT,
-  outlineBands,
   overlaps,
   placeBandLabels,
   placeGraph,
@@ -458,11 +457,9 @@ function MapStage({
     return notes;
   }, [selection, regionOf, model]);
 
-  // A sparse map with nothing selected or pointed at outlines the heaviest bands, without labels.
-  const outline = useMemo(() => outlineBands(traffic), [traffic]);
-  const resting = sparse && selection === undefined && hoveredRegion === undefined;
   // Each band drawn, how it stands out and whether it says what it carries. A sparse map draws
-  // the bands of the region selected or pointed at, and one opened. A selected region's bands are
+  // only the bands of the region selected or pointed at, and one opened: with nothing selected or
+  // pointed at, none, as the note above the map says. A selected region's bands are
   // lit and say what they carry, those of a region pointed at are a preview, and a selection
   // rolled up takes the labels from all the traffic.
   const drawnBands = useMemo(
@@ -473,9 +470,8 @@ function MapStage({
             !sparse ||
             open === band.key ||
             band.key === revealed ||
-            (resting
-              ? outline.has(band.key)
-              : touches(band, selectedRegion) || touches(band, previewRegion)),
+            touches(band, selectedRegion) ||
+            touches(band, previewRegion),
         )
         .map((band) => ({
           band: band as DrawnBand,
@@ -499,8 +495,6 @@ function MapStage({
       sparse,
       open,
       revealed,
-      resting,
-      outline,
       selectedRegion,
       previewRegion,
       selection,

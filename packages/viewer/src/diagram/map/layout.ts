@@ -679,20 +679,6 @@ export function joinDirections(bands: readonly MapBand[]): MapBand[] {
   });
 }
 
-/**
- * The heaviest band of each region, each once: what a crowded map draws while nothing is pointed
- * at or selected, as an outline of how the regions hang together.
- */
-export function outlineBands(bands: readonly MapBand[]): Set<string> {
-  const heaviest = new Map<string, MapBand>();
-  for (const band of bands)
-    for (const region of [band.sourceId, band.targetId]) {
-      const current = heaviest.get(region);
-      if (!current || band.count > current.count) heaviest.set(region, band);
-    }
-  return new Set([...heaviest.values()].map((band) => band.key));
-}
-
 export interface Arc {
   path: string;
   start: Point;

@@ -325,9 +325,9 @@ Components (`graph`):
   when the traffic goes both ways; its count and its list cover both.
   A crowded map, with more than 150 lines between components (or more than 400 components),
   draws its lines on demand, as drawn whole they would hide one another and the domains. At the
-  domains level it outlines how the domains hang together with the heaviest band of each, without
-  labels; pointing at a domain previews all of its bands without labels, and selecting it draws
-  them lit, with their labels toward the other domains. Between components it draws the lines of
+  domains level it draws no bands while nothing is selected or pointed at; pointing at a domain
+  previews all of its bands without labels, and selecting it draws them lit, with their labels
+  toward the other domains. Between components it draws the lines of
   the component selected, with their labels, of the one pointed at, without, and of the
   neighborhood on a component page. A note above the map says so.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
