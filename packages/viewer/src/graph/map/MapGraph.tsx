@@ -876,9 +876,13 @@ function protocolNames(counts: readonly Count[]): string {
 
 const nameOf = (model: DatasetModel, id: string) => model.components.get(id)?.name ?? id;
 
+/** How many interactions an open label lists; the details of the pair list them all. */
+const LISTED = 5;
+
 /**
  * The label of an edge between components: how many calls, messages and data accesses. It
- * expands into the interactions behind it, with their protocols and contracts.
+ * expands into the details of the pair first, then the first few interactions behind it, with
+ * their protocols and contracts, so that a line with many does not push its list off the screen.
  */
 function EdgeLabel({
   edge,
@@ -924,8 +928,15 @@ function EdgeLabel({
       </button>
       {expanded && (
         <div className="dm-interactions">
+          <button
+            type="button"
+            className="link-button small"
+            onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
+          >
+            details
+          </button>
           <ul>
-            {edge.interactionIds.map((interactionId) => {
+            {edge.interactionIds.slice(0, LISTED).map((interactionId) => {
               const interaction = model.interactions.get(interactionId);
               if (!interaction) return null;
               return (
@@ -940,13 +951,7 @@ function EdgeLabel({
               );
             })}
           </ul>
-          <button
-            type="button"
-            className="link-button small"
-            onClick={() => onOpenPair(edge.sourceId, edge.targetId)}
-          >
-            details
-          </button>
+          {count > LISTED && <p className="muted">and {count - LISTED} more, in the details</p>}
         </div>
       )}
     </div>

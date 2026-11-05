@@ -301,8 +301,10 @@ Components (`graph`):
   band alike, what runs there as the legend names it: how many calls, messages and data accesses,
   such as "3 calls, 1 message"; where one band's label has no room, every band of the view says
   only how many interactions. Its list names each interaction with its protocol and links it to
-  its operation or, in red, to the gap where no contract describes it. One label is open at a
-  time, with its interactions, until it is closed or another opens. The map has no Expand all
+  its operation or, in red, to the gap where no contract describes it. A line's open label offers
+  **details** of the pair first and lists its first five interactions, saying how many more the
+  details hold; a long list scrolls, and the map pans to show an open label whole. One label is
+  open at a time, with its interactions, until it is closed or another opens. The map has no Expand all
   and Collapse all; the other views keep them. Zooming out, a level gives way a little further
   out than where it appeared, so zooming out to see more components keeps them. The level
   buttons start with **Auto**, which follows the zoom and marks the level shown lightly; a level

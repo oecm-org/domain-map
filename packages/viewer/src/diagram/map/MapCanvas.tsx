@@ -357,10 +357,33 @@ export function MapCanvas({
   // Whatever takes the keyboard focus comes into view. The map pans to it without zooming, so
   // that the level of detail, and with it the focused control, stays.
   const bringIntoView = (target: EventTarget) => {
-    const element = target as Element;
+    if (target instanceof Element) bringBoxIntoView(target.getBoundingClientRect());
+  };
+  // An opened label comes into view whole, with the list it hangs below its line, so that the
+  // edge of the map cuts nothing off that it offers.
+  const bringLabelIntoView = (target: EventTarget) => {
+    const toggle = target instanceof Element ? target.closest('[data-edge-toggle]') : null;
+    if (!toggle) return;
+    requestAnimationFrame(() => {
+      const list = toggle.closest('.map-edge')?.querySelector('.dm-interactions');
+      if (toggle.getAttribute('aria-expanded') !== 'true' || !list) return;
+      const head = toggle.getBoundingClientRect();
+      const body = list.getBoundingClientRect();
+      const left = Math.min(head.left, body.left);
+      const top = Math.min(head.top, body.top);
+      bringBoxIntoView(
+        new DOMRect(
+          left,
+          top,
+          Math.max(head.right, body.right) - left,
+          Math.max(head.bottom, body.bottom) - top,
+        ),
+      );
+    });
+  };
+  const bringBoxIntoView = (box: DOMRect) => {
     const area = wrapper.current?.getBoundingClientRect();
-    if (!area || !(element instanceof Element)) return;
-    const box = element.getBoundingClientRect();
+    if (!area) return;
     const margin = 24;
     const inside =
       box.left >= area.left + margin &&
@@ -587,6 +610,7 @@ export function MapCanvas({
         ref={wrapper}
         className={`map-canvas map-level-${level}${placed ? '' : ' map-unplaced'}`}
         onFocus={(event) => bringIntoView(event.target)}
+        onClick={(event) => bringLabelIntoView(event.target)}
         onBlur={(event) => {
           const next = event.relatedTarget;
           if (!(next instanceof Node && wrapper.current?.contains(next))) onHoverCard?.(undefined);
