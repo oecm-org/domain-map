@@ -114,7 +114,7 @@ describe('filters', () => {
 
   it('leaves out retired and peripheral components when asked', () => {
     const small = buildModel({
-      specVersion: '0.8',
+      specVersion: '0.9',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'a', name: 'A', kind: 'service' },

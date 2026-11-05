@@ -1,4 +1,4 @@
-// Generated from spec/0.8/dataset.schema.yaml by scripts/build.ts. Do not edit.
+// Generated from spec/0.9/dataset.schema.yaml by scripts/build.ts. Do not edit.
 
 /**
  * Stable identifier: lowercase ASCII letters and digits separated by single hyphens. Unique across the whole dataset (flow step IDs are unique within their flow), never changed and never reused.
@@ -83,7 +83,7 @@ export interface Dataset {
   /**
    * Version of the dataset format (MAJOR.MINOR).
    */
-  specVersion: '0.8';
+  specVersion: '0.9';
   dataset: DatasetInfo;
   /**
    * Business terms with their definitions, linked to the objects they concern.
@@ -117,6 +117,10 @@ export interface Dataset {
    * Which component runs on which resource, in which environment.
    */
   deployments?: Deployment[];
+  /**
+   * Where the logs of the components can be read: an index, a data stream, a data view or a log group of a log system, with the components that write to it and where it is in each environment. Metadata only: tools never query a log system.
+   */
+  logSources?: LogSource[];
   /**
    * Communication between components, one per operation or message used.
    */
@@ -460,6 +464,73 @@ export interface Deployment {
    */
   version?: string;
   description?: Text;
+}
+/**
+ * A place in a log system where components write their logs, such as an Elasticsearch data stream that several services share, told apart by a field.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "logSource".
+ */
+export interface LogSource {
+  id: Id;
+  /**
+   * The log system. Known values: elasticsearch, opensearch, loki, cloudwatch, splunk, other.
+   */
+  system: string;
+  /**
+   * What it is in that system. Known values: index, index-pattern, data-stream, data-view, log-group, stream, other.
+   */
+  kind: string;
+  /**
+   * The field that tells the writers apart when they share the place, such as service.name; each writer gives its value. Leave it out when every writer has a place of its own.
+   */
+  field?: string;
+  /**
+   * The components that write to it.
+   *
+   * @minItems 1
+   */
+  writers: [LogWriter, ...LogWriter[]];
+  /**
+   * What it is called in each environment: one name without environments when it is called the same everywhere.
+   *
+   * @minItems 1
+   */
+  names: [LogName, ...LogName[]];
+  description?: Text;
+  /**
+   * Further documentation, such as a runbook; opened only when clicked.
+   */
+  links?: Link[];
+  formerIds?: FormerIds;
+}
+/**
+ * A component that writes to a log source, and how its lines are found there.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "logWriter".
+ */
+export interface LogWriter {
+  componentId: Id;
+  /**
+   * What the log source's field says for this component, such as wallet-service for service.name.
+   */
+  value?: string;
+}
+/**
+ * The name of a log source in the environments it applies to: every environment when none is given.
+ *
+ * This interface was referenced by `Dataset`'s JSON-Schema
+ * via the `definition` "logName".
+ */
+export interface LogName {
+  /**
+   * What to pick or type in the log system, such as an index pattern, a data stream or a log group name.
+   */
+  name: string;
+  environmentIds?: IdList;
+  exceptEnvironmentIds?: IdList;
+  url?: Url;
 }
 /**
  * One known use of one operation or message between two components. The arrow points the way the request or message travels: from the caller to the callee, from a producer to a channel, and from a channel to a consumer.

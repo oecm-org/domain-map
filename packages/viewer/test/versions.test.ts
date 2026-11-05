@@ -42,7 +42,7 @@ describe('the links of a source', () => {
   const links = (url: string) =>
     repositoryLinks(
       buildModel({
-        specVersion: '0.8',
+        specVersion: '0.9',
         dataset: { id: 'd', name: 'D' },
         repositories: [{ id: 'r', name: 'r', url }],
         sources: [source],

@@ -1638,3 +1638,21 @@ pre.source {
   background: transparent;
   border: 1px solid var(--border);
 }
+
+/* Where a component's logs can be read, one log source after the other. */
+.log-sources {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-sources > li > ul {
+  margin: 4px 0;
+  padding-left: 1.2rem;
+}
+
+.log-sources p {
+  margin: 4px 0 0;
+}

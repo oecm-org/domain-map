@@ -3,7 +3,7 @@
 # half in an on-premise data center, connected by a site-to-site VPN.
 # Contract documents live in contracts/. Build the self-contained dataset with:
 #   domain-map bundle examples/demo/src/wallet.source.yaml --output examples/demo/wallet.dataset.yaml
-specVersion: '0.8'
+specVersion: '0.9'
 dataset:
   id: wallet-demo
   name: Multi-currency wallet (demo)
@@ -562,6 +562,39 @@ deployments:
     componentId: ledger-db
     resourceId: ledger-db-host
     environmentId: production
+
+logSources:
+  - id: platform-logs
+    system: elasticsearch
+    kind: data-stream
+    field: service.name
+    description: >-
+      Application logs of the cloud services of the wallet platform, kept for 30 days in
+      production and 7 days in staging.
+    writers:
+      - { componentId: wallet-service, value: wallet-service }
+      - { componentId: transfer-service, value: transfer-service }
+      - { componentId: risk-service, value: risk-service }
+      - { componentId: fx-quote-service, value: fx-quote-service }
+    names:
+      - name: logs-wallet-platform-production
+        environmentIds: [production]
+        url: https://kibana.example.com/app/discover#/view/wallet-platform-production
+      - name: logs-wallet-platform-staging
+        environmentIds: [staging]
+        url: https://kibana.example.com/app/discover#/view/wallet-platform-staging
+  - id: ledger-logs
+    system: elasticsearch
+    kind: index-pattern
+    field: service.name
+    description: >-
+      Logs of the ledger in the data center, shipped by Filebeat into one index pattern for every
+      environment.
+    writers:
+      - { componentId: ledger-service, value: ledger }
+      - { componentId: reconciliation-job, value: ledger-reconciliation }
+    names:
+      - name: filebeat-ledger-*
 
 interactions:
   # Web wallet to gateway: several calls between the same pair

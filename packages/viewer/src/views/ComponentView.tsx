@@ -33,6 +33,7 @@ import { formatSelection, parseSelection, useClearOnEscape } from './selection.t
 import { PresenceBadge, PresenceNote } from '../components/Presence.tsx';
 
 const Inspector = lazy(() => import('./Inspector.tsx'));
+const ComponentLogs = lazy(() => import('./ComponentLogs.tsx'));
 
 export function ComponentView({ id }: { id: string }) {
   const { model } = useModel();
@@ -275,6 +276,12 @@ export function ComponentView({ id }: { id: string }) {
             </ul>
           )}
         </section>
+
+        {model.logSources.size > 0 && (
+          <Suspense fallback={null}>
+            <ComponentLogs id={id} />
+          </Suspense>
+        )}
 
         <EdgeSection
           title="Sends to"

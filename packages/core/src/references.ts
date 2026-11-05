@@ -82,6 +82,17 @@ export function referenceDiagnostics(dataset: Dataset, registry: Registry): Diag
     check(deployment.resourceId, joinPointer(path, 'resourceId'), ['deploymentResource']);
     check(deployment.environmentId, joinPointer(path, 'environmentId'), ['environment']);
   });
+  dataset.logSources?.forEach((source, index) => {
+    const path = joinPointer('', 'logSources', index);
+    source.writers.forEach((writer, writerIndex) =>
+      check(writer.componentId, joinPointer(path, 'writers', writerIndex, 'componentId'), [
+        'component',
+      ]),
+    );
+    source.names.forEach((name, nameIndex) =>
+      checkPresence(name, joinPointer(path, 'names', nameIndex)),
+    );
+  });
   dataset.interactions?.forEach((interaction, index) => {
     const path = joinPointer('', 'interactions', index);
     check(interaction.sourceId, joinPointer(path, 'sourceId'), ['component']);

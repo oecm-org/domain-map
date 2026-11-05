@@ -96,7 +96,7 @@ describe('domain-map bundle', () => {
   it('writes JSON when the output ends in .json', () => {
     const target = join(output, 'tour.json');
     expect(cli('bundle', featureTourSource, '--output', target).code).toBe(EXIT.ok);
-    expect(JSON.parse(readFileSync(target, 'utf8')).specVersion).toBe('0.8');
+    expect(JSON.parse(readFileSync(target, 'utf8')).specVersion).toBe('0.9');
   });
 
   it('writes nothing when bundling fails', () => {

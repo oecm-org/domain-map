@@ -1,5 +1,5 @@
 # missing-targets: a call to a documented API, and a consumer, without the targets they use.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: Missing targets }
 components:
   - { id: web, name: Web shop, kind: web-client }

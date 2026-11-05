@@ -22,7 +22,39 @@ export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnosti
     ...systems(dataset),
     ...conventions(dataset),
     ...dataStructures(dataset, registry),
+    ...logSources(dataset),
   ];
+}
+
+/** A log source names each writer once, and each of its names says where it is in one way. */
+function logSources(dataset: Dataset): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  dataset.logSources?.forEach((source, index) => {
+    const path = joinPointer('', 'logSources', index);
+    const writers = new Set<string>();
+    source.writers.forEach((writer, writerIndex) => {
+      if (writers.has(writer.componentId))
+        diagnostics.push(
+          createDiagnostic(
+            'duplicate-entry',
+            joinPointer(path, 'writers', writerIndex, 'componentId'),
+            `log source '${source.id}' names component '${writer.componentId}' as a writer more than once`,
+          ),
+        );
+      writers.add(writer.componentId);
+    });
+    source.names.forEach((name, nameIndex) => {
+      if (!name.environmentIds?.length || !name.exceptEnvironmentIds?.length) return;
+      diagnostics.push(
+        createDiagnostic(
+          'conflicting-environments',
+          joinPointer(path, 'names', nameIndex, 'exceptEnvironmentIds'),
+          `name '${name.name}' of log source '${source.id}' names the environments it is in and those it is not; give one of environmentIds and exceptEnvironmentIds`,
+        ),
+      );
+    });
+  });
+  return diagnostics;
 }
 
 interface Parented {

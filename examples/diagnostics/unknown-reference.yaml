@@ -1,5 +1,5 @@
 # unknown-reference: a reference names an ID that does not exist.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: Unknown reference }
 components:
   - { id: web, name: Web app, kind: web-client }

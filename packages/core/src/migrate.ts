@@ -1,7 +1,7 @@
 import { isRecord } from './guards.ts';
 
 /** The format a dataset of an older version is converted to while it is read. */
-const CURRENT = '0.8';
+const CURRENT = '0.9';
 
 const STRONG_BASES = new Set(['observed', 'declared']);
 const SOURCE_KINDS = new Set(['repository', 'document', 'other']);
@@ -42,8 +42,20 @@ export function migrateDataset(value: unknown): { value: unknown; migrated: bool
     dataset = from07(dataset);
     migrated = true;
   }
+  if (dataset['specVersion'] === '0.8') {
+    dataset = from08(dataset);
+    migrated = true;
+  }
   if (migrated) dataset['specVersion'] = CURRENT;
   return { value: dataset, migrated };
+}
+
+/**
+ * Format 0.9 adds log sources: where the logs of the components can be read. A dataset of 0.8
+ * names none, as before.
+ */
+function from08(value: Record<string, unknown>): Record<string, unknown> {
+  return { ...value, specVersion: '0.9' };
 }
 
 /**

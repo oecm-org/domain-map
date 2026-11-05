@@ -1,5 +1,5 @@
 # duplicate-entry: something is listed twice where it must be unique.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: Duplicate entry }
 components:
   - { id: orders-db, name: Orders database, kind: data-store }

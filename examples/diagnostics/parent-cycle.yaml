@@ -1,5 +1,5 @@
 # parent-cycle: following parentId leads back to where it started.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: Parent cycle }
 domains:
   - { id: sales, name: Sales, parentId: checkout }

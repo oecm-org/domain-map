@@ -1,5 +1,5 @@
 # subflow-cycle: flows call each other endlessly.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: Subflow cycle }
 flows:
   - id: checkout

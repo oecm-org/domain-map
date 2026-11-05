@@ -162,7 +162,13 @@ lines out to the hops chosen instead of the component's, one component at a time
 page arrives from a little further out, so that opening it from the map is a move rather than a
 jump. With nothing selected the inspector sums up the component itself: whom it talks
 with and how many of them are outside its domain, the flows it takes part in with how many of
-their steps are its own, and the contracts it offers. The page of two components ends with
+their steps are its own, and the contracts it offers. Below the neighborhood, **Logs** says
+where the component's logs can be read, when the dataset records log sources
+([ADR 0021](adr/0021-log-sources.md)): each log source it writes to, with its system and kind, its
+name in the environment chosen in the top bar (or in every environment, each with where it
+applies), the filter for the component's own lines (such as `service.name: wallet-service`), the
+other components that write there, and a link to the log tool when one is given, opened only
+when clicked. The page of two components ends with
 **Where this happens**: the flow steps that use their interactions, with the phase of each and a
 link to the step.
 
