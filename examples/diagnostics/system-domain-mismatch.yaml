@@ -1,5 +1,5 @@
 # system-domain-mismatch: a component serves another domain than its system, or none.
-specVersion: '0.8'
+specVersion: '0.9'
 dataset: { id: fixture, name: System domain mismatch }
 domains:
   - { id: sales, name: Sales }

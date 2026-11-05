@@ -1,5 +1,5 @@
 # Part: the storefront team's web shop, mobile app and API gateway.
-specVersion: '0.8'
+specVersion: '0.9'
 part:
   name: Storefront
   description: The web shop, the mobile app and the public API gateway.

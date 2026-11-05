@@ -5,7 +5,7 @@ a tool: how to go about it, how to model common situations, and what the viewer 
 part. Four other pages complete it:
 
 - the [dataset reference](dataset-reference.md) lists every object and field, generated from
-  the [schema](../packages/schema/spec/0.8/dataset.schema.yaml), which is the authoritative
+  the [schema](../packages/schema/spec/0.9/dataset.schema.yaml), which is the authoritative
   definition;
 - the [diagnostics](diagnostics.md) explain every problem the validator reports;
 - the [agent guide](agent-guide.md) describes how an AI agent writes a dataset from a system's
@@ -83,7 +83,7 @@ look at the result in the viewer: gaps are easier to see in a drawing than in a 
 A dataset is one JSON or YAML file. The smallest useful dataset looks like this:
 
 ```yaml
-specVersion: '0.8'
+specVersion: '0.9'
 dataset:
   id: minimal-example
   name: Minimal example
@@ -113,7 +113,7 @@ IDs that disappeared since an earlier revision.
 
 Editors that understand JSON Schema complete and explain the fields as you type when they know
 the schema. Point them at
-[packages/schema/spec/0.8/dataset.schema.json](../packages/schema/spec/0.8/dataset.schema.json):
+[packages/schema/spec/0.9/dataset.schema.json](../packages/schema/spec/0.9/dataset.schema.json):
 in a JSON file with a `$schema` field at the top, in a YAML file in Visual Studio Code (with the
 YAML extension) with a first line `# yaml-language-server: $schema=<path to the schema>`, or in
 the editor's settings for `*.dataset.yaml` files. DomainMap tools never fetch the `$schema`
@@ -132,7 +132,7 @@ whose `.yaml`, `.yml` and `.json` files are read in name order, named relative t
 source:
 
 ```yaml
-specVersion: '0.8'
+specVersion: '0.9'
 dataset:
   id: shop
   name: Shop
@@ -149,7 +149,7 @@ A part has a `part` header instead of a dataset header, names the same `specVers
 collections only:
 
 ```yaml
-specVersion: '0.8'
+specVersion: '0.9'
 part:
   name: Orders service
   revision: 3f2a9c1 # optional: the commit or date it describes; also description, generatedAt
@@ -698,6 +698,50 @@ The deployment views read a few things from these fields, so it pays to set them
   part in an environment when a placed component calls it or is called by it there; the views
   show it under "no recorded place" instead of guessing.
 
+## Logs
+
+When something goes wrong, the reader needs to know where a component's logs can be read. A log
+source is a place in a log system that components write to: an Elasticsearch index, index
+pattern, data stream or Kibana data view, a Loki stream, a CloudWatch log group. Record it once,
+with every component that writes to it and the name it has in each environment:
+
+```yaml
+logSources:
+  - id: shop-logs
+    system: elasticsearch
+    kind: data-stream
+    field: service.name
+    writers:
+      - { componentId: orders-api, value: orders-api }
+      - { componentId: stock-api, value: stock-api }
+    names:
+      - name: logs-shop-production
+        environmentIds: [production]
+        url: https://kibana.example.com/app/discover#/view/shop-production
+      - name: logs-shop-nonprod
+        exceptEnvironmentIds: [production]
+    description: Application logs of the shop services, kept for 30 days.
+```
+
+- **`system` and `kind`** say what to open: known systems are `elasticsearch`, `opensearch`,
+  `loki`, `cloudwatch`, `splunk` and `other`; known kinds `index`, `index-pattern`,
+  `data-stream`, `data-view`, `log-group`, `stream` and `other`.
+- **`field` and each writer's `value`** say how one component's lines are found when several
+  share the place, such as `service.name: orders-api`. Leave both out when a component has a
+  place of its own.
+- **`names`** say what the place is called where: a name without environments applies to every
+  environment, `environmentIds` to those named and `exceptEnvironmentIds` to all others, as
+  elsewhere in the format. One name for several environments needs one entry, not one per
+  environment.
+- **`url`** links a name to where it is read, such as a Discover view; it opens only when
+  clicked. The viewer never queries a log system.
+
+Record what the configuration says: the service name a logging library or agent sets (such as
+`OTEL_SERVICE_NAME` or the `service.name` resource attribute of OpenTelemetry), and the index,
+data stream or log group a shipper writes to (such as the output of Filebeat, Fluent Bit or a
+Logback appender). Index and data stream names can tell an outsider about the organization's
+infrastructure; keep them in private datasets only.
+
 ## Environments
 
 The `environments` list names where the system runs, such as production and staging. Most of
@@ -932,6 +976,7 @@ sources:
 | Interactions                                          | Every line and its label, the page of two components with where they meet in flows, the protocol filter                                                                                                |
 | Documents and targets                                 | The contract pages (reference, graph, payloads, field index, text), who calls or receives each operation, search by operation, the operation card beside each flow step, the contract marks on the map |
 | Data stores and `dataAccess`                          | The data pages: diagram, matrix, focus, map and lists                                                                                                                                                  |
+| Log sources                                           | The Logs section of each component's page: where to read its logs in the environment chosen, the filter for its lines and who else writes there                                                        |
 | Deployment resources and deployments                  | The deployment page (infrastructure, environment matrix, topology, hosting map), the deployment perspective of the C4 chart and the LikeC4 deployment views                                            |
 | Flows and phases                                      | The flow pages: route on the map, swimlane, sequence diagram and lists, with the phases above them and the ways through each flow                                                                      |
 | Glossary                                              | The glossary page and search                                                                                                                                                                           |
@@ -974,9 +1019,11 @@ version is a separate format: tools either migrate a dataset or refuse it with a
 message. From 1.0 on, newer minor versions only add optional things and load with warnings,
 older major versions are migrated, and newer major versions are refused.
 
-The current format is 0.8. Datasets of formats 0.1 to 0.7 are still read: they are converted
+The current format is 0.9. Datasets of formats 0.1 to 0.8 are still read: they are converted
 while they are read, and a note (`migrated-spec-version`) says so.
 
+- **0.8 to 0.9:** nothing changes; 0.9 adds `logSources`, where the logs of the components can
+  be read (see [Logs](#logs)).
 - **0.7 to 0.8:** nothing changes; 0.8 adds the `topics`, `scope` and `level` of a glossary
   term (see [Glossary](#glossary)).
 - **0.6 to 0.7:** nothing changes; 0.7 adds the `version` a source was read at and the
@@ -995,13 +1042,13 @@ while they are read, and a note (`migrated-spec-version`) says so.
   configuration or a running system becomes covered, one with other evidence partially covered;
   contradictions join the note; discovery runs are dropped.
 
-Write new datasets in 0.8.
+Write new datasets in 0.9.
 
 ### From 0.5 to 0.6
 
 A dataset of 0.5 opens as it is. To draw its applications as systems, convert it:
 
-1. Set `specVersion: '0.8'`.
+1. Set `specVersion: '0.9'`.
 2. Validate it. A note `system-candidate` names each component that takes part in no
    interaction while its parts (the components with its `parentId`) do: in 0.5 that was the way
    to write an application made of several parts.

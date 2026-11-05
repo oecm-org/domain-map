@@ -2,8 +2,8 @@
 
 # Dataset reference
 
-Every object and field of the DomainMap dataset format 0.8, as the
-[schema](../packages/schema/spec/0.8/dataset.schema.yaml) defines them. The
+Every object and field of the DomainMap dataset format 0.9, as the
+[schema](../packages/schema/spec/0.9/dataset.schema.yaml) defines them. The
 [producer guide](producer-guide.md) explains how to use them, and the
 [diagnostics](diagnostics.md) list the checks beyond the schema, such as references to
 objects that do not exist.
@@ -16,24 +16,25 @@ error.
 
 A self-contained description of a software system: its components, where they run, how they interact, the business flows they support, their contract documents and data stores, how well each component is covered and the sources it rests on.
 
-| Field                 | Type                                                | Required | Description                                                                                                                                                                           |
-| --------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `specVersion`         | `0.8` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                          |
-| `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                                                       |
-| `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                                                            |
-| `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                                                                      |
-| `environments`        | list of [Environment](#environment)                 |          | The environments the system runs in, such as production and staging.                                                                                                                  |
-| `repositories`        | list of [Repository](#repository)                   |          | Source repositories; one repository can hold several components.                                                                                                                      |
-| `systems`             | list of [System](#system)                           |          | Groups of components that are built and run together to provide one capability, such as an application made of an API, a worker and their database. A system does not run on its own. |
-| `components`          | list of [Component](#component)                     |          | Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems.                                        |
-| `deploymentResources` | list of [Deployment resource](#deployment-resource) |          | Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.                                                                                      |
-| `deployments`         | list of [Deployment](#deployment)                   |          | Which component runs on which resource, in which environment.                                                                                                                         |
-| `interactions`        | list of [Interaction](#interaction)                 |          | Communication between components, one per operation or message used.                                                                                                                  |
-| `relationships`       | list of [Relationship](#relationship)               |          | Relationships that are not communication, such as ownership or replacement.                                                                                                           |
-| `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                                                               |
-| `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                                                             |
-| `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                                                                      |
-| `sources`             | list of [Source](#source)                           |          | Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.                                                                     |
+| Field                 | Type                                                | Required | Description                                                                                                                                                                                                                                 |
+| --------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `specVersion`         | `0.9` (exactly)                                     | yes      | Version of the dataset format (MAJOR.MINOR).                                                                                                                                                                                                |
+| `dataset`             | [Dataset information](#dataset-information)         | yes      |                                                                                                                                                                                                                                             |
+| `glossary`            | list of [Glossary term](#glossary-term)             |          | Business terms with their definitions, linked to the objects they concern.                                                                                                                                                                  |
+| `domains`             | list of [Domain](#domain)                           |          | Business domains that group components; nest them with parentId.                                                                                                                                                                            |
+| `environments`        | list of [Environment](#environment)                 |          | The environments the system runs in, such as production and staging.                                                                                                                                                                        |
+| `repositories`        | list of [Repository](#repository)                   |          | Source repositories; one repository can hold several components.                                                                                                                                                                            |
+| `systems`             | list of [System](#system)                           |          | Groups of components that are built and run together to provide one capability, such as an application made of an API, a worker and their database. A system does not run on its own.                                                       |
+| `components`          | list of [Component](#component)                     |          | Everything that can be addressed in the architecture: clients, services, functions, jobs, data stores, brokers, channels and external systems.                                                                                              |
+| `deploymentResources` | list of [Deployment resource](#deployment-resource) |          | Where things run: accounts, regions, networks, clusters, namespaces, hosts and managed services.                                                                                                                                            |
+| `deployments`         | list of [Deployment](#deployment)                   |          | Which component runs on which resource, in which environment.                                                                                                                                                                               |
+| `logSources`          | list of [Log source](#log-source)                   |          | Where the logs of the components can be read: an index, a data stream, a data view or a log group of a log system, with the components that write to it and where it is in each environment. Metadata only: tools never query a log system. |
+| `interactions`        | list of [Interaction](#interaction)                 |          | Communication between components, one per operation or message used.                                                                                                                                                                        |
+| `relationships`       | list of [Relationship](#relationship)               |          | Relationships that are not communication, such as ownership or replacement.                                                                                                                                                                 |
+| `flows`               | list of [Flow](#flow)                               |          | Business scenarios told as steps over the interactions.                                                                                                                                                                                     |
+| `documents`           | list of [Document](#document)                       |          | Contract documents embedded as text: OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, protobuf or Markdown.                                                                                                                                   |
+| `dataStores`          | list of [Data store](#data-store)                   |          | The tables or collections of data-store components, and their structure as each source knows it.                                                                                                                                            |
+| `sources`             | list of [Source](#source)                           |          | Where the facts come from: repositories at a commit, documents and anything else, each with the date it was read.                                                                                                                           |
 
 ## Dataset information
 
@@ -144,7 +145,7 @@ Used in: top level `systems`.
 
 A labeled link to further information.
 
-Used in: [System](#system) `links`, [Component](#component) `links`.
+Used in: [System](#system) `links`, [Component](#component) `links`, [Log source](#log-source) `links`.
 
 | Field   | Type   | Required | Description          |
 | ------- | ------ | -------- | -------------------- |
@@ -209,13 +210,13 @@ Used in: [Component](#component) `coverage`.
 
 The environments it exists in, when it does not exist in all of them, such as a sandbox only in staging. Leave it out when it exists everywhere; not together with exceptEnvironmentIds.
 
-Used in: [Component](#component) `environmentIds`, [Interaction](#interaction) `environmentIds`, [Interaction step](#interaction-step) `environmentIds`, [Action step](#action-step) `environmentIds`, [Choice step](#choice-step) `environmentIds`, [Parallel step](#parallel-step) `environmentIds`, [Wait step](#wait-step) `environmentIds`, [Subflow step](#subflow-step) `environmentIds`, [End step](#end-step) `environmentIds`, [Flow](#flow) `environmentIds`.
+Used in: [Component](#component) `environmentIds`, [Log name](#log-name) `environmentIds`, [Interaction](#interaction) `environmentIds`, [Interaction step](#interaction-step) `environmentIds`, [Action step](#action-step) `environmentIds`, [Choice step](#choice-step) `environmentIds`, [Parallel step](#parallel-step) `environmentIds`, [Wait step](#wait-step) `environmentIds`, [Subflow step](#subflow-step) `environmentIds`, [End step](#end-step) `environmentIds`, [Flow](#flow) `environmentIds`.
 
 ## Absent from
 
 The environments it does not exist in, when it exists in all the others, such as a fraud check switched off in test. Environments mostly match, so this is usually the shorter way to say it; not together with environmentIds.
 
-Used in: [Component](#component) `exceptEnvironmentIds`, [Interaction](#interaction) `exceptEnvironmentIds`, [Interaction step](#interaction-step) `exceptEnvironmentIds`, [Action step](#action-step) `exceptEnvironmentIds`, [Choice step](#choice-step) `exceptEnvironmentIds`, [Parallel step](#parallel-step) `exceptEnvironmentIds`, [Wait step](#wait-step) `exceptEnvironmentIds`, [Subflow step](#subflow-step) `exceptEnvironmentIds`, [End step](#end-step) `exceptEnvironmentIds`, [Flow](#flow) `exceptEnvironmentIds`.
+Used in: [Component](#component) `exceptEnvironmentIds`, [Log name](#log-name) `exceptEnvironmentIds`, [Interaction](#interaction) `exceptEnvironmentIds`, [Interaction step](#interaction-step) `exceptEnvironmentIds`, [Action step](#action-step) `exceptEnvironmentIds`, [Choice step](#choice-step) `exceptEnvironmentIds`, [Parallel step](#parallel-step) `exceptEnvironmentIds`, [Wait step](#wait-step) `exceptEnvironmentIds`, [Subflow step](#subflow-step) `exceptEnvironmentIds`, [End step](#end-step) `exceptEnvironmentIds`, [Flow](#flow) `exceptEnvironmentIds`.
 
 ## Documentation target
 
@@ -271,6 +272,48 @@ Used in: top level `deployments`.
 | `environmentId` | ID            |          | The environment of this deployment; missing means every environment.                                                                                                          |
 | `version`       | string        |          | The version that runs there, as the deployment names it, such as an image tag or the app version of a chart. Viewers compare it with the version the description was read at. |
 | `description`   | Markdown text |          | Details such as the number of instances or how it is started.                                                                                                                 |
+
+## Log source
+
+A place in a log system where components write their logs, such as an Elasticsearch data stream that several services share, told apart by a field.
+
+Used in: top level `logSources`.
+
+| Field         | Type                              | Required | Description                                                                                                                                                                 |
+| ------------- | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | ID                                | yes      |                                                                                                                                                                             |
+| `system`      | string                            | yes      | The log system. Known values: elasticsearch, opensearch, loki, cloudwatch, splunk, other.                                                                                   |
+| `kind`        | string                            | yes      | What it is in that system. Known values: index, index-pattern, data-stream, data-view, log-group, stream, other.                                                            |
+| `field`       | string                            |          | The field that tells the writers apart when they share the place, such as service.name; each writer gives its value. Leave it out when every writer has a place of its own. |
+| `writers`     | list of [Log writer](#log-writer) | yes      | The components that write to it. At least 1 item.                                                                                                                           |
+| `names`       | list of [Log name](#log-name)     | yes      | What it is called in each environment: one name without environments when it is called the same everywhere. At least 1 item.                                                |
+| `description` | Markdown text                     |          | What it holds, such as which logs and for how long.                                                                                                                         |
+| `links`       | list of [Link](#link)             |          | Further documentation, such as a runbook; opened only when clicked.                                                                                                         |
+| `formerIds`   | list of IDs                       |          | Identifiers this object had before a rename, so links and saved views keep working.                                                                                         |
+
+## Log writer
+
+A component that writes to a log source, and how its lines are found there.
+
+Used in: [Log source](#log-source) `writers`.
+
+| Field         | Type   | Required | Description                                                                                   |
+| ------------- | ------ | -------- | --------------------------------------------------------------------------------------------- |
+| `componentId` | ID     | yes      | The component that writes.                                                                    |
+| `value`       | string |          | What the log source's field says for this component, such as wallet-service for service.name. |
+
+## Log name
+
+The name of a log source in the environments it applies to: every environment when none is given.
+
+Used in: [Log source](#log-source) `names`.
+
+| Field                  | Type                        | Required | Description                                                                                          |
+| ---------------------- | --------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `name`                 | string                      | yes      | What to pick or type in the log system, such as an index pattern, a data stream or a log group name. |
+| `environmentIds`       | [Present in](#present-in)   |          |                                                                                                      |
+| `exceptEnvironmentIds` | [Absent from](#absent-from) |          |                                                                                                      |
+| `url`                  | URL                         |          | Where to read it, such as a Kibana Discover view; opened only when a user clicks it.                 |
 
 ## Interaction
 

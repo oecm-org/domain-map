@@ -144,6 +144,7 @@ export {
   inSomeEnvironments,
   type Presence,
 } from './environments.ts';
+export { componentLogs, type ComponentLog } from './logs.ts';
 export { componentInventory, type InventoryRow } from './inventory.ts';
 export { buildModel, type DatasetModel } from './model.ts';
 export {

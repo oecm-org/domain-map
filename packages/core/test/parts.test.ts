@@ -39,9 +39,9 @@ describe('a dataset in parts', () => {
       dataset: demo['dataset'],
       parts: ['parts/'],
     };
-    const first: Record<string, unknown> = { specVersion: '0.8', part: { name: 'First' } };
+    const first: Record<string, unknown> = { specVersion: '0.9', part: { name: 'First' } };
     const second: Record<string, unknown> = {
-      specVersion: '0.8',
+      specVersion: '0.9',
       part: { name: 'Second', revision: 'abc123' },
     };
     for (const key of Object.keys(COLLECTIONS)) {
@@ -72,13 +72,13 @@ describe('a dataset in parts', () => {
 
   const files = {
     'main.yaml': yaml({
-      specVersion: '0.8',
+      specVersion: '0.9',
       dataset: { id: 'shop', name: 'Shop' },
       domains: [{ id: 'sales', name: 'Sales' }],
       parts: ['../orders/domainmap.yaml', '../stock/domainmap.yaml'],
     }),
     '../orders/domainmap.yaml': yaml({
-      specVersion: '0.8',
+      specVersion: '0.9',
       part: { name: 'Orders' },
       components: [{ id: 'orders-api', name: 'Orders API', kind: 'service', domainId: 'sales' }],
       documents: [
@@ -102,7 +102,7 @@ describe('a dataset in parts', () => {
     '../orders/openapi.yaml':
       'openapi: 3.1.0\ninfo: { title: Orders, version: 1.0.0 }\npaths: {}\n',
     '../stock/domainmap.yaml': yaml({
-      specVersion: '0.8',
+      specVersion: '0.9',
       part: { name: 'Stock' },
       components: [{ id: 'stock-api', name: 'Stock API', kind: 'service', domainId: 'sales' }],
     }),
@@ -123,7 +123,7 @@ describe('a dataset in parts', () => {
     const broken = {
       ...files,
       '../stock/domainmap.yaml': [
-        "specVersion: '0.8'",
+        "specVersion: '0.9'",
         'part: { name: Stock }',
         'components:',
         '  - { id: stock-api, name: Stock API, kind: service, domainId: sales }',
@@ -159,7 +159,7 @@ describe('a dataset in parts', () => {
 
   test('reports parts it cannot use', () => {
     const main = yaml({
-      specVersion: '0.8',
+      specVersion: '0.9',
       dataset: { id: 'shop', name: 'Shop' },
       parts: [
         'missing.yaml',
@@ -211,7 +211,7 @@ describe('a dataset in parts', () => {
     const outside = {
       ...files,
       '../stock/domainmap.yaml': yaml({
-        specVersion: '0.8',
+        specVersion: '0.9',
         part: { name: 'Stock' },
         documents: [
           {

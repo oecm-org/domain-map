@@ -4,6 +4,7 @@ import type {
   DataStore,
   Dataset,
   Deployment,
+  LogSource,
   DeploymentResource,
   Document,
   Domain,
@@ -47,6 +48,9 @@ export interface DatasetModel {
   readonly childResources: ReadonlyMap<string, readonly string[]>;
   readonly deploymentsByComponent: ReadonlyMap<string, readonly Deployment[]>;
   readonly deploymentsByResource: ReadonlyMap<string, readonly Deployment[]>;
+  readonly logSources: ReadonlyMap<string, LogSource>;
+  /** The log sources each component writes to, in dataset order. */
+  readonly logSourcesByComponent: ReadonlyMap<string, readonly LogSource[]>;
   /** The components whose documentation names each document, in dataset order. */
   readonly documentedBy: ReadonlyMap<string, readonly string[]>;
   /** Glossary terms that mention each object. */
@@ -80,6 +84,12 @@ export function buildModel(dataset: Dataset): DatasetModel {
   for (const deployment of dataset.deployments ?? []) {
     push(deploymentsByComponent, deployment.componentId, deployment);
     push(deploymentsByResource, deployment.resourceId, deployment);
+  }
+
+  const logSourcesByComponent = new Map<string, LogSource[]>();
+  for (const source of dataset.logSources ?? []) {
+    for (const componentId of new Set(source.writers.map((writer) => writer.componentId)))
+      push(logSourcesByComponent, componentId, source);
   }
 
   const documentedBy = new Map<string, string[]>();
@@ -119,6 +129,8 @@ export function buildModel(dataset: Dataset): DatasetModel {
     childResources,
     deploymentsByComponent,
     deploymentsByResource,
+    logSources: byId(dataset.logSources),
+    logSourcesByComponent,
     documentedBy,
     termsBySubject,
   };
