@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package risk.v1;
+
+// Served by the risk service; called by the transfer service before money moves.
+service RiskAssessment {
+  rpc Assess(AssessRequest) returns (AssessReply);
+}
+
+message AssessRequest {
+  string customer_id = 1;
+  string movement_id = 2;
+  string kind = 3;
+  string amount = 4;
+  string currency = 5;
+}
+
+message AssessReply {
+  bool approved = 1;
+  string reason = 2;
+}

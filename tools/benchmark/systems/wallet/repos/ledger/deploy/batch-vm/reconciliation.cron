@@ -1,0 +1,2 @@
+# Installed on the batch VM (batch-01.dc.example.com) as /etc/cron.d/reconciliation.
+0 2 * * * ledger /opt/ledger/reconciliation-job/bin/reconcile >> /var/log/ledger/reconciliation.log 2>&1

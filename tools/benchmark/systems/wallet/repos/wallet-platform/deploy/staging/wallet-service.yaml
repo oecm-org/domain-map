@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet-service
+  namespace: wallet-staging
+  labels:
+    app.kubernetes.io/name: wallet-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wallet-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wallet-service
+    spec:
+      containers:
+        - name: wallet-service
+          image: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/wallet-platform/wallet-service:3.9.0
+          ports:
+            - containerPort: 9090
+          env:
+            - name: WALLET_DB_HOST
+              value: wallet-db.staging.internal.example.com

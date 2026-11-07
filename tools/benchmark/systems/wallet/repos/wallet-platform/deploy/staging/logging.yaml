@@ -1,0 +1,22 @@
+# Fluent Bit ships the container logs of the wallet-staging namespace to Elasticsearch.
+# Each line carries service.name, taken from the pod's app.kubernetes.io/name label.
+# Kept for 7 days (ILM policy wallet-platform-7d).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit-output
+  namespace: wallet-staging
+data:
+  output.conf: |
+    [FILTER]
+        Name    modify
+        Match   kube.*
+        Copy    kubernetes.labels.app.kubernetes.io/name service.name
+    [OUTPUT]
+        Name            es
+        Match           kube.*
+        Host            logs.example.com
+        Port            9243
+        Index           logs-wallet-platform-staging
+        Op_Type         create
+        Suppress_Type_Name On

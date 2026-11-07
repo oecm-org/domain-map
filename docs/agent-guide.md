@@ -210,3 +210,12 @@ what you did not analyze.
 
 Open the bundled dataset in the viewer (`npm run viewer:build` once, then `npm run viewer`, and
 **Open another**) to see the result; gaps are easier to spot in a drawing than in a file.
+
+## Handing a dataset to an agent
+
+An agent that answers questions about a system, rather than writing its dataset, reads the
+bundle: `domain-map bundle` turns the parts into one self-contained YAML file, with the contract
+documents inside. Give it that file, not the parts, and not the bundle converted to indented
+JSON, which costs about 40 percent more tokens. A dataset of a few hundred components fits in an
+agent's context; the [agent benchmark](evaluation/benchmark.md) has the measured sizes, and
+measures whether the dataset helps.

@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transfer-service
+  namespace: wallet-staging
+  labels:
+    app.kubernetes.io/name: transfer-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: transfer-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: transfer-service
+    spec:
+      containers:
+        - name: transfer-service
+          image: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/wallet-platform/transfer-service:3.9.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: WALLET_DB_URL
+              value: postgres://transfer_service@wallet-db.staging.internal.example.com:5432/wallet
+            - name: PROVIDER_BASE_URL
+              value: https://sandbox.pay.example.com/v5
+            - name: PROVIDER_API_KEY_FILE
+              value: /var/run/secrets/provider/api-key
+            - name: TRANSFER_STATUS_TOPIC_ARN
+              value: arn:aws:sns:eu-central-1:123456789012:transfer-status-topic-staging
+            - name: LEDGER_KAFKA_BROKERS
+              value: broker-1.dc.example.com:9093,broker-2.dc.example.com:9093,broker-3.dc.example.com:9093
