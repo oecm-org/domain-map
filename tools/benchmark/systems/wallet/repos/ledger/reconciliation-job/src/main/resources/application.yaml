@@ -1,0 +1,9 @@
+reconciliation:
+  sftp:
+    host: sftp.pay.example.com
+    directory: /outbound/settlements
+  ledger-url: http://ledger-service.accounting.svc.cluster.local:8080
+  open-days: 3
+datasource:
+  url: jdbc:postgresql://ledger-db.dc.example.com:5432/ledger
+  username: reconciliation_readonly

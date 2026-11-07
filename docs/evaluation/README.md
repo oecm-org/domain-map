@@ -111,6 +111,13 @@ Each view is measured in a test of its own, one after the other, and the times a
 are attached to the tests as annotations named `<view> <measurement>`. The results of each
 round are in [built-in views](built-in-views.md).
 
+## Agent benchmark
+
+Whether the dataset makes an AI agent faster, cheaper or more often right is measured by asking
+a headless Claude Code the same questions about a synthetic system with and without the dataset;
+the method, the sizes of the dataset's shapes and the results are on the
+[agent benchmark](benchmark.md) page.
+
 ## Schedule
 
 - **Iteration 0, gate checks:** done; see the [report](iteration-0.md).

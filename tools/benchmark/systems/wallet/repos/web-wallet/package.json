@@ -1,0 +1,14 @@
+{
+  "name": "web-wallet",
+  "version": "5.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "deploy": "aws s3 sync dist s3://wallet-web-hosting-123456789012 --delete"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

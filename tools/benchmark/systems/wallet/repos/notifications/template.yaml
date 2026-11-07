@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  NotificationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: notification-function
+      Runtime: python3.12
+      Handler: src/handler.handle
+      Events:
+        TransferStatus:
+          Type: SNS
+          Properties:
+            Topic: arn:aws:sns:eu-central-1:123456789012:transfer-status-topic
+      Environment:
+        Variables:
+          MAIL_FROM: no-reply@wallet.example.com

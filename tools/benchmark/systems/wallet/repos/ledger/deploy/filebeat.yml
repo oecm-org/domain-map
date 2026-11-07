@@ -1,0 +1,21 @@
+# Filebeat on the core cluster nodes and the batch VM ships ledger logs to Elasticsearch.
+# One index per day for every environment: filebeat-ledger-<date>.
+filebeat.inputs:
+  - type: container
+    paths: ['/var/log/containers/ledger-service-*.log']
+    fields_under_root: true
+    fields:
+      service.name: ledger
+  - type: filestream
+    id: reconciliation
+    paths: ['/var/log/ledger/reconciliation.log']
+    fields_under_root: true
+    fields:
+      service.name: ledger-reconciliation
+
+output.elasticsearch:
+  hosts: ['https://logs.example.com:9243']
+  index: 'filebeat-ledger-%{+yyyy.MM.dd}'
+
+setup.template.name: filebeat-ledger
+setup.template.pattern: 'filebeat-ledger-*'
