@@ -8,6 +8,21 @@ export interface AgentOptions {
   /** Claude Code stops a run that would spend more than this. */
   budgetUsd: number;
   timeoutMs: number;
+  /**
+   * Keep the API credentials of the environment. By default they are removed, so that Claude Code
+   * signs in as it does in the terminal, with the person's Claude account and its plan.
+   */
+  apiKey: boolean;
+}
+
+/** The variables with which Claude Code would bill an API key instead of its own login. */
+export const API_CREDENTIALS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'];
+
+export function agentEnv(env: NodeJS.ProcessEnv, apiKey: boolean): NodeJS.ProcessEnv {
+  if (apiKey) return env;
+  const own = { ...env };
+  for (const name of API_CREDENTIALS) delete own[name];
+  return own;
 }
 
 export interface AgentRun {
@@ -57,6 +72,7 @@ export function runAgent(prompt: string, cwd: string, options: AgentOptions): Ag
   const started = Date.now();
   const child = spawnSync(options.command, claudeArgs(prompt, options), {
     cwd,
+    env: agentEnv(process.env, options.apiKey),
     encoding: 'utf8',
     timeout: options.timeoutMs,
     maxBuffer: 64 * 1024 * 1024,

@@ -52,7 +52,8 @@ describe('the report', () => {
         startedAt: '2026-11-07',
       },
     );
-    expect(report).toContain('3 runs in all, costing $0.080');
+    expect(report).toContain('3 runs in all, estimated at $0.080');
+    expect(report).toContain('Claude Code used its own login.');
     expect(report).toContain('| code | 1/2 | 8 | 8 s | $0.035 | 1,110 | 50 |');
     expect(report).toContain('| dataset | 1/1 | 3 | 3 s | $0.010 | 1,110 | 50 |');
     expect(report).toContain('| a | data | 0/1 · 9 · $0.040 | 1/1 · 3 · $0.010 |');

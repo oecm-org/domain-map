@@ -2,10 +2,16 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { claudeArgs, readResult, runAgent } from '../agent.ts';
+import { agentEnv, claudeArgs, readResult, runAgent } from '../agent.ts';
 
 const fake = join(import.meta.dirname, 'fake-agent.mjs');
-const options = { command: fake, model: 'test-model', budgetUsd: 0.5, timeoutMs: 20_000 };
+const options = {
+  command: fake,
+  model: 'test-model',
+  budgetUsd: 0.5,
+  timeoutMs: 20_000,
+  apiKey: false,
+};
 const parent = mkdtempSync(join(tmpdir(), 'benchmark-agent-'));
 afterAll(() => rmSync(parent, { recursive: true, force: true }));
 
@@ -16,6 +22,12 @@ describe('running the agent', () => {
     expect(args.join(' ')).toContain('--tools Read,Grep,Glob');
     expect(args.join(' ')).toContain('--max-budget-usd 0.5');
     expect(args).toContain('--safe-mode');
+  });
+
+  it('leaves out API keys unless asked, so that Claude Code uses its own login', () => {
+    const env = { PATH: '/bin', ANTHROPIC_API_KEY: 'sk-test', ANTHROPIC_AUTH_TOKEN: 'token' };
+    expect(agentEnv(env, false)).toEqual({ PATH: '/bin' });
+    expect(agentEnv(env, true)).toEqual(env);
   });
 
   it('reads the reply and the measurements of a run', () => {

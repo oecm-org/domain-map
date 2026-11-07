@@ -19,6 +19,8 @@ export interface RunMeta {
   model: string;
   repeat: number;
   agentVersion: string;
+  /** How Claude Code signed in: its own login (a Claude account) or an API key. */
+  login?: 'claude-code' | 'api-key';
   startedAt: string;
 }
 
@@ -57,8 +59,11 @@ export function summarize(runs: RunRecord[], meta: RunMeta): string {
     `# Benchmark results: ${meta.systemName}`,
     '',
     `- Started ${meta.startedAt}, model \`${meta.model}\`${served.length > 0 ? ` (served by ${served.map((model) => `\`${model}\``).join(', ')})` : ''}, Claude Code ${meta.agentVersion}.`,
-    `- ${meta.repeat} run(s) per task and arm, ${runs.length} runs in all, costing ${show.usd(sum(runs.map((run) => run.costUsd)))}.`,
-    '- Turns, time, cost and tokens are medians per run; input tokens include cached ones.',
+    `- ${meta.repeat} run(s) per task and arm, ${runs.length} runs in all, estimated at ${show.usd(sum(runs.map((run) => run.costUsd)))}.`,
+    meta.login === 'api-key'
+      ? '- Claude Code used the API key of the environment, which is charged the estimated cost.'
+      : "- Claude Code used its own login. On a Claude plan the estimated cost is not charged; the runs count toward the plan's usage limits.",
+    '- Turns, time, cost and tokens are medians per run; costs are as Claude Code estimates them, and input tokens include cached ones.',
     '',
     '| Arm | Correct | Turns | Time | Cost | Input tokens | Output tokens |',
     '| --- | ------- | ----- | ---- | ---- | ------------ | ------------- |',

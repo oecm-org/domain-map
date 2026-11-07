@@ -4,10 +4,11 @@
 // Usage:
 //   node tools/benchmark/run.ts --model <model> [--system wallet] [--task <id>]...
 //     [--arm code|dataset]... [--repeat 3] [--budget 1] [--timeout 900] [--output <folder>]
-//     [--agent claude] [--dry-run]
+//     [--agent claude] [--api-key] [--dry-run]
 //   node tools/benchmark/run.ts --report <folder>   (writes report.md again from runs.jsonl)
-// Every run spends the credits of the account Claude Code is signed in with; --dry-run spends
-// nothing and shows the workspaces and prompts.
+// The runs use Claude Code as it is signed in in the terminal: on a Claude plan they count toward
+// its usage limits. API key variables are removed from their environment unless --api-key is
+// given. --dry-run runs nothing and shows the workspaces and prompts.
 import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
@@ -43,6 +44,7 @@ const { values } = parseArgs({
     timeout: { type: 'string', default: '900' },
     output: { type: 'string' },
     agent: { type: 'string', default: 'claude' },
+    'api-key': { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
     report: { type: 'string' },
   },
@@ -69,7 +71,10 @@ const options = {
   model: values.model ?? '',
   budgetUsd: positive('budget', values.budget),
   timeoutMs: positive('timeout', values.timeout) * 1000,
+  apiKey: values['api-key'],
 };
+/** After this many runs in a row without a result (not signed in, for example), the run stops. */
+const MAX_FAILURES_IN_A_ROW = 3;
 
 if (values['dry-run']) {
   for (const arm of arms) {
@@ -103,14 +108,16 @@ const meta: RunMeta = {
   model: options.model,
   repeat,
   agentVersion: version,
+  login: options.apiKey ? 'api-key' : 'claude-code',
   startedAt: new Date().toISOString(),
 };
 writeFileSync(join(output, 'run.json'), `${JSON.stringify(meta, null, 2)}\n`);
 
 const total = tasks.length * arms.length * repeat;
 let done = 0;
+let failuresInARow = 0;
 // Arms take turns within each task and round, so that a slower or busier hour hits them alike.
-for (let round = 1; round <= repeat; round++) {
+runs: for (let round = 1; round <= repeat; round++) {
   for (const task of tasks) {
     for (const arm of arms) {
       done++;
@@ -142,6 +149,15 @@ for (let round = 1; round <= repeat; round++) {
       process.stdout.write(
         `${record.correct ? 'correct' : 'wrong'} (${record.status}, ${record.turns ?? '?'} turns${cost})\n`,
       );
+      failuresInARow = record.status === 'agent-error' ? failuresInARow + 1 : 0;
+      if (failuresInARow >= MAX_FAILURES_IN_A_ROW) {
+        process.stderr.write(
+          `Stopped: ${failuresInARow} runs in a row gave no result. The last error: ${record.error ?? 'none'}\n` +
+            'Is Claude Code signed in? Run "claude" once in a terminal to sign in.\n',
+        );
+        process.exitCode = 1;
+        break runs;
+      }
     }
   }
 }

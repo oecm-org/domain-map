@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 const run = join(import.meta.dirname, '..', 'run.ts');
 const fake = join(import.meta.dirname, 'fake-agent.mjs');
+const failing = join(import.meta.dirname, 'failing-agent.mjs');
 const output = mkdtempSync(join(tmpdir(), 'benchmark-run-'));
 afterAll(() => rmSync(output, { recursive: true, force: true }));
 
@@ -48,7 +49,38 @@ describe('the benchmark command', () => {
     ).toContain('ANSWER:');
     const report = readFileSync(join(output, 'report.md'), 'utf8');
     expect(report).toContain('Claude Code 0.0.0 (fake)');
+    expect(report).toContain('Claude Code used its own login.');
     expect(report).toContain('| postings-writers | data | 0/1 · 9 · $0.040 | 1/1 · 3 · $0.010 |');
+  });
+
+  it('stops when the runs give no result, such as when Claude Code is not signed in', () => {
+    const folder = join(output, 'failing');
+    const child = spawnSync(
+      process.execPath,
+      [
+        run,
+        '--model',
+        'test-model',
+        '--task',
+        'postings-writers',
+        '--task',
+        'quote-expired',
+        '--repeat',
+        '1',
+        '--agent',
+        failing,
+        '--output',
+        folder,
+      ],
+      { encoding: 'utf8' },
+    );
+    expect(child.status).toBe(1);
+    expect(child.stdout).toContain('[3/4]');
+    expect(child.stdout).not.toContain('[4/4]');
+    expect(child.stderr).toContain(
+      'Stopped: 3 runs in a row gave no result. The last error: Not logged in.',
+    );
+    expect(readFileSync(join(folder, 'report.md'), 'utf8')).toContain('ended with agent-error');
   });
 
   it('needs the model, so that every report names it', () => {

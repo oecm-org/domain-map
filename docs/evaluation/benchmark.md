@@ -3,7 +3,7 @@
 Does the dataset help an AI agent? The benchmark asks a headless Claude Code the same questions
 about a system twice: once with only the system's code, and once with the code and the
 DomainMap dataset written from it. It records whether each answer is right, and what the run
-cost in turns, time, tokens and money. It answers
+cost in turns, time, tokens and money, as Claude Code estimates it. It answers
 [issue 147](https://github.com/apostx/domain-map/issues/147) and gives
 [issue 148](https://github.com/apostx/domain-map/issues/148) its measurements.
 
@@ -44,8 +44,13 @@ the dataset, and a command that describes one component, flow or table at a time
 
 ## Running it
 
-Every run spends the credits of the account that Claude Code is signed in with, so the benchmark
-does not run in the CI. A dry run spends nothing and shows the workspaces and the prompts:
+The benchmark runs Claude Code, the `claude` command, as it is signed in in the terminal, not the
+API: on a Claude plan the runs count toward the plan's usage limits and nothing is charged per
+run. To keep it that way, the runs get the environment without `ANTHROPIC_API_KEY` and
+`ANTHROPIC_AUTH_TOKEN`; `--api-key` keeps them, for whoever means to run it on an API key. If
+three runs in a row give no result, typically because Claude Code is not signed in, the
+benchmark stops; run `claude` once in a terminal to sign in. It does not run in the CI. A dry
+run starts no agent and shows the workspaces and the prompts:
 
 ```sh
 node tools/benchmark/run.ts --dry-run
@@ -53,8 +58,8 @@ node tools/benchmark/run.ts --model <model> --task postings-writers --repeat 1
 node tools/benchmark/run.ts --model <model> --repeat 3
 ```
 
-`--model` takes what Claude Code's own option takes, an alias or a full name, and has no default, so that every report names the model it measured. `--task` and `--arm` repeat to pick several, `--budget` caps the cost of one run in US dollars
-(1 by default) and `--timeout` its time in seconds. The results go to
+`--model` takes what Claude Code's own option takes, an alias or a full name, and has no default, so that every report names the model it measured. `--task` and `--arm` repeat to pick several, `--budget` caps one run at a cost Claude Code
+estimates, in US dollars (1 by default), and `--timeout` caps its time in seconds. The results go to
 `generated/benchmark/<system>-<time>/`: `runs.jsonl` with one line per run, written as the runs
 finish, the full replies in `replies/`, and `report.md`. `--report <folder>` writes the report
 again from `runs.jsonl`.
@@ -103,15 +108,16 @@ the planned arms will measure.
 ### Pilot, 2026-11-07
 
 Five runs to check the harness and the cost, all with the same model and Claude Code 2.1.319, on
-two questions:
+two questions. They ran in a Claude Code cloud session with its own sign-in, before the runner
+left out API key variables:
 
 | Task             | code                   | dataset                                       |
 | ---------------- | ---------------------- | --------------------------------------------- |
 | postings-writers | wrong, 3 turns, $0.033 | right twice: 3 turns, $0.042; 4 turns, $0.030 |
 | quote-expired    | right, 3 turns, $0.018 | right, 4 turns, $0.032                        |
 
-Five runs cost $0.156, about 3 cents each; the twelve questions in both arms, three times each,
-should cost a few dollars. The wrong answer named the class that writes the rows instead of its
-service, so the questions now ask for services or jobs, not components. On a system this small
-the code is quick to search, and the dataset did not make the answers cheaper; a full round and
-a larger system are needed before drawing conclusions.
+Claude Code estimated the five runs at $0.156, about 3 cents each; the twelve questions in both
+arms, three times each, should come to a few dollars. The wrong answer named the class that writes
+the rows instead of its service, so the questions now ask for services or jobs, not components. On a
+system this small the code is quick to search, and the dataset did not make the answers cheaper; a
+full round and a larger system are needed before drawing conclusions.
