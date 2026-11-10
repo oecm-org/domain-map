@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -47,6 +55,22 @@ describe('a site published again', () => {
     writeFileSync(join(site, 'index.html'), dist);
     recordAssets(dist, site);
   };
+
+  it("keeps the custom domain that GitHub Pages' settings wrote, and nothing else of the old site", () => {
+    const root = mkdtempSync(join(tmpdir(), 'domainmap-site-'));
+    try {
+      const site = join(root, 'site');
+      mkdirSync(join(site, '.git'), { recursive: true });
+      writeFileSync(join(site, 'CNAME'), 'demo.example.com');
+      writeFileSync(join(site, 'README.md'), 'old');
+      writeFileSync(join(site, 'index.html'), 'old');
+      clearSite(site);
+      expect(readdirSync(site).sort()).toEqual(['.git', 'CNAME']);
+      expect(readFileSync(join(site, 'CNAME'), 'utf8')).toBe('demo.example.com');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   it('keeps the assets of the build before, for tabs still open on it, and no older ones', () => {
     const root = mkdtempSync(join(tmpdir(), 'domainmap-site-'));
