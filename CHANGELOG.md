@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.1](https://github.com/apostx/domain-map/compare/v0.29.0...v0.29.1) (2026-11-10)
+
+
+### Bug Fixes
+
+* **release:** keep the demo site's custom domain when publishing ([#156](https://github.com/apostx/domain-map/issues/156)) ([a96473d](https://github.com/apostx/domain-map/commit/a96473dddff8920fd39862ea0ba7306f059b46ae))
+
 ## [0.29.0](https://github.com/apostx/domain-map/compare/v0.28.0...v0.29.0) (2026-11-05)
 
 
