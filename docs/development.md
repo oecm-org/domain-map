@@ -63,6 +63,8 @@ https://apostx.github.io/domain-map-demo/. The source stays in this repository.
   its `.vite` folder, `LICENSE`, `NOTICE`, the third-party notices and a README. It refuses to
   write anything when a file holds a user folder path, a private key, a token, an access key, a
   source map or, with `DOMAINMAP_DENYLIST`, a denylisted term.
+- A custom domain is set in the Pages settings of the public repository, which write it to the
+  `CNAME` file there; publishing keeps that file, so the domain stays.
 - The workflow pushes with a deploy key: its public half is a deploy key with write access on
   the public repository, its private half the Actions secret `DEMO_DEPLOY_KEY` here. To replace
   it, create a new key pair, add the public half on the public repository and update the

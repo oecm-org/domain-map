@@ -90,8 +90,15 @@ function filesIn(directory: string): string[] {
 export const OWN_ASSETS = '.published';
 
 /**
- * Empties a site checkout for a new build, but for its Git history and the assets of the build
- * published last: a tab opened on that build loads its parts as it needs them, and would fail,
+ * Files of the site checkout that belong to the public repository, not to a build: CNAME holds
+ * the custom domain that GitHub Pages' settings write there, and Pages drops the domain when the
+ * file goes.
+ */
+export const KEPT_FILES: ReadonlySet<string> = new Set(['CNAME']);
+
+/**
+ * Empties a site checkout for a new build, but for its Git history, its kept files and the assets
+ * of the build published last: a tab opened on that build loads its parts as it needs them, and would fail,
  * and reload without the file the reader opened, if they were gone. Assets older than that go. A
  * site published before the list existed keeps every asset it has, once.
  */
@@ -102,7 +109,7 @@ export function clearSite(site: string): void {
     ? new Set(readFileSync(list, 'utf8').split('\n').filter(Boolean))
     : undefined;
   for (const entry of readdirSync(site)) {
-    if (entry === '.git') continue;
+    if (entry === '.git' || KEPT_FILES.has(entry)) continue;
     if (entry === 'assets' && statSync(assets).isDirectory()) {
       for (const name of readdirSync(assets))
         if (name === OWN_ASSETS || (keep !== undefined && !keep.has(name)))
