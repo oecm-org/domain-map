@@ -21,8 +21,6 @@
     "packages/*/src",
     "packages/*/test",
     "packages/*/scripts",
-    "tools/benchmark/*.ts",
-    "tools/benchmark/test",
     "tools/bundle",
     "tools/likec4/*.ts",
     "tools/likec4/test",

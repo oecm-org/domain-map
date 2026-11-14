@@ -217,5 +217,4 @@ An agent that answers questions about a system, rather than writing its dataset,
 bundle: `domain-map bundle` turns the parts into one self-contained YAML file, with the contract
 documents inside. Give it that file, not the parts, and not the bundle converted to indented
 JSON, which costs about 40 percent more tokens. A dataset of a few hundred components fits in an
-agent's context; the [agent benchmark](evaluation/benchmark.md) has the measured sizes, and
-measures whether the dataset helps.
+agent's context: the marketplace demo, with about 230 components, is about 90,000 tokens as YAML.
