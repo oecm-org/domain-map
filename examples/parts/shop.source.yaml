@@ -2,6 +2,9 @@
 # This main source holds the dataset header and what the services share; each part holds one
 # service. Here the parts sit in folders beside it; they could as well live in the services' own
 # repositories, checked out next to this one, and be listed as ../orders-service/domainmap.yaml.
+# The event bus is shared, so it is described here; its topic is described by the orders service,
+# which declares it, and the stock service refers to it. This is one of the ways to split a
+# dataset that the producer guide describes; the bus and the topic could as well both be here.
 # Build the self-contained dataset with:
 #   domain-map bundle examples/parts/shop.source.yaml --output examples/parts/shop.dataset.yaml
 specVersion: '0.9'
@@ -34,6 +37,11 @@ components:
     kind: web-client
     purpose: Lets customers order products.
     domainId: sales
+  - id: shop-events
+    name: Shop events
+    kind: broker
+    purpose: Carries business events between the services.
+    technology: { product: Apache Kafka }
 
 interactions:
   - id: web-shop-places-order
@@ -54,4 +62,6 @@ flows:
       - { type: interaction, id: send-order, interactionId: web-shop-places-order }
       - { type: interaction, id: reserve, interactionId: orders-reserve-stock }
       - { type: interaction, id: write-reservation, interactionId: stock-writes-reservation }
+      - { type: interaction, id: announce, interactionId: orders-publishes-order-placed }
+      - { type: interaction, id: confirm, interactionId: stock-receives-order-placed }
       - { type: end, id: placed, outcome: success }

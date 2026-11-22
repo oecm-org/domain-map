@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { stringify } from 'yaml';
-import { assembleSource, checkPart, validateText, type SourceHost } from '../src/index.ts';
+import {
+  assembleSource,
+  checkPart,
+  validateText,
+  type AssembleResult,
+  type Dataset,
+  type SourceHost,
+} from '../src/index.ts';
 import { COLLECTIONS } from '../src/registry.ts';
 
 /** A file system in memory, with forward slashes. */
@@ -227,5 +234,217 @@ describe('a dataset in parts', () => {
     expect(result.diagnostics.map(({ code, file }) => `${code} ${file}`)).toEqual([
       'invalid-content-file ../stock/domainmap.yaml',
     ]);
+  });
+});
+
+describe('ways to split a dataset', () => {
+  // A small shop: the orders service publishes to a topic on a shared event bus, and the stock
+  // service reads it. Each layout below is one that the producer guide describes.
+  const broker = { id: 'shop-events', name: 'Shop events', kind: 'broker' };
+  const topic = {
+    id: 'order-events',
+    name: 'Order events',
+    kind: 'channel',
+    parentId: 'shop-events',
+    domainId: 'sales',
+  };
+  const ordersApi = { id: 'orders-api', name: 'Orders API', kind: 'service', domainId: 'sales' };
+  const stockApi = { id: 'stock-api', name: 'Stock API', kind: 'service', domainId: 'sales' };
+  const publish = {
+    id: 'orders-publishes-order-placed',
+    sourceId: 'orders-api',
+    targetId: 'order-events',
+    name: 'Order placed',
+    protocol: 'kafka',
+    pattern: 'publish-subscribe',
+  };
+  const receive = {
+    id: 'stock-receives-order-placed',
+    sourceId: 'order-events',
+    targetId: 'stock-api',
+    name: 'Order placed',
+    protocol: 'kafka',
+    pattern: 'publish-subscribe',
+  };
+
+  /** A main source with the given collections, and a part per entry in `parts/`. */
+  function shop(
+    main: Record<string, unknown>,
+    parts: Record<string, Record<string, unknown>>,
+  ): Record<string, string> {
+    const files: Record<string, string> = {
+      'main.yaml': yaml({
+        specVersion: '0.9',
+        dataset: { id: 'shop', name: 'Shop' },
+        parts: ['parts/'],
+        domains: [{ id: 'sales', name: 'Sales' }],
+        ...main,
+      }),
+    };
+    for (const [name, collections] of Object.entries(parts))
+      files[`parts/${name}.yaml`] = yaml({ specVersion: '0.9', part: { name }, ...collections });
+    return files;
+  }
+
+  const assemble = (files: Record<string, string>, previous?: Dataset) =>
+    assembleSource('main.yaml', files['main.yaml'] ?? '', host(files), previous && { previous });
+  const problems = (result: AssembleResult) =>
+    result.diagnostics.map(({ code, file, path }) => `${code} ${file} ${path}`);
+  const duplicates = (result: AssembleResult) =>
+    result.diagnostics.map(({ code, file, path, related }) => ({
+      code,
+      file,
+      path,
+      first: related?.file,
+    }));
+
+  /** The objects of an assembled dataset by collection and ID, whatever their order. */
+  function objects(value: unknown) {
+    const dataset = value as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.keys(COLLECTIONS)
+        .filter((key) => Array.isArray(dataset[key]))
+        .map((key) => [
+          key,
+          Object.fromEntries((dataset[key] as { id: string }[]).map((item) => [item.id, item])),
+        ]),
+    );
+  }
+
+  // The topic in the main source, beside the bus.
+  const inMain = shop(
+    { components: [broker, topic] },
+    {
+      orders: { components: [ordersApi], interactions: [publish] },
+      stock: { components: [stockApi], interactions: [receive] },
+    },
+  );
+  // The topic with the orders service, which declares it.
+  const withOwner = shop(
+    { components: [broker] },
+    {
+      orders: { components: [ordersApi, topic], interactions: [publish] },
+      stock: { components: [stockApi], interactions: [receive] },
+    },
+  );
+
+  test('keeps what parts share in the main source or with the part that declares it', () => {
+    const first = assemble(inMain);
+    const second = assemble(withOwner);
+    expect(problems(first)).toEqual([]);
+    expect(problems(second)).toEqual([]);
+    expect(objects(second.value)).toEqual(objects(first.value));
+  });
+
+  test('checks each part on its own, with what other parts hold as warnings', () => {
+    for (const path of ['parts/orders.yaml', 'parts/stock.yaml']) {
+      const result = checkPart(path, withOwner[path] ?? '', host(withOwner));
+      expect(result.diagnostics.length).toBeGreaterThan(0);
+      expect(
+        new Set(result.diagnostics.map(({ code, severity }) => `${code} ${severity}`)),
+      ).toEqual(new Set(['reference-in-other-part warning']));
+    }
+  });
+
+  test('keeps a reference to a project not described yet valid with a placeholder', () => {
+    const charge = {
+      id: 'orders-charges-order',
+      sourceId: 'orders-api',
+      targetId: 'billing-api',
+      name: 'Charge the order',
+      protocol: 'http',
+      pattern: 'request-response',
+    };
+    const orders = { components: [ordersApi, topic], interactions: [publish, charge] };
+    const stock = { components: [stockApi], interactions: [receive] };
+    expect(problems(assemble(shop({ components: [broker] }, { orders, stock })))).toEqual([
+      'unknown-reference parts/orders.yaml /interactions/1/targetId',
+    ]);
+
+    const placeholder = {
+      id: 'billing-api',
+      name: 'Billing API',
+      kind: 'service',
+      domainId: 'sales',
+      coverage: 'uncovered',
+      coverageNote: 'Known from the orders service, which calls it; not described yet.',
+    };
+    const billing = { components: [placeholder] };
+    expect(problems(assemble(shop({ components: [broker] }, { billing, orders, stock })))).toEqual([
+      'uncovered-component parts/billing.yaml /components/0',
+    ]);
+  });
+
+  test('describes a repository split into two parts once, in one of them', () => {
+    const repository = { id: 'shop-repo', name: 'shop', url: 'https://git.example.com/shop' };
+    const head = {
+      id: 'shop-repo-head',
+      kind: 'repository',
+      repositoryId: 'shop-repo',
+      commit: '4f2a9c1',
+      capturedAt: '2026-10-01',
+    };
+    const read = { repositoryIds: ['shop-repo'], sourceIds: ['shop-repo-head'] };
+    const orders = {
+      repositories: [repository],
+      sources: [head],
+      components: [{ ...ordersApi, ...read }, topic],
+      interactions: [publish],
+    };
+    const stock = { components: [{ ...stockApi, ...read }], interactions: [receive] };
+    expect(problems(assemble(shop({ components: [broker] }, { orders, stock })))).toEqual([]);
+
+    const twice = shop(
+      { components: [broker] },
+      { orders, stock: { ...stock, repositories: [repository] } },
+    );
+    expect(duplicates(assemble(twice))).toEqual([
+      {
+        code: 'duplicate-id',
+        file: 'parts/stock.yaml',
+        path: '/repositories/0/id',
+        first: 'parts/orders.yaml',
+      },
+    ]);
+  });
+
+  test('reports a topic that two parts both describe', () => {
+    const both = shop(
+      { components: [broker] },
+      {
+        orders: { components: [ordersApi, topic], interactions: [publish] },
+        stock: { components: [stockApi, topic], interactions: [receive] },
+      },
+    );
+    expect(duplicates(assemble(both))).toEqual([
+      {
+        code: 'duplicate-id',
+        file: 'parts/stock.yaml',
+        path: '/components/1/id',
+        first: 'parts/orders.yaml',
+      },
+    ]);
+  });
+
+  test('moves an object between parts without breaking references or saved views', () => {
+    const before = assemble(inMain).dataset;
+    expect(before).toBeDefined();
+    expect(problems(assemble(withOwner, before))).toEqual([]);
+
+    // A rename, by contrast, needs the old ID in formerIds.
+    const renamed = shop(
+      { components: [broker] },
+      {
+        orders: {
+          components: [ordersApi, { ...topic, id: 'orders-topic' }],
+          interactions: [{ ...publish, targetId: 'orders-topic' }],
+        },
+        stock: {
+          components: [stockApi],
+          interactions: [{ ...receive, sourceId: 'orders-topic' }],
+        },
+      },
+    );
+    expect(problems(assemble(renamed, before))).toEqual(['removed-id main.yaml /components']);
   });
 });

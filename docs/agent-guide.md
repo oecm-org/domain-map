@@ -15,11 +15,12 @@ The person who starts the agent prepares the ground:
 
 - **Check out the repositories** of the system side by side, each at the commit the dataset
   should describe, for example under `work/<repository>/`.
-- **Choose where the dataset lives:** a private folder or repository of its own, with a main
-  source (`<system>.source.yaml`) and one part per repository under `parts/`. A part can also
-  live in its project's repository as `domainmap.yaml`
-  ([a dataset in parts](producer-guide.md#a-dataset-in-parts)). Keep it out of public
-  repositories.
+- **Choose where the dataset lives and how it is split:** a private folder or repository of its
+  own, with one file, or a main source (`<system>.source.yaml`) and parts under `parts/`, one per
+  repository or grouped otherwise. A part can also live in its project's repository as
+  `domainmap.yaml`, and what several parts use can be in the main source or with the repository
+  that declares it ([ways to split a dataset](producer-guide.md#ways-to-split-a-dataset)). Keep it
+  out of public repositories.
 - **Give the agent read access** to the checkouts and write access to the dataset folder only. It
   needs no network access and no credentials. For the structure of a running database, export
   its catalog yourself and put the export beside the dataset; never give the agent a connection.
@@ -66,10 +67,15 @@ The person who starts the agent prepares the ground:
    [the conventions](producer-guide.md#writing-it-the-same-way-every-time) for names, sentences,
    kinds, domains, interactions and flows. An update follows them too, and keeps the dataset's
    existing style where it already does.
-8. **Keep the parts apart.** Each repository's part holds its own components, the interactions
-   they start, the contracts they offer, their data stores, deployments and sources. Domains,
-   environments, shared deployment resources, flows that cross repositories and shared sources
-   belong in the main source. IDs are unique across all parts.
+8. **Follow the layout you were given.** The prompt says how the dataset is split: one file, or
+   parts per repository or grouped otherwise, and where what several parts use goes, such as a
+   broker, a topic or an outside system
+   ([ways to split a dataset](producer-guide.md#ways-to-split-a-dataset)). Without a layout, write
+   one part per repository: each holds its own components, the interactions they start, the
+   contracts they offer, their data stores, deployments and sources, and the main source holds
+   domains, environments, shared deployment resources, flows that cross repositories, shared
+   sources and what several repositories use. Describe each object once and refer to it elsewhere
+   by ID; IDs are unique across all parts.
 9. **Give every API its contract, and every call its operation.** A component whose code you
    read (`coverage: covered`) and that others call over HTTP, gRPC or the like offers an API.
    - Embed its OpenAPI, AsyncAPI or protobuf file as a document (`contentFile`, the path relative
@@ -130,6 +136,9 @@ with a step of the flow, in the order the steps are written.
    ```sh
    domain-map validate parts/<repository>.yaml --format json
    ```
+
+   In a dataset of one file, describe the repositories one after another and check the file after
+   each.
 
 3. **Check the whole** and fix every error; read every warning and fix it or say why it stays.
    Look at `missing-contract`, `missing-targets`, `isolated-component` and `system-candidate`
@@ -198,6 +207,8 @@ outside that checkout.
 
 Dataset ID: <id>. Name: <name>. Domains: <list, or "propose them from the code">.
 Environments: <list>.
+Layout: <one file | one part per repository | parts grouped by ...>; what several parts use,
+such as brokers and topics: <in the main source | with the repository that declares it>.
 This run: <a first run | an update since the revisions recorded in the parts>.
 Flows: <none for now | the scenarios to describe>. Phases: <none | for the long flows>.
 

@@ -1,4 +1,4 @@
-# One part of the shop: the stock service with its database and the contract it offers.
+# One part of the shop: the stock service with its database, its contract and what it reads.
 # Check it on its own with: domain-map validate examples/parts/stock-service/domainmap.yaml
 specVersion: '0.9'
 part:
@@ -62,3 +62,12 @@ interactions:
     pattern: request-response
     dataAccess:
       - { entityId: reservations-table, mode: write }
+  - id: stock-receives-order-placed
+    sourceId: order-events
+    targetId: stock-api
+    name: Order placed
+    description: Confirms the reservation made for the order.
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - { documentId: order-events-asyncapi, channel: orderEvents, message: orderPlaced }

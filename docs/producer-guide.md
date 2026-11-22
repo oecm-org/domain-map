@@ -191,6 +191,48 @@ relative, so that the main source works on every machine. Nothing is ever fetche
 network: a part in another repository is read from a checkout of that repository.
 [examples/parts](../examples/parts/) has a complete example.
 
+### Ways to split a dataset
+
+DomainMap does not prescribe how a dataset is split; it checks every layout the same way. Choose
+what suits the people and tools that write and update it:
+
+- **One file**, when one person or one tool writes the whole description.
+- **Parts**, one per repository as in the table above, or grouped otherwise: by domain, by a set
+  of services, or one deployable of a large repository each. Several parts can describe one
+  repository, as long as each object is in one of them.
+- **Where the parts live:** beside the main source, or each in its own project's repository,
+  checked out next to the main source.
+
+What several parts use, such as a broker, a topic or an outside system, can be in either place:
+
+- **In the main source.** The grocery demo keeps its event bus and its topic there, and every
+  part refers to them.
+- **In the part of the repository that declares it**, such as the service whose configuration
+  creates the topic. [examples/parts](../examples/parts/) keeps its event bus in the main source
+  and its topic with the orders service, which publishes to it; the stock service, which reads
+  it, only refers to it. When the dataset is updated repository by repository, from the commits
+  since each part's `revision`, a change to the topic is then found where it is declared.
+
+Whatever the layout, the same checks apply. Each part can be checked on its own, with references
+to other parts as warnings, and the main source checks the whole. Which part holds an object does
+not change the assembled dataset: an object can move from one part to another, or between the
+main source and a part, and keeps its ID, so links, saved views and `--previous` comparisons keep
+working.
+
+A few situations to watch for in any layout:
+
+- **The same object in two parts.** IDs are unique across all parts, so the second copy is
+  reported as `duplicate-id` in the part that repeats it. Describe it once and refer to it
+  elsewhere.
+- **The same thing under two IDs.** When two parts describe one topic under different IDs, the
+  validator cannot tell that they are the same, and the map shows two topics. IDs derived from
+  natural keys, such as the topic's name, keep this from happening.
+- **A reference to a project not described yet.** The whole dataset reports it as an unknown
+  reference until that project's part exists. A placeholder component in that part, with
+  `coverage: uncovered` and what is known in `coverageNote`, keeps the dataset valid meanwhile.
+- **One repository in several parts.** Record the repository, and its source at a commit, in one
+  of them; the others refer to them by ID.
+
 ## Identifiers
 
 Every object in the top-level sections has an `id`, and so do data entities, data snapshots and

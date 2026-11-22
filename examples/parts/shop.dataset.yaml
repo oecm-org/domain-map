@@ -28,6 +28,12 @@ components:
     kind: web-client
     purpose: Lets customers order products.
     domainId: sales
+  - id: shop-events
+    name: Shop events
+    kind: broker
+    purpose: Carries business events between the services.
+    technology:
+      product: Apache Kafka
   - id: orders-api
     name: Orders API
     kind: service
@@ -37,6 +43,16 @@ components:
       language: Kotlin
       framework: Spring Boot
     domainId: sales
+  - id: order-events
+    name: Order events
+    kind: channel
+    coverage: covered
+    purpose: Announces placed orders.
+    parentId: shop-events
+    domainId: sales
+    documentation:
+      - documentId: order-events-asyncapi
+        channel: orderEvents
   - id: stock-api
     name: Stock API
     kind: service
@@ -90,6 +106,16 @@ interactions:
     targets:
       - documentId: stock-openapi
         operationId: reserveStock
+  - id: orders-publishes-order-placed
+    sourceId: orders-api
+    targetId: order-events
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - documentId: order-events-asyncapi
+        channel: orderEvents
+        message: orderPlaced
   - id: stock-writes-reservation
     sourceId: stock-api
     targetId: stock-db
@@ -99,6 +125,17 @@ interactions:
     dataAccess:
       - entityId: reservations-table
         mode: write
+  - id: stock-receives-order-placed
+    sourceId: order-events
+    targetId: stock-api
+    name: Order placed
+    description: Confirms the reservation made for the order.
+    protocol: kafka
+    pattern: publish-subscribe
+    targets:
+      - documentId: order-events-asyncapi
+        channel: orderEvents
+        message: orderPlaced
 flows:
   - id: place-order
     name: Place an order
@@ -113,6 +150,12 @@ flows:
       - type: interaction
         id: write-reservation
         interactionId: stock-writes-reservation
+      - type: interaction
+        id: announce
+        interactionId: orders-publishes-order-placed
+      - type: interaction
+        id: confirm
+        interactionId: stock-receives-order-placed
       - type: end
         id: placed
         outcome: success
@@ -156,6 +199,36 @@ documents:
                   properties:
                     sku: { type: string }
                     quantity: { type: integer, minimum: 1 }
+  - id: order-events-asyncapi
+    name: Order events
+    format: asyncapi
+    formatVersion: 3.0.0
+    mediaType: application/yaml
+    content: |
+      asyncapi: 3.0.0
+      info: { title: Order events, version: 1.0.0 }
+      channels:
+        orderEvents:
+          address: shop.orders
+          messages:
+            orderPlaced:
+              $ref: '#/components/messages/orderPlaced'
+      operations:
+        publishOrderPlaced:
+          action: send
+          channel:
+            $ref: '#/channels/orderEvents'
+          messages:
+            - $ref: '#/channels/orderEvents/messages/orderPlaced'
+      components:
+        messages:
+          orderPlaced:
+            summary: An order was placed and its products are reserved.
+            payload:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string }
   - id: stock-openapi
     name: Stock API
     format: openapi
