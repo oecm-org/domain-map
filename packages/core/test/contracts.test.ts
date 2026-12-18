@@ -18,7 +18,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const dataset = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!dataset) throw new Error('the demo dataset must be valid');

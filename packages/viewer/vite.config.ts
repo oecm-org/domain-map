@@ -24,6 +24,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     license: true,
+    // The validator chunks (the worker and the main-thread fallback) carry the compiled OECM
+    // schemas and load only when a model is validated; check:bundle guards the first load.
+    chunkSizeWarningLimit: 800,
     // What the first view needs stays in the entry file. Modules that the entry shares with
     // several lazily loaded diagrams would otherwise go to a common chunk, which compresses worse.
     rolldownOptions: {

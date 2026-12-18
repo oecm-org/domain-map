@@ -1,8 +1,9 @@
 # broken-reference: an embedded document refers to a part of itself that does not exist.
-specVersion: '0.9'
-dataset: { id: fixture, name: Broken reference }
+oecm: "1.0"
+id: fixture
+name: Broken reference
 documents:
-  - id: orders-openapi
+  orders-openapi:
     name: Orders API
     format: openapi
     content: |

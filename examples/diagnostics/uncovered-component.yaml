@@ -1,12 +1,22 @@
 # uncovered-component: a dependency is known to exist, but nothing specific enough is known yet.
-specVersion: '0.9'
-dataset: { id: fixture, name: Uncovered component }
+oecm: "1.0"
+id: fixture
+name: Uncovered component
 components:
-  - { id: api, name: API, kind: service, coverage: covered }
-  - id: unknown-tax-service
+  api:
+    name: API
+    coverage:
+      level: covered
+    kind: service
+  unknown-tax-service:
     name: Unidentified tax lookup
+    coverage:
+      level: uncovered
+      note: Calls a host matching tax-*.example.invalid
     kind: unknown
-    coverage: uncovered
-    coverageNote: Calls a host matching tax-*.example.invalid
 interactions:
-  - { id: lookup-tax, sourceId: api, targetId: unknown-tax-service, protocol: http, pattern: request-response }
+  lookup-tax:
+    source: api
+    target: unknown-tax-service
+    protocol: http
+    pattern: request-response

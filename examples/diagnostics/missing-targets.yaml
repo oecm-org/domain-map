@@ -1,28 +1,46 @@
 # missing-targets: a call to a documented API, and a consumer, without the targets they use.
-specVersion: '0.9'
-dataset: { id: fixture, name: Missing targets }
+oecm: "1.0"
+id: fixture
+name: Missing targets
 components:
-  - { id: web, name: Web shop, kind: web-client }
-  - id: shop-api
+  web:
+    name: Web shop
+    kind: web-client
+  shop-api:
     name: Shop API
-    kind: service
     documentation:
-      - { documentId: shop-openapi }
-  - { id: bus, name: Event bus, kind: broker }
-  - { id: order-events, name: Order events, kind: channel, parentId: bus }
-  - { id: label-worker, name: Label worker, kind: service }
+      - document: shop-openapi
+    kind: service
+  bus:
+    name: Event bus
+    kind: broker
+  order-events:
+    name: Order events
+    kind: channel
+    parent: bus
+  label-worker:
+    name: Label worker
+    kind: service
 interactions:
-  - { id: web-lists-products, sourceId: web, targetId: shop-api, protocol: http, pattern: request-response }
-  - id: shop-api-announces-orders
-    sourceId: shop-api
-    targetId: order-events
+  web-lists-products:
+    source: web
+    target: shop-api
+    protocol: http
+    pattern: request-response
+  shop-api-announces-orders:
+    source: shop-api
+    target: order-events
     protocol: kafka
     pattern: publish-subscribe
-    targets:
-      - { documentId: shop-openapi }
-  - { id: label-worker-reads-orders, sourceId: order-events, targetId: label-worker, protocol: kafka, pattern: publish-subscribe }
+    documentation:
+      - document: shop-openapi
+  label-worker-reads-orders:
+    source: order-events
+    target: label-worker
+    protocol: kafka
+    pattern: publish-subscribe
 documents:
-  - id: shop-openapi
+  shop-openapi:
     name: Shop API
     format: openapi
     content: |

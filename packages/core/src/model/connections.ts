@@ -1,4 +1,4 @@
-import type { Interaction } from '@domain-map/schema';
+import type { Interaction } from '../view/types.ts';
 import type { DatasetModel } from './model.ts';
 
 /**

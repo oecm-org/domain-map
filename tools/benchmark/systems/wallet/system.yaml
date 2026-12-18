@@ -1,32 +1,32 @@
-# The wallet demo as a system with code: the repositories in repos/ are what the dataset in
+# The wallet demo as a system with code: the repositories in repos/ are what the model in
 # examples/demo would have been written from. Everything is invented, like the demo.
 id: wallet
 name: Multi-currency wallet (demo)
 # Completes "the checked-out repositories of ..." in the prompt.
 subject: a fictional multi-currency wallet and payments system
-dataset: examples/demo/wallet.dataset.yaml
-# The contract documents are kept once, beside the demo's source, and copied into the
+dataset: examples/demo/wallet.oecm.yaml
+# The contract documents are kept once, embedded in the demo's model, and written into the
 # repositories that hold them when a workspace is prepared.
-copies:
-  - from: examples/demo/src/contracts/public-api.openapi.yaml
+documents:
+  - document: public-api-openapi
     to: wallet-platform/api/public-api.openapi.yaml
-  - from: examples/demo/src/contracts/transfer-api.openapi.yaml
+  - document: transfer-api
     to: wallet-platform/api/transfer-api.openapi.yaml
-  - from: examples/demo/src/contracts/wallet-api.openapi.yaml
+  - document: wallet-api
     to: wallet-platform/api/wallet-api.openapi.yaml
-  - from: examples/demo/src/contracts/fx-api.openapi.yaml
+  - document: fx-api
     to: wallet-platform/api/fx-api.openapi.yaml
-  - from: examples/demo/src/contracts/transfer-events.asyncapi.yaml
+  - document: transfer-events-asyncapi
     to: wallet-platform/api/transfer-events.asyncapi.yaml
-  - from: examples/demo/src/contracts/wallet-funds.proto
+  - document: wallet-funds-grpc
     to: wallet-platform/proto/wallet/funds/v1/wallet_funds.proto
-  - from: examples/demo/src/contracts/provider-api.openapi.yaml
+  - document: provider-api
     to: wallet-platform/docs/provider/provider-api.openapi.yaml
-  - from: examples/demo/src/contracts/identity-api.openapi.yaml
+  - document: identity-api
     to: identity/api/identity-api.openapi.yaml
-  - from: examples/demo/src/contracts/ledger-api.openapi.yaml
+  - document: ledger-api
     to: ledger/api/ledger-api.openapi.yaml
-  - from: examples/demo/src/contracts/ledger-postings.asyncapi.yaml
+  - document: ledger-postings-asyncapi
     to: ledger/api/ledger-postings.asyncapi.yaml
-  - from: examples/demo/src/contracts/settlement-file.md
+  - document: settlement-file
     to: ledger/docs/provider/settlement-file.md

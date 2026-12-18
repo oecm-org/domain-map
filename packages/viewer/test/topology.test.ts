@@ -11,7 +11,7 @@ import { deploymentScope } from '../src/deployment/scope.ts';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;

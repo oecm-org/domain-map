@@ -1,21 +1,22 @@
-# schema-violation: the dataset does not match the JSON Schema.
-specVersion: '0.9'
-dataset: { id: Fixture One, name: Schema violation }
+# schema-violation: the model does not follow the OECM schemas.
+oecm: '1.0'
+id: Fixture One
+name: Schema violation
 components:
-  - id: api
+  api:
     name: API
-  - id: web
+  web:
     name: Web
     kind: web-client
     colour: blue
 interactions:
-  - id: call
-    sourceId: web
-    targetId: api
+  call:
+    source: web
+    target: api
     protocol: http
     pattern: rpc
 flows:
-  - id: login
+  login:
     name: Login
     steps:
-      - { type: jump, id: start }
+      - { kind: jump, id: start }

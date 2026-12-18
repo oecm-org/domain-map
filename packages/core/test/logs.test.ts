@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel, componentLogs, validateDataset, type Dataset } from '../src/index.ts';
+import { buildModel, componentLogs, type Dataset } from '../src/index.ts';
+import { validateView } from './view.ts';
 
 const dataset: Dataset = {
-  specVersion: '0.9',
   dataset: { id: 'logs', name: 'Logs' },
   environments: [
     { id: 'production', name: 'Production' },
@@ -39,13 +39,13 @@ const dataset: Dataset = {
   ],
 };
 
-const codes = (value: Dataset) => validateDataset(value).diagnostics.map((item) => item.code);
+const codes = (value: Dataset) => validateView(value).diagnostics.map((item) => item.code);
 
 describe('log sources', () => {
   it('are valid in format 0.9', () => {
-    expect(
-      validateDataset(dataset).diagnostics.filter((item) => item.severity === 'error'),
-    ).toEqual([]);
+    expect(validateView(dataset).diagnostics.filter((item) => item.severity === 'error')).toEqual(
+      [],
+    );
   });
 
   it('name components and environments that exist', () => {

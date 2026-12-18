@@ -1,6 +1,11 @@
 # parent-cycle: following parentId leads back to where it started.
-specVersion: '0.9'
-dataset: { id: fixture, name: Parent cycle }
+oecm: "1.0"
+id: fixture
+name: Parent cycle
 domains:
-  - { id: sales, name: Sales, parentId: checkout }
-  - { id: checkout, name: Checkout, parentId: sales }
+  sales:
+    name: Sales
+    parent: checkout
+  checkout:
+    name: Checkout
+    parent: sales

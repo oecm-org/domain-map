@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { parse } from 'yaml';
+import { validateText } from '../packages/core/src/index.ts';
 import { expect, test } from './guard.ts';
 import {
   GRAPH_RENDERERS_UNDER_TEST,
@@ -10,10 +10,11 @@ import {
 } from './renderers.ts';
 import { openViewMenu } from './views.ts';
 
-const demo = parse(
-  readFileSync(join(import.meta.dirname, '..', 'examples', 'demo', 'wallet.dataset.yaml'), 'utf8'),
-) as { components: { id: string; name: string }[] };
-const names = new Map(demo.components.map((component) => [component.id, component.name]));
+// The components as the viewer reads them from the model, external systems and actors included.
+const demo = validateText(
+  readFileSync(join(import.meta.dirname, '..', 'examples', 'demo', 'wallet.oecm.yaml'), 'utf8'),
+).dataset;
+const names = new Map((demo?.components ?? []).map((component) => [component.id, component.name]));
 
 /** The renderer that draws a page when the chosen one cannot: the first that can. */
 const DEFAULT_OVERVIEW = GRAPH_RENDERERS_UNDER_TEST.find((item) => item.pages.includes('overview'));

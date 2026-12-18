@@ -5,18 +5,13 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  assembleSource,
   buildModel,
-  checkPart,
   exportLikeC4,
-  hasParts,
-  isPart,
   pageWithDataset,
   parseIntegrations,
   parseText,
@@ -24,12 +19,9 @@ import {
   validateText,
   ViewerPageError,
   ViewerUrlError,
-  type Dataset,
   type Diagnostic,
   type Integration,
-  type SourceHost,
 } from '@domain-map/core';
-import { stringify } from 'yaml';
 import { formatDiagnostics, type OutputFormat } from './format.ts';
 
 export interface Io {
@@ -41,28 +33,26 @@ export interface Io {
 export const EXIT = { ok: 0, problems: 1, usage: 2 } as const;
 
 const USAGE = `Usage:
-  domain-map validate <dataset> [--previous <dataset>] [--format text|json] [--strict]
-  domain-map bundle <source> --output <dataset> [--format text|json] [--strict]
-  domain-map export likec4 <dataset> --output <directory> [--viewer-url <url>]
-  domain-map site <source> --output <directory> [--viewer <directory>] [--likec4 <directory>]
+  domain-map validate <model> [--previous <model>] [--format text|json] [--strict]
+  domain-map export likec4 <model> --output <directory> [--viewer-url <url>]
+  domain-map site <model> --output <directory> [--viewer <directory>] [--likec4 <directory>]
                   [--integrations <file>]
 
+A model is one OECM 1.0 document (JSON or YAML) without includes or nested models, such as the
+normalized form that an OECM tool writes.
+
 Commands:
-  validate        Check a dataset (JSON or YAML) against the format and its semantic rules.
-                  A source with parts is checked as the dataset it assembles; a part on its
-                  own, with references to other parts as warnings.
-  bundle          Build a self-contained dataset from a source: its parts joined and every
-                  contentFile read, relative to the file that names it.
-  export likec4   Write a valid dataset as a LikeC4 model (<dataset id>.c4) with an index of
-                  its views (views.json), from which LikeC4 builds a page of its own.
-  site            Write a static site that opens one dataset on its own: the built viewer and
-                  the dataset assembled from the source, without the start page and the demos.
-                  Any web server can serve the directory as it is.
+  validate        Check a model against the OECM schemas, the rules of OECM and the checks
+                  of DomainMap.
+  export likec4   Write a valid model as a LikeC4 model (<model id>.c4) with an index of its
+                  views (views.json), from which LikeC4 builds a page of its own.
+  site            Write a static site that opens one model on its own: the built viewer and
+                  the model, without the start page and the demos. Any web server can serve
+                  the directory as it is.
 
 Options:
-  --previous <file>   Previous revision of the dataset; warns about IDs that disappeared.
-  --output <path>     bundle: the dataset to write (.yaml, .yml or .json).
-                      export: the directory to write the model and the view index to.
+  --previous <file>   Previous revision of the model; warns about IDs that disappeared.
+  --output <path>     export: the directory to write the LikeC4 model and the view index to.
                       site: the directory to write the site to; it must be empty, missing or
                       a site written before, which is then replaced.
   --viewer <dir>      site: the built viewer (default: packages/viewer/dist).
@@ -117,7 +107,7 @@ export function run(argv: string[], io: Io): number {
             : `unknown export format '${target}' (use likec4)`,
         );
       }
-      if (file === undefined) throw new UsageError('export likec4 needs a dataset');
+      if (file === undefined) throw new UsageError('export likec4 needs a model');
       if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
       if (values.output === undefined) throw new UsageError('export likec4 needs --output <dir>');
       return exportCommand(io, file, {
@@ -133,9 +123,6 @@ export function run(argv: string[], io: Io): number {
     switch (command) {
       case 'validate':
         return validateCommand(io, file, { ...options, previous: values.previous });
-      case 'bundle':
-        if (values.output === undefined) throw new UsageError('bundle needs --output <file>');
-        return bundleCommand(io, file, { ...options, output: values.output });
       case 'site':
         if (values.output === undefined) throw new UsageError('site needs --output <directory>');
         return siteCommand(io, file, {
@@ -171,78 +158,23 @@ function validateCommand(
   file: string,
   options: CommonOptions & { previous: string | undefined },
 ): number {
-  let previous: Dataset | undefined;
+  let previous: unknown;
   if (options.previous !== undefined) {
     const result = validateText(readText(options.previous));
     if (!result.dataset || result.summary.errors > 0) {
       io.stdout(formatDiagnostics(options.previous, result.diagnostics, options.format));
-      io.stderr(`domain-map: the previous revision must be a valid dataset\n`);
+      io.stderr(`domain-map: the previous revision must be a valid model\n`);
       return EXIT.problems;
     }
-    previous = result.dataset;
+    const parsed = parseText(readText(options.previous));
+    previous = parsed.ok ? parsed.parsed.value : undefined;
   }
-  const text = readText(file);
-  const parsed = parseText(text);
-  const value = parsed.ok ? parsed.parsed.value : undefined;
-  const diagnostics = isPart(value)
-    ? checkPart(file, text, HOST).diagnostics
-    : hasParts(value) || hasContentFiles(value)
-      ? assembleSource(file, text, HOST, previous ? { previous } : {}).diagnostics
-      : validateText(text, previous ? { previous } : {}).diagnostics;
+  const diagnostics = validateText(
+    readText(file),
+    previous === undefined ? {} : { previous },
+  ).diagnostics;
   io.stdout(formatDiagnostics(file, diagnostics, options.format));
   return exitCode(diagnostics, options.strict);
-}
-
-/** The files a source reaches, by paths relative to the working directory. */
-const HOST: SourceHost = {
-  resolve: (from, target) => join(dirname(from), target),
-  relative: (from, path) =>
-    relative(dirname(resolve(from)), resolve(path))
-      .split(sep)
-      .join('/'),
-  list: (path) => {
-    try {
-      if (!statSync(path).isDirectory()) return undefined;
-      return readdirSync(path)
-        .filter((name) => /\.(ya?ml|json)$/i.test(name))
-        .sort()
-        .map((name) => join(path, name));
-    } catch {
-      return undefined;
-    }
-  },
-  read: (path) => {
-    try {
-      return statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined;
-    } catch {
-      return undefined;
-    }
-  },
-};
-
-function hasContentFiles(value: unknown): boolean {
-  if (typeof value !== 'object' || value === null) return false;
-  const documents = (value as { documents?: unknown }).documents;
-  return (
-    Array.isArray(documents) &&
-    documents.some((item) => typeof item === 'object' && item !== null && 'contentFile' in item)
-  );
-}
-
-function bundleCommand(
-  io: Io,
-  source: string,
-  options: CommonOptions & { output: string },
-): number {
-  const assembled = assembleSource(source, readText(source), HOST);
-  io.stdout(formatDiagnostics(source, assembled.diagnostics, options.format));
-  const code = exitCode(assembled.diagnostics, options.strict);
-  if (code !== EXIT.ok || assembled.value === undefined)
-    return code === EXIT.ok ? EXIT.problems : code;
-
-  writeFileSync(options.output, serialize(assembled.value, source, options.output));
-  if (options.format === 'text') io.stdout(`Wrote ${options.output}\n`);
-  return EXIT.ok;
 }
 
 function exportCommand(
@@ -287,18 +219,18 @@ function exportCommand(
 /** Where the viewer is built in this repository. */
 export const DEFAULT_VIEWER = resolve(import.meta.dirname, '..', '..', 'viewer', 'dist');
 
-/** The file of a site that holds its dataset, next to the viewer's page. */
+/** The file of a site that holds its model, next to the viewer's page. */
 export const SITE_DATASET = 'dataset.json';
 
 /** The file next to the viewer's page that lists the glossary's learning apps (ADR 0020). */
 export const SITE_INTEGRATIONS = 'integrations.json';
 
-/** The demo datasets of a viewer build, which a site leaves out. */
-const DEMO_FILE = /\.dataset-[\w-]+\.ya?ml$/;
+/** The demo models of a viewer build, which a site leaves out. */
+const DEMO_FILE = /\.oecm-[\w-]+\.ya?ml$/;
 
 function siteCommand(
   io: Io,
-  source: string,
+  file: string,
   options: CommonOptions & {
     output: string;
     viewer: string;
@@ -313,14 +245,16 @@ function siteCommand(
     options.integrations === undefined ? undefined : readIntegrations(options.integrations);
   const previous = previousSite(options.output);
 
-  const assembled = assembleSource(source, readText(source), HOST);
-  io.stdout(formatDiagnostics(source, assembled.diagnostics, options.format));
-  const code = exitCode(assembled.diagnostics, options.strict);
-  if (code !== EXIT.ok || assembled.value === undefined)
+  const text = readText(file);
+  const result = validateText(text);
+  io.stdout(formatDiagnostics(file, result.diagnostics, options.format));
+  const code = exitCode(result.diagnostics, options.strict);
+  const parsed = parseText(text);
+  if (code !== EXIT.ok || !result.dataset || !parsed.ok)
     return code === EXIT.ok ? EXIT.problems : code;
 
   try {
-    // A site written before is replaced only once the new dataset passed its checks.
+    // A site written before is replaced only once the new model passed its checks.
     for (const name of previous) rmSync(join(options.output, name), { recursive: true });
     cpSync(options.viewer, options.output, {
       recursive: true,
@@ -332,7 +266,7 @@ function siteCommand(
     const reason = (error as NodeJS.ErrnoException).code ?? 'unwritable';
     throw new FileError(`cannot write ${options.output} (${reason})`);
   }
-  writeText(join(options.output, SITE_DATASET), JSON.stringify(assembled.value));
+  writeText(join(options.output, SITE_DATASET), JSON.stringify(parsed.parsed.value));
   if (integrations !== undefined)
     writeText(
       join(options.output, SITE_INTEGRATIONS),
@@ -342,7 +276,7 @@ function siteCommand(
   if (options.format === 'text')
     io.stdout(
       `Wrote ${options.output}; serve it with a web server, since a page opened from the disk ` +
-        `cannot read its dataset\n`,
+        `cannot read its model\n`,
     );
   return EXIT.ok;
 }
@@ -411,17 +345,6 @@ function writeText(file: string, content: string): void {
     const reason = (error as NodeJS.ErrnoException).code ?? 'unwritable';
     throw new FileError(`cannot write ${file} (${reason})`);
   }
-}
-
-function serialize(value: unknown, source: string, output: string): string {
-  if (extname(output).toLowerCase() === '.json') return `${JSON.stringify(value, null, 2)}\n`;
-  const from = relative(dirname(resolve(output)), resolve(source))
-    .split(sep)
-    .join('/');
-  const header = `# Generated by "domain-map bundle" from ${from}. Do not edit; edit the source instead.\n`;
-  return (
-    header + stringify(value, { lineWidth: 0, blockQuote: 'literal', aliasDuplicateObjects: false })
-  );
 }
 
 function exitCode(diagnostics: readonly Diagnostic[], strict: boolean): number {

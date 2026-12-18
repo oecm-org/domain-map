@@ -1,4 +1,5 @@
 import type {
+  Oecm,
   Component,
   DataStore,
   Dataset,
@@ -9,7 +10,8 @@ import type {
   Interaction,
   Source,
   Step,
-} from '@domain-map/schema';
+} from '@domain-map/core';
+import { toOecm } from './oecm.ts';
 
 export interface GeneratorOptions {
   components: number;
@@ -50,6 +52,12 @@ const BASE_DATE = Date.parse('2026-10-01T00:00:00Z');
  * Builds a valid, deterministic dataset of roughly the requested size. Names are obviously
  * synthetic. The same options always produce the same dataset.
  */
+/** A synthetic OECM model of the given size; the same for the same options. */
+export function generateModel(options: GeneratorOptions): Oecm.OecmModel {
+  return toOecm(generateDataset(options));
+}
+
+/** A synthetic model in the shape of DomainMap's view model, as the scale tests read it. */
 export function generateDataset(options: GeneratorOptions): Dataset {
   const random = mulberry32(options.seed);
   const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
@@ -303,7 +311,6 @@ export function generateDataset(options: GeneratorOptions): Dataset {
   );
 
   return {
-    specVersion: '0.9',
     dataset: {
       id: `synthetic-${options.components}-${options.interactions}-${options.seed}`,
       name: `Synthetic dataset (${options.components} components, ${options.interactions} interactions)`,

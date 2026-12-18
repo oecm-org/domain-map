@@ -1,4 +1,4 @@
-import type { DocTarget, Document, Interaction } from '@domain-map/schema';
+import type { DocTarget, Document, Interaction } from '../view/types.ts';
 import { inspectDocument } from '../documents.ts';
 import { parseMarkdown, type Block, type Inline } from '../formats/markdown.ts';
 import { findType, isScalar, parseProto, type ProtoFile } from '../formats/protobuf.ts';

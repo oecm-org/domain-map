@@ -1,0 +1,20 @@
+# The smallest useful model: two components and one interaction between them.
+oecm: '1.0'
+id: minimal-example
+name: Minimal example
+components:
+  web-app:
+    name: Web app
+    summary: Lets customers browse and order books.
+    kind: web-client
+  orders-api:
+    name: Orders API
+    summary: Accepts and tracks orders.
+    kind: service
+interactions:
+  web-app-creates-order:
+    source: web-app
+    target: orders-api
+    name: Create order
+    protocol: http
+    pattern: request-response

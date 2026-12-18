@@ -1,4 +1,4 @@
-import type { DocTarget } from '@domain-map/schema';
+import type { DocTarget } from '../view/types.ts';
 import type { InspectedDocument } from '../documents.ts';
 import { isRecord } from '../guards.ts';
 import { joinPointer, resolvePointer } from '../pointer.ts';

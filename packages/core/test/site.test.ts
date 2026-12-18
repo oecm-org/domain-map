@@ -5,7 +5,7 @@ import { generateDataset } from '../../generator/src/generate.ts';
 import { buildModel, describeSite, NO_DOMAIN_PAGE, validateText } from '../src/index.ts';
 
 const source = readFileSync(
-  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
   'utf8',
 );
 const demo = validateText(source).dataset;

@@ -1,7 +1,8 @@
 # The viewer
 
-The viewer is a read-only web application. It opens one dataset at a time, from a file or
-the bundled demo, and validates it in the browser before showing it. Start it as described
+The viewer is a read-only web application. It opens one dataset at a time, an
+[OECM](model-reference.md) model from a file or one of the bundled demos, and validates it in
+the browser before showing it. Start it as described
 in the [README](../README.md#running-the-viewer).
 
 ## Views and their addresses
@@ -275,7 +276,7 @@ why not. The apps come from `integrations.json` next to the viewer's page:
 
 `format` is the sheet the app takes (`flashcards` or `quiz`) and `url` the app's page that
 receives it. The viewer's build lists two apps by default; a
-[site](#a-site-with-your-dataset) can list others, or none with an empty list. An app takes
+[site](#a-site-with-your-model) can list others, or none with an empty list. An app takes
 part by implementing the export protocol of ADR 0020: its page tells its opener that it is
 ready, receives the export with `postMessage`, and answers whether it took it.
 
@@ -571,7 +572,7 @@ and the overview offer **Open in LikeC4**, which opens the matching LikeC4 view 
 landscape, the domain when one domain is chosen, the environment in the deployment perspective,
 or the dynamic view of the flow's usual way.
 
-## A site with your dataset
+## A site with your model
 
 The viewer usually starts with a choice: a dataset file from the disk, or one of the demos. A
 team that describes its own system gives its readers a site instead, which opens that system's
@@ -579,14 +580,13 @@ dataset at once:
 
 ```sh
 npm run viewer:build
-npx domain-map site my-system.dataset.yaml --output site
+npx domain-map site my-system.oecm.yaml --output site
 ```
 
-- The site holds the built viewer, the dataset as `dataset.json` and nothing else: no demos, no
+- The site holds the built viewer, the model as `dataset.json` and nothing else: no demos, no
   start page and no **Open another**. The top bar shows the dataset's name.
-- The source is checked first, like `domain-map validate`; a dataset with errors writes no site.
-  A dataset in parts, or one whose contracts are separate files, is assembled as
-  `domain-map bundle` does.
+- The model is checked first, like `domain-map validate`; a model with errors writes no site.
+  It must be one resolved document, with its contract documents embedded.
 - Every address of the site shows the same dataset, so links can be shared as they are. An
   address with a `dataset` parameter, such as a link to a demo, also shows it.
 - Run the command again to update the site. It writes only into an empty directory or over a
@@ -613,7 +613,7 @@ How the viewer finds the dataset is in [ADR 0014](adr/0014-a-site-with-its-datas
   no telemetry, no remote fonts, scripts or images, and no automatic requests to URLs in a
   dataset. External links open only when clicked. To offer LikeC4 links, the viewer reads
   `likec4/views.json` from the server it was loaded from, once per page load, and a
-  [site](#a-site-with-your-dataset) reads its dataset from there too. The glossary reads
+  [site](#a-site-with-your-model) reads its dataset from there too. The glossary reads
   `integrations.json` from there in the same way.
 - **Open in** in the glossary opens a learning app's page, which is on another site, only when
   clicked, and hands that page the terms shown inside the browser. The app keeps them in the

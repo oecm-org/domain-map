@@ -1,20 +1,55 @@
 # flow-without-phases: a flow of more than ten steps without phases.
-specVersion: '0.9'
-dataset: { id: fixture, name: Flow without phases }
+oecm: "1.0"
+id: fixture
+name: Flow without phases
 components:
-  - { id: shop, name: Shop, kind: service }
+  shop:
+    name: Shop
+    kind: service
 flows:
-  - id: checkout
+  checkout:
     name: Check out
     steps:
-      - { type: action, id: s1, componentId: shop, description: One. }
-      - { type: action, id: s2, componentId: shop, description: Two. }
-      - { type: action, id: s3, componentId: shop, description: Three. }
-      - { type: action, id: s4, componentId: shop, description: Four. }
-      - { type: action, id: s5, componentId: shop, description: Five. }
-      - { type: action, id: s6, componentId: shop, description: Six. }
-      - { type: action, id: s7, componentId: shop, description: Seven. }
-      - { type: action, id: s8, componentId: shop, description: Eight. }
-      - { type: action, id: s9, componentId: shop, description: Nine. }
-      - { type: action, id: s10, componentId: shop, description: Ten. }
-      - { type: end, id: done, outcome: success }
+      - kind: action
+        id: s1
+        performer: shop
+        description: One.
+      - kind: action
+        id: s2
+        performer: shop
+        description: Two.
+      - kind: action
+        id: s3
+        performer: shop
+        description: Three.
+      - kind: action
+        id: s4
+        performer: shop
+        description: Four.
+      - kind: action
+        id: s5
+        performer: shop
+        description: Five.
+      - kind: action
+        id: s6
+        performer: shop
+        description: Six.
+      - kind: action
+        id: s7
+        performer: shop
+        description: Seven.
+      - kind: action
+        id: s8
+        performer: shop
+        description: Eight.
+      - kind: action
+        id: s9
+        performer: shop
+        description: Nine.
+      - kind: action
+        id: s10
+        performer: shop
+        description: Ten.
+      - kind: end
+        id: done
+        outcome: success

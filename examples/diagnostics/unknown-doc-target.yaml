@@ -1,29 +1,42 @@
 # unknown-doc-target: the operation, message or fragment does not exist in the document.
-specVersion: '0.9'
-dataset: { id: fixture, name: Unknown documentation target }
+oecm: "1.0"
+id: fixture
+name: Unknown documentation target
 components:
-  - { id: web, name: Web app, kind: web-client }
-  - { id: orders-api, name: Orders API, kind: service }
-  - { id: order-events, name: Order events, kind: channel }
+  web:
+    name: Web app
+    kind: web-client
+  orders-api:
+    name: Orders API
+    kind: service
+  order-events:
+    name: Order events
+    kind: channel
 interactions:
-  - id: create-order
-    sourceId: web
-    targetId: orders-api
+  create-order:
+    source: web
+    target: orders-api
     protocol: http
     pattern: request-response
-    targets:
-      - { documentId: orders-openapi, operationId: createOrder }
-      - { documentId: orders-openapi, method: delete, path: /orders }
-      - { documentId: orders-openapi, pointer: /components/schemas/Invoice }
-  - id: publish-order-cancelled
-    sourceId: orders-api
-    targetId: order-events
+    documentation:
+      - document: orders-openapi
+        operationId: createOrder
+      - document: orders-openapi
+        method: delete
+        path: /orders
+      - document: orders-openapi
+        pointer: /components/schemas/Invoice
+  publish-order-cancelled:
+    source: orders-api
+    target: order-events
     protocol: amqp
     pattern: publish-subscribe
-    targets:
-      - { documentId: orders-asyncapi, channel: orderEvents, message: orderCancelled }
+    documentation:
+      - document: orders-asyncapi
+        channel: orderEvents
+        message: orderCancelled
 documents:
-  - id: orders-openapi
+  orders-openapi:
     name: Orders API
     format: openapi
     content: |
@@ -37,7 +50,7 @@ documents:
       components:
         schemas:
           Order: { type: object }
-  - id: orders-asyncapi
+  orders-asyncapi:
     name: Order events
     format: asyncapi
     content: |

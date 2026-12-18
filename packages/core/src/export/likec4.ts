@@ -1,4 +1,4 @@
-import type { Component, DeploymentResource, Domain, Flow, Interaction } from '@domain-map/schema';
+import type { Component, DeploymentResource, Domain, Flow, Interaction } from '../view/types.ts';
 import { interactionStyle, summarizeCounts, type Count } from '../model/aggregate.ts';
 import { targetLabel } from '../model/contracts.ts';
 import type { DatasetModel } from '../model/model.ts';
@@ -224,14 +224,26 @@ const KEYWORDS = new Set([
   'xsmall',
 ]);
 
+/** The underscores that stand for each separator an ID can hold, one more for each. */
+const SEPARATORS: Record<string, string> = {
+  '-': '_',
+  _: '__',
+  '.': '___',
+  '/': '____',
+  '~': '_____',
+};
+
 /**
- * A LikeC4 name for a kebab-case ID: hyphens become underscores. A name that starts with a digit
- * gets "n__" in front and a keyword gets "_" behind; plain IDs never produce either, so two IDs
- * never share a name.
+ * A LikeC4 name for an ID. A model's IDs are lowercase letters and digits with single separators
+ * between them ("-", "_" or "." in a local ID, "/" after a namespace, "~" in the IDs DomainMap
+ * makes up): each separator becomes a run of underscores of its own length, so a kebab-case ID
+ * keeps its usual name ("ledger-service" is "ledger_service"). A name that starts with a digit
+ * gets "N_" in front and a keyword gets "_" behind; no ID makes an uppercase letter or a name
+ * that ends with "_", so two IDs never share a name.
  */
 export function likec4Name(id: string): string {
-  const name = id.replace(/-/g, '_');
-  if (/^[0-9]/.test(name)) return `n__${name}`;
+  const name = id.replace(/[-_./~]/g, (separator) => SEPARATORS[separator] ?? '_');
+  if (/^[0-9]/.test(name)) return `N_${name}`;
   return KEYWORDS.has(name.toLowerCase()) ? `${name}_` : name;
 }
 

@@ -1,4 +1,4 @@
-import type { DeploymentResource, Environment, Interaction } from '@domain-map/schema';
+import type { DeploymentResource, Environment, Interaction } from '../view/types.ts';
 import type { DatasetModel } from './model.ts';
 
 /** Where a component runs, as wide as it matters for a hybrid system. */

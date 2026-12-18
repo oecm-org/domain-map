@@ -13,7 +13,7 @@ import {
 } from '../src/index.ts';
 
 const source = readFileSync(
-  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
   'utf8',
 );
 const demo = validateText(source).dataset;
@@ -98,7 +98,6 @@ describe('where the demo runs', () => {
 describe('deployment without environments', () => {
   test('every deployment counts, and every interaction', () => {
     const dataset: Dataset = {
-      specVersion: '0.9',
       dataset: { id: 'tiny', name: 'Tiny' },
       components: [
         { id: 'app', name: 'App', kind: 'service' },
@@ -133,7 +132,6 @@ describe('deployment without environments', () => {
 
 describe('the places a component runs in', () => {
   const model = buildModel({
-    specVersion: '0.9',
     dataset: { id: 'places', name: 'Places' },
     environments: [
       { id: 'production', name: 'Production' },

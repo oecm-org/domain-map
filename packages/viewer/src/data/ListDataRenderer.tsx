@@ -462,6 +462,8 @@ function EntityLink({ id }: { id: string }) {
 
 function originLabel(snapshot: DataSnapshot): string {
   switch (snapshot.origin) {
+    case 'model':
+      return 'Model';
     case 'migrations':
       return 'Expected (migrations)';
     case 'export':
@@ -476,6 +478,8 @@ function originLabel(snapshot: DataSnapshot): string {
 function originText(snapshot: DataSnapshot): string {
   const basis = ORIGIN_BASIS[snapshot.origin];
   switch (snapshot.origin) {
+    case 'model':
+      return `The tables as the model describes them (${basis}).`;
     case 'migrations':
       return `Expected state according to the migration scripts (${basis}).`;
     case 'export':

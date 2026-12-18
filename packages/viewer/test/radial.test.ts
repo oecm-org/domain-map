@@ -17,7 +17,7 @@ import { frameAt, placements, settled } from '../src/graph/radial/tween.ts';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;

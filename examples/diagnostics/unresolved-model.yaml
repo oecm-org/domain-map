@@ -1,0 +1,11 @@
+# unresolved-model: the model includes other documents or nests other models. DomainMap reads one
+# resolved document, such as the normalized form that an OECM tool writes.
+oecm: '1.0'
+name: Unresolved model
+models:
+  - ./billing.oecm.yaml
+components:
+  api:
+    name: API
+    kind: service
+    description: { $includeText: ./api.md }

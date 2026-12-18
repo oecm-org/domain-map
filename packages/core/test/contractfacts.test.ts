@@ -8,13 +8,13 @@ import {
   contractTargetOf,
   describeContracts,
   operationSourceLines,
-  validateDataset,
   validateText,
 } from '../src/index.ts';
+import { validateView } from './view.ts';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;
@@ -149,8 +149,7 @@ describe('the contract facts of the demo', () => {
 
 /** The contract facts of a small dataset, which must validate like any other. */
 function factsOf(parts: Record<string, unknown>) {
-  const result = validateDataset({
-    specVersion: '0.9',
+  const result = validateView({
     dataset: { id: 'test', name: 'Test' },
     ...parts,
   });

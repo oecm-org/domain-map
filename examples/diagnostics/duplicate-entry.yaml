@@ -1,20 +1,28 @@
 # duplicate-entry: something is listed twice where it must be unique.
-specVersion: '0.9'
-dataset: { id: fixture, name: Duplicate entry }
+oecm: "1.0"
+id: fixture
+name: Duplicate entry
 components:
-  - { id: orders-db, name: Orders database, kind: data-store }
+  orders-db:
+    name: Orders database
+    kind: data-store
 dataStores:
-  - id: orders-store
-    componentId: orders-db
+  orders-store:
     engine: postgresql
-    entities:
-      - { id: orders-table, name: orders }
-    snapshots:
-      - id: orders-migrations
-        origin: migrations
-        structures:
-          - entityId: orders-table
-            fields:
-              - { name: id, type: uuid }
-              - { name: id, type: bigint }
-          - entityId: orders-table
+    provider: orders-db
+tables:
+  orders-table:
+    store: orders-store
+    name: orders
+dataSnapshots:
+  orders-migrations:
+    store: orders-store
+    origin: expected
+    tables:
+      - table: orders-table
+        columns:
+          - name: id
+            type: uuid
+          - name: id
+            type: bigint
+      - table: orders-table

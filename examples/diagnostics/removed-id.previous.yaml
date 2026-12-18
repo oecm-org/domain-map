@@ -1,7 +1,14 @@
 # The previous revision that removed-id.yaml is compared with.
-specVersion: '0.9'
-dataset: { id: fixture, name: Removed ID }
+oecm: "1.0"
+id: fixture
+name: Removed ID
 components:
-  - { id: api, name: API, kind: service }
-  - { id: legacy-worker, name: Legacy worker, kind: job }
-  - { id: order-service, name: Order service, kind: service }
+  api:
+    name: API
+    kind: service
+  legacy-worker:
+    name: Legacy worker
+    kind: job
+  order-service:
+    name: Order service
+    kind: service
