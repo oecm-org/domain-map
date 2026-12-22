@@ -131,7 +131,8 @@ function versionDiagnostic(value: unknown): Diagnostic | undefined {
  */
 function unresolvedDiagnostics(value: unknown): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
-  const hint = 'resolve the model first, for example into its normalized form with an OECM tool';
+  const hint =
+    "resolve the model first, for example with 'oecm export --format oecm' of the OECM tooling";
   if (isRecord(value) && 'models' in value)
     diagnostics.push(
       createDiagnostic('unresolved-model', '/models', `the model nests other models; ${hint}`),

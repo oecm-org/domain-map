@@ -23,7 +23,8 @@ components:
 
 - **One resolved document.** DomainMap reads a single JSON or YAML document. `models` (a list of
   other models) and `$include` or `$includeText` anywhere outside an `x-` member are reported as
-  `unresolved-model`: resolve them first. Contract documents are embedded as `documents` with
+  `unresolved-model`: resolve them first, for example with `oecm export --format oecm` of the
+  [reference tooling](https://github.com/apostx/oecm-tools). Contract documents are embedded as `documents` with
   their `content`.
 - **Both forms.** A model with a `namespace` has local keys (`ledger-service`), and its
   references may be local (`ledger-service`), qualified (`payments/ledger-service`) or at the

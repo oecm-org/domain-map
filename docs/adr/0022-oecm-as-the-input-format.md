@@ -88,6 +88,6 @@ Chosen option: 3.
 - Bad: what OECM says beyond the views, such as people, groups, owners, endpoints and checks, is
   read but not shown. It stays in the model for other tools.
 - Neutral: the parts of a dataset ([ADR 0010](0010-a-dataset-in-parts.md)) and the `bundle`
-  command are gone; a model in several files is resolved into one before DomainMap reads it, for example with the tools of OECM.
+  command are gone; a model in several files is resolved into one before DomainMap reads it, for example with the [reference tooling of OECM](https://github.com/apostx/oecm-tools).
 - Neutral: a later version of OECM needs its schemas copied and, where it changes members, the
   reader updated.
