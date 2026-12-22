@@ -7,8 +7,8 @@ date. DomainMap reads models of the
 is uncertain, how to check the result, and how to update a model from the commits that changed
 since the last run. Give it to the agent together with the [producer guide](producer-guide.md),
 the [model reference](model-reference.md) and the
-[schemas](../packages/schema/spec/oecm-1.0/model.schema.json). The producer guide and the
-schemas are the authority on the model; this page is about the process.
+[schemas](../packages/schema/spec/oecm-1.0/model.schema.json) of the version of the model. The
+producer guide and the schemas are the authority on the model; this page is about the process.
 [A prompt](#a-prompt-to-start-with) at the end starts a run.
 
 ## Before the run
@@ -174,7 +174,7 @@ You are documenting a software system as an OECM 1.0 model that DomainMap shows.
 
 Read docs/agent-guide.md, docs/producer-guide.md and docs/model-reference.md in
 <path to a DomainMap checkout>. The schemas in packages/schema/spec/oecm-1.0 are the authority
-on the model.
+on the model (those in oecm-1.1 for a model that states 1.1).
 
 The repositories are checked out under <folder>: <repository names>. The model is
 <model folder>/<system>.oecm.yaml; write only in <model folder>. Run the command-line tool as

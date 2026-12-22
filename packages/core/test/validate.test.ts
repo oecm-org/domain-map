@@ -19,14 +19,90 @@ describe('validateModel', () => {
     expect(validateText('oecm: 1.0\nname: A\n').diagnostics.map((item) => item.message)).toEqual([
       "oecm must be a string; write oecm: '1.0'",
     ]);
+    expect(validateText('oecm: 1.1\nname: A\n').diagnostics.map((item) => item.message)).toEqual([
+      "oecm must be a string; write oecm: '1.1'",
+    ]);
     expect(codes({ name: 'A' })).toEqual(['missing-version']);
+    expect(codes({ oecm: '1.2' })).toEqual(['unsupported-version']);
     expect(codes({ oecm: '2.0' })).toEqual(['unsupported-version']);
+  });
+
+  it('shows a model of 1.0 the same when it states 1.1', () => {
+    const [before, after] = [validateModel(base), validateModel({ ...base, oecm: '1.1' })];
+    expect(before.diagnostics).toEqual(after.diagnostics);
+    expect(after.dataset).toBeDefined();
+    expect(after.dataset).toEqual(before.dataset);
+  });
+
+  it('reads what 1.1 adds, and refuses it in a model of 1.0', () => {
+    const model: Oecm.OecmModel = {
+      ...base,
+      oecm: '1.1',
+      aiResources: { review: { name: 'Code review', kind: 'skill', system: 'shop' } },
+      systems: { shop: { name: 'Shop' } },
+      interfaces: { tools: { name: 'Tools', provider: 'api', protocol: 'mcp' } },
+      interactions: { asks: { source: 'web', target: 'tools', protocol: 'mcp' } },
+      deployments: {
+        local: {
+          component: 'api',
+          endpoints: [{ command: 'npx -y @example/tools', transport: 'stdio', interface: 'tools' }],
+        },
+      },
+      relationships: { uses: { source: 'web', target: 'review', type: 'uses' } },
+      topics: { orders: { name: 'Orders', memberOrder: ['order'] } },
+      terms: {
+        order: {
+          name: 'Order',
+          definition: 'What a customer buys.',
+          topics: ['orders'],
+          notes: ['Not a task.'],
+          translations: [{ language: 'de', name: 'Bestellung' }],
+        },
+      },
+    };
+    const result = validateModel(model);
+    expect(result.diagnostics.filter((item) => item.severity === 'error')).toEqual([]);
+    expect(result.dataset?.interactions?.[0]?.protocol).toBe('mcp');
+    expect(result.dataset?.glossary?.[0]?.term).toBe('Order');
+
+    const earlier = validateModel({ ...model, oecm: '1.0' });
+    expect(earlier.dataset).toBeUndefined();
+    expect(earlier.diagnostics.map((item) => [item.code, item.path])).toEqual([
+      ['schema-violation', '/aiResources'],
+      ['schema-violation', '/deployments/local/endpoints/0/command'],
+      ['schema-violation', '/deployments/local/endpoints/0/transport'],
+      ['schema-violation', '/terms/order/notes'],
+      ['schema-violation', '/terms/order/translations'],
+      ['schema-violation', '/topics/orders/memberOrder'],
+    ]);
+    expect(earlier.diagnostics[0]?.message).toBe(
+      "'aiResources' came with OECM 1.1, and the model states 1.0; write oecm: '1.1' to use it",
+    );
+  });
+
+  it('wants a URL or, in 1.1, a command of an endpoint, not both', () => {
+    const messages = (oecm: '1.0' | '1.1', endpoint: Oecm.Endpoint) =>
+      validateModel({
+        ...base,
+        oecm,
+        deployments: { local: { component: 'api', endpoints: [endpoint] } },
+      })
+        .diagnostics.filter((item) => item.severity === 'error')
+        .map((item) => item.message);
+    const url = 'https://api.example.com';
+    expect(messages('1.0', { url })).toEqual([]);
+    expect(messages('1.0', {})).toEqual(["missing required property 'url'"]);
+    expect(messages('1.1', { command: 'npx -y @example/tools' })).toEqual([]);
+    expect(messages('1.1', {})).toEqual(["missing required property 'url' or 'command'"]);
+    expect(messages('1.1', { url, command: 'npx -y @example/tools' })).toEqual([
+      "cannot have both 'url' and 'command'",
+    ]);
   });
 
   it('says what a dataset of DomainMap 0.9 is', () => {
     const [diagnostic] = validateModel({ specVersion: '0.9', dataset: { id: 'a' } }).diagnostics;
     expect(diagnostic?.code).toBe('unsupported-version');
-    expect(diagnostic?.message).toContain('DomainMap now reads OECM 1.0 models');
+    expect(diagnostic?.message).toContain('DomainMap now reads OECM 1.0 and 1.1 models');
   });
 
   it('refuses includes and nested models, which an OECM tool resolves', () => {

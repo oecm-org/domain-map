@@ -7,7 +7,7 @@ flows, contracts and data structures. Start with the [README](README.md),
 ## Rules that always apply
 
 - **OECM is read, not owned.** DomainMap depends on no OECM package or tool. The schemas are a
-  copy in `packages/schema/spec/oecm-1.0`, the types are written by hand, and the reader in
+  copy in `packages/schema/spec`, the types are written by hand, and the reader in
   `packages/core/src/oecm` builds the view model the views use
   ([ADR 0022](docs/adr/0022-oecm-as-the-input-format.md)). The former dataset format is not
   read.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHAPES, validateStructure, type OecmModel } from '../src/index.ts';
+import { OECM_VERSIONS, SHAPES, validateStructure, type OecmModel } from '../src/index.ts';
 
 const minimal: OecmModel = {
   oecm: '1.0',
@@ -158,8 +158,10 @@ describe('the OECM schemas', () => {
     ).toContainEqual(['unevaluatedProperties', '/components/api']);
   });
 
-  it('accept version 1.0 only', () => {
-    expect(keywords({ ...minimal, oecm: '1.1' })).toContainEqual(['const', '/oecm']);
+  it('accept versions 1.0 and 1.1 only', () => {
+    for (const oecm of OECM_VERSIONS) expect(validateStructure({ ...minimal, oecm })).toEqual([]);
+    for (const oecm of ['0.1', '1.2'])
+      expect(keywords({ ...minimal, oecm })).toContainEqual(['enum', '/oecm']);
   });
 
   it('accept the qualified keys of the normalized form, and no other keys', () => {
@@ -184,6 +186,21 @@ describe('the shape map', () => {
     const root = SHAPES[0];
     const collection = SHAPES[root?.p?.['components']?.[0] ?? -1];
     expect(collection?.k).toBe('component');
+  });
+
+  it('names the members that 1.1 adds', () => {
+    expect(SHAPES[0]?.n).toEqual(['aiResources']);
+    const added = new Set(SHAPES.flatMap((shape) => shape.n ?? []));
+    expect([...added].sort()).toEqual([
+      'aiResources',
+      'command',
+      'dbml',
+      'memberOrder',
+      'notes',
+      'tags',
+      'translations',
+      'transport',
+    ]);
   });
 
   it('names the entity types that each reference may point to', () => {

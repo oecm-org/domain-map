@@ -1,4 +1,4 @@
-import { OECM_VERSION, type OecmModel } from '@domain-map/schema';
+import { OECM_VERSIONS, type OecmModel } from '@domain-map/schema';
 import { removedIdDiagnostics } from './compare.ts';
 import {
   createDiagnostic,
@@ -92,6 +92,10 @@ function toModel(diagnostic: Diagnostic, pointers: PointerMap): Diagnostic {
   return moved;
 }
 
+/** The versions in words, and the one that messages give as an example: the earliest. */
+const VERSIONS = OECM_VERSIONS.join(' and ');
+const [FIRST_VERSION] = OECM_VERSIONS;
+
 function versionDiagnostic(value: unknown): Diagnostic | undefined {
   if (!isRecord(value)) {
     return createDiagnostic('schema-violation', '', 'an OECM model must be an object');
@@ -101,27 +105,29 @@ function versionDiagnostic(value: unknown): Diagnostic | undefined {
       return createDiagnostic(
         'unsupported-version',
         '/specVersion',
-        `this is a dataset of DomainMap ${String(value['specVersion'])}; DomainMap now reads OECM ${OECM_VERSION} models: write the model in OECM, with oecm: '${OECM_VERSION}'`,
+        `this is a dataset of DomainMap ${String(value['specVersion'])}; DomainMap now reads OECM ${VERSIONS} models: write the model in OECM, with oecm: '${FIRST_VERSION}'`,
       );
     return createDiagnostic(
       'missing-version',
       '',
-      `missing 'oecm': an OECM model states its version, such as oecm: '${OECM_VERSION}'`,
+      `missing 'oecm': an OECM model states its version, such as oecm: '${FIRST_VERSION}'`,
     );
   }
   const version = value['oecm'];
-  if (version === OECM_VERSION) return undefined;
+  const versions: readonly string[] = OECM_VERSIONS;
+  if (typeof version === 'string' && versions.includes(version)) return undefined;
   // YAML reads an unquoted 1.0 as the number 1.
-  if (typeof version === 'number' && version === Number(OECM_VERSION))
+  const meant = versions.find((item) => version === Number(item));
+  if (meant !== undefined)
     return createDiagnostic(
       'schema-violation',
       '/oecm',
-      `oecm must be a string; write oecm: '${OECM_VERSION}'`,
+      `oecm must be a string; write oecm: '${meant}'`,
     );
   return createDiagnostic(
     'unsupported-version',
     '/oecm',
-    `OECM version '${String(version)}' is not supported; this version of DomainMap reads ${OECM_VERSION}`,
+    `OECM version '${String(version)}' is not supported; this version of DomainMap reads ${VERSIONS}`,
   );
 }
 

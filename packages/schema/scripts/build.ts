@@ -1,12 +1,16 @@
-// Builds what DomainMap needs to read OECM 1.0 models from the local copy of the OECM JSON
-// Schemas in spec/oecm-1.0: the standalone validator, the map of where entities and references
-// are. The TypeScript types are written by hand in src/oecm.ts. Run with `npm run build:schema`; the outputs are committed.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Builds what DomainMap needs to read OECM models from the local copy of the OECM JSON Schemas in
+// spec: the standalone validator, and the map of where entities and references are. Both come from
+// the latest minor version, which only adds to the earlier one and so describes its models too; the
+// map also names the members that it adds. The TypeScript types are written by hand in src/oecm.ts.
+// Run with `npm run build:schema`; the outputs are committed.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import standaloneModule from 'ajv/dist/standalone/index.js';
 
-const OECM_VERSION = '1.0';
+const OECM_VERSION = '1.1';
+/** The version before, whose models are read as well. */
+const EARLIER_VERSION = '1.0';
 const root = join(import.meta.dirname, '..');
 const specDir = join(root, 'spec', `oecm-${OECM_VERSION}`);
 const generatedDir = join(root, 'src', 'generated');
@@ -21,6 +25,7 @@ const FILES = [
     'avro',
     'backstage',
     'calm',
+    'dbml',
     'graphql',
     'json-schema',
     'openapi',
@@ -38,6 +43,7 @@ const FILES = [
     'data',
     'contracts',
     'knowledge',
+    'ai',
     'glossary',
     'documents',
     'flows',
@@ -93,7 +99,7 @@ const schemas = new Map<string, Json>(
  */
 function forReading(schema: Json): Json {
   const id = String(schema['$id']);
-  if (id === `${BASE}core.schema.json`) {
+  if (id.endsWith('/core.schema.json')) {
     const defs = schema['$defs'] as Json;
     defs['qualifiedId'] = {
       description:
@@ -103,7 +109,7 @@ function forReading(schema: Json): Json {
       maxLength: 164,
     };
   }
-  if (id === `${BASE}model.schema.json`) {
+  if (id.endsWith('/model.schema.json')) {
     const model = (schema['$defs'] as Record<string, Json>)['model'] as Json;
     (model['properties'] as Json)['nestedModels'] = {
       description: 'What the nested models say about themselves, in the normalized form.',
@@ -124,13 +130,47 @@ function forReading(schema: Json): Json {
   return schema;
 }
 
+/**
+ * Schema files of what DomainMap does not read: the format blocks, which only exporters use, and
+ * the views and styles, which other viewers draw. The validator only checks that they are
+ * objects, which keeps it small enough for the viewer's first load.
+ */
+const LOOSE = ['formats/', 'modules/views.schema.json'];
+
+/**
+ * Marks the members that a schema has and that of the earlier version does not, as
+ * `x-oecm-added`. What is new as a whole, such as a module, is marked where it is used.
+ */
+function markAdded(schema: unknown, earlier: unknown): void {
+  if (schema === null || typeof schema !== 'object') return;
+  if (earlier === null || typeof earlier !== 'object') return;
+  const [node, before] = [schema as Json, earlier as Json];
+  if (isObject(node['properties']) && isObject(before['properties'])) {
+    const known = before['properties'];
+    const added = Object.keys(node['properties']).filter((name) => !Object.hasOwn(known, name));
+    if (added.length > 0) node['x-oecm-added'] = added;
+  }
+  for (const [name, child] of Object.entries(node)) markAdded(child, before[name]);
+}
+
+function isObject(value: unknown): value is Json {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+for (const [file, schema] of schemas) {
+  const path = join(root, 'spec', `oecm-${EARLIER_VERSION}`, file);
+  if (!existsSync(path) || LOOSE.some((prefix) => file.startsWith(prefix))) continue;
+  markAdded(schema, forReading(JSON.parse(readFileSync(path, 'utf8'))));
+}
+
 // ---------------------------------------------------------------------------------------------
-// The shape map: where entities and references are, for the checks after the schema.
+// The shape map: where entities, references and added members are, for the checks after the schema.
 
 interface Shape {
   r?: string[];
   c?: true;
   k?: string;
+  n?: string[];
   p?: Record<string, number[]>;
   a?: number[];
   i?: number[];
@@ -178,6 +218,8 @@ function writeShapes(): void {
       if (annotation.containment) shape.c = true;
     }
     if (typeof node['x-oecm-collection'] === 'string') shape.k = node['x-oecm-collection'];
+    for (const name of (node['x-oecm-added'] as string[] | undefined) ?? [])
+      if (!shape.n?.includes(name)) shape.n = [...(shape.n ?? []), name];
     if (typeof node['$ref'] === 'string') {
       const target = resolve(node['$ref'], base);
       collect(target.node, target.base, shape, seen);
@@ -205,8 +247,11 @@ function writeShapes(): void {
 
   shapeOf(schemas.get('model.schema.json')!, `${BASE}model.schema.json`);
 
-  // Only shapes that lead to an entity or a reference are kept, renumbered, the model first.
-  const keep = shapes.map((shape) => shape.r !== undefined || shape.k !== undefined);
+  // Only shapes that lead to an entity, a reference or an added member are kept, renumbered, the
+  // model first.
+  const keep = shapes.map(
+    (shape) => shape.r !== undefined || shape.k !== undefined || shape.n !== undefined,
+  );
   for (let changed = true; changed;) {
     changed = false;
     shapes.forEach((shape, index) => {
@@ -237,6 +282,7 @@ function writeShapes(): void {
     if (shape.r) result.r = shape.r;
     if (shape.c) result.c = true;
     if (shape.k) result.k = shape.k;
+    if (shape.n) result.n = shape.n;
     const members = Object.entries(shape.p ?? {}).flatMap(([name, list]) => {
       const renumbered = renumber(list);
       return renumbered ? [[name, renumbered] as const] : [];
@@ -253,7 +299,8 @@ function writeShapes(): void {
     join(generatedDir, 'shapes.ts'),
     `${banner}
 // Where the entities and references of a model are, as the x-oecm-collection and x-oecm-ref
-// annotations of the schemas say: one entry per schema node that leads to one, the model first.
+// annotations of the schemas say, and the members that OECM ${OECM_VERSION} adds to ${EARLIER_VERSION}: one entry per
+// schema node that leads to one, the model first.
 
 export interface Shape {
   /** The entity types a reference here may point to; an empty list means any. */
@@ -262,6 +309,8 @@ export interface Shape {
   readonly c?: true;
   /** A collection of entities of this type. */
   readonly k?: string;
+  /** Members that OECM ${OECM_VERSION} adds, which a model of ${EARLIER_VERSION} cannot have. */
+  readonly n?: readonly string[];
   /** Members, by name: the shapes that apply to each. */
   readonly p?: Readonly<Record<string, readonly number[]>>;
   /** The shapes of the members not named in p. */
@@ -332,13 +381,6 @@ function selfContained(code: string): string {
     );
   return `${inlined}\n${UCS2LENGTH}\n${DEEP_EQUAL}`;
 }
-
-/**
- * Schema files of what DomainMap does not read: the format blocks, which only exporters use, and
- * the views and styles, which other viewers draw. The validator only checks that they are
- * objects, which keeps it small enough for the viewer's first load.
- */
-const LOOSE = ['formats/', 'modules/views.schema.json'];
 
 /** Patterns that stand for the formats of the schemas, so that the validator needs no library. */
 const FORMAT_PATTERNS: Record<string, string | undefined> = {

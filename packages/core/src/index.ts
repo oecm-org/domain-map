@@ -1,4 +1,4 @@
-export { OECM_VERSION } from '@domain-map/schema';
+export { OECM_VERSIONS } from '@domain-map/schema';
 export type * as Oecm from '@domain-map/schema';
 export type * from './view/types.ts';
 export {

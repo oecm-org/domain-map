@@ -1,5 +1,5 @@
-// TypeScript types of the OECM 1.0 models that DomainMap reads: one resolved document, as written
-// or in the normalized form. They follow the schemas in spec/oecm-1.0, member for member, for the
+// TypeScript types of the OECM 1.0 and 1.1 models that DomainMap reads: one resolved document, as written
+// or in the normalized form. They follow the schemas in spec/oecm-1.1, member for member, for the
 // modules DomainMap shows; the contracts and views modules are kept as plain entities. Written by
 // hand, as the schemas compose entity types in a way that type generators do not follow; the
 // schema tests check a model that uses every module against both.
@@ -222,7 +222,12 @@ export interface Resource extends OwnedEntity {
 }
 
 export interface Endpoint extends Extensions {
-  url: string;
+  /** An endpoint has a URL or, from 1.1 on, a command that starts a local server. */
+  url?: string;
+  /** From 1.1 on. */
+  command?: string;
+  /** From 1.1 on. */
+  transport?: string;
   interface?: Reference;
   variables?: Record<string, { default: string; enum?: string[]; description?: Markdown }>;
 }
@@ -356,12 +361,16 @@ export interface Relation extends Inner {
   enforced?: boolean;
   onDelete?: ReferentialAction;
   onUpdate?: ReferentialAction;
+  /** From 1.1 on. */
+  tags?: string[];
   properties?: Record<string, unknown>;
 }
 
 export interface Derivation extends Inner {
   from: ({ table: Reference; sourceColumns?: string[]; columns?: string[] } & Extensions)[];
   description?: Markdown;
+  /** From 1.1 on. */
+  tags?: string[];
   properties?: Record<string, unknown>;
 }
 
@@ -514,15 +523,46 @@ export interface Flow extends OwnedEntity {
 
 // Glossary ------------------------------------------------------------------------------------
 
+/** Labels and texts in a further language. From 1.1 on. */
+export interface Translation extends Extensions {
+  language: string;
+  name?: string;
+  aliases?: string[];
+  summary?: Markdown;
+  description?: Markdown;
+  notes?: Markdown[];
+}
+
+/** Those of a term, which has more texts. From 1.1 on. */
+export interface TermTranslation extends Translation {
+  abbreviation?: string;
+  hiddenLabels?: string[];
+  definition?: Markdown;
+  usage?: Markdown;
+  history?: Markdown;
+  editorialNote?: Markdown;
+  examples?: string[];
+}
+
 export interface Glossary extends OwnedEntity {
   domain?: Reference;
   reviewers?: Reference[];
   exclusive?: boolean;
+  /** From 1.1 on. */
+  notes?: Markdown[];
+  /** From 1.1 on. */
+  translations?: Translation[];
 }
 
 export interface Topic extends Entity {
   glossary?: Reference;
   parent?: Reference;
+  /** From 1.1 on. */
+  notes?: Markdown[];
+  /** From 1.1 on. */
+  translations?: Translation[];
+  /** The members of the topic in order. From 1.1 on. */
+  memberOrder?: Reference[];
 }
 
 export interface Term extends OwnedEntity {
@@ -535,6 +575,10 @@ export interface Term extends OwnedEntity {
   editorialNote?: Markdown;
   usage?: Markdown;
   examples?: string[];
+  /** From 1.1 on. */
+  notes?: Markdown[];
+  /** From 1.1 on. */
+  translations?: TermTranslation[];
   topics?: Reference[];
   scope?: 'common' | 'industry' | 'company';
   level?: 'basic' | 'intermediate' | 'advanced' | 'expert';
@@ -567,7 +611,7 @@ export type Collection<T> = Record<Id, T>;
 
 export interface OecmModel extends Extensions {
   $schema?: string;
-  oecm: '1.0';
+  oecm: '1.0' | '1.1';
   id?: string;
   name?: string;
   title?: string;
@@ -610,6 +654,8 @@ export interface OecmModel extends Extensions {
   documents?: Collection<Document>;
   views?: Collection<OtherEntity>;
   styles?: Collection<OtherEntity>;
+  /** From 1.1 on. */
+  aiResources?: Collection<OtherEntity>;
   glossaries?: Collection<Glossary>;
   topics?: Collection<Topic>;
   terms?: Collection<Term>;

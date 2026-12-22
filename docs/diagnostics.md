@@ -10,14 +10,14 @@ fixing structural errors can reveal further problems.
 
 ## Reading and structure
 
-| Code                  | Severity | Meaning and fix                                                                                                                                                                                        |
-| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `parse-error`         | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax.                                                                                                     |
-| `duplicate-key`       | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.                                                                                                             |
-| `missing-version`     | error    | The document has no `oecm` member. Start the model with `oecm: '1.0'`.                                                                                                                                 |
-| `unsupported-version` | error    | `oecm` names a version this version of DomainMap does not read, or the file is a dataset of the former DomainMap format (`specVersion`), which is no longer read. Write the model in OECM 1.0.         |
-| `unresolved-model`    | error    | The model lists other `models`, or uses `$include` or `$includeText`. DomainMap reads one resolved document: resolve the model first and embed contract documents as `documents` with their `content`. |
-| `schema-violation`    | error    | The model does not match the OECM schemas: missing or unknown members, wrong types or values. Also a key with `/` in a model that has a `namespace`, whose keys are local.                             |
+| Code                  | Severity | Meaning and fix                                                                                                                                                                                                                       |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parse-error`         | error    | The text is not valid JSON or YAML, uses custom tags, or expands too many aliases. Fix the syntax.                                                                                                                                    |
+| `duplicate-key`       | error    | A mapping repeats a key; parsers would silently keep only one value. Remove or rename one.                                                                                                                                            |
+| `missing-version`     | error    | The document has no `oecm` member. Start the model with `oecm: '1.0'`.                                                                                                                                                                |
+| `unsupported-version` | error    | `oecm` names a version this version of DomainMap does not read, or the file is a dataset of the former DomainMap format (`specVersion`), which is no longer read. Write the model in OECM 1.0 or 1.1.                                 |
+| `unresolved-model`    | error    | The model lists other `models`, or uses `$include` or `$includeText`. DomainMap reads one resolved document: resolve the model first and embed contract documents as `documents` with their `content`.                                |
+| `schema-violation`    | error    | The model does not match the OECM schemas: missing or unknown members, wrong types or values, or a member that came with 1.1 in a model that states 1.0. Also a key with `/` in a model that has a `namespace`, whose keys are local. |
 
 ## Identifiers and references
 

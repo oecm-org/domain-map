@@ -58,7 +58,7 @@ from commit messages. While the version is below 1.0, breaking changes increase 
 minor version.
 
 DomainMap reads models of OECM, whose version (`oecm`) is that of the OECM specification. Which
-versions DomainMap reads is recorded in [ADR 0022](docs/adr/0022-oecm-as-the-input-format.md)
+versions DomainMap reads is recorded in [ADR 0023](docs/adr/0023-minor-versions-of-oecm.md)
 and in the [model reference](docs/model-reference.md).
 
 ## Branches

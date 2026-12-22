@@ -105,6 +105,29 @@ test.describe('@shared journeys', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Minimal example' })).toBeVisible();
   });
 
+  test('opens a model of OECM 1.1 that uses what the version adds', async ({ page }) => {
+    const model = {
+      oecm: '1.1',
+      name: 'Tools',
+      components: { agent: { name: 'Agent' }, server: { name: 'Tool server' } },
+      interfaces: { tools: { provider: 'server', protocol: 'mcp' } },
+      interactions: { asks: { source: 'agent', target: 'tools', protocol: 'mcp' } },
+      aiResources: { review: { name: 'Code review', kind: 'skill' } },
+    };
+    const openModel = (oecm: string) =>
+      page.locator('input[type=file]').setInputFiles({
+        name: 'tools.oecm.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ ...model, oecm })),
+      });
+    await page.goto('/');
+    await openModel('1.1');
+    await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
+    await page.goto('/');
+    await openModel('1.0');
+    await expect(page.getByRole('table')).toContainText("'aiResources' came with OECM 1.1");
+  });
+
   test('reports validation errors and can open the dataset anyway', async ({ page }) => {
     await page.goto('/');
     await page

@@ -98,9 +98,10 @@ interactions:
     pattern: request-response
 ```
 
-Quote the version in YAML: `oecm: 1.0` would be read as a number. YAML is easier to write and
-review by hand; JSON is easier to generate. Name the file `<system>.oecm.yaml` or
-`<system>.oecm.json`.
+Quote the version in YAML: `oecm: 1.0` would be read as a number. DomainMap reads models of 1.0 and
+1.1 and shows both the same; state `'1.1'` only when the model needs what that version adds. YAML is
+easier to write and review by hand; JSON is easier to generate. Name the file `<system>.oecm.yaml`
+or `<system>.oecm.json`.
 
 Check a model with the command-line tool, after `npm install` in this repository:
 
@@ -125,7 +126,8 @@ npx domain-map validate resolved/oecm.json
 
 Editors that understand JSON Schema complete and explain the members as you type when they know
 the schema. Point them at
-[packages/schema/spec/oecm-1.0/model.schema.json](../packages/schema/spec/oecm-1.0/model.schema.json):
+[packages/schema/spec/oecm-1.0/model.schema.json](../packages/schema/spec/oecm-1.0/model.schema.json),
+or at the one in [oecm-1.1](../packages/schema/spec/oecm-1.1/model.schema.json) for a model of 1.1:
 in a YAML file in Visual Studio Code (with the YAML extension) with a first line
 `# yaml-language-server: $schema=<path to the schema>`, or in the editor's settings for
 `*.oecm.yaml` files. DomainMap tools never fetch a schema URL.
