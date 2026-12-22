@@ -1,4 +1,4 @@
-import type { Dataset, Document, DocTarget } from '@domain-map/schema';
+import type { Dataset, Document, DocTarget } from './view/types.ts';
 import { parseDocument } from 'yaml';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
 import { isRecord } from './guards.ts';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes the marketplace demo dataset, which the viewer offers among its demos.
+// Writes the marketplace demo model, which the viewer offers among its demos.
 // Usage: node packages/generator/src/marketplace-main.ts [--output <file>]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +17,7 @@ const { values } = parseArgs({
         '..',
         'examples',
         'marketplace',
-        'marketplace.dataset.yaml',
+        'marketplace.oecm.yaml',
       ),
     },
   },

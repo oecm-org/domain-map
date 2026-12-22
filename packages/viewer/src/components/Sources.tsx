@@ -1,5 +1,5 @@
 import { sourceAgeInDays, type DatasetModel } from '@domain-map/core';
-import type { Source } from '@domain-map/schema';
+import type { Source } from '@domain-map/core';
 import { ExternalLink } from './links.tsx';
 
 /** What a source is, in a few words: the repository and path, or its description. */

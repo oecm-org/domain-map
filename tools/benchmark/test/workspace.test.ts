@@ -22,16 +22,16 @@ describe('a workspace', () => {
     expect(all).toContain('repos/ledger/docs/provider/settlement-file.md');
     expect(all.filter((file) => !file.startsWith('repos/'))).toEqual([]);
     expect(all.some((file) => /dataset|domain-map/i.test(file))).toBe(false);
-    expect(
-      all.some((file) => readFileSync(join(workspace, file), 'utf8').includes('specVersion')),
-    ).toBe(false);
+    expect(all.some((file) => /^oecm:/m.test(readFileSync(join(workspace, file), 'utf8')))).toBe(
+      false,
+    );
     removeWorkspace(workspace);
     expect(existsSync(workspace)).toBe(false);
   });
 
   it('adds the dataset beside the repositories in the dataset arm', () => {
     const workspace = prepareWorkspace(system, armById('dataset'), parent);
-    expect(readFileSync(join(workspace, 'domain-map', 'wallet.dataset.yaml'), 'utf8')).toBe(
+    expect(readFileSync(join(workspace, 'domain-map', 'wallet.oecm.yaml'), 'utf8')).toBe(
       readFileSync(system.dataset, 'utf8'),
     );
     removeWorkspace(workspace);
@@ -43,7 +43,7 @@ describe('a workspace', () => {
     expect(code).toContain(task.question.trim());
     expect(code).toContain('repositories of a fictional multi-currency wallet and payments system');
     expect(code).not.toContain('domain-map/');
-    expect(dataset).toContain('domain-map/wallet.dataset.yaml');
+    expect(dataset).toContain('domain-map/wallet.oecm.yaml');
     expect(dataset!.replace(/ The file domain-map\/.*?connected by IDs\./, '')).toBe(code);
   });
 

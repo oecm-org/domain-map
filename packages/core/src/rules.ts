@@ -1,4 +1,4 @@
-import type { Dataset, EntityStructure, Step } from '@domain-map/schema';
+import type { Dataset, EntityStructure, Step } from './view/types.ts';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
 import { existsIn, type Presence } from './model/environments.ts';
 import { checkPhases } from './model/phases.ts';
@@ -9,9 +9,6 @@ import { walkSteps } from './steps.ts';
 /** Semantic rules beyond plain references: cycles, scoped uniqueness, data structures, hints. */
 export function ruleDiagnostics(dataset: Dataset, registry: Registry): Diagnostic[] {
   return [
-    ...parentCycles(dataset.domains, 'domains', 'domain'),
-    ...parentCycles(dataset.components, 'components', 'component'),
-    ...parentCycles(dataset.deploymentResources, 'deploymentResources', 'deployment resource'),
     ...subflowCycles(dataset),
     ...stepIds(dataset),
     ...phases(dataset),
@@ -49,57 +46,12 @@ function logSources(dataset: Dataset): Diagnostic[] {
         createDiagnostic(
           'conflicting-environments',
           joinPointer(path, 'names', nameIndex, 'exceptEnvironmentIds'),
-          `name '${name.name}' of log source '${source.id}' names the environments it is in and those it is not; give one of environmentIds and exceptEnvironmentIds`,
+          `name '${name.name}' of log source '${source.id}' names the environments it is in and those it is not; give one of environments and exceptEnvironments`,
         ),
       );
     });
   });
   return diagnostics;
-}
-
-interface Parented {
-  id: string;
-  parentId?: string;
-}
-
-function parentCycles(
-  items: readonly Parented[] | undefined,
-  collection: string,
-  label: string,
-): Diagnostic[] {
-  if (!items) return [];
-  const parentOf = new Map(items.map((item) => [item.id, item.parentId]));
-  const indexOf = new Map(items.map((item, index) => [item.id, index]));
-  const reported = new Set<string>();
-  const diagnostics: Diagnostic[] = [];
-
-  for (const item of items) {
-    const chain: string[] = [];
-    let current: string | undefined = item.id;
-    while (current !== undefined && !chain.includes(current)) {
-      chain.push(current);
-      current = parentOf.get(current);
-    }
-    if (current !== item.id) continue;
-    const members = [...chain].sort();
-    const key = members.join(' ');
-    if (reported.has(key)) continue;
-    reported.add(key);
-    const first = members[0] ?? item.id;
-    diagnostics.push(
-      createDiagnostic(
-        'parent-cycle',
-        joinPointer('', collection, indexOf.get(first) ?? 0, 'parentId'),
-        `the parents of ${label} '${first}' form a cycle: ${rotate(chain, first).join(' -> ')} -> ${first}`,
-      ),
-    );
-  }
-  return diagnostics;
-}
-
-function rotate(chain: string[], start: string): string[] {
-  const index = chain.indexOf(start);
-  return [...chain.slice(index), ...chain.slice(0, index)];
 }
 
 function subflowCycles(dataset: Dataset): Diagnostic[] {
@@ -204,7 +156,7 @@ function environments(dataset: Dataset): Diagnostic[] {
       createDiagnostic(
         'conflicting-environments',
         joinPointer(path, 'exceptEnvironmentIds'),
-        `'${element.id}' names the environments it exists in and those it does not; give one of environmentIds and exceptEnvironmentIds`,
+        `'${element.id}' names the environments it exists in and those it does not; give one of environments and exceptEnvironments`,
       ),
     );
   };
@@ -318,8 +270,8 @@ function uncoveredComponents(dataset: Dataset): Diagnostic[] {
   return diagnostics;
 }
 
-/** Kinds that may stand outside every domain: shared messaging, outside systems, the unknown. */
-const WITHOUT_DOMAIN = new Set(['broker', 'channel', 'external-system', 'unknown']);
+/** Kinds that may stand outside every domain: users, shared messaging, outside systems, the unknown. */
+const WITHOUT_DOMAIN = new Set(['actor', 'broker', 'channel', 'external-system', 'unknown']);
 /** Document formats that describe operations or messages an interaction can point at. */
 /**
  * Systems and their components: a system serves one domain, which its components share; a
@@ -341,7 +293,7 @@ function systems(dataset: Dataset): Diagnostic[] {
         joinPointer('', 'components', index, component.domainId ? 'domainId' : 'systemId'),
         component.domainId
           ? `component '${component.id}' serves domain '${component.domainId}', but its system '${system.id}' serves '${system.domainId}'; a system and its components serve one domain`
-          : `component '${component.id}' has no domain, but its system '${system.id}' serves '${system.domainId}'; give the component the same domainId`,
+          : `component '${component.id}' has no domain, but its system '${system.id}' serves '${system.domainId}'; give the component the same domain`,
       ),
     );
   });
@@ -351,7 +303,7 @@ function systems(dataset: Dataset): Diagnostic[] {
       createDiagnostic(
         'empty-system',
         joinPointer('', 'systems', index),
-        `system '${system.id}' has no components; name it in the systemId of the components it is made of`,
+        `system '${system.id}' has no components; name it in the system of the components it is made of`,
       ),
     );
   });
@@ -374,7 +326,7 @@ function systems(dataset: Dataset): Diagnostic[] {
       createDiagnostic(
         'system-candidate',
         joinPointer('', 'components', index),
-        `component '${component.id}' takes part in no interaction, while its parts (${own.join(', ')}) do; if they run on their own, make '${component.id}' a system: move it to systems and give its parts systemId '${component.id}' instead of parentId`,
+        `component '${component.id}' takes part in no interaction, while its parts (${own.join(', ')}) do; if they run on their own, make '${component.id}' a system: move it to systems and give its parts system '${component.id}' instead of parent`,
       ),
     );
   });
@@ -437,7 +389,14 @@ const API_FORMATS = new Set(['openapi', 'asyncapi', 'graphql', 'protobuf']);
 /** Ways of talking in which the receiver answers, and so offers an API. */
 const ANSWERED = new Set(['request-response', 'callback', 'polling', 'streaming']);
 /** Kinds that keep or carry data, or are run by others, rather than offer an API of their own. */
-const WITHOUT_API = new Set(['data-store', 'cache', 'channel', 'broker', 'external-system']);
+const WITHOUT_API = new Set([
+  'actor',
+  'data-store',
+  'cache',
+  'channel',
+  'broker',
+  'external-system',
+]);
 /** Flows longer than this many steps get phases, for an outline before the steps. */
 const PHASES_FROM = 10;
 
@@ -458,7 +417,7 @@ function conventions(dataset: Dataset): Diagnostic[] {
         createDiagnostic(
           'missing-domain',
           joinPointer('', 'components', index),
-          `component '${component.id}' (${component.kind}) has no domain; only brokers, shared channels, external systems and unknown dependencies stand outside every domain`,
+          `component '${component.id}' (${component.kind}) has no domain; only actors, brokers, shared channels, external systems and unknown dependencies stand outside every domain`,
         ),
       );
     });
@@ -492,7 +451,7 @@ function conventions(dataset: Dataset): Diagnostic[] {
         createDiagnostic(
           'missing-targets',
           joinPointer('', 'interactions', index),
-          `interaction '${interaction.id}' has no targets: ${reason}`,
+          `interaction '${interaction.id}' has no documentation: ${reason}`,
         ),
       );
   });
@@ -556,7 +515,7 @@ function dataStructures(dataset: Dataset, registry: Registry): Diagnostic[] {
             createDiagnostic(
               'wrong-reference-type',
               joinPointer(path, 'entityId'),
-              `data entity '${structure.entityId}' belongs to data store '${owner.ownerId}', not '${store.id}'`,
+              `table '${structure.entityId}' belongs to data store '${owner.ownerId}', not '${store.id}'`,
               owner.path,
             ),
           );
@@ -566,7 +525,7 @@ function dataStructures(dataset: Dataset, registry: Registry): Diagnostic[] {
             createDiagnostic(
               'duplicate-entry',
               joinPointer(path, 'entityId'),
-              `snapshot '${snapshot.id}' describes data entity '${structure.entityId}' more than once`,
+              `snapshot '${snapshot.id}' describes table '${structure.entityId}' more than once`,
             ),
           );
         } else {
@@ -580,7 +539,7 @@ function dataStructures(dataset: Dataset, registry: Registry): Diagnostic[] {
               createDiagnostic(
                 'duplicate-entry',
                 joinPointer(path, 'fields', fieldIndex, 'name'),
-                `field '${field.name}' is defined more than once`,
+                `column '${field.name}' is defined more than once`,
               ),
             );
           }
@@ -634,7 +593,7 @@ function checkFields(
       createDiagnostic(
         'unknown-field',
         joinPointer(path, index),
-        `field '${name}' is not defined in the structure of '${structure.entityId}'`,
+        `column '${name}' is not defined in the structure of '${structure.entityId}'`,
       ),
     );
   });

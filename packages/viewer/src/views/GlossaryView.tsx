@@ -9,7 +9,7 @@ import {
   type GlossaryGrade,
   type TermReach,
 } from '@domain-map/core';
-import type { GlossaryTerm } from '@domain-map/schema';
+import type { GlossaryTerm } from '@domain-map/core';
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { navigate, routeHash, useRoute } from '../app/router.ts';

@@ -1,0 +1,12 @@
+# system-interaction: an interaction names a system that has components as its source or target.
+# DomainMap draws the interactions of components, so it leaves this one out.
+oecm: '1.0'
+name: System interaction
+systems:
+  orders: { name: Orders }
+components:
+  web: { name: Web app, kind: web-client }
+  orders-api: { name: Orders API, kind: service, system: orders }
+interactions:
+  web-uses-orders: { source: web, target: orders, protocol: https, pattern: request-response }
+  web-calls-api: { source: web, target: orders-api, protocol: https, pattern: request-response }

@@ -26,7 +26,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const dataset = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!dataset) throw new Error('the demo dataset must be valid');
@@ -114,7 +114,6 @@ describe('filters', () => {
 
   it('leaves out retired and peripheral components when asked', () => {
     const small = buildModel({
-      specVersion: '0.9',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'a', name: 'A', kind: 'service' },

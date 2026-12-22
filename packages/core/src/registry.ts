@@ -1,4 +1,4 @@
-import type { Dataset } from '@domain-map/schema';
+import type { Dataset } from './view/types.ts';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
 import { joinPointer } from './pointer.ts';
 

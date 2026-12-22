@@ -1,5 +1,5 @@
 import { componentLogs, type DatasetModel } from '@domain-map/core';
-import type { LogName } from '@domain-map/schema';
+import type { LogName } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { ComponentLink, ExternalLink } from '../components/links.tsx';

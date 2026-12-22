@@ -6,7 +6,7 @@ import type {
   Index,
   Interaction,
   Key,
-} from '@domain-map/schema';
+} from '../view/types.ts';
 import { compareStructures, entityStructures, ORIGIN_BASIS } from './data.ts';
 import { flattenSteps } from './flows.ts';
 import type { DatasetModel } from './model.ts';
@@ -189,23 +189,27 @@ export function describeSnapshot(
     ? (model.environments.get(snapshot.environmentId)?.name ?? snapshot.environmentId)
     : undefined;
   const label =
-    snapshot.origin === 'migrations'
-      ? 'Migrations'
-      : snapshot.origin === 'export'
-        ? `${environment ?? 'Database'} export`
-        : snapshot.origin === 'documentation'
-          ? 'Documentation'
-          : 'Inferred';
+    snapshot.origin === 'model'
+      ? 'Model'
+      : snapshot.origin === 'migrations'
+        ? 'Migrations'
+        : snapshot.origin === 'export'
+          ? `${environment ?? 'Database'} export`
+          : snapshot.origin === 'documentation'
+            ? 'Documentation'
+            : 'Inferred';
   const note =
-    snapshot.origin === 'migrations'
-      ? 'the structure the scripts should produce'
-      : snapshot.origin === 'export'
-        ? snapshot.capturedAt
-          ? `captured ${shortDate(snapshot.capturedAt)}`
-          : 'captured from the database'
-        : snapshot.origin === 'documentation'
-          ? 'as the team documents it'
-          : 'inferred from code or traffic';
+    snapshot.origin === 'model'
+      ? 'as the model describes the tables'
+      : snapshot.origin === 'migrations'
+        ? 'the structure the scripts should produce'
+        : snapshot.origin === 'export'
+          ? snapshot.capturedAt
+            ? `captured ${shortDate(snapshot.capturedAt)}`
+            : 'captured from the database'
+          : snapshot.origin === 'documentation'
+            ? 'as the team documents it'
+            : 'inferred from code or traffic';
   const facts: SnapshotFacts = {
     id: snapshot.id,
     storeId,

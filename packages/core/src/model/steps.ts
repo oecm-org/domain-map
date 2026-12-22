@@ -1,4 +1,4 @@
-import type { Flow, Step } from '@domain-map/schema';
+import type { Flow, Step } from '../view/types.ts';
 import { flattenSteps } from './flows.ts';
 import type { DatasetModel } from './model.ts';
 

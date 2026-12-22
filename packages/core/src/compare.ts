@@ -1,25 +1,20 @@
-import type { Dataset } from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
-import { parsePointer, joinPointer } from './pointer.ts';
-import { buildRegistry, entityLabel } from './registry.ts';
+import { typeLabel, type EntityIndex } from './oecm/entities.ts';
+import { joinPointer } from './pointer.ts';
 
 /**
  * Warns about IDs of the previous revision that disappeared without being listed in the
- * formerIds of a renamed object. Stable IDs keep links and saved views working.
+ * formerIds of a renamed entity. Stable IDs keep links and saved views working.
  */
-export function removedIdDiagnostics(previous: Dataset, current: Dataset): Diagnostic[] {
-  const before = buildRegistry(previous).registry;
-  const after = buildRegistry(current).registry;
+export function removedIdDiagnostics(previous: EntityIndex, current: EntityIndex): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
-
-  for (const entry of before.byId.values()) {
-    if (after.byId.has(entry.id) || after.byFormerId.has(entry.id)) continue;
-    const collection = parsePointer(entry.path)?.[0];
+  for (const entry of previous.byId.values()) {
+    if (current.byId.has(entry.id) || current.byFormerId.has(entry.id)) continue;
     diagnostics.push(
       createDiagnostic(
         'removed-id',
-        collection === undefined ? '' : joinPointer('', collection),
-        `${entityLabel(entry.type)} '${entry.id}' from the previous revision no longer exists; if it was renamed, add '${entry.id}' to formerIds of its new version`,
+        joinPointer('', entry.collection),
+        `${typeLabel(entry.type)} '${entry.id}' from the previous revision no longer exists; if it was renamed, add '${entry.id}' to formerIds of its new version`,
       ),
     );
   }

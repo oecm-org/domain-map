@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inspectDocument, validateDataset, type Dataset, type Document } from '../src/index.ts';
+import { inspectDocument, type Dataset, type Document } from '../src/index.ts';
+import { validateView } from './view.ts';
 
 const document = (format: Document['format'], content: string): Document => ({
   id: 'doc',
@@ -76,12 +77,11 @@ webhooks:
 
 describe('document references', () => {
   const dataset = (content: string): Dataset => ({
-    specVersion: '0.9',
     dataset: { id: 'refs', name: 'References' },
     documents: [document('json-schema', content)],
   });
   const codes = (content: string) =>
-    validateDataset(dataset(content)).diagnostics.map((item) => item.code);
+    validateView(dataset(content)).diagnostics.map((item) => item.code);
 
   it('resolves escaped and percent-encoded pointers', () => {
     const content = JSON.stringify({

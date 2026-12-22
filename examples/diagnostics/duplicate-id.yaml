@@ -1,14 +1,26 @@
 # duplicate-id: an ID is used twice. Step IDs only need to be unique within their flow.
-specVersion: '0.9'
-dataset: { id: fixture, name: Duplicate ID }
-components:
-  - { id: api, name: API, kind: service }
-  - { id: worker, name: Worker, kind: job }
+oecm: "1.0"
+id: fixture
+name: Duplicate ID
 environments:
-  - { id: api, name: API environment }
+  api:
+    name: API environment
+components:
+  api:
+    name: API
+    kind: service
+  worker:
+    name: Worker
+    kind: job
 flows:
-  - id: sync
+  sync:
     name: Sync
     steps:
-      - { type: action, id: load, componentId: worker, description: Load changes }
-      - { type: action, id: load, componentId: worker, description: Load more changes }
+      - kind: action
+        id: load
+        performer: worker
+        description: Load changes
+      - kind: action
+        id: load
+        performer: worker
+        description: Load more changes

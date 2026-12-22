@@ -1,4 +1,4 @@
-import type { GlossaryTerm } from '@domain-map/schema';
+import type { GlossaryTerm } from '../view/types.ts';
 import { flattenSteps, stepComponents } from './flows.ts';
 import type { DatasetModel } from './model.ts';
 

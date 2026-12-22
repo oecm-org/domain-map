@@ -1,4 +1,4 @@
-import type { LogName, LogSource } from '@domain-map/schema';
+import type { LogName, LogSource } from '../view/types.ts';
 import { existsIn } from './environments.ts';
 import type { DatasetModel } from './model.ts';
 

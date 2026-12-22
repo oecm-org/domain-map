@@ -1,4 +1,4 @@
-// Reads a benchmark system: its repositories, the dataset written from them and the questions.
+// Reads a benchmark system: its repositories, the model written from them and the questions.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
@@ -31,10 +31,10 @@ export interface System {
   subject: string;
   /** The folder of the system, holding repos/, system.yaml and tasks.yaml. */
   root: string;
-  /** The dataset, as an absolute path. */
+  /** The model, as an absolute path. */
   dataset: string;
-  /** Files kept elsewhere in this repository and copied into the repositories. */
-  copies: { from: string; to: string }[];
+  /** Documents embedded in the model, written into the repositories by their IDs. */
+  documents: { document: string; to: string }[];
   tasks: Task[];
 }
 
@@ -45,7 +45,7 @@ export function loadSystem(id: string, root = systemsRoot): System {
     name: string;
     subject: string;
     dataset: string;
-    copies?: { from: string; to: string }[];
+    documents?: { document: string; to: string }[];
   };
   const { tasks } = parse(readFileSync(join(folder, 'tasks.yaml'), 'utf8')) as { tasks: Task[] };
   const system: System = {
@@ -54,7 +54,7 @@ export function loadSystem(id: string, root = systemsRoot): System {
     subject: manifest.subject,
     root: folder,
     dataset: resolve(repoRoot, manifest.dataset),
-    copies: (manifest.copies ?? []).map(({ from, to }) => ({ from: resolve(repoRoot, from), to })),
+    documents: manifest.documents ?? [],
     tasks: tasks.map((task) => ({
       ...task,
       reference: String(task.reference ?? ''),
@@ -75,8 +75,9 @@ export function systemProblems(system: System): string[] {
   if (!system.subject) problems.push('the system needs a subject');
   if (!existsSync(system.dataset)) problems.push(`the dataset ${system.dataset} does not exist`);
   if (!existsSync(join(system.root, 'repos'))) problems.push('there is no repos/ folder');
-  for (const { from } of system.copies) {
-    if (!existsSync(from)) problems.push(`the copied file ${from} does not exist`);
+  const embedded = existsSync(system.dataset) ? documentsOf(system.dataset) : new Map();
+  for (const { document } of system.documents) {
+    if (!embedded.has(document)) problems.push(`the model has no document ${document}`);
   }
   const seen = new Set<string>();
   for (const task of system.tasks) {
@@ -90,4 +91,16 @@ export function systemProblems(system: System): string[] {
     }
   }
   return problems;
+}
+
+/** The content of each document embedded in a model, by its ID. */
+export function documentsOf(model: string): Map<string, string> {
+  const { documents } = parse(readFileSync(model, 'utf8')) as {
+    documents?: Record<string, { content?: string }>;
+  };
+  return new Map(
+    Object.entries(documents ?? {}).flatMap(([id, document]) =>
+      document.content === undefined ? [] : [[id, document.content] as const],
+    ),
+  );
 }

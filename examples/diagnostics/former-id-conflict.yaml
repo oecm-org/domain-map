@@ -1,7 +1,19 @@
 # former-id-conflict: a former ID is still in use, or listed by two objects.
-specVersion: '0.9'
-dataset: { id: fixture, name: Former ID conflict }
+oecm: "1.0"
+id: fixture
+name: Former ID conflict
 components:
-  - { id: billing, name: Billing, kind: service }
-  - { id: invoicing, name: Invoicing, kind: service, formerIds: [billing, payments] }
-  - { id: payouts, name: Payouts, kind: service, formerIds: [payments] }
+  billing:
+    name: Billing
+    kind: service
+  invoicing:
+    name: Invoicing
+    formerIds:
+      - billing
+      - payments
+    kind: service
+  payouts:
+    name: Payouts
+    formerIds:
+      - payments
+    kind: service

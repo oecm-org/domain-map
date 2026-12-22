@@ -101,7 +101,7 @@ test.describe('@shared journeys', () => {
     await page.goto('/');
     await page
       .locator('input[type=file]')
-      .setInputFiles(join(examples, 'minimal', 'minimal.dataset.yaml'));
+      .setInputFiles(join(examples, 'minimal', 'minimal.oecm.yaml'));
     await expect(page.getByRole('heading', { level: 1, name: 'Minimal example' })).toBeVisible();
   });
 

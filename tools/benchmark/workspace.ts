@@ -1,10 +1,10 @@
 // Prepares the folder an agent works in: the system's repositories and, depending on the arm,
 // the dataset. The folder lies outside this repository, so the agent cannot find the dataset
 // or the expected answers by looking around.
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import type { System, Task } from './system.ts';
+import { documentsOf, type System, type Task } from './system.ts';
 
 export interface Arm {
   id: string;
@@ -40,7 +40,11 @@ export function prepareWorkspace(system: System, arm: Arm, parent = tmpdir()): s
   const workspace = mkdtempSync(join(parent, `domain-map-benchmark-${system.id}-`));
   const repos = join(workspace, 'repos');
   cpSync(join(system.root, 'repos'), repos, { recursive: true });
-  for (const { from, to } of system.copies) copy(from, join(repos, to));
+  const embedded = documentsOf(system.dataset);
+  for (const { document, to } of system.documents) {
+    mkdirSync(dirname(join(repos, to)), { recursive: true });
+    writeFileSync(join(repos, to), embedded.get(document) ?? '');
+  }
   for (const { from, to } of arm.files(system)) copy(from, join(workspace, to));
   return workspace;
 }

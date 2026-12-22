@@ -16,7 +16,7 @@ const root = join(import.meta.dirname, '..');
 async function serveSite(): Promise<{ origin: string; directory: string; stop: () => void }> {
   const directory = join(mkdtempSync(join(tmpdir(), 'domain-map-site-')), 'site');
   const code = run(
-    ['site', join(root, 'examples/grocery/grocery.dataset.yaml'), '--output', directory],
+    ['site', join(root, 'examples/grocery/grocery.oecm.yaml'), '--output', directory],
     { stdout: () => {}, stderr: (text) => process.stderr.write(text) },
   );
   expect(code).toBe(EXIT.ok);

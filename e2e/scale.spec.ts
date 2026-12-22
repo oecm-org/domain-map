@@ -15,7 +15,7 @@ import {
 // Every view is measured in a test of its own, one after the other, so that no two share the
 // machine. The measurements are attached to the tests as annotations named "<view> <name>"
 // ("graph:c4 overview-drawn") (ADR 0004).
-const dataset = join(import.meta.dirname, '..', 'generated', 'large.dataset.json');
+const dataset = join(import.meta.dirname, '..', 'generated', 'large.oecm.json');
 test.skip(!process.env['DOMAINMAP_SCALE'] || !existsSync(dataset), 'scale test not requested');
 
 /** Every view draws the overview within this time, and a component or a flow within that. */

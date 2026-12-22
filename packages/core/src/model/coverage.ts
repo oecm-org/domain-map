@@ -1,4 +1,4 @@
-import type { Coverage, Interaction, Source } from '@domain-map/schema';
+import type { Coverage, Interaction, Source } from '../view/types.ts';
 import type { DatasetModel } from './model.ts';
 
 export type { Coverage };

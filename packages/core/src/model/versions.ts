@@ -1,4 +1,4 @@
-import type { Source } from '@domain-map/schema';
+import type { Source } from '../view/types.ts';
 import type { DatasetModel } from './model.ts';
 
 /** A version that runs, in one environment or, without one, in every environment. */

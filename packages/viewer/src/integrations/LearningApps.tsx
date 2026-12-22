@@ -7,7 +7,7 @@ import {
   type ExportMessage,
   type Integration,
 } from '@domain-map/core';
-import type { GlossaryTerm } from '@domain-map/schema';
+import type { GlossaryTerm } from '@domain-map/core';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { sendToIntegration, useIntegrations, type SendStatus } from './integrations.ts';

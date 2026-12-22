@@ -1,4 +1,4 @@
-import type { Interaction } from '@domain-map/schema';
+import type { Interaction } from '../view/types.ts';
 import { channelConnections, type ChannelConnection } from './connections.ts';
 import { interactionMatches, type FilterContext } from './filter.ts';
 import type { DatasetModel } from './model.ts';

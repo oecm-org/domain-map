@@ -1,8 +1,8 @@
-import { DATASET_META, validateText, type ValidationResult } from '@domain-map/core';
-import walletUrl from '../../../../examples/demo/wallet.dataset.yaml?url';
-import groceryUrl from '../../../../examples/grocery/grocery.dataset.yaml?url';
-import libraryUrl from '../../../../examples/library/library.dataset.yaml?url';
-import marketplaceUrl from '../../../../examples/marketplace/marketplace.dataset.yaml?url';
+import { DATASET_META, type ValidationResult } from '@domain-map/core';
+import walletUrl from '../../../../examples/demo/wallet.oecm.yaml?url';
+import groceryUrl from '../../../../examples/grocery/grocery.oecm.yaml?url';
+import libraryUrl from '../../../../examples/library/library.oecm.yaml?url';
+import marketplaceUrl from '../../../../examples/marketplace/marketplace.oecm.yaml?url';
 
 /** Datasets larger than this are refused, to keep the browser responsive. */
 export const MAX_DATASET_BYTES = 50 * 1024 * 1024;
@@ -28,7 +28,7 @@ export const DEMOS: readonly Demo[] = [
     name: 'Town library',
     level: 'Simple',
     summary: 'Three layers: a web front end, an API and a database, on two servers.',
-    file: 'library.dataset.yaml',
+    file: 'library.oecm.yaml',
     url: libraryUrl,
   },
   {
@@ -36,8 +36,8 @@ export const DEMOS: readonly Demo[] = [
     name: 'Online grocery',
     level: 'Medium',
     summary:
-      'Thirteen components in three domains, an event bus and card payments, in one cloud account with staging; written in parts.',
-    file: 'grocery.dataset.yaml',
+      'Thirteen components in three domains, an event bus and card payments, in one cloud account with staging.',
+    file: 'grocery.oecm.yaml',
     url: groceryUrl,
   },
   {
@@ -46,7 +46,7 @@ export const DEMOS: readonly Demo[] = [
     level: 'Advanced',
     summary:
       'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and coverage.',
-    file: 'wallet.dataset.yaml',
+    file: 'wallet.oecm.yaml',
     url: walletUrl,
   },
   {
@@ -55,7 +55,7 @@ export const DEMOS: readonly Demo[] = [
     level: 'Large',
     summary:
       'About 230 components in twelve domains, talking over APIs and an event bus: how a large system reads.',
-    file: 'marketplace.dataset.yaml',
+    file: 'marketplace.oecm.yaml',
     url: marketplaceUrl,
   },
 ];
@@ -69,14 +69,18 @@ export function demoLabel(demo: Demo): string {
   return `${demo.file} (demo)`;
 }
 
-/** Validates in a worker; falls back to the main thread when workers are unavailable. */
+/**
+ * Validates in a worker; falls back to the main thread when workers are unavailable. Either way
+ * the validator, which holds the OECM schemas, is loaded only when a model is opened.
+ */
 export function validate(text: string): Promise<ValidationResult> {
+  const here = async () => (await import('./validate-here.ts')).validateText(text);
   return new Promise((resolve) => {
     let worker: Worker;
     try {
       worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     } catch {
-      resolve(validateText(text));
+      resolve(here());
       return;
     }
     worker.onmessage = (event: MessageEvent<ValidationResult>) => {
@@ -85,7 +89,7 @@ export function validate(text: string): Promise<ValidationResult> {
     };
     worker.onerror = () => {
       worker.terminate();
-      resolve(validateText(text));
+      resolve(here());
     };
     worker.postMessage({ text });
   });
@@ -100,10 +104,10 @@ export async function readFile(file: File): Promise<string> {
   return file.text();
 }
 
-/** The demo datasets are bundled with the viewer and loaded from the same origin. */
+/** The demo models are bundled with the viewer and loaded from the same origin. */
 export async function readDemo(demo: Demo): Promise<string> {
   const response = await fetch(demo.url);
-  if (!response.ok) throw new Error(`The demo dataset could not be loaded (${response.status}).`);
+  if (!response.ok) throw new Error(`The demo model could not be loaded (${response.status}).`);
   return response.text();
 }
 

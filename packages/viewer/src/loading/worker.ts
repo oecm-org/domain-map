@@ -1,4 +1,4 @@
-// Parses and validates dataset text off the main thread.
+// Parses and validates model text off the main thread.
 import { validateText } from '@domain-map/core';
 
 self.onmessage = (event: MessageEvent<{ text: string }>) => {

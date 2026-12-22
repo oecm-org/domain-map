@@ -57,12 +57,11 @@ jobs:
           git diff --exit-code -- packages/schema
       - name: Validate the examples with the command-line tool
         run: |
-          npx domain-map validate examples/minimal/minimal.dataset.yaml --strict
-          npx domain-map validate examples/feature-tour/feature-tour.dataset.yaml --strict
-          npx domain-map validate examples/demo/wallet.dataset.yaml --strict
-          npx domain-map validate examples/library/library.dataset.yaml --strict
-          npx domain-map validate examples/grocery/grocery.dataset.yaml --strict
-          npx domain-map validate examples/parts/shop.source.yaml --strict
+          npx domain-map validate examples/minimal/minimal.oecm.yaml --strict
+          npx domain-map validate examples/feature-tour/feature-tour.oecm.yaml --strict
+          npx domain-map validate examples/demo/wallet.oecm.yaml --strict
+          npx domain-map validate examples/library/library.oecm.yaml --strict
+          npx domain-map validate examples/grocery/grocery.oecm.yaml --strict
 
   e2e:
     name: Browser tests with outbound traffic blocked

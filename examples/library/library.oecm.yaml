@@ -1,0 +1,404 @@
+# The simplest demo: a town library's lending system in three layers, a web front end, an API
+# and a database. Every name and value is invented.
+oecm: '1.0'
+id: library-demo
+name: Town library (demo)
+description: "A fictional town library's lending system in three layers: members search the catalog and borrow and return books in a web front end, an API applies the lending rules, and a database keeps the books, the members and the loans. Everything runs on two servers in the town hall's server room."
+revision: 2026-10-16
+generatedAt: 2026-10-16T09:00:00Z
+generator:
+  name: hand-written
+terms:
+  term-loan:
+    name: Loan
+    definition: A book lent to a member until it is returned. A member can have up to five loans.
+    about:
+      - loans-table
+      - borrow-book
+  term-member:
+    name: Member
+    definition: A person with a library card who may borrow books.
+    about:
+      - members-table
+domains:
+  lending:
+    name: Lending
+    description: The catalog, the members and their loans.
+environments:
+  production:
+    name: Production
+    kind: production
+repositories:
+  library-repo:
+    name: library
+    url: https://git.example.com/town-library/library
+    defaultBranch: main
+components:
+  library-web:
+    name: Library web
+    summary: Lets members search the catalog and borrow and return books.
+    domain: lending
+    repositories:
+      - library-repo
+    coverage:
+      level: covered
+    citations:
+      - source: library-head
+    kind: web-client
+    technologies:
+      - name: TypeScript
+        kind: language
+      - name: Vue
+        kind: framework
+  library-api:
+    name: Library API
+    summary: Applies the lending rules and keeps track of loans.
+    domain: lending
+    repositories:
+      - library-repo
+    coverage:
+      level: covered
+    citations:
+      - source: library-head
+    documentation:
+      - document: library-api-openapi
+    kind: service
+    technologies:
+      - name: Python
+        kind: language
+      - name: Python 3.12
+        kind: runtime
+      - name: Django
+        kind: framework
+  library-db:
+    name: Library database
+    summary: Keeps the catalog, the members and the loans.
+    domain: lending
+    coverage:
+      level: covered
+      note: Its tables come from the API's migrations.
+    citations:
+      - source: library-head
+    kind: data-store
+    technologies:
+      - name: PostgreSQL
+        kind: product
+        version: '16'
+resources:
+  town-hall-server-room:
+    name: Town hall server room
+    kind: datacenter
+    provider: on-premise
+    description: A small server room in the basement of the town hall.
+  app-server:
+    name: app-01
+    kind: host
+    provider: on-premise
+    parent: town-hall-server-room
+    description: Serves the web front end and runs the API.
+  db-server:
+    name: db-01
+    kind: host
+    provider: on-premise
+    parent: town-hall-server-room
+deployments:
+  library-web-on-app-server:
+    component: library-web
+    resources:
+      - app-server
+  library-api-on-app-server:
+    component: library-api
+    resources:
+      - app-server
+  library-db-on-db-server:
+    component: library-db
+    resources:
+      - db-server
+interactions:
+  web-searches-books:
+    source: library-web
+    target: library-api
+    name: Search the catalog
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: library-api-openapi
+        operationId: searchBooks
+  web-borrows-book:
+    source: library-web
+    target: library-api
+    name: Borrow a book
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: library-api-openapi
+        operationId: borrowBook
+  web-returns-book:
+    source: library-web
+    target: library-api
+    name: Return a book
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: library-api-openapi
+        operationId: returnBook
+  api-reads-catalog:
+    source: library-api
+    target: library-db
+    name: Read the catalog
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: books-table
+        mode: read
+  api-records-loans:
+    source: library-api
+    target: library-db
+    name: Record loans and returns
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: loans-table
+        mode: read-write
+      - table: members-table
+        mode: read
+      - table: books-table
+        mode: read
+flows:
+  borrow-book:
+    name: Borrow a book
+    description: A member borrows a book that is on the shelf.
+    trigger: A member chooses Borrow on a book's page.
+    steps:
+      - kind: interaction
+        id: send-borrow
+        interaction: web-borrows-book
+        leg: request
+        description: The web front end sends the member and the book.
+      - kind: interaction
+        id: check-loans
+        interaction: api-records-loans
+        description: The API counts the member's open loans and checks the book is available.
+      - kind: choice
+        id: may-borrow
+        branches:
+          - condition: The member already has five loans, or the book is out
+            steps:
+              - kind: interaction
+                id: refuse
+                interaction: web-borrows-book
+                leg: response
+                description: The member sees why the book cannot be borrowed.
+              - kind: end
+                id: refused
+                outcome: failure
+          - condition: The book is available
+            steps:
+              - kind: interaction
+                id: record-loan
+                interaction: api-records-loans
+                description: The API records the loan with its due date.
+              - kind: interaction
+                id: confirm
+                interaction: web-borrows-book
+                leg: response
+                description: The member sees the due date.
+              - kind: end
+                id: borrowed
+                outcome: success
+documents:
+  library-api-openapi:
+    name: Library API
+    format: openapi
+    formatVersion: 3.1.0
+    version: 1.2.0
+    mediaType: application/yaml
+    content: |
+      openapi: 3.1.0
+      info:
+        title: Library API
+        version: 1.2.0
+        description: The town library's lending API. Fictional; part of the DomainMap demos.
+      paths:
+        /books:
+          get:
+            operationId: searchBooks
+            summary: Search the catalog
+            parameters:
+              - name: q
+                in: query
+                required: true
+                description: Words from the title or the author.
+                schema: { type: string, minLength: 2 }
+            responses:
+              '200':
+                description: The books that match, with whether a copy is on the shelf.
+                content:
+                  application/json:
+                    schema:
+                      type: array
+                      items: { $ref: '#/components/schemas/Book' }
+        /loans:
+          post:
+            operationId: borrowBook
+            summary: Borrow a book
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required: [cardNumber, bookId]
+                    properties:
+                      cardNumber: { type: string }
+                      bookId: { type: integer }
+            responses:
+              '201':
+                description: Borrowed.
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/Loan' }
+              '409':
+                description: The book is out, or the member has five loans already.
+        /loans/{loanId}/return:
+          post:
+            operationId: returnBook
+            summary: Return a book
+            parameters:
+              - name: loanId
+                in: path
+                required: true
+                schema: { type: integer }
+            responses:
+              '204':
+                description: Returned.
+      components:
+        schemas:
+          Book:
+            type: object
+            required: [bookId, title, author, available]
+            properties:
+              bookId: { type: integer }
+              isbn: { type: string }
+              title: { type: string }
+              author: { type: string }
+              available: { type: boolean }
+          Loan:
+            type: object
+            required: [loanId, bookId, dueOn]
+            properties:
+              loanId: { type: integer }
+              bookId: { type: integer }
+              dueOn: { type: string, format: date }
+dataStores:
+  library-store:
+    engine: postgresql
+    engineVersion: '16'
+    provider: library-db
+tables:
+  books-table:
+    store: library-store
+    name: books
+    kind: table
+    description: One row per copy of a book.
+  members-table:
+    store: library-store
+    name: members
+    kind: table
+    description: People with a library card.
+  loans-table:
+    store: library-store
+    name: loans
+    kind: table
+    description: Every loan, open or returned.
+dataSnapshots:
+  library-store-migrations:
+    store: library-store
+    origin: expected
+    description: The structure the migrations in the repository produce.
+    tables:
+      - table: books-table
+        columns:
+          - name: book_id
+            type: integer
+            nullable: false
+          - name: isbn
+            type: text
+            nullable: false
+          - name: title
+            type: text
+            nullable: false
+          - name: author
+            type: text
+            nullable: false
+          - name: shelf
+            type: text
+            nullable: true
+        primaryKey:
+          columns:
+            - book_id
+        indexes:
+          - name: books_by_title
+            columns:
+              - title
+            type: btree
+      - table: members-table
+        columns:
+          - name: member_id
+            type: integer
+            nullable: false
+          - name: card_number
+            type: text
+            nullable: false
+          - name: name
+            type: text
+            nullable: false
+          - name: email
+            type: text
+            nullable: true
+        primaryKey:
+          columns:
+            - member_id
+        uniqueKeys:
+          - columns:
+              - card_number
+      - table: loans-table
+        columns:
+          - name: loan_id
+            type: integer
+            nullable: false
+          - name: book_id
+            type: integer
+            nullable: false
+          - name: member_id
+            type: integer
+            nullable: false
+          - name: borrowed_on
+            type: date
+            nullable: false
+          - name: due_on
+            type: date
+            nullable: false
+          - name: returned_on
+            type: date
+            nullable: true
+        primaryKey:
+          columns:
+            - loan_id
+        relations:
+          - columns:
+              - book_id
+            table: books-table
+            targetColumns:
+              - book_id
+          - columns:
+              - member_id
+            table: members-table
+            targetColumns:
+              - member_id
+sources:
+  library-head:
+    kind: repository
+    repository: library-repo
+    revision: 5d2a9e1
+    capturedAt: 2026-10-14

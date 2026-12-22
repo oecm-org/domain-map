@@ -1,8 +1,9 @@
-import type { Basis, DataSnapshot, EntityStructure, Field, Interaction } from '@domain-map/schema';
+import type { Basis, DataSnapshot, EntityStructure, Field, Interaction } from '../view/types.ts';
 import type { DatasetModel } from './model.ts';
 
 /** What a snapshot's origin says about how its structure is known. */
 export const ORIGIN_BASIS: Record<DataSnapshot['origin'], Basis> = {
+  model: 'documented',
   migrations: 'declared',
   export: 'observed',
   documentation: 'documented',

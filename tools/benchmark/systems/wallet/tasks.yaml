@@ -2,7 +2,7 @@
 # reply with a line "ANSWER: ..."; the line is lowercased, "-" and "_" become spaces, and then:
 # - every group in `all` must match: at least one of its terms appears in the line;
 # - no term in `none` may appear.
-# `reference` is a correct answer line, from examples/demo/wallet.dataset.yaml, which the code in
+# `reference` is a correct answer line, from examples/demo/wallet.oecm.yaml, which the code in
 # repos/ agrees with; a unit test checks that every reference passes its own task.
 tasks:
   - id: postings-writers

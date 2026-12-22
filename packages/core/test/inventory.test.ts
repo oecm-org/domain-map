@@ -5,7 +5,7 @@ import { buildModel, componentInventory, validateText } from '../src/index.ts';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;
@@ -38,7 +38,6 @@ describe('the inventory of components', () => {
 
   it('takes the lifecycle and whether a component is peripheral', () => {
     const small = buildModel({
-      specVersion: '0.9',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'old', name: 'Old', kind: 'service', lifecycle: 'retired' },

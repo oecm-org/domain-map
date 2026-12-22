@@ -1,0 +1,1092 @@
+# The medium demo: an online grocery store, between the town library and the wallet.
+# Every name and value is invented.
+oecm: '1.0'
+id: grocery-demo
+name: Online grocery (demo)
+description: A fictional online grocery store. Customers browse the catalog and order on the web or in a mobile app; orders reserve stock, are paid by card and announce themselves on an event bus, from which the warehouse and the customer notifications pick them up. Everything runs in one cloud account, with a production and a staging environment.
+revision: 2026-10-16
+generatedAt: 2026-10-16T09:00:00Z
+generator:
+  name: hand-written
+terms:
+  term-order:
+    name: Order
+    definition: A customer's basket once it is paid; it holds order lines.
+    about:
+      - orders-table
+      - place-order
+  term-reservation:
+    name: Reservation
+    definition: Stock held for an order until it is paid or cancelled.
+    aliases:
+      - hold
+    about:
+      - inventory-service
+domains:
+  storefront:
+    name: Storefront
+    description: Where customers find products and place orders.
+  ordering:
+    name: Ordering
+    description: Turning baskets into paid orders.
+  fulfilment:
+    name: Fulfilment
+    description: Stock, picking and telling customers how their order is doing.
+environments:
+  production:
+    name: Production
+    kind: production
+  staging:
+    name: Staging
+    kind: staging
+repositories:
+  storefront-repo:
+    name: storefront
+    url: https://git.example.com/grocery/storefront
+  catalog-repo:
+    name: catalog
+    url: https://git.example.com/grocery/catalog
+  ordering-repo:
+    name: ordering
+    url: https://git.example.com/grocery/ordering
+  fulfilment-repo:
+    name: fulfilment
+    url: https://git.example.com/grocery/fulfilment
+  platform-repo:
+    name: platform
+    url: https://git.example.com/grocery/platform
+systems:
+  payment-provider:
+    name: Payment provider
+    summary: Charges customers' cards (simulated).
+    coverage:
+      level: partial
+      note: An outside service, known from the calls the order service makes to it.
+    external: true
+components:
+  event-bus:
+    name: Event bus
+    summary: Carries business events between the services.
+    repositories:
+      - platform-repo
+    coverage:
+      level: covered
+    citations:
+      - source: platform-head
+    kind: broker
+    technologies:
+      - name: Apache Kafka
+        kind: product
+        version: '3.7'
+  order-events:
+    name: Order events
+    summary: Announces placed and cancelled orders.
+    coverage:
+      level: covered
+      note: Declared with the event bus in the platform repository.
+    citations:
+      - source: platform-head
+    kind: channel
+    parent: event-bus
+  catalog-service:
+    name: Catalog service
+    summary: Serves products, categories and prices.
+    domain: storefront
+    repositories:
+      - catalog-repo
+    coverage:
+      level: covered
+    citations:
+      - source: catalog-head
+    documentation:
+      - document: catalog-openapi
+    kind: service
+    technologies:
+      - name: Java
+        kind: language
+      - name: JVM 21
+        kind: runtime
+      - name: Spring Boot
+        kind: framework
+  catalog-db:
+    name: Catalog database
+    domain: storefront
+    coverage:
+      level: covered
+      note: Its tables come from the migrations in the catalog repository.
+    citations:
+      - source: catalog-head
+    kind: data-store
+    technologies:
+      - name: PostgreSQL
+        kind: product
+        version: '16'
+  inventory-service:
+    name: Inventory service
+    summary: Keeps the stock of every product, holds it for orders and makes pick lists.
+    domain: fulfilment
+    repositories:
+      - fulfilment-repo
+    coverage:
+      level: covered
+    citations:
+      - source: fulfilment-head
+    documentation:
+      - document: inventory-grpc
+        label: Inventory API (gRPC)
+    kind: service
+    technologies:
+      - name: Rust
+        kind: language
+  inventory-db:
+    name: Stock table
+    domain: fulfilment
+    coverage:
+      level: covered
+    citations:
+      - source: fulfilment-head
+    kind: data-store
+    technologies:
+      - name: Amazon DynamoDB
+        kind: product
+  notification-function:
+    name: Notification function
+    summary: Sends order confirmations by email and push message.
+    domain: fulfilment
+    repositories:
+      - fulfilment-repo
+    coverage:
+      level: covered
+    citations:
+      - source: fulfilment-head
+    kind: function
+    technologies:
+      - name: Python
+        kind: language
+      - name: python3.12
+        kind: runtime
+  order-service:
+    name: Order service
+    summary: Turns baskets into paid orders and announces them.
+    domain: ordering
+    repositories:
+      - ordering-repo
+    coverage:
+      level: covered
+    citations:
+      - source: ordering-head
+    documentation:
+      - document: orders-openapi
+    kind: service
+    technologies:
+      - name: Go
+        kind: language
+      - name: Go 1.23
+        kind: runtime
+  order-db:
+    name: Order database
+    domain: ordering
+    coverage:
+      level: covered
+    citations:
+      - source: ordering-head
+    kind: data-store
+    technologies:
+      - name: PostgreSQL
+        kind: product
+        version: '16'
+  web-shop:
+    name: Web shop
+    summary: Lets customers browse, fill a basket and pay.
+    domain: storefront
+    repositories:
+      - storefront-repo
+    coverage:
+      level: covered
+    citations:
+      - source: storefront-head
+    kind: web-client
+    technologies:
+      - name: TypeScript
+        kind: language
+      - name: Next.js
+        kind: framework
+  mobile-app:
+    name: Mobile app
+    summary: The same shop on phones, with order tracking.
+    domain: storefront
+    repositories:
+      - storefront-repo
+    coverage:
+      level: covered
+    citations:
+      - source: storefront-head
+    kind: mobile-client
+    technologies:
+      - name: Kotlin
+        kind: language
+      - name: Compose Multiplatform
+        kind: framework
+  api-gateway:
+    name: API gateway
+    summary: The single public entry point; checks tokens and routes requests.
+    domain: storefront
+    repositories:
+      - platform-repo
+    coverage:
+      level: covered
+      note: Its routes are declared in the platform repository.
+    citations:
+      - source: platform-head
+    kind: gateway
+    technologies:
+      - name: Managed API gateway
+        kind: product
+resources:
+  grocery-account:
+    name: Grocery account
+    kind: cloud-account
+    provider: aws
+  grocery-region:
+    name: Primary region
+    kind: region
+    provider: aws
+    parent: grocery-account
+  grocery-network:
+    name: Grocery network
+    kind: network
+    provider: aws
+    parent: grocery-region
+  production-cluster:
+    name: Production cluster
+    kind: cluster
+    provider: aws
+    parent: grocery-network
+    environment: production
+  storefront-namespace:
+    name: storefront
+    kind: namespace
+    provider: aws
+    parent: production-cluster
+  ordering-namespace:
+    name: ordering
+    kind: namespace
+    provider: aws
+    parent: production-cluster
+  fulfilment-namespace:
+    name: fulfilment
+    kind: namespace
+    provider: aws
+    parent: production-cluster
+  staging-cluster:
+    name: Staging cluster
+    kind: cluster
+    provider: aws
+    parent: grocery-network
+    environment: staging
+  staging-namespace:
+    name: grocery-staging
+    kind: namespace
+    provider: aws
+    parent: staging-cluster
+  web-bucket:
+    name: Web shop bucket
+    kind: bucket
+    provider: aws
+    parent: grocery-region
+    environment: production
+  public-gateway:
+    name: Public API gateway
+    kind: managed-gateway
+    provider: aws
+    parent: grocery-region
+  event-bus-cluster:
+    name: Managed Kafka
+    kind: managed-queue
+    provider: aws
+    parent: grocery-network
+  catalog-database:
+    name: Catalog database instance
+    kind: managed-database
+    provider: aws
+    parent: grocery-network
+    environment: production
+  orders-database:
+    name: Orders database instance
+    kind: managed-database
+    provider: aws
+    parent: grocery-network
+    environment: production
+  stock-table-service:
+    name: Stock table service
+    kind: managed-database
+    provider: aws
+    parent: grocery-region
+  notification-runtime:
+    name: Notification function
+    kind: function
+    provider: aws
+    parent: grocery-region
+    environment: production
+deployments:
+  event-bus-everywhere:
+    component: event-bus
+    resources:
+      - event-bus-cluster
+  catalog-service-in-production:
+    component: catalog-service
+    resources:
+      - storefront-namespace
+    environment: production
+  catalog-service-in-staging:
+    component: catalog-service
+    resources:
+      - staging-namespace
+    environment: staging
+  catalog-db-in-production:
+    component: catalog-db
+    resources:
+      - catalog-database
+    environment: production
+  inventory-service-in-production:
+    component: inventory-service
+    resources:
+      - fulfilment-namespace
+    environment: production
+  inventory-service-in-staging:
+    component: inventory-service
+    resources:
+      - staging-namespace
+    environment: staging
+  inventory-db-everywhere:
+    component: inventory-db
+    resources:
+      - stock-table-service
+  notification-function-in-production:
+    component: notification-function
+    resources:
+      - notification-runtime
+    environment: production
+  order-service-in-production:
+    component: order-service
+    resources:
+      - ordering-namespace
+    environment: production
+  order-service-in-staging:
+    component: order-service
+    resources:
+      - staging-namespace
+    environment: staging
+  order-db-in-production:
+    component: order-db
+    resources:
+      - orders-database
+    environment: production
+  web-shop-in-production:
+    component: web-shop
+    resources:
+      - web-bucket
+    environment: production
+  api-gateway-everywhere:
+    component: api-gateway
+    resources:
+      - public-gateway
+interactions:
+  catalog-reads-products:
+    source: catalog-service
+    target: catalog-db
+    name: Read products
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: products-table
+        mode: read
+      - table: categories-table
+        mode: read
+  inventory-updates-stock:
+    source: inventory-service
+    target: inventory-db
+    name: Update stock levels
+    protocol: http
+    pattern: request-response
+    dataAccess:
+      - table: stock-levels
+        mode: read-write
+  inventory-receives-placed:
+    source: order-events
+    target: inventory-service
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    documentation:
+      - document: order-events-asyncapi
+        operationId: receiveOrderPlaced
+  notification-receives-placed:
+    source: order-events
+    target: notification-function
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    documentation:
+      - document: order-events-asyncapi
+        operationId: receiveOrderPlaced
+    environments:
+      - production
+  orders-reserve-stock:
+    source: order-service
+    target: inventory-service
+    name: Reserve stock
+    protocol: grpc
+    pattern: request-response
+    documentation:
+      - document: inventory-grpc
+        label: ReserveItems
+  orders-release-stock:
+    source: order-service
+    target: inventory-service
+    name: Release stock
+    protocol: grpc
+    pattern: request-response
+    documentation:
+      - document: inventory-grpc
+        label: ReleaseItems
+  orders-charge-card:
+    source: order-service
+    target: payment-provider
+    name: Charge the card
+    description: The provider's contract is not part of this dataset.
+    protocol: http
+    pattern: request-response
+  orders-store-order:
+    source: order-service
+    target: order-db
+    name: Store the order
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: orders-table
+        mode: write
+      - table: order-lines-table
+        mode: write
+  orders-read-orders:
+    source: order-service
+    target: order-db
+    name: Read orders
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: orders-table
+        mode: read
+      - table: order-lines-table
+        mode: read
+  orders-publish-placed:
+    source: order-service
+    target: order-events
+    name: Order placed
+    protocol: kafka
+    pattern: publish-subscribe
+    documentation:
+      - document: order-events-asyncapi
+        channel: orderEvents
+        message: orderPlaced
+  web-browses-products:
+    source: web-shop
+    target: api-gateway
+    name: Browse products
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: catalog-openapi
+        operationId: listProducts
+  app-browses-products:
+    source: mobile-app
+    target: api-gateway
+    name: Browse products
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: catalog-openapi
+        operationId: listProducts
+  web-places-order:
+    source: web-shop
+    target: api-gateway
+    name: Place an order
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        operationId: placeOrder
+  app-places-order:
+    source: mobile-app
+    target: api-gateway
+    name: Place an order
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        operationId: placeOrder
+  app-tracks-order:
+    source: mobile-app
+    target: api-gateway
+    name: Track an order
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        operationId: getOrder
+  gateway-routes-products:
+    source: api-gateway
+    target: catalog-service
+    name: Route product requests
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: catalog-openapi
+        operationId: listProducts
+      - document: catalog-openapi
+        operationId: getProduct
+  gateway-routes-orders:
+    source: api-gateway
+    target: order-service
+    name: Route order requests
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        operationId: placeOrder
+      - document: orders-openapi
+        operationId: getOrder
+flows:
+  browse-catalog:
+    name: Browse the catalog
+    trigger: A customer opens a category in the web shop.
+    steps:
+      - kind: interaction
+        id: ask
+        interaction: web-browses-products
+        leg: request
+      - kind: interaction
+        id: route
+        interaction: gateway-routes-products
+      - kind: interaction
+        id: read
+        interaction: catalog-reads-products
+      - kind: interaction
+        id: show
+        interaction: web-browses-products
+        leg: response
+      - kind: end
+        id: shown
+        outcome: success
+  place-order:
+    name: Place an order
+    description: A customer pays for the basket; stock is reserved first and released if the card is declined.
+    trigger: The customer chooses Pay in the web shop or the app.
+    steps:
+      - kind: interaction
+        id: send-basket
+        interaction: web-places-order
+        leg: request
+        description: The web shop sends the basket and a card token.
+      - kind: interaction
+        id: route-order
+        interaction: gateway-routes-orders
+      - kind: interaction
+        id: reserve-stock
+        interaction: orders-reserve-stock
+        description: The order service asks the warehouse to hold the products.
+      - kind: choice
+        id: in-stock
+        branches:
+          - condition: A product is out of stock
+            steps:
+              - kind: interaction
+                id: tell-out-of-stock
+                interaction: web-places-order
+                leg: response
+                description: The customer sees which product is missing.
+              - kind: end
+                id: out-of-stock
+                outcome: failure
+          - condition: Everything is in stock
+            steps:
+              - kind: interaction
+                id: charge-card
+                interaction: orders-charge-card
+                description: The payment provider charges the card.
+              - kind: choice
+                id: payment
+                branches:
+                  - condition: The card is declined
+                    steps:
+                      - kind: interaction
+                        id: release-stock
+                        interaction: orders-release-stock
+                        description: The reservation is released.
+                      - kind: end
+                        id: declined
+                        outcome: failure
+                  - condition: The card is charged
+                    steps:
+                      - kind: interaction
+                        id: store-order
+                        interaction: orders-store-order
+                      - kind: interaction
+                        id: announce
+                        interaction: orders-publish-placed
+                        asyncBoundary: true
+                      - kind: parallel
+                        id: after-placing
+                        branches:
+                          - steps:
+                              - kind: interaction
+                                id: commit-stock
+                                interaction: inventory-receives-placed
+                                description: The warehouse turns the reservation into a pick list.
+                          - steps:
+                              - kind: interaction
+                                id: notify
+                                environments:
+                                  - production
+                                interaction: notification-receives-placed
+                                description: The customer gets an order confirmation.
+                      - kind: interaction
+                        id: confirm-order
+                        interaction: web-places-order
+                        leg: response
+                      - kind: end
+                        id: placed
+                        outcome: success
+    phases:
+      - id: order
+        name: Order request
+        description: The shop sends the basket, and the gateway passes it to the order service.
+        start: send-basket
+      - id: stock
+        name: Stock reservation
+        description: The warehouse holds the products, or the customer learns which one is missing.
+        start: reserve-stock
+      - id: payment
+        name: Payment
+        description: The card is charged; when it is declined, the reservation is released.
+        start: charge-card
+      - id: fulfilment
+        name: Fulfilment
+        description: The order is stored and announced; the warehouse prepares it and the customer gets a confirmation.
+        start: store-order
+documents:
+  catalog-openapi:
+    name: Catalog API
+    format: openapi
+    formatVersion: 3.1.0
+    version: 2.0.0
+    mediaType: application/yaml
+    content: |
+      openapi: 3.1.0
+      info:
+        title: Catalog API
+        version: 2.0.0
+        description: Products and categories of the grocery store. Fictional; part of the DomainMap demos.
+      paths:
+        /products:
+          get:
+            operationId: listProducts
+            summary: List the products of a category
+            parameters:
+              - name: categoryId
+                in: query
+                required: false
+                schema: { type: integer }
+            responses:
+              '200':
+                description: The products.
+                content:
+                  application/json:
+                    schema:
+                      type: array
+                      items: { $ref: '#/components/schemas/Product' }
+        /products/{sku}:
+          get:
+            operationId: getProduct
+            summary: Get one product
+            parameters:
+              - name: sku
+                in: path
+                required: true
+                schema: { type: string }
+            responses:
+              '200':
+                description: The product.
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/Product' }
+              '404':
+                description: No such product.
+      components:
+        schemas:
+          Product:
+            type: object
+            required: [sku, name, priceCents]
+            properties:
+              sku: { type: string }
+              name: { type: string }
+              categoryId: { type: integer }
+              priceCents: { type: integer, minimum: 0 }
+  inventory-grpc:
+    name: Inventory API (gRPC)
+    format: protobuf
+    version: v1
+    mediaType: text/plain
+    content: |
+      // Fictional; part of the DomainMap demos.
+      syntax = "proto3";
+
+      package grocery.inventory.v1;
+
+      // Used by the order service to hold and release stock for an order.
+      service Inventory {
+        // Holds the products of an order; fails when one is out of stock.
+        rpc ReserveItems(ReserveItemsRequest) returns (Reservation);
+        // Releases a hold, for example after a declined card.
+        rpc ReleaseItems(ReleaseItemsRequest) returns (Reservation);
+      }
+
+      message Item {
+        string sku = 1;
+        int32 quantity = 2;
+      }
+
+      message ReserveItemsRequest {
+        string order_id = 1;
+        repeated Item items = 2;
+      }
+
+      message ReleaseItemsRequest {
+        string reservation_id = 1;
+      }
+
+      message Reservation {
+        string reservation_id = 1;
+        repeated Item held = 2;
+      }
+  orders-openapi:
+    name: Orders API
+    format: openapi
+    formatVersion: 3.1.0
+    version: 1.4.0
+    mediaType: application/yaml
+    content: |
+      openapi: 3.1.0
+      info:
+        title: Orders API
+        version: 1.4.0
+        description: Placing and tracking grocery orders. Fictional; part of the DomainMap demos.
+      paths:
+        /orders:
+          post:
+            operationId: placeOrder
+            summary: Place an order and pay for it
+            parameters:
+              - name: Idempotency-Key
+                in: header
+                required: true
+                schema: { type: string }
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema: { $ref: '#/components/schemas/Basket' }
+            responses:
+              '201':
+                description: Placed and paid.
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/Order' }
+              '402':
+                description: The card was declined.
+              '409':
+                description: A product is out of stock.
+        /orders/{orderId}:
+          get:
+            operationId: getOrder
+            summary: Track an order
+            parameters:
+              - name: orderId
+                in: path
+                required: true
+                schema: { type: string, format: uuid }
+            responses:
+              '200':
+                description: The order and its status.
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/Order' }
+      components:
+        schemas:
+          Basket:
+            type: object
+            required: [lines, cardToken]
+            properties:
+              cardToken: { type: string }
+              lines:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/Line' }
+          Line:
+            type: object
+            required: [sku, quantity]
+            properties:
+              sku: { type: string }
+              quantity: { type: integer, minimum: 1 }
+          Order:
+            type: object
+            required: [orderId, status, totalCents]
+            properties:
+              orderId: { type: string, format: uuid }
+              status: { type: string, enum: [placed, picked, delivered, cancelled] }
+              totalCents: { type: integer }
+              lines:
+                type: array
+                items: { $ref: '#/components/schemas/Line' }
+  order-events-asyncapi:
+    name: Order events
+    format: asyncapi
+    formatVersion: 3.0.0
+    version: 1.1.0
+    mediaType: application/yaml
+    content: |
+      asyncapi: 3.0.0
+      info:
+        title: Order events
+        version: 1.1.0
+        description: >-
+          Orders announced on the event bus once they are paid. Fictional; part of the DomainMap
+          demos.
+      channels:
+        orderEvents:
+          address: order-events
+          messages:
+            orderPlaced:
+              $ref: '#/components/messages/orderPlaced'
+      operations:
+        publishOrderPlaced:
+          action: send
+          channel:
+            $ref: '#/channels/orderEvents'
+          messages:
+            - $ref: '#/channels/orderEvents/messages/orderPlaced'
+        receiveOrderPlaced:
+          action: receive
+          channel:
+            $ref: '#/channels/orderEvents'
+          messages:
+            - $ref: '#/channels/orderEvents/messages/orderPlaced'
+      components:
+        messages:
+          orderPlaced:
+            summary: An order was paid and is ready to be picked.
+            payload:
+              type: object
+              required: [orderId, lines, placedAt]
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+                placedAt:
+                  type: string
+                  format: date-time
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [sku, quantity]
+                    properties:
+                      sku:
+                        type: string
+                      quantity:
+                        type: integer
+dataStores:
+  catalog-store:
+    engine: postgresql
+    engineVersion: '16'
+    provider: catalog-db
+  inventory-store:
+    engine: dynamodb
+    provider: inventory-db
+  order-store:
+    engine: postgresql
+    engineVersion: '16'
+    provider: order-db
+tables:
+  products-table:
+    store: catalog-store
+    name: products
+    kind: table
+    description: One row per product.
+  categories-table:
+    store: catalog-store
+    name: categories
+    kind: table
+    description: The shop's aisles.
+  stock-levels:
+    store: inventory-store
+    name: stock_levels
+    kind: collection
+    description: The free and held quantity of each product per warehouse.
+  orders-table:
+    store: order-store
+    name: orders
+    kind: table
+    description: One row per order.
+  order-lines-table:
+    store: order-store
+    name: order_lines
+    kind: table
+    description: The products of an order.
+dataSnapshots:
+  catalog-store-migrations:
+    store: catalog-store
+    origin: expected
+    tables:
+      - table: categories-table
+        columns:
+          - name: category_id
+            type: integer
+            nullable: false
+          - name: name
+            type: text
+            nullable: false
+        primaryKey:
+          columns:
+            - category_id
+      - table: products-table
+        columns:
+          - name: product_id
+            type: integer
+            nullable: false
+          - name: sku
+            type: text
+            nullable: false
+          - name: name
+            type: text
+            nullable: false
+          - name: category_id
+            type: integer
+            nullable: false
+          - name: price_cents
+            type: integer
+            nullable: false
+        primaryKey:
+          columns:
+            - product_id
+        uniqueKeys:
+          - columns:
+              - sku
+        relations:
+          - columns:
+              - category_id
+            table: categories-table
+            targetColumns:
+              - category_id
+  inventory-store-documentation:
+    store: inventory-store
+    origin: documented
+    tables:
+      - table: stock-levels
+        columns:
+          - name: sku
+            type: string
+            nullable: false
+            description: Partition key.
+          - name: warehouse
+            type: string
+            nullable: false
+            description: Sort key.
+          - name: free
+            type: number
+            nullable: false
+          - name: held
+            type: number
+            nullable: false
+        primaryKey:
+          columns:
+            - sku
+            - warehouse
+  order-store-migrations:
+    store: order-store
+    origin: expected
+    tables:
+      - table: orders-table
+        columns:
+          - name: order_id
+            type: uuid
+            nullable: false
+          - name: customer_id
+            type: uuid
+            nullable: false
+          - name: status
+            type: text
+            nullable: false
+            description: placed, picked, delivered or cancelled.
+          - name: total_cents
+            type: integer
+            nullable: false
+          - name: placed_at
+            type: timestamptz
+            nullable: false
+        primaryKey:
+          columns:
+            - order_id
+      - table: order-lines-table
+        columns:
+          - name: order_id
+            type: uuid
+            nullable: false
+          - name: line_no
+            type: integer
+            nullable: false
+          - name: sku
+            type: text
+            nullable: false
+          - name: quantity
+            type: integer
+            nullable: false
+          - name: price_cents
+            type: integer
+            nullable: false
+        primaryKey:
+          columns:
+            - order_id
+            - line_no
+        relations:
+          - columns:
+              - order_id
+            table: orders-table
+            targetColumns:
+              - order_id
+sources:
+  platform-head:
+    kind: repository
+    repository: platform-repo
+    revision: 41d9e0c
+    capturedAt: 2026-10-15
+  catalog-head:
+    kind: repository
+    repository: catalog-repo
+    revision: 2c77a10
+    capturedAt: 2026-10-15
+  fulfilment-head:
+    kind: repository
+    repository: fulfilment-repo
+    revision: 0aa3c58
+    capturedAt: 2026-10-15
+  ordering-head:
+    kind: repository
+    repository: ordering-repo
+    revision: f5e19b3
+    capturedAt: 2026-10-15
+  storefront-head:
+    kind: repository
+    repository: storefront-repo
+    revision: 8b20f4e
+    capturedAt: 2026-10-15

@@ -1,10 +1,16 @@
 # Working on DomainMap
 
-DomainMap turns one validated dataset into an offline, read-only explorer for architecture,
+DomainMap turns one validated OECM model into an offline, read-only explorer for architecture,
 flows, contracts and data structures. Start with the [README](README.md),
 [development](docs/development.md) and [contributing](CONTRIBUTING.md).
 
 ## Rules that always apply
+
+- **OECM is read, not owned.** DomainMap depends on no OECM package or tool. The schemas are a
+  copy in `packages/schema/spec/oecm-1.0`, the types are written by hand, and the reader in
+  `packages/core/src/oecm` builds the view model the views use
+  ([ADR 0022](docs/adr/0022-oecm-as-the-input-format.md)). The former dataset format is not
+  read.
 
 - **English in the repository.** Code, comments, documentation, commit messages and test
   names are in English. Reply to the maintainer in the language they write in.

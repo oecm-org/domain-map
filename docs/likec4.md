@@ -8,7 +8,7 @@ offline LikeC4 page from it, linked with the viewer in both directions
 ## Exporting a dataset
 
 ```sh
-npx domain-map export likec4 examples/demo/wallet.dataset.yaml --output out/likec4 \
+npx domain-map export likec4 examples/demo/wallet.oecm.yaml --output out/likec4 \
   --viewer-url "../#/?dataset=demo"
 ```
 
@@ -32,9 +32,12 @@ The model has these views:
 | `flow_<flow>`           | The usual way through one flow, step by step             |
 | `flow_<n>_<flow>`       | The flow's other ways, numbered from 2                   |
 
-View and element names come from IDs: hyphens become underscores (`wallet-service` becomes
-`wallet_service`), an ID that is a word of the LikeC4 language gets `_` behind (`model` becomes
-`model_`), and no two IDs share a name. The export is deterministic, so the same dataset
+View and element names come from IDs: each separator becomes a run of underscores of its own
+length, one for `-`, two for `_`, three for `.`, four for the `/` of a qualified ID and five for
+the `~` of IDs DomainMap makes up (`wallet-service` becomes `wallet_service`, `payments/ledger`
+becomes `payments____ledger`). An ID that starts with a digit gets `N_` in front, an ID that is a
+word of the LikeC4 language gets `_` behind (`model` becomes `model_`), and no two IDs share a
+name. The export is deterministic, so the same dataset
 always gives the same files. Dataset text is written as plain, single-line, escaped text; it
 never becomes LikeC4 markup or a link.
 

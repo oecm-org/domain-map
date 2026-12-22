@@ -22,7 +22,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const demo = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!demo) throw new Error('the demo dataset must be valid');
@@ -195,8 +195,12 @@ describe('exportLikeC4', () => {
 
   it('maps every ID to a distinct LikeC4 name', () => {
     expect(likec4Name('ledger-service')).toBe('ledger_service');
-    expect(likec4Name('1x')).toBe('n__1x');
+    expect(likec4Name('1x')).toBe('N_1x');
     expect(likec4Name('n-1x')).toBe('n_1x');
+    expect(likec4Name('n_1x')).toBe('n__1x');
+    const separated = ['a-b', 'a_b', 'a.b', 'a/b', 'a~b', 'a-b-c', 'a-b.c', 'a.b-c'];
+    expect(new Set(separated.map(likec4Name)).size).toBe(separated.length);
+    expect(likec4Name('orders/orders-api')).toBe('orders____orders_api');
     expect(likec4Name('model')).toBe('model_');
     expect(likec4Name('views')).toBe('views_');
     const ids = (demo.components ?? []).map((component) => component.id);

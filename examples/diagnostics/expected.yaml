@@ -1,103 +1,94 @@
 # Expected diagnostics for every fixture in this directory: code, line and JSON Pointer path.
 # packages/core/test/fixtures.test.ts requires an exact match, in this order.
 broken-reference.yaml:
-  - { code: broken-reference, line: 8, path: /documents/0/content }
+  - { code: broken-reference, line: 9, path: /documents/orders-openapi/content }
 conflicting-environments.yaml:
-  - { code: conflicting-environments, line: 8, path: /components/0/exceptEnvironmentIds }
+  - { code: conflicting-environments, line: 15, path: /components/api/exceptEnvironments }
 document-parse-error.yaml:
-  - { code: document-parse-error, line: 8, path: /documents/0/content }
+  - { code: document-parse-error, line: 9, path: /documents/broken-openapi/content }
 duplicate-entry.yaml:
-  - { code: duplicate-entry, line: 19, path: /dataStores/0/snapshots/0/structures/0/fields/1/name }
-  - { code: duplicate-entry, line: 20, path: /dataStores/0/snapshots/0/structures/1/entityId }
-duplicate-id.yaml:
-  - { code: duplicate-id, line: 8, path: /environments/0/id }
-  - { code: duplicate-id, line: 14, path: /flows/0/steps/1/id }
+  - { code: duplicate-entry, line: 26, path: /dataSnapshots/orders-migrations/tables/0/columns/1/name }
+  - { code: duplicate-entry, line: 28, path: /dataSnapshots/orders-migrations/tables/1/table }
 duplicate-id-phase.yaml:
-  - { code: duplicate-id, line: 11, path: /flows/0/phases/1/id }
+  - { code: duplicate-id, line: 25, path: /flows/checkout/phases/1/id }
+duplicate-id.yaml:
+  - { code: duplicate-id, line: 9, path: /components/api }
+  - { code: duplicate-id, line: 24, path: /flows/sync/steps/1/id }
 duplicate-key.yaml:
   - { code: duplicate-key, line: 6, path: '' }
 empty-system.yaml:
-  - { code: empty-system, line: 5, path: /systems/0 }
+  - { code: empty-system, line: 6, path: /systems/orders }
 environment-mismatch.yaml:
-  - { code: environment-mismatch, line: 12, path: /interactions/0 }
-  - { code: environment-mismatch, line: 16, path: /deployments/0/environmentId }
-  - { code: environment-mismatch, line: 22, path: /flows/0/steps/1 }
+  - { code: environment-mismatch, line: 30, path: /deployments/sandbox-in-production/environment }
+  - { code: environment-mismatch, line: 32, path: /interactions/charge }
+  - { code: environment-mismatch, line: 46, path: /flows/pay/steps/1 }
 external-reference.yaml:
-  - { code: external-reference, line: 8, path: /documents/0/content }
+  - { code: external-reference, line: 9, path: /documents/orders-openapi/content }
 flow-without-phases.yaml:
-  - { code: flow-without-phases, line: 7, path: /flows/0 }
+  - { code: flow-without-phases, line: 10, path: /flows/checkout }
 former-id-conflict.yaml:
-  - { code: former-id-conflict, line: 6, path: /components/1/formerIds/0 }
-  - { code: former-id-conflict, line: 7, path: /components/2/formerIds/0 }
-invalid-content-file.source.yaml:
-  - { code: invalid-content-file, line: 6, path: /documents/0/contentFile }
-  - { code: invalid-content-file, line: 7, path: /documents/1/contentFile }
-invalid-part.source.yaml:
-  - { code: invalid-part, line: 6, path: /parts/0 }
-  - { code: invalid-part, line: 7, path: /parts/1 }
+  - { code: former-id-conflict, line: 12, path: /components/invoicing/formerIds/0 }
+  - { code: former-id-conflict, line: 18, path: /components/payouts/formerIds/0 }
 invalid-doc-target.yaml:
-  - { code: invalid-doc-target, line: 9, path: /components/0/documentation/0 }
-  - { code: invalid-doc-target, line: 10, path: /components/0/documentation/1 }
+  - { code: invalid-doc-target, line: 9, path: /components/orders-api/documentation/0 }
+  - { code: invalid-doc-target, line: 12, path: /components/orders-api/documentation/1 }
 isolated-component.yaml:
-  - { code: isolated-component, line: 8, path: /components/3 }
-  - { code: isolated-component, line: 9, path: /components/4 }
-migrated-spec-version.yaml:
-  - { code: migrated-spec-version, line: 2, path: /specVersion }
+  - { code: isolated-component, line: 16, path: /components/billing }
+  - { code: isolated-component, line: 19, path: /components/reports }
 missing-contract.yaml:
-  - { code: missing-contract, line: 6, path: /components/1 }
+  - { code: missing-contract, line: 9, path: /components/orders-api }
 missing-domain.yaml:
-  - { code: missing-domain, line: 8, path: /components/1 }
+  - { code: missing-domain, line: 17, path: /components/label-worker }
 missing-targets.yaml:
-  - { code: missing-targets, line: 15, path: /interactions/0 }
-  - { code: missing-targets, line: 23, path: /interactions/2 }
+  - { code: missing-targets, line: 25, path: /interactions/web-lists-products }
+  - { code: missing-targets, line: 37, path: /interactions/label-worker-reads-orders }
+missing-version.yaml:
+  - { code: missing-version, line: 2, path: '' }
 parent-cycle.yaml:
-  - { code: parent-cycle, line: 6, path: /domains/1/parentId }
+  - { code: parent-cycle, line: 8, path: /domains/sales/parent }
 parse-error.yaml:
-  - { code: parse-error, line: 4, path: '' }
+  - { code: parse-error, line: 5, path: '' }
 phase-order.yaml:
-  - { code: phase-order, line: 10, path: /flows/0/phases/0/startStepId }
-  - { code: phase-order, line: 11, path: /flows/0/phases/1/startStepId }
-reference-in-other-part.yaml:
-  - { code: reference-in-other-part, line: 8, path: /interactions/0/targetId }
+  - { code: phase-order, line: 24, path: /flows/checkout/phases/0/start }
+  - { code: phase-order, line: 27, path: /flows/checkout/phases/1/start }
 removed-id.yaml:
-  - { code: removed-id, line: 5, path: /components }
+  - { code: removed-id, line: 6, path: /components }
+renamed-reference.yaml:
+  - { code: renamed-reference, line: 8, path: /interactions/list-orders/target }
 schema-violation.yaml:
-  - { code: schema-violation, line: 3, path: /dataset/id }
-  - { code: schema-violation, line: 5, path: /components/0 }
-  - { code: schema-violation, line: 10, path: /components/1/colour }
-  - { code: schema-violation, line: 16, path: /interactions/0/pattern }
-  - { code: schema-violation, line: 21, path: /flows/0/steps/0/type }
+  - { code: schema-violation, line: 3, path: /id }
+  - { code: schema-violation, line: 11, path: /components/web/colour }
+  - { code: schema-violation, line: 17, path: /interactions/call/pattern }
+  - { code: schema-violation, line: 22, path: /flows/login/steps/0/kind }
 self-interaction.yaml:
-  - { code: self-interaction, line: 7, path: /interactions/0/targetId }
+  - { code: self-interaction, line: 12, path: /interactions/recalculate/target }
 subflow-cycle.yaml:
-  - { code: subflow-cycle, line: 12, path: /flows/1/steps/0/flowId }
-uncovered-component.yaml:
-  - { code: uncovered-component, line: 6, path: /components/1 }
+  - { code: subflow-cycle, line: 17, path: /flows/payment/steps/0/flow }
 system-candidate.yaml:
-  - { code: system-candidate, line: 6, path: /components/1 }
+  - { code: system-candidate, line: 9, path: /components/orders-service }
 system-domain-mismatch.yaml:
-  - { code: system-domain-mismatch, line: 11, path: /components/1/domainId }
-  - { code: missing-domain, line: 12, path: /components/2 }
-  - { code: system-domain-mismatch, line: 12, path: /components/2/systemId }
+  - { code: system-domain-mismatch, line: 22, path: /components/orders-worker/domain }
+system-interaction.yaml:
+  - { code: system-interaction, line: 11, path: /interactions/web-uses-orders/target }
+uncovered-component.yaml:
+  - { code: uncovered-component, line: 11, path: /components/unknown-tax-service }
 unknown-doc-target.yaml:
-  - { code: unknown-doc-target, line: 15, path: /interactions/0/targets/0/operationId }
-  - { code: unknown-doc-target, line: 16, path: /interactions/0/targets/1/path }
-  - { code: unknown-doc-target, line: 17, path: /interactions/0/targets/2/pointer }
-  - { code: unknown-doc-target, line: 24, path: /interactions/1/targets/0/message }
+  - { code: unknown-doc-target, line: 23, path: /interactions/create-order/documentation/0/operationId }
+  - { code: unknown-doc-target, line: 26, path: /interactions/create-order/documentation/1/path }
+  - { code: unknown-doc-target, line: 28, path: /interactions/create-order/documentation/2/pointer }
+  - { code: unknown-doc-target, line: 37, path: /interactions/publish-order-cancelled/documentation/0/message }
 unknown-field.yaml:
-  - { code: unknown-field, line: 25, path: /dataStores/0/snapshots/0/structures/1/indexes/0/fields/0 }
-  - {
-      code: unknown-field,
-      line: 29,
-      path: /dataStores/0/snapshots/0/structures/1/keys/0/references/fields/0,
-    }
+  - { code: unknown-field, line: 38, path: /dataSnapshots/orders-migrations/tables/1/indexes/0/columns/0 }
+  - { code: unknown-field, line: 44, path: /dataSnapshots/orders-migrations/tables/1/relations/0/targetColumns/0 }
 unknown-phase-step.yaml:
-  - { code: unknown-phase-step, line: 11, path: /flows/0/phases/1/startStepId }
+  - { code: unknown-phase-step, line: 27, path: /flows/checkout/phases/1/start }
 unknown-reference.yaml:
-  - { code: unknown-reference, line: 8, path: /interactions/0/targetId }
-  - { code: unknown-reference, line: 9, path: /interactions/1/targetId }
-unsupported-spec-version.yaml:
-  - { code: unsupported-spec-version, line: 2, path: /specVersion }
+  - { code: unknown-reference, line: 9, path: /interactions/get-stock/target }
+unresolved-model.yaml:
+  - { code: unresolved-model, line: 5, path: /models }
+  - { code: unresolved-model, line: 11, path: /components/api/description/$includeText }
+unsupported-version.yaml:
+  - { code: unsupported-version, line: 2, path: /oecm }
 wrong-reference-type.yaml:
-  - { code: wrong-reference-type, line: 13, path: /deployments/0/componentId }
-  - { code: wrong-reference-type, line: 27, path: /dataStores/1/snapshots/0/structures/0/entityId }
+  - { code: wrong-reference-type, line: 24, path: /deployments/api-on-cluster/component }
+  - { code: wrong-reference-type, line: 46, path: /dataSnapshots/stock-migrations/tables/0/table }

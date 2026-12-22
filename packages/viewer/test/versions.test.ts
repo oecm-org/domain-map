@@ -6,7 +6,7 @@ import { repositoryLinks } from '../src/components/Sources.tsx';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;
@@ -42,7 +42,6 @@ describe('the links of a source', () => {
   const links = (url: string) =>
     repositoryLinks(
       buildModel({
-        specVersion: '0.9',
         dataset: { id: 'd', name: 'D' },
         repositories: [{ id: 'r', name: 'r', url }],
         sources: [source],
