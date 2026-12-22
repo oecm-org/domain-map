@@ -47,4 +47,4 @@ Chosen option: 3.
   format blocks, which DomainMap does not check, 1.1 has one such rule: an endpoint may have a
   command instead of a URL. It has a message of its own.
 - Bad: the shape map compares two versions. A third needs it to say which version added a member.
-- Neutral: 1.1 is not released yet. Its schemas are copied again when it is.
+- Neutral: the copy was made before OECM 1.1.0 was released; the release did not change the schemas.
