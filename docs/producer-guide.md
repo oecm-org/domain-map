@@ -114,7 +114,14 @@ about IDs that disappeared since an earlier revision.
 
 DomainMap reads one resolved document. A model that lists other `models`, or uses `$include` or
 `$includeText`, is reported as `unresolved-model`: resolve it into one document first, with the
-contract documents embedded in `content`.
+contract documents embedded in `content`. The `oecm` command of the
+[reference tooling of OECM](https://github.com/apostx/oecm-tools) writes that document, the
+normalized form:
+
+```sh
+oecm export my-system/oecm.yaml --format oecm -o resolved
+npx domain-map validate resolved/oecm.json
+```
 
 Editors that understand JSON Schema complete and explain the members as you type when they know
 the schema. Point them at
