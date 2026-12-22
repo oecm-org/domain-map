@@ -54,6 +54,8 @@ try {
     '--use-hash-history',
     '--build-webcomponent',
     'false',
+    // In a container LikeC4 would look for an installed Graphviz instead of using its own.
+    '--no-use-dot',
     '--title',
     'DomainMap',
     '-o',
