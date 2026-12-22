@@ -1,4 +1,4 @@
-// Generated from spec/oecm-1.0 by scripts/build.ts. Do not edit.
+// Generated from spec/oecm-1.1 by scripts/build.ts. Do not edit.
 export interface ModelValidationError {
   instancePath: string;
   schemaPath: string;

@@ -90,4 +90,4 @@ Chosen option: 3.
 - Neutral: the parts of a dataset ([ADR 0010](0010-a-dataset-in-parts.md)) and the `bundle`
   command are gone; a model in several files is resolved into one before DomainMap reads it, for example with the [reference tooling of OECM](https://github.com/apostx/oecm-tools).
 - Neutral: a later version of OECM needs its schemas copied and, where it changes members, the
-  reader updated.
+  reader updated. [ADR 0023](0023-minor-versions-of-oecm.md) does so for 1.1.

@@ -7,4 +7,5 @@ in THIRD-PARTY-NOTICES.txt.
 
 packages/schema/spec/oecm-1.0 holds a copy of the JSON Schemas of the Open Enterprise Context
 Model 1.0 (https://github.com/apostx/open-enterprise-context-model, schemas/1.0 at commit
-afd015a), used unmodified under the Apache License 2.0.
+afd015a), and packages/schema/spec/oecm-1.1 a copy of those of 1.1 (schemas/1.1 at commit
+2126a31), used unmodified under the Apache License 2.0.

@@ -2,13 +2,13 @@
 
 DomainMap is an offline, read-only explorer for software architecture. It reads one model of
 the [Open Enterprise Context Model](https://github.com/apostx/open-enterprise-context-model)
-(OECM 1.0) that describes a system and turns it into navigable views of its
+(OECM 1.0 or 1.1) that describes a system and turns it into navigable views of its
 components, their interactions, business flows, API and message contracts, and data
 stores. Someone new to a system should be able to find out what each part does and how
 the parts work together, without prior knowledge of the business domain.
 
 > **Status:** early development. The validator, the command-line tool and the viewer read OECM
-> 1.0 models; the former DomainMap dataset format is no longer read. Until 1.0, any release may
+> 1.0 and 1.1 models; the former DomainMap dataset format is no longer read. Until 1.0, any release may
 > contain breaking changes.
 
 Try the viewer with its demos at https://apostx.github.io/domain-map-demo/, a built copy that
@@ -99,7 +99,7 @@ offline LikeC4 page can be built and served next to the viewer.
 
 | Path                 | Purpose                                                                      |
 | -------------------- | ---------------------------------------------------------------------------- |
-| `packages/schema`    | A copy of the OECM 1.0 schemas, their types and the compiled validator       |
+| `packages/schema`    | A copy of the OECM 1.0 and 1.1 schemas, their types and the validator        |
 | `packages/core`      | Parsing, validation and the reader of OECM, shared by the CLI and the viewer |
 | `packages/cli`       | Command-line validator, site writer and LikeC4 export                        |
 | `packages/viewer`    | Browser application and a loopback-only local server                         |

@@ -38,8 +38,8 @@ const USAGE = `Usage:
   domain-map site <model> --output <directory> [--viewer <directory>] [--likec4 <directory>]
                   [--integrations <file>]
 
-A model is one OECM 1.0 document (JSON or YAML) without includes or nested models, such as the
-normalized form that an OECM tool writes.
+A model is one OECM 1.0 or 1.1 document (JSON or YAML) without includes or nested models, such as
+the normalized form that an OECM tool writes.
 
 Commands:
   validate        Check a model against the OECM schemas, the rules of OECM and the checks

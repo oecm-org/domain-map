@@ -1,14 +1,16 @@
 # Model reference
 
 DomainMap reads one model of the [Open Enterprise Context Model](https://github.com/apostx/open-enterprise-context-model)
-(OECM), version 1.0. The OECM specification defines every member; this page says which of them
-DomainMap reads, what each becomes in the views, and what it leaves out
+(OECM), version 1.0 or 1.1. The OECM specification defines every member; this page says which of
+them DomainMap reads, what each becomes in the views, and what it leaves out
 ([ADR 0022](adr/0022-oecm-as-the-input-format.md)). The [producer guide](producer-guide.md)
 explains how to write a model that DomainMap shows well, and the [diagnostics](diagnostics.md)
 list the checks.
 
 The schemas DomainMap validates against are copied in
-[packages/schema/spec/oecm-1.0](../packages/schema/spec/oecm-1.0/).
+[packages/schema/spec](../packages/schema/spec/). A model shows the same in both versions. What 1.1
+adds is checked and [not shown yet](#what-11-adds), and a model of 1.0 cannot use it
+([ADR 0023](adr/0023-minor-versions-of-oecm.md)).
 
 ## The model
 
@@ -72,6 +74,13 @@ the one sentence that says what a thing is for; `description` is the longer text
 The other collections are validated and not shown: `people` and `groups`; the contracts
 (`types`, `operations`, `messages`, `channels` and `securitySchemes`); `views` and `styles`;
 `glossaries`; and `formats`.
+
+### What 1.1 adds
+
+These members are read without an error, and the views do not show them yet: `aiResources`; the
+`notes` and `translations` of glossaries, topics and terms, and the `memberOrder` of topics; the
+`command` and `transport` of endpoints; the `tags` of relations between tables and of lineage steps;
+and data views. An interaction with the `protocol` `mcp` is shown like any other.
 
 ## Systems and components
 

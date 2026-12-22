@@ -1,8 +1,18 @@
-import { validateStructure, type ModelValidationError } from '@domain-map/schema';
+import {
+  OECM_VERSIONS,
+  SHAPES,
+  validateStructure,
+  type ModelValidationError,
+  type Shape,
+} from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from './diagnostics.ts';
+import { isRecord } from './guards.ts';
 import { joinPointer, resolvePointer } from './pointer.ts';
 
 const ID = '[a-z0-9]+([._-][a-z0-9]+)*';
+
+/** An endpoint of a deployment: it has a `url` or, from 1.1 on, a `command`. */
+const ENDPOINT = /^\/deployments\/[^/]+\/endpoints\/\d+$/;
 
 const PATTERN_MESSAGES: Record<string, string> = {
   [`^${ID}$`]:
@@ -17,7 +27,10 @@ const PATTERN_MESSAGES: Record<string, string> = {
   '^/': "must start with '/'",
 };
 
-/** Validates a parsed model against the OECM schemas and returns readable diagnostics. */
+/**
+ * Validates a parsed model against the OECM schemas and returns readable diagnostics. The schemas
+ * are those of the latest version; what they add is no part of a model of an earlier one.
+ */
 export function structuralDiagnostics(value: unknown): Diagnostic[] {
   const seen = new Set<string>();
   const diagnostics: Diagnostic[] = [];
@@ -29,7 +42,45 @@ export function structuralDiagnostics(value: unknown): Diagnostic[] {
     seen.add(key);
     diagnostics.push(diagnostic);
   }
+  if (isRecord(value) && value['oecm'] !== LATEST_VERSION) diagnostics.push(...laterMembers(value));
   return diagnostics;
+}
+
+/** The shapes of a named member; not those of a name such as `__proto__`, which every object has. */
+function ownShapes(shape: Shape, name: string): readonly number[] | undefined {
+  return shape.p && Object.hasOwn(shape.p, name) ? shape.p[name] : undefined;
+}
+
+const LATEST_VERSION = OECM_VERSIONS[OECM_VERSIONS.length - 1];
+
+/** Reports the members that the latest version of OECM adds, in a model of an earlier one. */
+function laterMembers(model: Record<string, unknown>): Diagnostic[] {
+  const found = new Map<string, Diagnostic>();
+  const walk = (value: unknown, shapes: readonly number[], path: string) => {
+    for (const shapeIndex of shapes) {
+      const shape = SHAPES[shapeIndex];
+      if (!shape) continue;
+      if (Array.isArray(value)) {
+        value.forEach((item, at) => walk(item, shape.i ?? [], joinPointer(path, at)));
+        continue;
+      }
+      if (!isRecord(value)) continue;
+      for (const [name, member] of Object.entries(value)) {
+        const memberPath = joinPointer(path, name);
+        if (shape.n?.includes(name))
+          found.set(
+            memberPath,
+            violation(
+              memberPath,
+              `'${name}' came with OECM ${LATEST_VERSION}, and the model states ${String(model['oecm'])}; write oecm: '${LATEST_VERSION}' to use it`,
+            ),
+          );
+        else walk(member, ownShapes(shape, name) ?? shape.a ?? [], memberPath);
+      }
+    }
+  };
+  walk(model, [0], '');
+  return [...found.values()];
 }
 
 function toDiagnostic(error: ModelValidationError, root: unknown): Diagnostic | undefined {
@@ -41,10 +92,19 @@ function toDiagnostic(error: ModelValidationError, root: unknown): Diagnostic | 
     case 'if':
     case 'not':
     case 'anyOf':
-    case 'oneOf':
     case 'allOf':
       return undefined;
+    case 'oneOf':
+      // Nothing inside it fails when an endpoint has both of what it has one of.
+      return ENDPOINT.test(path) && params['passingSchemas']
+        ? violation(path, "cannot have both 'url' and 'command'")
+        : undefined;
     case 'required':
+      if (ENDPOINT.test(path) && error.schemaPath.startsWith('#/oneOf/')) {
+        if (params['missingProperty'] !== 'url') return undefined;
+        const either = isRecord(root) && root['oecm'] === LATEST_VERSION ? " or 'command'" : '';
+        return violation(path, `missing required property 'url'${either}`);
+      }
       return violation(path, `missing required property ${quote(params['missingProperty'])}`);
     case 'additionalProperties':
     case 'unevaluatedProperties': {

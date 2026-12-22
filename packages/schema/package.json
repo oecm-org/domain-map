@@ -2,7 +2,7 @@
   "name": "@domain-map/schema",
   "version": "0.0.0",
   "private": true,
-  "description": "The local copy of the OECM 1.0 JSON Schemas that DomainMap reads, with their TypeScript types and standalone validator.",
+  "description": "The local copy of the OECM 1.0 and 1.1 JSON Schemas that DomainMap reads, with their TypeScript types and standalone validator.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
