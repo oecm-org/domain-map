@@ -110,7 +110,8 @@ and data views. An interaction with the `protocol` `mcp` is shown like any other
 - **Ends.** `source` and `target` name components, actors, external systems shown as components,
   or interfaces, which stand for their provider. An interaction with a system that is shown as a
   system at either end is not drawn, and neither are the flow steps that use it
-  (`system-interaction`): name the component, or an interface of one.
+  (`system-interaction`): name the component, or an interface of one. A phase that starts with
+  such a step starts with its next step shown, and is left out when it has none.
 - **Read.** `title` (else `name`, else `summary`) as its label, `description`, `protocol` (`https`
   is shown as `http`; none as `unknown`), `pattern` (none as `unknown`), `dataFlow` as its
   direction, `documentation`, `environments`, `exceptEnvironments`, `correlatesWith`,

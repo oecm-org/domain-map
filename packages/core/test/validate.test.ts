@@ -260,6 +260,82 @@ describe('validateModel', () => {
     expect(result.dataset?.interactions).toBeUndefined();
   });
 
+  describe('flow steps of such an interaction', () => {
+    const hidden = { kind: 'interaction', interaction: 'call' } as const;
+    const shown = { kind: 'interaction', interaction: 'ask' } as const;
+    const read = (flow: Partial<Oecm.Flow>) =>
+      validateModel({
+        ...base,
+        systems: { orders: { name: 'Orders' } },
+        components: { web: { name: 'Web' }, api: { name: 'API', system: 'orders' } },
+        interactions: {
+          call: { source: 'web', target: 'orders' },
+          ask: { source: 'web', target: 'api' },
+        },
+        flows: { order: { name: 'Order', ...flow } },
+      } as Oecm.OecmModel);
+
+    it('are left out, with the paths they leave empty', () => {
+      const result = read({
+        steps: [
+          { ...shown, onFailure: { steps: [hidden] } },
+          hidden,
+          {
+            kind: 'parallel',
+            branches: [
+              { name: 'Hidden', steps: [hidden] },
+              { name: 'Shown', steps: [shown] },
+            ],
+          },
+        ],
+      });
+      expect(result.diagnostics.map((item) => item.code)).toEqual(['system-interaction']);
+      expect(result.diagnostics[0]?.message).toContain("nor are its steps in flow 'order'");
+      expect(result.dataset?.flows?.[0]?.steps).toEqual([
+        { type: 'interaction', id: 'step-1', interactionId: 'ask' },
+        {
+          type: 'parallel',
+          id: 'step-2',
+          branches: [
+            {
+              name: 'Shown',
+              steps: [{ type: 'interaction', id: 'step-3', interactionId: 'ask' }],
+            },
+          ],
+        },
+      ]);
+    });
+
+    it('let a phase start with its next step shown, or go when it has none', () => {
+      const result = read({
+        phases: [
+          { id: 'start', name: 'Start', start: 'first' },
+          { id: 'gone', name: 'Gone', start: 'second' },
+          { id: 'retry', name: 'Retry', start: 'again' },
+          { id: 'close', name: 'Close', start: 'missing' },
+        ],
+        steps: [
+          { ...hidden, id: 'first' },
+          shown,
+          { ...hidden, id: 'second', onFailure: { steps: [{ ...shown, id: 'again' }] } },
+          { ...shown, id: 'last' },
+        ],
+      });
+      expect(
+        result.dataset?.flows?.[0]?.phases?.map((item) => [item.id, item.startStepId]),
+      ).toEqual([
+        ['start', 'step-1'],
+        ['retry', 'last'],
+        ['close', 'missing'],
+      ]);
+      // A step that the model does not have is still an error, where the model names it.
+      expect(result.diagnostics.map((item) => [item.code, item.path])).toEqual([
+        ['unknown-phase-step', '/flows/order/phases/3/start'],
+        ['system-interaction', '/interactions/call/target'],
+      ]);
+    });
+  });
+
   it('reads technologies, coverage, citations and deployments', () => {
     const result = validateModel({
       ...base,

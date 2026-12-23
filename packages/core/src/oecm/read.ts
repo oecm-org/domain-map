@@ -1,5 +1,6 @@
 import type * as Oecm from '@domain-map/schema';
 import { createDiagnostic, type Diagnostic } from '../diagnostics.ts';
+import { phasesLeft } from '../model/phases.ts';
 import { joinPointer } from '../pointer.ts';
 import type * as View from '../view/types.ts';
 import type { EntityEntry, EntityIndex } from './entities.ts';
@@ -575,7 +576,8 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
     const end = interfaces.get(id) ?? id;
     return componentIds.has(end) ? end : undefined;
   };
-  const dropped = new Set<string>();
+  /** The interactions that are not drawn, with where the model says why, and the flows they leave. */
+  const dropped = new Map<string, { path: string; reason: string; flows: Set<string> }>();
   const viewInteractions: View.Interaction[] = [];
   for (const [entry, interaction] of entities<Oecm.Interaction>('interactions')) {
     const source = endOf(interaction.source);
@@ -588,14 +590,12 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
       const system =
         source === undefined ? shownAs(interaction.source) : shownAs(interaction.target);
       if (system !== undefined) {
-        dropped.add(entry.id);
-        diagnostics.push(
-          createDiagnostic(
-            'system-interaction',
-            joinPointer(entry.path, source === undefined ? 'source' : 'target'),
-            `interaction '${entry.id}' is not shown: its ${source === undefined ? 'source' : 'target'} is system '${system}', and DomainMap draws the interactions of a system's components; name the component, or an interface of one`,
-          ),
-        );
+        const end = source === undefined ? 'source' : 'target';
+        dropped.set(entry.id, {
+          path: joinPointer(entry.path, end),
+          reason: `its ${end} is system '${system}'`,
+          flows: new Set(),
+        });
         continue;
       }
     }
@@ -706,6 +706,13 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
         taken.add(id);
         return id;
       };
+      // The steps in reading order, for the phases: also those left out, which phases can name.
+      const order: string[] = [];
+      const left = new Set<string>();
+      const leaveOut = (step: Oecm.Step): void => {
+        if (step.id !== undefined) order.push(step.id);
+        if ('onFailure' in step) step.onFailure?.steps.forEach(leaveOut);
+      };
       const steps = (
         list: readonly Oecm.Step[],
         viewPath: string,
@@ -713,7 +720,13 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
       ): View.Step[] => {
         const result: View.Step[] = [];
         list.forEach((step, at) => {
-          if (step.kind === 'interaction' && dropped.has(ref(step.interaction))) return;
+          const hidden =
+            step.kind === 'interaction' ? dropped.get(ref(step.interaction)) : undefined;
+          if (hidden) {
+            hidden.flows.add(entry.id);
+            leaveOut(step);
+            return;
+          }
           const stepView = joinPointer(viewPath, result.length);
           const stepModel = joinPointer(modelPath, at);
           const converted = convertStep(step, stepView, stepModel);
@@ -725,17 +738,19 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
         path: Oecm.FailurePath | undefined,
         viewPath: string,
         modelPath: string,
-      ): View.FailurePath | undefined =>
-        path === undefined
-          ? undefined
-          : (compact<View.FailurePath>({
-              description: path.description,
-              steps: steps(
-                path.steps,
-                joinPointer(viewPath, 'steps'),
-                joinPointer(modelPath, 'steps'),
-              ) as View.FailurePath['steps'],
-            }) as View.FailurePath);
+      ): View.FailurePath | undefined => {
+        if (path === undefined) return undefined;
+        const shown = steps(
+          path.steps,
+          joinPointer(viewPath, 'steps'),
+          joinPointer(modelPath, 'steps'),
+        );
+        if (shown.length === 0) return undefined;
+        return compact<View.FailurePath>({
+          description: path.description,
+          steps: shown as View.FailurePath['steps'],
+        });
+      };
       const convertStep = (
         step: Oecm.Step,
         viewPath: string,
@@ -748,6 +763,8 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
           exceptEnvironmentIds: refs(step.exceptEnvironments),
           ...extensions(step),
         };
+        order.push(common.id);
+        left.add(common.id);
         switch (step.kind) {
           case 'interaction':
             pointers.set(
@@ -797,22 +814,26 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
                 ),
               })) as View.ChoiceStep['branches'],
             });
-          case 'parallel':
+          case 'parallel': {
+            const branches: { name?: string; steps: View.Step[] }[] = [];
+            step.branches.forEach((branch, at) => {
+              const branchView = joinPointer(viewPath, 'branches', branches.length);
+              const branchModel = joinPointer(modelPath, 'branches', at);
+              pointers.set(branchView, branchModel);
+              const shown = steps(
+                branch.steps,
+                joinPointer(branchView, 'steps'),
+                joinPointer(branchModel, 'steps'),
+              );
+              if (shown.length > 0) branches.push(compact({ name: branch.name, steps: shown }));
+            });
             return compact<View.ParallelStep>({
               type: 'parallel',
               ...common,
               description: step.description,
-              branches: step.branches.map((branch, at) =>
-                compact({
-                  name: branch.name,
-                  steps: steps(
-                    branch.steps,
-                    joinPointer(viewPath, 'branches', at, 'steps'),
-                    joinPointer(modelPath, 'branches', at, 'steps'),
-                  ),
-                }),
-              ) as View.ParallelStep['branches'],
+              branches: branches as View.ParallelStep['branches'],
             });
+          }
           case 'wait':
             pointers.set(joinPointer(viewPath, 'onFailure'), joinPointer(modelPath, 'onTimeout'));
             return compact<View.WaitStep>({
@@ -842,6 +863,7 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
               description: step.description,
             });
           default:
+            left.delete(common.id);
             return undefined;
         }
       };
@@ -850,8 +872,13 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
         joinPointer(path, 'steps'),
         joinPointer(entry.path, 'steps'),
       );
-      (flow.phases ?? []).forEach((phase, at) =>
-        pointers.object(joinPointer(path, 'phases', at), joinPointer(entry.path, 'phases', at), {
+      const phases = phasesLeft(
+        (flow.phases ?? []).map((phase, at) => ({ phase, at, startStepId: phase.start })),
+        order,
+        left,
+      );
+      phases.forEach(({ phase, at }, index) =>
+        pointers.object(joinPointer(path, 'phases', index), joinPointer(entry.path, 'phases', at), {
           ...nameRename(phase),
           startStepId: 'start',
         }),
@@ -864,13 +891,13 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
         environmentIds: refs(flow.environments),
         exceptEnvironmentIds: refs(flow.exceptEnvironments),
         steps: viewSteps as View.Flow['steps'],
-        phases: flow.phases?.length
-          ? (flow.phases.map((phase) =>
+        phases: phases.length
+          ? (phases.map(({ phase, startStepId }) =>
               compact<View.Phase>({
                 id: phase.id,
                 name: phase.title ?? phase.name,
                 description: phase.description,
-                startStepId: phase.start,
+                startStepId,
               }),
             ) as View.Flow['phases'])
           : undefined,
@@ -881,6 +908,18 @@ export function readModel(model: Oecm.OecmModel, index: EntityIndex): ReadResult
     },
     'flows',
   );
+  for (const [id, { path, reason, flows }] of dropped) {
+    const names = [...flows].map((flow) => `'${flow}'`).join(', ');
+    const steps =
+      flows.size === 0 ? '' : `, nor are its steps in flow${flows.size > 1 ? 's' : ''} ${names}`;
+    diagnostics.push(
+      createDiagnostic(
+        'system-interaction',
+        path,
+        `interaction '${id}' is not shown${steps}: ${reason}, and DomainMap draws the interactions of a system's components; name the component, or an interface of one`,
+      ),
+    );
+  }
 
   // Documents: those with their content; the views show nothing of the others.
   dataset.documents = list(

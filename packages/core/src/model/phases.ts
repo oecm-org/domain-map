@@ -79,6 +79,27 @@ export function checkPhases(flow: Flow): { phases: FlowPhase[]; problems: PhaseP
   return { phases, problems };
 }
 
+/**
+ * The phases of a flow when only some of its steps are left: a phase whose first step went starts
+ * with its next step left, and goes when none is left before the next phase.
+ */
+export function phasesLeft<Phase extends { startStepId: string }>(
+  phases: readonly Phase[],
+  /** The IDs of all the steps, in reading order. */
+  order: readonly string[],
+  left: ReadonlySet<string>,
+): Phase[] {
+  const starts = phases.map((phase) => order.indexOf(phase.startStepId));
+  return phases.flatMap((phase, index) => {
+    const start = starts[index] ?? -1;
+    // A phase that names no step of the flow stays, for the check of the phases to report.
+    if (start < 0 || left.has(phase.startStepId)) return [phase];
+    const next = starts.slice(index + 1).find((at) => at > start) ?? order.length;
+    const first = order.slice(start, next).find((id) => left.has(id));
+    return first === undefined ? [] : [{ ...phase, startStepId: first }];
+  });
+}
+
 const known = new WeakMap<Flow, FlowPhases | null>();
 
 /** The phases of a flow, or undefined when it has none or they have problems. */

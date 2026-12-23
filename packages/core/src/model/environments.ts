@@ -1,6 +1,7 @@
 import type { Flow, Step } from '../view/types.ts';
 import { flattenSteps } from './flows.ts';
 import type { DatasetModel } from './model.ts';
+import { phasesLeft } from './phases.ts';
 
 /** Where an element says it exists: in only some environments, or in all but some. */
 export interface Presence {
@@ -40,25 +41,11 @@ export function flowInEnvironment(flow: Flow, environmentId: string | undefined)
   if (environmentId === undefined) return flow;
   const shown: Flow = { ...flow, steps: stepsIn(flow.steps, environmentId) as Flow['steps'] };
   if (!flow.phases) return shown;
-  const [first, ...rest] = phasesIn(flow, shown.steps);
+  const ids = (steps: Flow['steps']) => flattenSteps(steps).map((entry) => entry.step.id);
+  const [first, ...rest] = phasesLeft(flow.phases, ids(flow.steps), new Set(ids(shown.steps)));
   if (first) shown.phases = [first, ...rest];
   else delete shown.phases;
   return shown;
-}
-
-function phasesIn(flow: Flow, steps: Flow['steps']): NonNullable<Flow['phases']>[number][] {
-  const order = flattenSteps(flow.steps).map((entry) => entry.step.id);
-  const left = new Set(flattenSteps(steps).map((entry) => entry.step.id));
-  const phases = flow.phases ?? [];
-  const starts = phases.map((phase) => order.indexOf(phase.startStepId));
-  return phases.flatMap((phase, index) => {
-    const start = starts[index] ?? -1;
-    // A phase that names no step of the flow stays, for the check of the phases to report.
-    if (start < 0 || left.has(phase.startStepId)) return [phase];
-    const next = starts.slice(index + 1).find((at) => at > start) ?? order.length;
-    const first = order.slice(start, next).find((id) => left.has(id));
-    return first === undefined ? [] : [{ ...phase, startStepId: first }];
-  });
 }
 
 function stepsIn(steps: readonly Step[], environmentId: string): Step[] {
