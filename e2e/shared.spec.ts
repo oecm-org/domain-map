@@ -21,7 +21,7 @@ test.describe('@shared journeys', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
     ).toBeVisible();
-    await expect(page.getByText(/^18 components · 33 interactions/)).toBeVisible();
+    await expect(page.getByText(/^18 components · 36 interactions/)).toBeVisible();
   });
 
   test('finds a component by codename and shows what it does', async ({ page }) => {
@@ -60,7 +60,7 @@ test.describe('@shared journeys', () => {
     ).toBeVisible();
     await expect(
       page.getByRole('region', { name: /Web wallet → API gateway/ }).locator('tbody tr'),
-    ).toHaveCount(5);
+    ).toHaveCount(6);
     await expect(page.getByRole('region', { name: /API gateway → Web wallet/ })).toContainText(
       'None',
     );

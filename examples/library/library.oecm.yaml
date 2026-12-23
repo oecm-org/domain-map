@@ -8,6 +8,10 @@ revision: 2026-10-16
 generatedAt: 2026-10-16T09:00:00Z
 generator:
   name: hand-written
+formats:
+  # Whom Backstage names for what no team has claimed, such as the servers.
+  backstage:
+    owner: group:default/library-it
 terms:
   term-loan:
     name: Loan
@@ -20,9 +24,15 @@ terms:
     definition: A person with a library card who may borrow books.
     about:
       - members-table
+groups:
+  library-it:
+    name: Library IT team
+    summary: Two people of the town hall who look after the software and the servers.
+    kind: team
 domains:
   lending:
     name: Lending
+    owner: library-it
     description: The catalog, the members and their loans.
 environments:
   production:
@@ -36,6 +46,7 @@ repositories:
 components:
   library-web:
     name: Library web
+    owner: library-it
     summary: Lets members search the catalog and borrow and return books.
     domain: lending
     repositories:
@@ -52,6 +63,7 @@ components:
         kind: framework
   library-api:
     name: Library API
+    owner: library-it
     summary: Applies the lending rules and keeps track of loans.
     domain: lending
     repositories:
@@ -72,6 +84,7 @@ components:
         kind: framework
   library-db:
     name: Library database
+    owner: library-it
     summary: Keeps the catalog, the members and the loans.
     domain: lending
     coverage:
@@ -218,7 +231,7 @@ documents:
       info:
         title: Library API
         version: 1.2.0
-        description: The town library's lending API. Fictional; part of the DomainMap demos.
+        description: The town library's lending API. Fictional; part of the OECM examples.
       paths:
         /books:
           get:

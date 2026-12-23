@@ -66,6 +66,17 @@ The drawing carries the meaning; the viewer's own texts name things and step bac
 - Errors, and anything the reader has to decide about, stay whole sentences.
 - Texts of the dataset are never shortened or reworded.
 
+## The demos
+
+The four demos of the start page are copies from
+[oecm-examples](https://github.com/apostx/oecm-examples)
+([ADR 0024](adr/0024-demos-from-oecm-examples.md)). Change them there, then take the change over:
+
+```sh
+npm run examples:update               # the latest commit
+npm run examples:update -- <commit>   # or a given one
+```
+
 ## Publishing the demo site
 
 Each release publishes a built copy of the viewer with the demo datasets to the public

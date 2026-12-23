@@ -2,12 +2,11 @@
   "name": "@domain-map/generator",
   "version": "0.0.0",
   "private": true,
-  "description": "Generates large, deterministic synthetic OECM models for scale tests and the marketplace demo.",
+  "description": "Generates large, deterministic synthetic OECM models for scale tests.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./src/generate.ts",
-    "./marketplace": "./src/marketplace.ts"
+    ".": "./src/generate.ts"
   },
   "dependencies": {
     "@domain-map/core": "0.0.0",

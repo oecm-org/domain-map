@@ -4,7 +4,12 @@ CHANGELOG.md
 LICENSE
 packages/schema/spec/**/*.json
 packages/schema/src/generated/
-examples/marketplace/marketplace.oecm.yaml
+
+# Copies of oecm-examples, which are formatted there
+examples/demo/
+examples/grocery/
+examples/library/
+examples/marketplace/
 
 # Fixtures whose exact line numbers are part of the tests
 examples/diagnostics/

@@ -41,7 +41,7 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Town library (demo)');
     await page.goto('/#/home?dataset=grocery');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Online grocery (demo)');
-    await expect(page.getByText(/^13 components · 17 interactions/)).toBeVisible();
+    await expect(page.getByText(/^13 components · 19 interactions/)).toBeVisible();
   });
 
   test('selects a domain on the home map, then focuses on it', async ({ page }) => {
