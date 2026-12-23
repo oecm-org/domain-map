@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.30.0](https://github.com/apostx/domain-map/compare/v0.29.1...v0.30.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** datasets of the DomainMap format (specVersion 0.1 to 0.9) are no longer read and are reported as unsupported-version. The bundle command, datasets in parts and contentFile are removed; a model must be one resolved document with its contract documents embedded.
+
+### Features
+
+* **core:** read OECM 1.0 models instead of the dataset format ([#160](https://github.com/apostx/domain-map/issues/160)) ([83d01ec](https://github.com/apostx/domain-map/commit/83d01ec3d8b529e945e14d2d481d374cb5ba56e3))
+* **core:** read OECM 1.1 models next to 1.0 ([#163](https://github.com/apostx/domain-map/issues/163)) ([c402179](https://github.com/apostx/domain-map/commit/c40217936296de86e8f9c5db979cf2e429c3a6da))
+
+
+### Bug Fixes
+
+* **core:** build a site whose flow phase starts with a hidden step ([#166](https://github.com/apostx/domain-map/issues/166)) ([0ee2f01](https://github.com/apostx/domain-map/commit/0ee2f01811b916ec23a6ea4d653cd63a1a4b82ca))
+* follow the OECM tooling to its repository and build the LikeC4 page in containers ([#161](https://github.com/apostx/domain-map/issues/161)) ([31d0420](https://github.com/apostx/domain-map/commit/31d042073827c55b2d426407818efc1b2179142c))
+
 ## [0.29.1](https://github.com/apostx/domain-map/compare/v0.29.0...v0.29.1) (2026-11-10)
 
 
