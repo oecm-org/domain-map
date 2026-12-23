@@ -146,7 +146,7 @@ for (const renderer of graphRenderersUnderTest()) {
         (await drawn(page))?.edges.find(
           (item) => item.sourceId === 'web-wallet' && item.targetId === 'api-gateway',
         );
-      await expect.poll(async () => (await edge())?.interactionCount).toBe(5);
+      await expect.poll(async () => (await edge())?.interactionCount).toBe(6);
       await reveal(page, (await edge())?.key ?? '');
       await expect.poll(async () => (await edge())?.toggle).toBeDefined();
       const collapsed = await edge();
@@ -159,7 +159,7 @@ for (const renderer of graphRenderersUnderTest()) {
       if (!expanded?.toggle) throw new Error('the expanded edge has no toggle');
       await page.mouse.click(expanded.toggle.x, expanded.toggle.y);
       await expect.poll(async () => (await edge())?.expanded).toBe(false);
-      expect((await edge())?.interactionCount).toBe(5);
+      expect((await edge())?.interactionCount).toBe(6);
     });
 
     test('shows what is upstream and downstream of a component', async ({ page }) => {

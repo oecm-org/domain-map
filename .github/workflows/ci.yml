@@ -62,6 +62,7 @@ jobs:
           npx domain-map validate examples/demo/wallet.oecm.yaml --strict
           npx domain-map validate examples/library/library.oecm.yaml --strict
           npx domain-map validate examples/grocery/grocery.oecm.yaml --strict
+          npx domain-map validate examples/marketplace/marketplace.oecm.yaml --strict
 
   e2e:
     name: Browser tests with outbound traffic blocked

@@ -29,10 +29,10 @@ const op = (key: string) => {
 
 describe('the contract facts of the demo', () => {
   it('reads the operations of every document, whatever the format', () => {
-    expect(contracts.documents).toHaveLength(11);
-    expect(contracts.operations.size).toBe(26);
+    expect(contracts.documents).toHaveLength(12);
+    expect(contracts.operations.size).toBe(29);
     const kinds = new Set([...contracts.operations.values()].map((item) => item.kind));
-    expect([...kinds].sort()).toEqual(['file', 'http', 'receive', 'rpc', 'send']);
+    expect([...kinds].sort()).toEqual(['file', 'graphql', 'http', 'receive', 'rpc', 'send']);
     expect(
       contracts.documents
         .find((document) => document.id === 'wallet-funds-grpc')
@@ -45,7 +45,7 @@ describe('the contract facts of the demo', () => {
   });
 
   it('finds the operation of every documented interaction', () => {
-    expect([...contracts.byInteraction.keys()]).toHaveLength(27);
+    expect([...contracts.byInteraction.keys()]).toHaveLength(29);
     expect(contracts.byInteraction.get('transfer-reserves-funds')).toEqual([
       'wallet-funds-grpc/WalletFunds.ReserveFunds',
     ]);
@@ -88,9 +88,10 @@ describe('the contract facts of the demo', () => {
       'ledger-reports-tax',
     ]);
     expect(contracts.gaps.every((gap) => gap.reason.length > 0)).toBe(true);
-    expect(contracts.dataAccess).toHaveLength(4);
+    expect(contracts.dataAccess).toHaveLength(5);
     expect(contracts.unused.map((item) => item.key)).toEqual([
       'public-api-openapi/getMoneyMovement',
+      'wallet-activity-graphql/Query.wallet',
     ]);
     expect(op('public-api-openapi/getMoneyMovement').providers).toEqual(['api-gateway']);
   });

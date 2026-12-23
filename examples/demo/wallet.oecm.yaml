@@ -10,6 +10,10 @@ revision: 2026-10-11
 generatedAt: 2026-10-11T09:00:00Z
 generator:
   name: hand-written
+formats:
+  # Whom Backstage names for what no team has claimed, such as the servers.
+  backstage:
+    owner: group:default/platform-team
 topics:
   topic-wallets:
     name: Wallets
@@ -168,15 +172,35 @@ terms:
       - topic-accounting
     scope: company
     level: basic
+groups:
+  customer-team:
+    name: Customer team
+    summary: Builds the web wallet, the sign-in and the messages to customers.
+    kind: team
+  payments-team:
+    name: Payments team
+    summary: Moves the money, with the wallets, transfers, exchange quotes and risk checks.
+    kind: team
+  accounting-team:
+    name: Accounting team
+    summary: Keeps the ledger and reconciles it with the payment provider.
+    kind: team
+  platform-team:
+    name: Platform team
+    summary: Runs the cloud account, the data center and the broker for the others.
+    kind: team
 domains:
   customer-experience:
     name: Customer experience
+    owner: customer-team
     description: Sign-in and the customer-facing apps.
   payments:
     name: Payments
+    owner: payments-team
     description: Wallets, transfers, risk decisions and currency conversion.
   accounting:
     name: Accounting
+    owner: accounting-team
     description: The ledger and reconciliation.
 environments:
   production:
@@ -206,6 +230,7 @@ repositories:
 systems:
   money-movement:
     name: Money movement
+    owner: payments-team
     summary: Keeps the wallets and moves money into them and between them.
     description: The wallet and transfer services share one database; they are built from the wallet platform repository and released together.
     domain: payments
@@ -213,6 +238,7 @@ systems:
       - wallet-platform-repo
   ledger:
     name: Ledger
+    owner: accounting-team
     summary: Keeps the books of every money movement and checks them against the provider.
     description: The ledger service books the postings into its database; a nightly job reconciles them with the provider's settlement file. Both come from the ledger repository.
     domain: accounting
@@ -220,6 +246,7 @@ systems:
       - ledger-repo
   payment-provider:
     name: Payment provider
+    owner: payments-team
     summary: Simulated card payment provider for top-ups and refunds.
     coverage:
       level: partial
@@ -233,6 +260,7 @@ systems:
     external: true
   payment-sandbox:
     name: Payment sandbox
+    owner: payments-team
     summary: Test double of the payment provider, used in staging.
     coverage:
       level: partial
@@ -245,6 +273,7 @@ systems:
 components:
   web-wallet:
     name: Web wallet
+    owner: customer-team
     summary: Lets customers see balances, add money and send transfers.
     domain: customer-experience
     repositories:
@@ -261,6 +290,7 @@ components:
         kind: framework
   api-gateway:
     name: API gateway
+    owner: customer-team
     summary: Single entry point for client requests; checks access tokens and routes calls.
     domain: customer-experience
     coverage:
@@ -277,6 +307,7 @@ components:
       - wallet-public-api
   identity-service:
     name: Identity service
+    owner: customer-team
     summary: Signs customers in and issues access tokens.
     domain: customer-experience
     repositories:
@@ -297,6 +328,7 @@ components:
         kind: framework
   wallet-service:
     name: Wallet service
+    owner: payments-team
     summary: Keeps each customer's wallets and balances per currency.
     domain: payments
     repositories:
@@ -310,6 +342,8 @@ components:
         label: Read API
       - document: wallet-funds-grpc
         label: Funds API (gRPC)
+      - document: wallet-activity-graphql
+        label: Activity API (GraphQL)
     kind: service
     system: money-movement
     technologies:
@@ -323,10 +357,12 @@ components:
       - Open wallets in new currencies
       - Reserve and release funds for transfers
       - Apply balance changes exactly once
+      - Tell customers what changed their balances
     codenames:
       - purse
   transfer-service:
     name: Transfer service
+    owner: payments-team
     summary: Runs top-ups, transfers and refunds from request to completion.
     domain: payments
     repositories:
@@ -353,6 +389,7 @@ components:
       - Send postings to the ledger
   risk-service:
     name: Risk service
+    owner: payments-team
     summary: Approves or rejects money movements using risk rules.
     domain: payments
     repositories:
@@ -372,6 +409,7 @@ components:
         kind: framework
   fx-quote-service:
     name: Exchange quote service
+    owner: payments-team
     summary: Provides exchange rates and short-lived quotes for currency conversion.
     domain: payments
     repositories:
@@ -392,6 +430,7 @@ components:
         kind: runtime
   notification-function:
     name: Notification function
+    owner: customer-team
     summary: Sends e-mail and push messages when a transfer changes status.
     domain: customer-experience
     repositories:
@@ -410,6 +449,7 @@ components:
         kind: product
   transfer-events:
     name: Transfer events
+    owner: payments-team
     summary: Announces every status change of a top-up, transfer or refund.
     coverage:
       level: partial
@@ -425,6 +465,7 @@ components:
       - transfer-status-topic
   wallet-db:
     name: Wallet database
+    owner: payments-team
     summary: Stores wallets, balances and transfer records.
     domain: payments
     coverage:
@@ -453,6 +494,7 @@ components:
         kind: product
   ledger-postings:
     name: Ledger postings
+    owner: accounting-team
     summary: Posting requests sent to the ledger.
     coverage:
       level: covered
@@ -467,6 +509,7 @@ components:
       - ledger.postings.v1
   ledger-service:
     name: Ledger service
+    owner: accounting-team
     summary: Books every money movement as balanced double-entry postings.
     domain: accounting
     repositories:
@@ -489,6 +532,7 @@ components:
         kind: framework
   reconciliation-job:
     name: Reconciliation job
+    owner: accounting-team
     summary: Every night, compares the provider's settlement file with the ledger.
     domain: accounting
     repositories:
@@ -509,6 +553,7 @@ components:
         kind: runtime
   ledger-db:
     name: Ledger database
+    owner: accounting-team
     summary: Stores accounts and journal entries.
     domain: accounting
     coverage:
@@ -778,6 +823,18 @@ interactions:
     documentation:
       - document: public-api-openapi
         operationId: listWallets
+  web-wallet-browses-activity:
+    source: web-wallet
+    target: api-gateway
+    name: Browse activity
+    description: One query for each page, with only the fields that the page shows.
+    protocol: graphql
+    pattern: request-response
+    documentation:
+      - document: wallet-activity-graphql
+        label: wallets
+      - document: wallet-activity-graphql
+        label: activity
   web-wallet-requests-quote:
     source: web-wallet
     target: api-gateway
@@ -832,6 +889,17 @@ interactions:
     documentation:
       - document: wallet-api
         operationId: listCustomerWallets
+  gateway-routes-activity:
+    source: api-gateway
+    target: wallet-service
+    name: Browse activity
+    protocol: graphql
+    pattern: request-response
+    documentation:
+      - document: wallet-activity-graphql
+        label: wallets
+      - document: wallet-activity-graphql
+        label: activity
   gateway-routes-quote:
     source: api-gateway
     target: fx-quote-service
@@ -923,6 +991,17 @@ interactions:
         mode: read-write
       - table: balances-table
         mode: read-write
+  wallet-reads-movements:
+    source: wallet-service
+    target: wallet-db
+    name: Read money movements
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: transfers-table
+        mode: read
+      - table: top-ups-table
+        mode: read
   transfer-charges-card:
     source: transfer-service
     target: payment-provider
@@ -1503,7 +1582,7 @@ documents:
         version: 2.4.0
         description: >-
           The API that the web wallet and the payment provider use, exposed by the API gateway.
-          Fictional; part of the DomainMap demo.
+          Fictional; part of the OECM examples.
       paths:
         /sessions:
           post:
@@ -1789,7 +1868,7 @@ documents:
       info:
         title: Transfer service internal API
         version: 1.9.0
-        description: Called by the API gateway. Fictional; part of the DomainMap demo.
+        description: Called by the API gateway. Fictional; part of the OECM examples.
       paths:
         /internal/top-ups:
           post:
@@ -1892,7 +1971,7 @@ documents:
       info:
         title: Wallet service read API
         version: 1.0.0
-        description: Read access used by the API gateway. Fictional; part of the DomainMap demo.
+        description: Read access used by the API gateway. Fictional; part of the OECM examples.
       paths:
         /internal/customers/{customerId}/wallets:
           get:
@@ -1931,7 +2010,7 @@ documents:
     version: v1
     mediaType: text/plain
     content: |
-      // Fictional; part of the DomainMap demo.
+      // Fictional; part of the OECM examples.
       syntax = "proto3";
 
       package wallet.funds.v1;
@@ -1979,6 +2058,131 @@ documents:
       }
     citations:
       - source: wallet-platform-head
+  wallet-activity-graphql:
+    name: Wallet activity API (GraphQL)
+    format: graphql
+    version: 1.1.0
+    mediaType: application/graphql
+    content: |
+      """
+      What a customer sees in the web wallet: the wallets and what changed their balances. It only
+      reads; money moves through the public API. Fictional; part of the OECM examples.
+      """
+      type Query {
+        "The wallets of the customer who is signed in, one for each currency."
+        wallets: [Wallet!]!
+
+        "One wallet; null when it is not the customer's."
+        wallet(id: ID!): Wallet
+
+        "Top-ups, transfers and refunds of all wallets, the newest first."
+        activity(filter: ActivityFilter, first: Int = 20, after: String): ActivityConnection!
+      }
+
+      "A day and a time with its offset, such as 2026-10-11T09:00:00Z."
+      scalar DateTime
+
+      "An exact decimal number, such as 12.50."
+      scalar Decimal
+
+      "An amount in a currency of ISO 4217."
+      type Money {
+        amount: Decimal!
+        currency: String!
+      }
+
+      "The money of a customer in one currency."
+      type Wallet {
+        id: ID!
+        "What the customer can spend now."
+        available: Money!
+        "What is held for transfers that are not finished."
+        reserved: Money!
+        openedAt: DateTime!
+        activity(filter: ActivityFilter, first: Int = 20, after: String): ActivityConnection!
+      }
+
+      "Money that came into a wallet or left it."
+      interface MoneyMovement {
+        id: ID!
+        status: MovementStatus!
+        amount: Money!
+        startedAt: DateTime!
+      }
+
+      "Money that a customer added from a card."
+      type TopUp implements MoneyMovement {
+        id: ID!
+        status: MovementStatus!
+        amount: Money!
+        startedAt: DateTime!
+        wallet: Wallet!
+        "The refund of the top-up, when the customer took it back."
+        refund: Refund
+      }
+
+      "Money sent from one wallet to another."
+      type Transfer implements MoneyMovement {
+        id: ID!
+        status: MovementStatus!
+        amount: Money!
+        startedAt: DateTime!
+        direction: Direction!
+        "The wallet at the other end."
+        otherWalletId: ID!
+        "The exchange quote, when the wallets have different currencies."
+        quoteId: ID
+        rejectionReason: RejectionReason
+      }
+
+      "Money of a top-up that went back to the card."
+      type Refund implements MoneyMovement {
+        id: ID!
+        status: MovementStatus!
+        amount: Money!
+        startedAt: DateTime!
+        topUp: TopUp!
+      }
+
+      enum MovementStatus {
+        PENDING
+        COMPLETED
+        REJECTED
+        FAILED
+        REFUNDED
+      }
+
+      enum MovementKind {
+        TOP_UP
+        TRANSFER
+        REFUND
+      }
+
+      enum Direction {
+        IN
+        OUT
+      }
+
+      enum RejectionReason {
+        NOT_ENOUGH_MONEY
+        RISK_TOO_HIGH
+        QUOTE_EXPIRED
+      }
+
+      input ActivityFilter {
+        kinds: [MovementKind!]
+        statuses: [MovementStatus!]
+        from: DateTime
+        until: DateTime
+      }
+
+      type ActivityConnection {
+        nodes: [MoneyMovement!]!
+        "Pass it as after for the next movements; null at the end."
+        endCursor: String
+      }
+    citations:
+      - source: wallet-platform-head
   identity-api:
     name: Identity service API
     format: openapi
@@ -1990,7 +2194,7 @@ documents:
       info:
         title: Identity service API
         version: 4.1.0
-        description: Fictional; part of the DomainMap demo.
+        description: Fictional; part of the OECM examples.
       paths:
         /sessions:
           post:
@@ -2067,7 +2271,7 @@ documents:
       info:
         title: Exchange quote service API
         version: 1.2.0
-        description: Fictional; part of the DomainMap demo.
+        description: Fictional; part of the OECM examples.
       paths:
         /quotes:
           post:
@@ -2221,7 +2425,7 @@ documents:
       info:
         title: Ledger service API
         version: 3.1.0
-        description: Used by the reconciliation job to book corrections. Fictional; part of the DomainMap demo.
+        description: Used by the reconciliation job to book corrections. Fictional; part of the OECM examples.
       paths:
         /corrections:
           post:
@@ -2282,7 +2486,7 @@ documents:
         version: 1.3.0
         description: >-
           Status changes of top-ups, transfers and refunds, published to a topic. Consumers must
-          expect duplicates and use eventId to ignore them. Fictional; part of the DomainMap demo.
+          expect duplicates and use eventId to ignore them. Fictional; part of the OECM examples.
       channels:
         transferStatus:
           address: transfer-status-topic
@@ -2344,7 +2548,7 @@ documents:
           Posting requests from the cloud services to the ledger in the data center. Every request
           is one journal entry whose postings add up to zero per currency. The ledger books each
           idempotency key once, so redelivered messages are harmless. Fictional; part of the
-          DomainMap demo.
+          OECM examples.
       channels:
         ledgerPostings:
           address: ledger.postings.v1

@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/apostx/oecm-examples",
+  "revision": "67306bff61790b4d46933929cb12359f206ba6ea",
+  "files": {
+    "library/library.oecm.yaml": {
+      "from": "models/library/oecm.yaml",
+      "sha256": "36def1b2f19ad71b56cc5e7ef550dd319749818d13853f341f7b12126a8d585b"
+    },
+    "grocery/grocery.oecm.yaml": {
+      "from": "models/grocery/oecm.yaml",
+      "sha256": "2f4b8212f5ff4719a950a2198e3edf9e38f060ebf1d84f0c7646690a5c574ac8"
+    },
+    "demo/wallet.oecm.yaml": {
+      "from": "models/wallet/oecm.yaml",
+      "sha256": "78620e6df5b10dc1d04c98e3f304c253fc0d1732f5b55921b7ded93cb5bb470c"
+    },
+    "marketplace/marketplace.oecm.yaml": {
+      "from": "models/marketplace/oecm.yaml",
+      "sha256": "40b1e6dfcf7dc5bce6dc2a02b7a04a4d9d09fb7385278c3c414869ec8f0c4357"
+    }
+  }
+}

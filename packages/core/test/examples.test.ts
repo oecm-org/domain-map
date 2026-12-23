@@ -1,8 +1,8 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { marketplaceText } from '../../generator/src/marketplace.ts';
 import { validateText } from '../src/index.ts';
 
 const examples = join(import.meta.dirname, '..', '..', '..', 'examples');
@@ -20,9 +20,16 @@ describe('examples', () => {
     expect(result.diagnostics.filter((item) => item.severity !== 'info')).toEqual([]);
   });
 
-  it('keeps the marketplace demo as its generator writes it', () => {
-    expect(readFileSync(join(examples, 'marketplace', 'marketplace.oecm.yaml'), 'utf8')).toBe(
-      marketplaceText(),
+  it('keeps the demos as they are in oecm-examples, where they are changed (ADR 0024)', () => {
+    const { files } = JSON.parse(readFileSync(join(examples, 'upstream.json'), 'utf8')) as {
+      files: Record<string, { sha256: string }>;
+    };
+    const digest = (file: string) =>
+      createHash('sha256')
+        .update(readFileSync(join(examples, file)))
+        .digest('hex');
+    expect(Object.fromEntries(Object.keys(files).map((file) => [file, digest(file)]))).toEqual(
+      Object.fromEntries(Object.entries(files).map(([file, { sha256 }]) => [file, sha256])),
     );
   });
 

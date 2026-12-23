@@ -8,6 +8,10 @@ revision: 2026-10-16
 generatedAt: 2026-10-16T09:00:00Z
 generator:
   name: hand-written
+formats:
+  # Whom Backstage names for what no team has claimed, such as the servers.
+  backstage:
+    owner: group:default/platform-team
 terms:
   term-order:
     name: Order
@@ -22,15 +26,35 @@ terms:
       - hold
     about:
       - inventory-service
+groups:
+  storefront-team:
+    name: Storefront team
+    summary: Builds the shop, the app and the catalog that customers see.
+    kind: team
+  ordering-team:
+    name: Ordering team
+    summary: Takes the orders and their payments.
+    kind: team
+  fulfilment-team:
+    name: Fulfilment team
+    summary: Looks after the stock and tells customers about their orders.
+    kind: team
+  platform-team:
+    name: Platform team
+    summary: Runs the cloud accounts, the clusters and the event bus for the others.
+    kind: team
 domains:
   storefront:
     name: Storefront
+    owner: storefront-team
     description: Where customers find products and place orders.
   ordering:
     name: Ordering
+    owner: ordering-team
     description: Turning baskets into paid orders.
   fulfilment:
     name: Fulfilment
+    owner: fulfilment-team
     description: Stock, picking and telling customers how their order is doing.
 environments:
   production:
@@ -58,6 +82,7 @@ repositories:
 systems:
   payment-provider:
     name: Payment provider
+    owner: ordering-team
     summary: Charges customers' cards (simulated).
     coverage:
       level: partial
@@ -80,6 +105,7 @@ components:
         version: '3.7'
   order-events:
     name: Order events
+    owner: ordering-team
     summary: Announces placed and cancelled orders.
     coverage:
       level: covered
@@ -90,6 +116,7 @@ components:
     parent: event-bus
   catalog-service:
     name: Catalog service
+    owner: storefront-team
     summary: Serves products, categories and prices.
     domain: storefront
     repositories:
@@ -100,6 +127,8 @@ components:
       - source: catalog-head
     documentation:
       - document: catalog-openapi
+      - document: catalog-graphql
+        label: Query API (GraphQL)
     kind: service
     technologies:
       - name: Java
@@ -110,6 +139,7 @@ components:
         kind: framework
   catalog-db:
     name: Catalog database
+    owner: storefront-team
     domain: storefront
     coverage:
       level: covered
@@ -123,6 +153,7 @@ components:
         version: '16'
   inventory-service:
     name: Inventory service
+    owner: fulfilment-team
     summary: Keeps the stock of every product, holds it for orders and makes pick lists.
     domain: fulfilment
     repositories:
@@ -140,6 +171,7 @@ components:
         kind: language
   inventory-db:
     name: Stock table
+    owner: fulfilment-team
     domain: fulfilment
     coverage:
       level: covered
@@ -151,6 +183,7 @@ components:
         kind: product
   notification-function:
     name: Notification function
+    owner: fulfilment-team
     summary: Sends order confirmations by email and push message.
     domain: fulfilment
     repositories:
@@ -167,6 +200,7 @@ components:
         kind: runtime
   order-service:
     name: Order service
+    owner: ordering-team
     summary: Turns baskets into paid orders and announces them.
     domain: ordering
     repositories:
@@ -185,6 +219,7 @@ components:
         kind: runtime
   order-db:
     name: Order database
+    owner: ordering-team
     domain: ordering
     coverage:
       level: covered
@@ -197,6 +232,7 @@ components:
         version: '16'
   web-shop:
     name: Web shop
+    owner: storefront-team
     summary: Lets customers browse, fill a basket and pay.
     domain: storefront
     repositories:
@@ -213,6 +249,7 @@ components:
         kind: framework
   mobile-app:
     name: Mobile app
+    owner: storefront-team
     summary: The same shop on phones, with order tracking.
     domain: storefront
     repositories:
@@ -229,6 +266,7 @@ components:
         kind: framework
   api-gateway:
     name: API gateway
+    owner: storefront-team
     summary: The single public entry point; checks tokens and routes requests.
     domain: storefront
     repositories:
@@ -507,6 +545,16 @@ interactions:
     documentation:
       - document: catalog-openapi
         operationId: listProducts
+  app-opens-product:
+    source: mobile-app
+    target: api-gateway
+    name: Open a product
+    description: The app asks for the product, its aisle and similar ones at once.
+    protocol: graphql
+    pattern: request-response
+    documentation:
+      - document: catalog-graphql
+        label: product
   web-places-order:
     source: web-shop
     target: api-gateway
@@ -545,6 +593,15 @@ interactions:
         operationId: listProducts
       - document: catalog-openapi
         operationId: getProduct
+  gateway-routes-queries:
+    source: api-gateway
+    target: catalog-service
+    name: Route product queries
+    protocol: graphql
+    pattern: request-response
+    documentation:
+      - document: catalog-graphql
+        label: product
   gateway-routes-orders:
     source: api-gateway
     target: order-service
@@ -686,7 +743,7 @@ documents:
       info:
         title: Catalog API
         version: 2.0.0
-        description: Products and categories of the grocery store. Fictional; part of the DomainMap demos.
+        description: Products and categories of the grocery store. Fictional; part of the OECM examples.
       paths:
         /products:
           get:
@@ -730,15 +787,82 @@ documents:
             properties:
               sku: { type: string }
               name: { type: string }
+              description: { type: string }
               categoryId: { type: integer }
               priceCents: { type: integer, minimum: 0 }
+              unit: { type: string, enum: [piece, kilogram, liter] }
+              allergens:
+                type: array
+                items: { type: string, enum: [egg, fish, gluten, milk, nuts, soy] }
+  catalog-graphql:
+    name: Catalog query API (GraphQL)
+    format: graphql
+    version: 1.0.0
+    mediaType: application/graphql
+    content: |
+      """
+      Products as the mobile app shows them, with everything of a screen in one answer. Fictional; part
+      of the OECM examples.
+      """
+      type Query {
+        "One product; null when the shop does not have it."
+        product(sku: ID!): Product
+
+        "The products whose name or description has the words."
+        search(words: String!, filter: ProductFilter, first: Int = 20): [Product!]!
+
+        "The aisles of the shop."
+        categories: [Category!]!
+      }
+
+      type Product {
+        sku: ID!
+        name: String!
+        description: String
+        category: Category!
+        "The price in cents, for the unit."
+        priceCents: Int!
+        unit: Unit!
+        "What the shopper has to know before eating it."
+        allergens: [Allergen!]!
+        "Other products of its aisle."
+        similar(first: Int = 4): [Product!]!
+      }
+
+      "An aisle of the shop, such as Bakery."
+      type Category {
+        id: ID!
+        name: String!
+        products(filter: ProductFilter, first: Int = 20): [Product!]!
+      }
+
+      "What the price is for."
+      enum Unit {
+        PIECE
+        KILOGRAM
+        LITER
+      }
+
+      enum Allergen {
+        EGG
+        FISH
+        GLUTEN
+        MILK
+        NUTS
+        SOY
+      }
+
+      input ProductFilter {
+        priceUpToCents: Int
+        without: [Allergen!]
+      }
   inventory-grpc:
     name: Inventory API (gRPC)
     format: protobuf
     version: v1
     mediaType: text/plain
     content: |
-      // Fictional; part of the DomainMap demos.
+      // Fictional; part of the OECM examples.
       syntax = "proto3";
 
       package grocery.inventory.v1;
@@ -780,7 +904,7 @@ documents:
       info:
         title: Orders API
         version: 1.4.0
-        description: Placing and tracking grocery orders. Fictional; part of the DomainMap demos.
+        description: Placing and tracking grocery orders. Fictional; part of the OECM examples.
       paths:
         /orders:
           post:
@@ -860,8 +984,8 @@ documents:
         title: Order events
         version: 1.1.0
         description: >-
-          Orders announced on the event bus once they are paid. Fictional; part of the DomainMap
-          demos.
+          Orders announced on the event bus once they are paid. Fictional; part of the OECM
+          examples.
       channels:
         orderEvents:
           address: order-events
@@ -970,12 +1094,23 @@ dataSnapshots:
           - name: name
             type: text
             nullable: false
+          - name: description
+            type: text
+            nullable: true
           - name: category_id
             type: integer
             nullable: false
           - name: price_cents
             type: integer
             nullable: false
+          - name: unit
+            type: text
+            nullable: false
+            default: piece
+          - name: allergens
+            type: text[]
+            nullable: false
+            defaultExpression: "'{}'"
         primaryKey:
           columns:
             - product_id

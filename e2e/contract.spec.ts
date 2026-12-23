@@ -29,6 +29,7 @@ const DOCUMENTS = [
   'transfer-api',
   'wallet-api',
   'wallet-funds-grpc',
+  'wallet-activity-graphql',
   'fx-api',
   'provider-api',
   'ledger-api',

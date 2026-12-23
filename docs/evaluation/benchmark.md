@@ -72,7 +72,8 @@ report names its services. Only results on the synthetic systems belong here.
 The same datasets in the shapes they can be handed over in, counted in tokens. The counts come
 from the `o200k_base` tokenizer as a stand-in, since Claude's own tokenizer is not available
 offline; Claude's counts differ, but the proportions hold roughly. The benchmark records
-Claude's real token use.
+Claude's real token use. The demos were counted before
+[ADR 0024](../adr/0024-demos-from-oecm-examples.md); they hold more contracts and columns since.
 
 | Shape                        | Wallet demo (18 components) | Marketplace (231 components) |
 | ---------------------------- | --------------------------: | ---------------------------: |
