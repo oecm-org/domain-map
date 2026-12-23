@@ -18,6 +18,7 @@ import { requestSample, responseSample, SampleCode } from '../Samples.tsx';
 import { useContracts, type ContractScope } from '../scope.ts';
 import { MarkdownBlocks, MarkdownText } from '../Text.tsx';
 import './reference.css';
+import { Hint } from '../../components/Hint.tsx';
 
 const FAMILIES: { family: ContractFamily; title: string }[] = [
   { family: 'HTTP API', title: 'HTTP APIs' },
@@ -157,7 +158,7 @@ export default function Reference({
               ref={search}
               className="search"
               type="search"
-              placeholder="Find an operation or a field  /"
+              placeholder="Operation or field  /"
               aria-label="Find an operation, a path or a field"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -165,7 +166,7 @@ export default function Reference({
             {searching && (
               <p className="ref-search-count" aria-live="polite">
                 {matches.size === 0
-                  ? 'Nothing matches.'
+                  ? 'No matches'
                   : `${matches.size} operation${matches.size === 1 ? '' : 's'}`}
               </p>
             )}
@@ -191,7 +192,7 @@ export default function Reference({
             href={selectionHref(undefined, { ...state, path: '' })}
             aria-current={documentId === undefined && !pathKey ? 'page' : undefined}
           >
-            <span>Every contract</span>
+            <span>All contracts</span>
           </a>
           {byPath && (
             <PathTreeNav
@@ -328,8 +329,7 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
   return (
     <article className="ov-article">
       <header className="ov-head">
-        <p className="ov-eyebrow">Contracts</p>
-        <h2>Every documented interface</h2>
+        <h2>All contracts</h2>
         <p className="ov-stats">
           <span>
             <strong>{scope.documents.length}</strong> documents
@@ -411,7 +411,7 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
                           tabIndex={0}
                           aria-describedby={describedBy}
                         >
-                          {users.length} {users.length === 1 ? 'component' : 'components'}
+                          {users.length}
                         </span>
                       )}
                     >
@@ -437,13 +437,13 @@ function Overview({ selectionHref }: { selectionHref: Href }) {
       </table>
       {scope.gaps.length > 0 && (
         <section aria-labelledby="ov-gaps">
-          <h2 id="ov-gaps" className="ov-subhead">
-            Calls without a contract
-          </h2>
-          <p className="ov-note">
-            These calls and messages between components point at no documented operation. Access to
-            databases ({scope.dataAccess.length}) is left out: the data structures describe it.
-          </p>
+          <div className="title-line ov-subhead">
+            <h2 id="ov-gaps">Without a contract</h2>
+            <Hint label="What is listed">
+              Calls and messages between components that point at no documented operation. Access to
+              databases ({scope.dataAccess.length}) is left out: the data structures describe it.
+            </Hint>
+          </div>
           <table className="ov-table" aria-label="Calls without a contract">
             <thead>
               <tr>
@@ -604,9 +604,7 @@ function DocumentPage({
         </table>
         {unused.length > 0 && (
           <p className="ref-callout">
-            {unused.length === 1 ? 'One operation is' : `${unused.length} operations are`} unused,
-            as no interaction in the dataset uses them:{' '}
-            {unused.map((operation) => operation.name).join(', ')}.
+            Unused: {unused.map((operation) => operation.name).join(', ')}
           </p>
         )}
       </section>
@@ -658,7 +656,7 @@ function DocumentPage({
       )}
 
       <details className="ref-source">
-        <summary>The whole document as written</summary>
+        <summary>Source</summary>
         <SourceText text={document.content} start={1} />
       </details>
     </article>
@@ -724,8 +722,10 @@ function OperationSection({
           <h3>{usersHeading(operation)}</h3>
           {operation.uses.length === 0 ? (
             <p>
-              Unused: no interaction in the dataset uses this operation. It may be called from
-              outside the dataset.
+              Unused{' '}
+              <Hint label="What unused means">
+                No interaction in the dataset uses it. It may be called from outside the dataset.
+              </Hint>
             </p>
           ) : (
             <ul>
@@ -880,9 +880,7 @@ function Samples({
             : operation.kind === 'receive'
               ? 'Received'
               : 'Request'}
-          <span>
-            {request.written ? 'example from the document' : 'example made from the schema'}
-          </span>
+          <span>{request.written ? 'from the document' : 'from the schema'}</span>
         </p>
         {examples.length > 1 && (
           <div className="ref-tabs" role="group" aria-label="Examples">
@@ -908,7 +906,7 @@ function Samples({
         <div className="ref-sample">
           <p className="ref-sample-label">
             {operation.kind === 'rpc' ? 'Returns' : 'Response'}
-            <span>example made from the schema</span>
+            <span>from the schema</span>
           </p>
           {operation.responses.length > 1 && (
             <div className="ref-tabs" role="group" aria-label="Responses">

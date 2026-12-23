@@ -12,6 +12,8 @@ import { LikeC4Link, type LikeC4Target } from '../likec4/LikeC4Link.tsx';
 import { useMapScope } from '../app/scope.ts';
 import { MapScopeBar } from './ScopePicker.tsx';
 import { formatSelection, parseSelection, useClearOnEscape } from './selection.ts';
+import { count } from '../components/count.ts';
+import { Hint } from '../components/Hint.tsx';
 
 // The inspector loads beside the map, which loads on its own too.
 const Inspector = lazy(() => import('./Inspector.tsx'));
@@ -70,6 +72,7 @@ export function Overview() {
       : domains.length === 1 && domains[0] !== undefined
         ? { kind: 'domain', id: domains[0] }
         : { kind: 'landscape' };
+  const hidden = background ? 0 : backgroundCount;
   const interactionCount = graph.edges.reduce((sum, edge) => sum + edge.interactionIds.length, 0);
   // The selection lives in the address, so that Back from the page it opened finds it again.
   const selection = parseSelection(model, route.params.get('select'));
@@ -90,14 +93,16 @@ export function Overview() {
             <a
               href={href([], { view: undefined })}
               aria-current={perspective === 'logical' ? 'page' : undefined}
+              title="By domain"
             >
-              Logical (by domain)
+              Logical
             </a>
             <a
               href={href([], { view: 'deployment' })}
               aria-current={perspective === 'deployment' ? 'page' : undefined}
+              title="Where it runs"
             >
-              Deployment (where it runs)
+              Deployment
             </a>
           </nav>
           {expandable && (
@@ -107,7 +112,7 @@ export function Overview() {
                 className="link-button"
                 onClick={() => setExpanded(new Set(graph.edges.map((edge) => edge.key)))}
               >
-                Expand all interactions
+                Expand all
               </button>
               <button type="button" className="link-button" onClick={() => setExpanded(new Set())}>
                 Collapse all
@@ -126,23 +131,25 @@ export function Overview() {
                   )
                 }
               />
-              Show retired and peripheral ({backgroundCount})
+              Retired and peripheral ({backgroundCount})
             </label>
           )}
-          {perspective === 'deployment' && (
-            <a href={href(['deployment'])}>Environments, places and hosting</a>
-          )}
+          {perspective === 'deployment' && <a href={href(['deployment'])}>Deployment page →</a>}
           <LikeC4Link target={likec4} />
+          <MapScopeBar scope={scope} shown={graph.nodes.length} />
+          <p className="counts">
+            {[
+              count(graph.nodes.length, 'component'),
+              count(interactionCount, 'interaction'),
+              ...(hasActiveFilter(context.filter) ? ['filtered'] : []),
+              ...(hidden > 0 ? [`${hidden} hidden`] : []),
+            ].join(' · ')}{' '}
+            <Hint label="What is counted">
+              The interactions recorded in this dataset, not a guaranteed complete inventory.
+              {hidden > 0 && ' Hidden are the retired and peripheral components.'}
+            </Hint>
+          </p>
         </div>
-        <MapScopeBar scope={scope} shown={graph.nodes.length} />
-        <p className="counts">
-          {graph.nodes.length} components, {interactionCount} known interactions
-          {hasActiveFilter(context.filter) ? ' match the filters' : ''}
-          {!background && backgroundCount > 0
-            ? `; ${backgroundCount} retired or peripheral ${backgroundCount === 1 ? 'is' : 'are'} not shown`
-            : ''}
-          . Interactions are the ones recorded in this dataset, not a guaranteed complete inventory.
-        </p>
       </header>
       <div className="map-page">
         <div className="map-page-main">

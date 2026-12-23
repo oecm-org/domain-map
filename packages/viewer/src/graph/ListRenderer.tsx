@@ -45,7 +45,7 @@ function ListGraph(props: GraphRendererProps) {
   }, [graph]);
 
   if (graph.nodes.length === 0) {
-    return <p className="empty">Nothing matches the current filters.</p>;
+    return <p className="empty">No matches</p>;
   }
 
   if (graph.focusId !== undefined) {
@@ -59,19 +59,19 @@ function ListGraph(props: GraphRendererProps) {
     return (
       <div className="list-graph">
         <NodeSection
-          title="Upstream: what calls or sends to it"
+          title="Upstream"
           nodes={by((node) => (node.distance ?? 0) < 0)}
           props={props}
           indexes={indexes}
         />
         <NodeSection
-          title="The component itself"
+          title="This component"
           nodes={by((node) => node.distance === 0)}
           props={props}
           indexes={indexes}
         />
         <NodeSection
-          title="Downstream: what it calls or sends to"
+          title="Downstream"
           nodes={by((node) => (node.distance ?? 0) > 0)}
           props={props}
           indexes={indexes}
@@ -134,7 +134,7 @@ function NodeSection({
     <section className="group" aria-label={title}>
       <h3>{title}</h3>
       {nodes.length === 0 ? (
-        <p className="empty">None within the current filters.</p>
+        <p className="empty">None</p>
       ) : (
         <ul className="node-list">
           {nodes.map((node) => (
@@ -196,8 +196,7 @@ function NodeItem({
       {collapsible && (outgoing.length > 0 || derived.length > 0 || incoming > 0) && (
         <p className="connections-summary">
           <span className="muted">
-            sends to {outgoing.length} component{outgoing.length === 1 ? '' : 's'}, receives from{' '}
-            {incoming}
+            {incoming} in · {outgoing.length} out
           </span>
           {(outgoing.length > 0 || derived.length > 0) && (
             <button

@@ -24,6 +24,7 @@ import {
   type SequenceLayout,
 } from './layout.ts';
 import './sequence.css';
+import { Bubble } from '../../diagram/Bubble.tsx';
 
 const SIZES = { min: 0.5, max: 1.6, step: 0.1 };
 
@@ -149,10 +150,17 @@ export default function Sequence({
             +
           </button>
         </div>
-        <p className="seq-legend">
-          Solid arrows wait for an answer, open ones do not, dashed ones are answers. alt is a
-          choice, par runs side by side, loop retries, break is what happens on failure.
-        </p>
+        <Bubble label="Legend" className="seq-legend">
+          <ul>
+            <li>Solid arrow: waits for an answer</li>
+            <li>Open arrow: does not wait</li>
+            <li>Dashed arrow: an answer</li>
+            <li>alt: a choice</li>
+            <li>par: side by side</li>
+            <li>loop: retries</li>
+            <li>break: on failure</li>
+          </ul>
+        </Bubble>
       </div>
       <div className="seq-layout">
         <div className="seq-stage" onKeyDown={onKeyDown}>

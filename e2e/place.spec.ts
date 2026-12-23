@@ -20,5 +20,5 @@ test('a card says whether its component runs in the cloud or on-premise', async 
   await expect(tag(page, 'payment-provider')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Legend' }).click();
-  await expect(page.locator('.map-legend')).toContainText('Where it runs, as deployed');
+  await expect(page.locator('.map-legend')).toContainText('Where it runs');
 });

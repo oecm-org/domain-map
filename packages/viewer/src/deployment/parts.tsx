@@ -49,7 +49,7 @@ export function DeploymentFrame({
         <EnvironmentSwitch environmentId={props.environmentId} />
         {controls}
         <a className="dp-c4" href={href([], { view: 'deployment', graph: undefined })}>
-          Calls drawn by resource in the C4 chart
+          C4 chart →
         </a>
       </div>
       <div className="dp-workspace">

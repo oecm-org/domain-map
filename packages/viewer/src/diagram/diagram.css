@@ -46,10 +46,6 @@
   right: 0.5rem;
   bottom: 0.25rem;
   z-index: 60;
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-  pointer-events: none;
 }
 
 .dm-note {

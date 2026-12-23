@@ -11,7 +11,7 @@ test('picks what the map shows, keeps it in the address and shows everything aga
 }) => {
   await page.goto('/#/?dataset=demo');
   await expect(page.locator('.map-card-node').first()).toBeAttached();
-  await page.getByRole('button', { name: 'Choose what to show' }).click();
+  await page.getByRole('button', { name: 'Pick components' }).click();
   const picker = page.getByRole('group', { name: 'Choose what the map shows' });
   await picker.getByRole('searchbox').fill('money');
   // The address changes first, then the box follows it.
@@ -31,11 +31,11 @@ test('picks what the map shows, keeps it in the address and shows everything aga
 
   // What it talks with stands around it, drawn as surroundings.
   await page.getByRole('button', { name: 'Edit' }).click();
-  await picker.getByRole('checkbox', { name: 'Also show what they talk with' }).click();
+  await picker.getByRole('checkbox', { name: 'With neighbors' }).click();
   await expect(page).toHaveURL(/around=1/);
   await expect(card(page, 'api-gateway')).toHaveAttribute('data-outside', '');
 
-  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.getByRole('button', { name: 'Show all' }).click();
   await expect(page).not.toHaveURL(/show=/);
   await expect(card(page, 'api-gateway')).toBeAttached();
   await expect(card(page, 'api-gateway')).not.toHaveAttribute('data-outside', '');
@@ -52,6 +52,6 @@ test('a link with a scope opens the same map, and the inspector adds to it', asy
   await inspector.getByRole('button', { name: 'Show only Wallet service' }).click();
   await expect(page).toHaveURL(/show=wallet-service/);
   await page.goto('/#/?dataset=demo&show=wallet-service&select=component%3Atransfer-service');
-  await inspector.getByRole('button', { name: 'Add Transfer service to your view' }).click();
+  await inspector.getByRole('button', { name: 'Add to view: Transfer service' }).click();
   await expect(page).toHaveURL(/show=wallet-service%2Ctransfer-service/);
 });

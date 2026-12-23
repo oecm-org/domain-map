@@ -18,6 +18,8 @@ import { LikeC4Link } from '../likec4/LikeC4Link.tsx';
 import { useRendererState, type NavigateOptions } from '../renderers/state.ts';
 import { rendererChoice, ViewMenu } from '../renderers/ViewMenu.tsx';
 import { NotFound } from './NotFound.tsx';
+import { count } from '../components/count.ts';
+import { PageTitle } from '../components/Hint.tsx';
 
 /** Picks the renderer named by the "flows" parameter, or the default one. */
 export function useFlowRenderer(): FlowRenderer {
@@ -77,20 +79,21 @@ function FlowPage({ flow: whole, selected }: { flow: Flow; selected?: StepKey })
   return (
     <article aria-labelledby="flow-title">
       <header className="view-header">
-        <h1 id="flow-title">{flow.name}</h1>
+        <PageTitle
+          id="flow-title"
+          hint="A supported scenario derived from the dataset; it does not show a recorded execution."
+        >
+          {flow.name}
+        </PageTitle>
         {flow.description && <p className="lead">{flow.description}</p>}
-        <p>
-          {flow.trigger && <>Starts when: {flow.trigger} </>}
-          <span className="muted">
-            A supported scenario derived from the dataset; it does not show a recorded execution.
-          </span>{' '}
+        <p className="label-line">
+          {flow.trigger && <span>Starts when: {flow.trigger}</span>}
           <LikeC4Link target={{ kind: 'flow', id: flow.id }} />
         </p>
         {!exists && environmentId !== undefined && (
           <p className="notice" role="status">
-            This flow does not exist in{' '}
-            {model.environments.get(environmentId)?.name ?? environmentId}; it is shown as it runs
-            where it does.
+            Not in {model.environments.get(environmentId)?.name ?? environmentId}; shown as it runs
+            elsewhere.
           </p>
         )}
         <nav className="walkthrough" aria-label="Walkthrough">
@@ -99,11 +102,12 @@ function FlowPage({ flow: whole, selected }: { flow: Flow; selected?: StepKey })
             className="secondary"
             disabled={previous === undefined}
             onClick={() => previous !== undefined && select(previous)}
+            aria-label="Previous step"
           >
-            Previous step
+            Previous
           </button>
           <span className="muted">
-            {position >= 0 ? `Step ${position + 1} of ${keys.length}` : `${keys.length} steps`}
+            {position >= 0 ? `Step ${position + 1} of ${keys.length}` : count(keys.length, 'step')}
             {phases && phase !== undefined && ` · Phase ${phase + 1} of ${phases.phases.length}`}
           </span>
           <button
@@ -111,8 +115,9 @@ function FlowPage({ flow: whole, selected }: { flow: Flow; selected?: StepKey })
             className="secondary"
             disabled={next === undefined}
             onClick={() => next !== undefined && select(next)}
+            aria-label={position >= 0 ? 'Next step' : 'Start walkthrough'}
           >
-            {position >= 0 ? 'Next step' : 'Start walkthrough'}
+            {position >= 0 ? 'Next' : 'Start'}
           </button>
         </nav>
         {phases && <PhaseStrip phases={phases} keys={keys} current={phase} stepHref={stepHref} />}

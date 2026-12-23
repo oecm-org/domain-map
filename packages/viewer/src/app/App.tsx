@@ -117,13 +117,18 @@ function Shell() {
           <DiagnosticsView name={state.dataset.name} result={state.dataset.result} />
           <p className="actions">
             {state.dataset.result.dataset && (
-              <button type="button" className="secondary" onClick={openAnyway}>
-                Open anyway (some views may be incomplete)
+              <button
+                type="button"
+                className="secondary"
+                title="Some views may be incomplete"
+                onClick={openAnyway}
+              >
+                Open anyway
               </button>
             )}{' '}
             {!fixed && (
               <button type="button" className="secondary" onClick={() => leave(close)}>
-                Open another dataset
+                Open another
               </button>
             )}
           </p>
@@ -178,8 +183,7 @@ function Shell() {
       {filtersOpen && <FilterBar />}
       {dataset.degraded && (
         <p className="notice banner" role="status">
-          This dataset has validation errors, so some views may be incomplete.{' '}
-          <a href={diagnosticsHref}>See the report</a>.
+          Validation errors: some views may be incomplete. <a href={diagnosticsHref}>Report</a>
         </p>
       )}
       <div className={`nav-frame${folded ? ' nav-folded' : ''}`}>
@@ -194,7 +198,7 @@ function Shell() {
                 className="link-button nav-fold"
                 onClick={() => setFolded(false)}
               >
-                Show the pages
+                Show pages
               </button>
             )}
           </div>

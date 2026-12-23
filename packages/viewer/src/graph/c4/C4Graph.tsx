@@ -41,6 +41,7 @@ import { layoutC4, layoutMode, type EdgeLabel, type Laid, type Placed } from './
 import { buildC4View, type C4Edge, type C4Level, type C4Node, type C4View } from './views.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
 import { PresenceNote } from '../../components/Presence.tsx';
+import { LinesNote, ZoomHint } from '../../components/Hint.tsx';
 
 type BoxNode = Node<{ node: C4Node; focus: boolean; dimmed: boolean }, 'box'>;
 type DomainNode = Node<{ node: C4Node; dimmed: boolean }, 'domain'>;
@@ -336,8 +337,7 @@ function Diagram({
     });
   }, [ready, lit, expandedEdges]);
 
-  if (graph.nodes.length === 0)
-    return <p className="empty">Nothing matches the current filters.</p>;
+  if (graph.nodes.length === 0) return <p className="empty">No matches</p>;
 
   const domainId = view.kind === 'domain' ? view.subject : undefined;
   return (
@@ -351,32 +351,32 @@ function Diagram({
                 aria-pressed={level === 'all'}
                 onClick={() => onStateChange({})}
               >
-                All components
+                Components
               </button>
               <button
                 type="button"
                 aria-pressed={level === 'landscape'}
                 onClick={() => onStateChange({ level: 'landscape' })}
+                title="One box per domain"
               >
-                Landscape (one box per domain)
+                Landscape
               </button>
             </nav>
           ) : (
             <p className="dm-note">
-              {model.domains.get(domainId)?.name ?? domainId}, with what calls it and what it calls
-              outside, drawn smaller.{' '}
-              <a href={routeHash(route, { domain: undefined })}>Show all domains</a>
+              {model.domains.get(domainId)?.name ?? domainId} and its neighbors, drawn smaller ·{' '}
+              <a href={routeHash(route, { domain: undefined })}>All domains</a>
             </p>
           )}
           <Legend />
         </div>
       )}
       {grid && (
-        <p className="dm-note">
+        <LinesNote>
           {graph.nodes.length.toLocaleString('en')} components are too many to draw every
           relationship. Point at a component to see its relationships, or open it to see its
           neighborhood.
-        </p>
+        </LinesNote>
       )}
       <div
         ref={container}
@@ -387,14 +387,13 @@ function Diagram({
       >
         {layout.status === 'pending' && (
           <p className="dm-status" role="status">
-            Arranging {graph.nodes.length} components...
+            Drawing the chart…
           </p>
         )}
         {layout.status === 'failed' && (
           <p className="dm-status dm-failed" role="alert">
-            The chart could not be arranged ({layout.message}).{' '}
-            <a href={routeHash(route, { graph: 'list' })}>Show the list</a>, which has the same
-            information.
+            The chart could not be drawn ({layout.message}).{' '}
+            <a href={routeHash(route, { graph: 'list' })}>Show the list</a>
           </p>
         )}
         {ready && (
@@ -443,7 +442,11 @@ function Diagram({
             )}
           </ReactFlow>
         )}
-        {focus && <p className="dm-hint">Hold Ctrl and scroll, or pinch, to zoom.</p>}
+        {focus && (
+          <div className="dm-hint">
+            <ZoomHint />
+          </div>
+        )}
       </div>
     </ActionsContext.Provider>
   );
@@ -759,7 +762,7 @@ function Legend() {
             <KindIcon kind={kind} size={14} /> {label}
           </li>
         ))}
-        <li>Dashed arrows: relationships, labeled with what happens and how</li>
+        <li>Dashed arrow: relationship</li>
       </ul>
     </Bubble>
   );

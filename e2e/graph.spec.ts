@@ -81,7 +81,7 @@ async function openByClick(page: Page, id: string, name: string): Promise<void> 
   if (!page.url().includes(`component/${id}`))
     await page
       .getByRole('complementary', { name: 'Selection' })
-      .getByRole('link', { name: `Open ${name} →` })
+      .getByRole('link', { name: `Open ${name}`, exact: true })
       .click();
 }
 
@@ -229,7 +229,7 @@ for (const renderer of graphRenderersUnderTest()) {
       await page.goto(`/#/component/ledger-service?dataset=demo&graph=${id}`);
       await drawnBy(page, id);
       await page.getByRole('button', { name: 'Saved views (0)' }).click();
-      await page.getByLabel('Name for this view').fill('Ledger drawn');
+      await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Ledger drawn');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await page.goto('/#/flows?dataset=demo');
       await page.getByRole('link', { name: 'Ledger drawn' }).click();

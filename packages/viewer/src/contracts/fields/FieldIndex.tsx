@@ -20,14 +20,16 @@ import {
   type Node,
   type TreeIndex,
 } from './tree.ts';
+import { count } from '../../components/count.ts';
+import { Hint } from '../../components/Hint.tsx';
 
 type Mode = 'contracts' | 'definitions' | 'names';
 type Picked = { type: 'item'; key: string } | { type: 'name'; key: string };
 
 const MODES: { value: Mode; label: string }[] = [
-  { value: 'contracts', label: 'By contract' },
-  { value: 'definitions', label: 'By definition' },
-  { value: 'names', label: 'All field names' },
+  { value: 'contracts', label: 'Contracts' },
+  { value: 'definitions', label: 'Definitions' },
+  { value: 'names', label: 'Names' },
 ];
 
 /** A column of a text file holds a string; it differs from no other string. */
@@ -200,15 +202,13 @@ export default function FieldIndex({
             className="search"
             type="search"
             value={query}
-            placeholder="Where is a field used? Try movementId  /"
+            placeholder="Find a field  /"
             aria-label="Find a field by name"
             onChange={(event) => setQuery(event.target.value)}
           />
           {query.trim() && (
             <span className="explorer-count" aria-live="polite">
-              {names.length === 0
-                ? 'No field has that name'
-                : `${names.length} field name${names.length === 1 ? '' : 's'} · Enter shows where`}
+              {names.length === 0 ? 'No matches' : count(names.length, 'name')}
             </span>
           )}
         </form>
@@ -255,7 +255,7 @@ export default function FieldIndex({
         <ContractPanel
           selection={selection}
           selectionHref={selectionHref}
-          empty="Pick a field or an operation; the contract it belongs to is described here."
+          empty="Pick a field or an operation to see the contract it belongs to."
         />
       </div>
     </div>
@@ -614,10 +614,7 @@ function Inspector({
                 ? node.place
                 : node.operation.title}
           </h2>
-          <p className="muted">
-            Open it in the tree on the left, or search for a field name above to see every place it
-            occurs.
-          </p>
+
           {node.kind === 'payload' && <FieldTree fields={node.fields} openDepth={1} />}
         </section>
       )}
@@ -729,12 +726,7 @@ function DefinitionUse({
       )}
       {others.length > 0 && (
         <>
-          <p>
-            {others.length === 1
-              ? 'Another contract defines'
-              : `${others.length} other contracts define`}{' '}
-            <code>{name}</code> as well. Side by side:
-          </p>
+          <p>Also in {count(others.length, 'other contract')}:</p>
           <div className="compare-scroll">
             <table className="ct-table compare">
               <thead>
@@ -832,8 +824,7 @@ function WhereUsed({
       </p>
       {differing > 1 && (
         <p className="where-note">
-          The same name carries {differing} different types. Rows whose type differs from the one
-          picked are marked.
+          {differing} different types; those unlike the picked one are marked.
         </p>
       )}
       <UseGroups uses={entry.uses} current={current} reference={reference} onReveal={onReveal} />
@@ -985,26 +976,28 @@ function Overview({ onName }: { onName(key: string): void }) {
   return (
     <div className="inspector">
       <section className="inspector-card">
-        <h2>Every payload, field by field</h2>
-        <p>
-          The tree on the left holds every request, response, message and file line of the{' '}
-          {scope.documents.length} contracts, down to the last field. Search a field name to see
-          every contract that carries it, whatever the spelling: <code>walletId</code> and{' '}
-          <code>wallet_id</code> are one field here.
-        </p>
+        <div className="title-line">
+          <h2>Fields</h2>
+          <Hint label="What is listed">
+            Every request, response, message and file line of{' '}
+            {count(scope.documents.length, 'contract')}, down to the last field. Search a field name
+            to see every contract that carries it, whatever the spelling: <code>userId</code> and{' '}
+            <code>user_id</code> are one field here.
+          </Hint>
+        </div>
       </section>
       <section className="inspector-card">
-        <h3>Fields that travel through many contracts</h3>
+        <h3>Shared fields</h3>
         {shared.length === 0 ? (
-          <p className="muted">No field name occurs in more than two contracts.</p>
+          <p className="muted">None</p>
         ) : (
-          list(shared, (item) => `${item.uses.length} places in ${item.documents.length} contracts`)
+          list(shared, (item) => `${item.uses.length} × in ${item.documents.length} contracts`)
         )}
       </section>
       <section className="inspector-card">
         <h3>Same name, different types</h3>
         {mixed.length === 0 ? (
-          <p className="muted">Every field name has one type.</p>
+          <p className="muted">None</p>
         ) : (
           list(mixed, (item) => item.types.join(' | '))
         )}

@@ -552,11 +552,12 @@ button {
 }
 
 /* The map's own scope, picked by hand: what it shows, and the picker below. */
-.scope-bar {
-  margin-top: 0.5rem;
+.scope-bar:has(.scope-picker) {
+  flex: 1 1 100%;
 }
 
-.scope-summary {
+.scope-summary,
+.map-head-row .counts {
   margin: 0;
 }
 
@@ -579,11 +580,6 @@ button {
 .scope-search {
   flex: 1 1 16rem;
   min-width: 0;
-}
-
-.scope-hint {
-  margin: 0.5rem 0;
-  font-size: 0.85rem;
 }
 
 .scope-tree,
@@ -887,11 +883,12 @@ a.badge-link:focus-visible {
   display: inline-flex;
 }
 
+/* Placed by the component, on the screen: a scrolling box around it must not cut it. */
 .hovercard-panel {
-  position: absolute;
-  top: calc(100% + 6px);
+  position: fixed;
+  top: 0;
   left: 0;
-  z-index: 30;
+  z-index: 70;
   display: grid;
   gap: 0.45rem;
   width: max-content;
@@ -909,14 +906,12 @@ a.badge-link:focus-visible {
   white-space: normal;
 }
 
-.hovercard-panel[hidden] {
-  display: none;
+.hovercard-content {
+  display: contents;
 }
 
-/* Lined up with the end of its element, for one near a right edge. */
-.hovercard-end {
-  left: auto;
-  right: 0;
+.hovercard-panel[hidden] {
+  display: none;
 }
 
 /* Without links to follow, the card does not catch the pointer, and closes as it leaves. */
@@ -929,6 +924,44 @@ a.badge-link:focus-visible {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* The "i" that holds an explanation; its touch area is larger than what is drawn. */
+.info-hint {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font:
+    italic 600 0.75rem / 1 Georgia,
+    serif;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.info-hint::after {
+  content: '';
+  position: absolute;
+  inset: -0.6rem;
+}
+
+.info-hint:hover,
+.info-hint:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.title-line {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
 }
 
 .tone-info {
@@ -1344,8 +1377,10 @@ th {
   color: var(--muted);
 }
 
+/* Keeps its line while no phase is shown, so that the drawing below does not move. */
 .phase-note {
   max-width: 60rem;
+  min-height: 1.5em;
   margin: 0.5rem 0 0;
   color: var(--muted);
 }

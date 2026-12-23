@@ -14,6 +14,7 @@ import './contracts.css';
 import { badgeOf, placeOf, providerHeading, usersHeading } from './present.ts';
 import type { ContractRendererProps, ContractSelection } from './renderer.ts';
 import { useContracts } from './scope.ts';
+import { Hint, NothingSelected } from '../components/Hint.tsx';
 
 type SelectionHref = ContractRendererProps['selectionHref'];
 
@@ -114,8 +115,10 @@ export function ContractPanel({
       ) : (
         <div className="details-body">
           <p className="details-empty-inline">
-            {empty ??
-              'Select an operation to see who offers it, who uses it, in which flows, and what goes in and out.'}
+            <NothingSelected>
+              {empty ??
+                'Select an operation to see who offers it, who uses it, in which flows, and what goes in and out.'}
+            </NothingSelected>
           </p>
           {children}
         </div>
@@ -200,7 +203,10 @@ function OperationDetails({
         </h3>
         {operation.uses.length === 0 ? (
           <p className="muted">
-            Unused: no interaction in the dataset uses it. It may be used from outside the dataset.
+            Unused{' '}
+            <Hint label="What unused means">
+              No interaction in the dataset uses it. It may be used from outside the dataset.
+            </Hint>
           </p>
         ) : (
           <UseList uses={operation.uses} selectionHref={selectionHref} />
@@ -432,14 +438,10 @@ function GapDetails({
         </p>
       </header>
       {gap.description && <p className="details-purpose">{gap.description}</p>}
-      <p className="gap-note">
-        No document in the dataset describes this interaction. {gap.reason}
-      </p>
+      <p className="gap-note">{gap.reason}</p>
       <Actions actions={actions} />
       <StepList steps={gap.steps} />
-      {gap.steps.length === 0 && (
-        <p className="muted">It is not part of any flow in the dataset either.</p>
-      )}
+      {gap.steps.length === 0 && <p className="muted">In no flow</p>}
       {children}
     </div>
   );

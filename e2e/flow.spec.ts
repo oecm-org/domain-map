@@ -151,7 +151,7 @@ for (const id of flowRenderersUnderTest()) {
       await page.goto(address('/flow/top-up/step/charge-card'));
       await drawnBy(page, id);
       await page.getByRole('button', { name: 'Saved views (0)' }).click();
-      await page.getByLabel('Name for this view').fill('Charging the card');
+      await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Charging the card');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await page.goto('/#/flows?dataset=demo');
       await page.getByRole('link', { name: 'Charging the card' }).click();
@@ -216,7 +216,7 @@ if (flowRenderersUnderTest().includes('route')) {
   test.describe('@flow journeys [route] extra', () => {
     const address = (path: string, extra = '') => `/#${path}?dataset=demo&flows=route${extra}`;
     const way = (page: Page, name: string | RegExp) =>
-      page.getByRole('region', { name: 'Ways through this flow' }).getByRole('radio', { name });
+      page.getByRole('region', { name: 'Ways', exact: true }).getByRole('radio', { name });
 
     test('keeps the chosen way while stepping and after a reload', async ({ page }) => {
       await page.goto(address('/flow/top-up/step/charge-card'));

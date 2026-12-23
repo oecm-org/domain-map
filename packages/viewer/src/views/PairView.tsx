@@ -14,6 +14,7 @@ import { CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, useHref } from '../components/links.tsx';
 import { ContractLink } from '../contracts/links.tsx';
 import { NotFound } from './NotFound.tsx';
+import { PageTitle } from '../components/Hint.tsx';
 
 /** Everything known between two components, in both directions. */
 export function PairView({ first, second }: { first: string; second: string }) {
@@ -41,12 +42,12 @@ export function PairView({ first, second }: { first: string; second: string }) {
   return (
     <article aria-labelledby="pair-title">
       <header className="view-header">
-        <h1 id="pair-title">
+        <PageTitle
+          id="pair-title"
+          hint="Every known interaction between the two components, within the current filters."
+        >
           {name(first)} and {name(second)}
-        </h1>
-        <p className="lead">
-          Every known interaction between the two components within the current filters.
-        </p>
+        </PageTitle>
         <a className="link-button" href={href(['pair', second, first])}>
           Swap direction
         </a>
@@ -62,9 +63,9 @@ export function PairView({ first, second }: { first: string; second: string }) {
         highlighted={highlighted}
       />
       <section className="card" aria-labelledby="where-title">
-        <h2 id="where-title">Where this happens</h2>
+        <h2 id="where-title">Flows</h2>
         {uses.length === 0 ? (
-          <p className="empty">No flow uses these interactions.</p>
+          <p className="empty">None</p>
         ) : (
           <ul>
             {uses.map(({ flow, step, phase }) => (
@@ -114,7 +115,7 @@ export function PairView({ first, second }: { first: string; second: string }) {
         </h2>
         {summary && <p className="edge-summary">Protocols: {summarizeCounts(summary.protocols)}</p>}
         {interactions.length === 0 ? (
-          <p className="empty">Nothing recorded in this direction.</p>
+          <p className="empty">None</p>
         ) : (
           <table className="interactions">
             <thead>

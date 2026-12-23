@@ -1,10 +1,11 @@
 import { componentCoverage, coverageStatus, type Flow, type StepFacts } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
-import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
+import { CoverageBadge } from '../components/CoverageBadge.tsx';
 import { ComponentLink, PairLink, useHref } from '../components/links.tsx';
 import { presenceText } from '../components/Presence.tsx';
 import { ContractLink } from '../contracts/links.tsx';
 import './flows.css';
+import { NothingSelected } from '../components/Hint.tsx';
 
 /** Interaction patterns that send something on without waiting for an answer. */
 const SENT_ON = new Set(['one-way', 'publish-subscribe', 'point-to-point']);
@@ -69,14 +70,10 @@ export function StepDetails({
     return (
       <section className="flow-details" aria-label="Step">
         <p className="flow-details-hint">
-          Select a step, or go through the flow with Start walkthrough. The arrow keys move between
-          steps.
+          <NothingSelected>
+            Select a step, or go through the flow with Start. The arrow keys move between steps.
+          </NothingSelected>
         </p>
-        {flow.trigger && (
-          <p>
-            <span className="flow-details-label">Starts when</span> {flow.trigger}
-          </p>
-        )}
       </section>
     );
   }
@@ -136,7 +133,7 @@ export function StepDetails({
       {presence && <p className="flow-details-presence">Happens {presence}.</p>}
       {coverage && coverage !== 'covered' && (
         <p className="flow-details-coverage">
-          <CoverageBadge status={{ coverage }} /> {COVERAGE_TEXT[coverage].title}.
+          <CoverageBadge status={{ coverage }} />
         </p>
       )}
       {facts.branches && (
@@ -174,7 +171,7 @@ export function StepDetails({
             first={facts.response ? facts.to : facts.from}
             second={facts.response ? facts.from : facts.to}
           >
-            all between these two
+            Interactions →
           </PairLink>
         </p>
       )}

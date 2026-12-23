@@ -13,6 +13,7 @@ import {
   type RendererState,
 } from '../renderers/state.ts';
 import { NotFound } from './NotFound.tsx';
+import { PageTitle } from '../components/Hint.tsx';
 
 /** The parameter of each kind of selection. */
 const SELECTION_PARAMS = { component: 'component', resource: 'resource', call: 'call' } as const;
@@ -82,16 +83,16 @@ function DeploymentPage({ selection }: { selection: DeploymentSelection | undefi
   return (
     <article aria-labelledby="deployment-title" className="deployment-page">
       <header className="view-header">
-        <h1 id="deployment-title">Deployment</h1>
-        <p className="lead">
-          Where the components run in each environment, how they are hosted, and which calls cross
-          from one place to another.
-        </p>
+        <PageTitle
+          id="deployment-title"
+          hint="Where the components run in each environment, how they are hosted, and which calls cross from one place to another."
+        >
+          Deployment
+        </PageTitle>
       </header>
       {model.deploymentResources.size === 0 && (
         <p className="notice" role="status">
-          This dataset records no deployment resources, so every component shows as having no
-          recorded place.
+          No deployment resources recorded, so no component has a place.
         </p>
       )}
       <ViewMenu

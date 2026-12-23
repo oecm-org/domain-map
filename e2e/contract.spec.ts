@@ -145,7 +145,7 @@ for (const renderer of contractRenderersUnderTest()) {
         await page.goto(address('/contracts', '&gap=transfer-asks-risk'));
         await drawnBy(page, id);
         await expect(page.getByRole('complementary', { name: 'Details' })).toContainText(
-          'No document in the dataset describes this interaction.',
+          'Risk service has no documented contract.',
         );
       });
     }
@@ -220,7 +220,7 @@ test.describe('@contract journeys', () => {
   test('says beside the route when a step has no contract', async ({ page }) => {
     await page.goto('/#/flow/top-up/step/assess-risk?dataset=demo&flows=route');
     await expect(page.getByRole('group', { name: 'What goes over the wire' })).toContainText(
-      'No document in the dataset describes this interaction',
+      'Risk service has no documented contract.',
     );
   });
 
@@ -238,7 +238,7 @@ test.describe('@contract journeys', () => {
     await gap.click();
     await expect(page).toHaveURL(/\/contracts\?.*gap=transfer-asks-risk/);
     await expect(page.getByRole('complementary', { name: 'Details' })).toContainText(
-      'No document in the dataset describes this interaction.',
+      'Risk service has no documented contract.',
     );
   });
 
@@ -248,7 +248,7 @@ test.describe('@contract journeys', () => {
     await page.goto('/#/?dataset=demo&graph=map');
     const labels = page.locator('.map-arc-label');
     await expect(labels.first()).toBeVisible();
-    const toggle = page.getByRole('checkbox', { name: 'Labels on the lines' });
+    const toggle = page.getByRole('checkbox', { name: 'Line labels' });
     await expect(toggle).toBeChecked();
     await toggle.click();
     await expect(page).toHaveURL(/map\.labels=off/);

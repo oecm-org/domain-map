@@ -8,12 +8,12 @@ test('lists every component, narrowed by the filters and sorted by a column', as
   await page.goto('/#/inventory?dataset=demo');
   const rows = page.locator('.inventory-table tbody tr');
   await expect(rows).toHaveCount(18);
-  await expect(page.getByRole('status')).toHaveText(/^18 components\./);
+  await expect(page.getByRole('status')).toHaveText(/^\s*18 components ·/);
 
   // A filter of the top bar narrows it, and the map shows the same.
   await page.getByRole('group', { name: 'Filters' }).getByLabel('Domain').selectOption('payments');
   await expect(rows).toHaveCount(5);
-  await expect(page.getByRole('link', { name: 'Show them on the map' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'On the map' })).toHaveAttribute(
     'href',
     /^#\/\?.*domain=payments/,
   );

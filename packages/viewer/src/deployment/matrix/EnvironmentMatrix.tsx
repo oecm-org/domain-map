@@ -80,7 +80,7 @@ export default function EnvironmentMatrix(props: DeploymentRendererProps) {
               })
             }
           />
-          Only what differs
+          Differences only
         </label>
       }
     >
@@ -88,15 +88,15 @@ export default function EnvironmentMatrix(props: DeploymentRendererProps) {
         <section className="em-summary" aria-label="Summary">
           {columns.map((column) => (
             <p key={column.id} className="em-summary-item">
-              <strong>{all.filter((row) => row.cells[column.id]).length}</strong> of {all.length}{' '}
-              components run in {column.name.toLowerCase()}
+              <strong>{all.filter((row) => row.cells[column.id]).length}</strong> of {all.length} in{' '}
+              {column.name}
             </p>
           ))}
           <p className="em-summary-item is-warn">
-            <strong>{unplaced}</strong> with no recorded place
+            <strong>{unplaced}</strong> without a place
           </p>
           <p className="em-summary-item">
-            <strong>{outside}</strong> outside systems
+            <strong>{outside}</strong> outside
           </p>
         </section>
         <div className="em-scroll">
@@ -137,16 +137,12 @@ export default function EnvironmentMatrix(props: DeploymentRendererProps) {
             ))}
           </table>
           {rows.length === 0 && (
-            <p className="muted">
-              {onlyDifferences
-                ? 'Every component runs the same way in each environment.'
-                : 'No component matches the filters.'}
-            </p>
+            <p className="muted">{onlyDifferences ? 'No differences' : 'No matches'}</p>
           )}
         </div>
         {partialCalls.length > 0 && (
           <section className="em-calls">
-            <h2>Calls that exist in some environments only</h2>
+            <h2>Calls in some environments only</h2>
             <table className="em-table">
               <thead>
                 <tr>

@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import type { MapScope } from '../app/scope.ts';
+import { count } from '../components/count.ts';
+import { Hint } from '../components/Hint.tsx';
 
 /** A domain, a system or a component the map's scope can hold, with what it holds. */
 interface ScopeNode {
@@ -37,10 +39,9 @@ export function MapScopeBar({ scope, shown }: { scope: MapScope | undefined; sho
       {scope ? (
         <p className="scope-summary" role="status">
           <strong>Your view:</strong> {describePicked(model, scope.ids)}
-          {scope.around.size > 0 && `, and ${count(scope.around.size, 'component')} they talk with`}
-          {' · '}
-          {count(shown, 'component')} on the map
-          {scope.unknown.length > 0 && ` · not in this dataset: ${scope.unknown.join(', ')}`}{' '}
+          {scope.around.size > 0 && ` + ${count(scope.around.size, 'neighbor')}`} ·{' '}
+          {count(shown, 'component')}
+          {scope.unknown.length > 0 && ` · not found: ${scope.unknown.join(', ')}`}{' '}
           <button
             type="button"
             className="link-button"
@@ -57,7 +58,7 @@ export function MapScopeBar({ scope, shown }: { scope: MapScope | undefined; sho
               set({ show: undefined, around: undefined });
             }}
           >
-            Show everything
+            Show all
           </button>
         </p>
       ) : (
@@ -67,7 +68,7 @@ export function MapScopeBar({ scope, shown }: { scope: MapScope | undefined; sho
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Close the picker' : 'Choose what to show'}
+          {open ? 'Close' : 'Pick components'}
         </button>
       )}
       {open && <ScopePicker scope={scope} onDone={() => setOpen(false)} />}
@@ -115,7 +116,7 @@ function ScopePicker({ scope, onDone }: { scope: MapScope | undefined; onDone():
           ref={search}
           type="search"
           className="scope-search"
-          placeholder="Find a domain, system or component"
+          placeholder="Domain, system, component"
           aria-label="Find a domain, system or component"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -131,18 +132,19 @@ function ScopePicker({ scope, onDone }: { scope: MapScope | undefined; onDone():
               })
             }
           />{' '}
-          Also show what they talk with
-        </label>
+          With neighbors
+        </label>{' '}
+        <Hint label="How picking works">
+          Check what the map should show; the neighbors are what it talks with. The address keeps
+          it, so a link or a saved view shows the same map to someone else.
+        </Hint>
         <button type="button" onClick={onDone}>
           Done
         </button>
       </div>
-      <p className="muted scope-hint">
-        Check what the map should show. The address keeps it, so a link or a saved view shows the
-        same map to someone else.
-      </p>
+
       {shown.length === 0 ? (
-        <p className="empty">Nothing is called that.</p>
+        <p className="empty">No matches</p>
       ) : (
         <ul className="scope-tree" role="list">
           {shown.map((node) => (
@@ -366,8 +368,4 @@ export function describePicked(model: DatasetModel, ids: readonly string[]): str
   return parts.length === 1
     ? (parts[0] ?? '')
     : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-}
-
-function count(value: number, noun: string): string {
-  return `${value} ${noun}${value === 1 ? '' : 's'}`;
 }
