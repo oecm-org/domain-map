@@ -140,7 +140,7 @@ test.describe('@deployment journeys', () => {
 
   test('is linked from the deployment perspective of the overview', async ({ page }) => {
     await page.goto('/#/?dataset=demo&view=deployment');
-    await page.getByRole('link', { name: 'Environments, places and hosting' }).click();
+    await page.getByRole('link', { name: 'Deployment page →' }).click();
     await expect(page).toHaveURL(/#\/deployment/);
     await drawnBy(page, DEFAULT);
   });

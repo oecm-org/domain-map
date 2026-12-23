@@ -15,6 +15,7 @@ import type { DataRendererProps, DataSelection } from '../renderer.ts';
 import { dataSelectionFor, modeText, useDataScope, type DataScope } from '../scope.ts';
 import { PartialNote, StoreChooser, storesInView } from '../StoreChooser.tsx';
 import './matrix.css';
+import { Hint } from '../../components/Hint.tsx';
 
 /**
  * Beyond this many cells, the matrix shows the tables of one store at a time, with the
@@ -117,14 +118,14 @@ export default function Matrix({
             aria-pressed={grid === 'access'}
             onClick={() => change({ grid: undefined })}
           >
-            Who reads and writes
+            Access
           </button>
           <button
             type="button"
             aria-pressed={grid === 'fields'}
             onClick={() => change({ grid: 'fields' })}
           >
-            Fields in each snapshot
+            Snapshots
           </button>
         </span>
         {grid === 'access' ? (
@@ -149,14 +150,17 @@ export default function Matrix({
               </span>
             </span>
             {columnsBy === 'components' && (
-              <label className="data-toggle">
-                <input
-                  type="checkbox"
-                  checked={reach}
-                  onChange={(event) => change({ reach: event.target.checked ? 'on' : undefined })}
-                />
-                Also who may reach it through them
-              </label>
+              <span className="data-toolbar-group">
+                <label className="data-toggle">
+                  <input
+                    type="checkbox"
+                    checked={reach}
+                    onChange={(event) => change({ reach: event.target.checked ? 'on' : undefined })}
+                  />
+                  Indirect
+                </label>
+                <Hint label="Indirect access">Also who may reach it through them.</Hint>
+              </span>
             )}
           </>
         ) : (
@@ -168,7 +172,7 @@ export default function Matrix({
                 change({ differences: event.target.checked ? 'only' : undefined })
               }
             />
-            Only what differs
+            Differences only
           </label>
         )}
         <DataSearch onPick={(found) => pickEntity(found.entityId, found.field)} />
@@ -362,9 +366,7 @@ function AccessGrid({
   if (shown.length === 0) {
     return (
       <p className="mx-note">
-        {columnsBy === 'flows'
-          ? 'No flow reads or writes these tables.'
-          : 'No recorded interaction reads or writes these tables.'}
+        {columnsBy === 'flows' ? 'No flow uses these tables' : 'No component uses these tables'}
       </p>
     );
   }

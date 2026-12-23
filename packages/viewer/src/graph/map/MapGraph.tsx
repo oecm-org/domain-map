@@ -53,6 +53,7 @@ import type { GraphRendererProps, GraphSelection } from '../renderer.ts';
 import { cameraKey, keepCamera, keptCamera } from './camera.ts';
 import { lineContracts, type InteractionContract, type LineContracts } from './contracts.ts';
 import { PresenceNote } from '../../components/Presence.tsx';
+import { LinesNote, ZoomHint } from '../../components/Hint.tsx';
 
 /** Where the map was looked at last, kept while the dataset is open. */
 /** The zoom of a component page, which fits the neighborhood within these limits. */
@@ -93,8 +94,7 @@ function MapDiagram(props: GraphRendererProps) {
   const state: MapLayoutState = local ? { status: 'ready', layout: local } : whole;
   const container = useRef<HTMLDivElement>(null);
 
-  if (graph.nodes.length === 0)
-    return <p className="empty">Nothing matches the current filters.</p>;
+  if (graph.nodes.length === 0) return <p className="empty">No matches</p>;
 
   const large =
     state.status === 'ready' ? state.layout.mode === 'grid' : model.components.size > LAYERED_LIMIT;
@@ -132,28 +132,28 @@ function MapDiagram(props: GraphRendererProps) {
               props.onStateChange(next, { replace: true });
             }}
           />
-          Labels on the lines
+          Line labels
         </label>
-        {focus && <p className="dm-note map-note">Hold Ctrl and scroll, or pinch, to zoom.</p>}
+        {focus && <ZoomHint />}
       </div>
       {large && (
-        <p className="dm-note">
+        <LinesNote>
           {model.components.size.toLocaleString('en')} components are too many to draw every
           relationship. Point at a component to see its relationships, or open it to see its
           neighborhood.
-        </p>
+        </LinesNote>
       )}
       {graph.focusIds !== undefined && props.selection?.kind !== 'component' && (
-        <p className="dm-note">
+        <LinesNote>
           The lines are drawn for one component at a time. Select a component, or point at one, to
           see its lines out to the hops chosen.
-        </p>
+        </LinesNote>
       )}
       {crowded && (
-        <p className="dm-note">
+        <LinesNote>
           {graph.edges.length.toLocaleString('en')} connections are too many to draw at once. Point
           at a domain or a component, or select one, to see its connections.
-        </p>
+        </LinesNote>
       )}
       <div
         ref={container}
@@ -164,14 +164,13 @@ function MapDiagram(props: GraphRendererProps) {
       >
         {state.status === 'pending' && (
           <p className="dm-status" role="status">
-            Drawing the map of {model.components.size.toLocaleString('en')} components...
+            Drawing the map…
           </p>
         )}
         {state.status === 'failed' && (
           <p className="dm-status dm-failed" role="alert">
             The map could not be drawn ({state.message}).{' '}
-            <a href={routeHash(route, { graph: 'list' })}>Show the list</a>, which has the same
-            information.
+            <a href={routeHash(route, { graph: 'list' })}>Show the list</a>
           </p>
         )}
         {state.status === 'ready' && (

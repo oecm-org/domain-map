@@ -294,13 +294,13 @@ function deploymentRows(
       });
       const placed = columns.filter((id) => cells[id ?? '']);
       const notes: string[] = [];
-      if (isOutside(component.id)) notes.push('Outside: run by someone else.');
-      else if (placed.length === 0) notes.push('The dataset records no place where it runs.');
+      if (isOutside(component.id)) notes.push('Outside.');
+      else if (placed.length === 0) notes.push('No recorded place.');
       else if (placed.length < columns.length)
         notes.push(`Runs only in ${placed.map((id) => name(id ?? '')).join(' and ')}.`);
       else {
         const places = new Set(placed.map((id) => cells[id ?? '']?.resource.id));
-        if (places.size > 1) notes.push('Runs on different resources in each environment.');
+        if (places.size > 1) notes.push('Different resources.');
       }
       notes.push(...(partial.get(component.id) ?? []));
       return { componentId: component.id, cells, notes };

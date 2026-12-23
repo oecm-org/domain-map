@@ -35,5 +35,5 @@ test('a log source with one name serves every environment', async ({ page }) => 
 
 test('a component that writes no logs says so', async ({ page }) => {
   await page.goto('/#/component/web-wallet?dataset=demo');
-  await expect(page.getByRole('region', { name: 'Logs' })).toContainText('No log source recorded.');
+  await expect(page.getByRole('region', { name: 'Logs' })).toContainText('None recorded');
 });

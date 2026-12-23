@@ -45,7 +45,7 @@ export function Palette() {
           <circle cx="10.5" cy="10.5" r="6" />
           <path d="m15 15 5 5" />
         </svg>
-        <span className="nav-trigger-label">Search components, flows, operations…</span>
+        <span className="nav-trigger-label">Search…</span>
         <kbd>Ctrl K</kbd>
       </button>
       {open && (

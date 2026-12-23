@@ -13,6 +13,7 @@ import { KindIcon } from '../diagram/kinds.tsx';
 import './data.css';
 import type { DataSelection } from './renderer.ts';
 import { modeLetters, modeText, useDataScope } from './scope.ts';
+import { NothingSelected } from '../components/Hint.tsx';
 
 export interface DataDetailsProps {
   selection: DataSelection | undefined;
@@ -36,8 +37,12 @@ export function DataDetails(props: DataDetailsProps) {
     <aside className="data-details" aria-label="Details">
       {selection === undefined ? (
         <p className="data-details-empty">
-          {props.empty ??
-            'Select a table, a database or a component to see the fields, who writes and reads them, and where the structure comes from.'}
+          {props.empty ?? (
+            <NothingSelected>
+              Select a table, a database or a component to see the fields, who writes and reads
+              them, and where the structure comes from.
+            </NothingSelected>
+          )}
         </p>
       ) : selection.type === 'entity' ? (
         <EntityDetails {...props} id={selection.id} />
@@ -296,8 +301,8 @@ function EntityDetails({
           </ul>
         </section>
       )}
-      <section aria-label="Where the structure comes from">
-        <h3>Where the structure comes from</h3>
+      <section aria-label="Sources">
+        <h3>Sources</h3>
         <ul className="data-details-plain">
           {facts.snapshots.map((snapshot) => {
             const difference = facts.differences.find((item) => item.snapshotId === snapshot.id);
@@ -306,9 +311,7 @@ function EntityDetails({
               <li key={snapshot.id}>
                 <strong>{snapshot.label}</strong> <span className="muted">· {snapshot.note}</span>
                 {!described && (
-                  <span className="data-details-sub data-warn-text">
-                    Does not describe this table.
-                  </span>
+                  <span className="data-details-sub data-warn-text">Not described</span>
                 )}
                 {described && difference && difference.items.length === 0 && (
                   <span className="data-details-sub">
@@ -350,7 +353,7 @@ function AccessList({
         </span>
       </h3>
       {items.length === 0 ? (
-        <p className="data-details-none">Nothing in the dataset.</p>
+        <p className="data-details-none">None recorded</p>
       ) : (
         <ul className="data-details-links">
           {items.map((item) => (
@@ -487,7 +490,7 @@ function StoreDetails({ id, selectionHref, actions }: DataDetailsProps & { id: s
       <section aria-label="Used by">
         <h3>Used by</h3>
         {facts.users.length === 0 ? (
-          <p className="data-details-none">Nothing in the dataset.</p>
+          <p className="data-details-none">None recorded</p>
         ) : (
           <ul className="data-details-links">
             {facts.users.map((user) => (
@@ -504,10 +507,10 @@ function StoreDetails({ id, selectionHref, actions }: DataDetailsProps & { id: s
           </ul>
         )}
       </section>
-      <section aria-label="Where the structure comes from">
-        <h3>Where the structure comes from</h3>
+      <section aria-label="Sources">
+        <h3>Sources</h3>
         {facts.snapshots.length === 0 ? (
-          <p className="data-details-none">No structure is recorded for this store.</p>
+          <p className="data-details-none">None recorded</p>
         ) : (
           <ul className="data-details-plain">
             {facts.snapshots.map((snapshot) => (
@@ -522,7 +525,7 @@ function StoreDetails({ id, selectionHref, actions }: DataDetailsProps & { id: s
         )}
       </section>
       <p>
-        <a href={href(['component', facts.componentId])}>The {facts.name} as a component</a>
+        <a href={href(['component', facts.componentId])}>Component page →</a>
       </p>
     </div>
   );
@@ -559,7 +562,7 @@ function ComponentDetails({ id, selectionHref, actions }: DataDetailsProps & { i
           Reads and writes <span className="muted">({used.length})</span>
         </h3>
         {used.length === 0 ? (
-          <p className="data-details-none">No recorded interaction reads or writes data.</p>
+          <p className="data-details-none">None recorded</p>
         ) : (
           <ul className="data-details-links">
             {used.map((item) => (
@@ -577,7 +580,7 @@ function ComponentDetails({ id, selectionHref, actions }: DataDetailsProps & { i
         )}
       </section>
       <p>
-        <a href={href(['component', id])}>Open the component</a>
+        <a href={href(['component', id])}>Component page →</a>
       </p>
     </div>
   );

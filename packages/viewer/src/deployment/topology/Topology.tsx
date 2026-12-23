@@ -13,6 +13,7 @@ import type { DeploymentRendererProps } from '../renderer.ts';
 import { useDeployment } from '../scope.ts';
 import { bandPath, CARD, layoutTopology, linePath, type TopologyCard } from './layout.ts';
 import './topology.css';
+import { Hint } from '../../components/Hint.tsx';
 
 /** How many crossings each boundary lists before it sums up the rest. */
 const LISTED = 40;
@@ -88,7 +89,7 @@ export default function Topology(props: DeploymentRendererProps) {
                 onStateChange(event.target.checked ? { calls: 'across' } : {}, { replace: true })
               }
             />
-            Only calls across a boundary
+            Crossing only
           </label>
         )
       }
@@ -96,9 +97,12 @@ export default function Topology(props: DeploymentRendererProps) {
       <div className="tp-page">
         {layout.grouped && (
           <p className="tp-note">
-            {layout.cardOf.size} components are too many to draw one by one, so each box holds the
-            components of one domain in one place, and the calls that cross between two places are
-            drawn as one band. Pick a box to narrow the view down to its domain.
+            One box per domain{' '}
+            <Hint label="Why domains">
+              {layout.cardOf.size} components are too many to draw one by one, so each box holds the
+              components of one domain in one place, and the calls that cross between two places are
+              drawn as one band. Pick a box to narrow the view down to its domain.
+            </Hint>
           </p>
         )}
         <div className="tp-scroll">

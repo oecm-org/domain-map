@@ -261,7 +261,7 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
           aria-controls={listId}
           aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
           aria-label="Search"
-          placeholder="Search components, flows, operations, tables, contracts…"
+          placeholder="Component, flow, table, operation…"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -269,7 +269,7 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
           }}
         />
         <ul id={listId} role="listbox" className="nav-palette-list" aria-label="Pages">
-          {rows.length === 0 && <li className="muted">Nothing matches.</li>}
+          {rows.length === 0 && <li className="muted">No matches</li>}
           {rows.map((item, index) => {
             const heading = item.group !== group ? item.group : undefined;
             group = item.group;
@@ -308,9 +308,7 @@ export default function PaletteDialog({ onClose }: { onClose(): void }) {
             );
           })}
         </ul>
-        <p className="nav-palette-hint muted">
-          ↑ ↓ to move, Enter to open, Esc to close. With nothing typed, the pages this one leads to.
-        </p>
+        <p className="nav-palette-hint muted">↑ ↓ move · Enter open · Esc close</p>
       </div>
     </div>
   );

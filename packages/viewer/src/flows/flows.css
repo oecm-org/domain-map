@@ -28,10 +28,6 @@
   color: var(--muted);
 }
 
-.flow-details-label {
-  font-weight: 600;
-}
-
 .flow-details-kind {
   display: flex;
   flex-wrap: wrap;

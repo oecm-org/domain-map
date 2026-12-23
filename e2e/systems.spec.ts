@@ -19,7 +19,7 @@ test('a system is a frame on the map that selects it and opens its page', async 
   await expect(inspector).toContainText('Selected · System');
   await expect(inspector.getByRole('link', { name: 'Ledger service' })).toBeVisible();
 
-  await inspector.getByRole('link', { name: 'Open Ledger →' }).click();
+  await inspector.getByRole('link', { name: 'Open Ledger', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Ledger' })).toBeVisible();
   // Its page draws its neighbourhood, its components in its frame, as a component's page does.
   const neighborhood = page.getByRole('region', { name: 'Neighborhood' });
@@ -28,7 +28,7 @@ test('a system is a frame on the map that selects it and opens its page', async 
     neighborhood.locator('.map-card[data-component-id="ledger-postings"]'),
   ).toBeAttached();
   await expect(page.getByRole('complementary', { name: 'Selection' })).toContainText('This system');
-  const parts = page.getByRole('region', { name: 'Its components', exact: true });
+  const parts = page.getByRole('region', { name: 'Components', exact: true });
   for (const name of ['Ledger service', 'Reconciliation job', 'Ledger database'])
     await expect(parts.getByRole('link', { name, exact: true })).toBeVisible();
   // How it talks with the rest names the part each interaction belongs to.

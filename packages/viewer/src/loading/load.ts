@@ -27,7 +27,7 @@ export const DEMOS: readonly Demo[] = [
     id: 'library',
     name: 'Town library',
     level: 'Simple',
-    summary: 'Three layers: a web front end, an API and a database, on two servers.',
+    summary: 'three layers on two servers',
     file: 'library.oecm.yaml',
     url: libraryUrl,
   },
@@ -35,8 +35,7 @@ export const DEMOS: readonly Demo[] = [
     id: 'grocery',
     name: 'Online grocery',
     level: 'Medium',
-    summary:
-      'Thirteen components in three domains, an event bus and card payments, in one cloud account with staging.',
+    summary: '13 components, an event bus, staging',
     file: 'grocery.oecm.yaml',
     url: groceryUrl,
   },
@@ -44,8 +43,7 @@ export const DEMOS: readonly Demo[] = [
     id: 'demo',
     name: 'Multi-currency wallet',
     level: 'Advanced',
-    summary:
-      'Half in the cloud, half on premises: flows with retries and callbacks, contracts, data snapshots and coverage.',
+    summary: 'cloud and on premises, retries, contracts, snapshots',
     file: 'wallet.oecm.yaml',
     url: walletUrl,
   },
@@ -53,8 +51,7 @@ export const DEMOS: readonly Demo[] = [
     id: 'marketplace',
     name: 'Online marketplace',
     level: 'Large',
-    summary:
-      'About 230 components in twelve domains, talking over APIs and an event bus: how a large system reads.',
+    summary: '230 components in twelve domains',
     file: 'marketplace.oecm.yaml',
     url: marketplaceUrl,
   },

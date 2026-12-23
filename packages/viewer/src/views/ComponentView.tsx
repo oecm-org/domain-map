@@ -15,11 +15,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
-import {
-  COVERAGE_TEXT,
-  ComponentCoverageBadge,
-  CoverageBadge,
-} from '../components/CoverageBadge.tsx';
+import { ComponentCoverageBadge, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
 import { ComponentLink, ExternalLink, KindBadge, PairLink, useHref } from '../components/links.tsx';
 import { SourceList } from '../components/Sources.tsx';
@@ -183,7 +179,7 @@ export function ComponentView({ id }: { id: string }) {
         )}
 
         <section className="card" aria-labelledby="identifiers-title">
-          <h2 id="identifiers-title">Names and identifiers</h2>
+          <h2 id="identifiers-title">Names</h2>
           <dl className="facts">
             <dt>ID</dt>
             <dd>
@@ -229,7 +225,7 @@ export function ComponentView({ id }: { id: string }) {
             ) : null}
             {flows.length > 0 && (
               <>
-                <p>Takes part in:</p>
+                <h3>Flows</h3>
                 <ul>
                   {flows.map(({ flow, firstStep }) => (
                     <li key={flow.id}>
@@ -374,7 +370,7 @@ export function ComponentView({ id }: { id: string }) {
               ))}
             </dl>
             <p>
-              <a href={href(['glossary'], { of: id })}>Its terms in the glossary →</a>
+              <a href={href(['glossary'], { of: id })}>Glossary →</a>
             </p>
           </section>
         )}
@@ -382,12 +378,7 @@ export function ComponentView({ id }: { id: string }) {
         {(status.coverage || status.sources.length > 0) && (
           <section className="card" aria-labelledby="coverage-title">
             <h2 id="coverage-title">Coverage</h2>
-            {status.coverage && (
-              <p>
-                <strong>{COVERAGE_TEXT[status.coverage].label}</strong>:{' '}
-                {COVERAGE_TEXT[status.coverage].title.toLowerCase()}.
-              </p>
-            )}
+            {status.coverage && <CoverageBadge status={status} />}
             {status.note && status.coverage !== 'uncovered' && <p>{status.note}</p>}
             <SourceList model={model} sources={status.sources} now={context.now} />
           </section>
@@ -418,7 +409,7 @@ function EdgeSection({
     <section className="card" aria-labelledby={headingId}>
       <h2 id={headingId}>{title}</h2>
       {edges.length === 0 ? (
-        <p className="empty">Nothing recorded within the current filters.</p>
+        <p className="empty">None</p>
       ) : (
         <ul className="edge-list">
           {edges.map((edge) => {

@@ -77,8 +77,8 @@ test('a flow that does not exist in the environment is left out, and says so', a
 
   await page.goto('/#/flow/refund?dataset=demo&env=staging');
   await expect(main.getByRole('status')).toContainText(
-    'This flow does not exist in Staging; it is shown as it runs where it does.',
+    'Not in Staging; shown as it runs elsewhere.',
   );
   await environment(page).selectOption('production');
-  await expect(main.getByText('This flow does not exist in')).toHaveCount(0);
+  await expect(main.getByText(/^Not in /)).toHaveCount(0);
 });

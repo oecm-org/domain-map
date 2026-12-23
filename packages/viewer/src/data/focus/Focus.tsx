@@ -22,6 +22,7 @@ import {
   type User,
 } from './layout.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
+import { Hint } from '../../components/Hint.tsx';
 
 interface Spot {
   x: number;
@@ -132,7 +133,9 @@ export default function Focus({ page, selection, selectionHref, onSelect }: Data
           </select>
         </label>
         <DataSearch onPick={(found) => refocus(found.entityId, { field: found.field ?? '' })} />
-        <span className="data-hint">Click a table at the side to put it in the middle.</span>
+        <Hint label="How to use the drawing">
+          Click a table at the side to put it in the middle.
+        </Hint>
       </div>
       <div className="data-workspace">
         <div className="data-stage">
@@ -766,25 +769,25 @@ function Legend() {
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-link">
             <path d="M2,7 H38 M8,1 V13 M12,1 V13 M26,7 L38,1 M26,7 L38,13 M24,1 V13" />
           </svg>
-          One to many, by a foreign key
+          One to many
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-link fx-is-relation">
             <path d="M2,7 H38" />
           </svg>
-          Relation that nothing enforces
+          Not enforced
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-access fx-is-write">
             <path d="M2,7 H32 M30,2 L38,7 L30,12" />
           </svg>
-          Writes into the table
+          Writes
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-access fx-is-read">
             <path d="M8,7 H38 M10,2 L2,7 L10,12" />
           </svg>
-          Reads from the table
+          Reads
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="fx-legend-snap">

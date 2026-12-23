@@ -6,7 +6,7 @@ test('opens one label of the map at a time, wherever the pointer goes', async ({
   await page.goto('/#/?dataset=grocery&graph=map&select=component:catalog-service');
   const map = page.locator('[data-graph-renderer="map"]');
   await expect(map.locator('.react-flow__viewport')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Expand all interactions' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Expand all' })).toHaveCount(0);
   await map.getByRole('button', { name: 'Components', exact: true }).click();
   const lists = map.locator('.dm-interactions');
 
@@ -31,7 +31,7 @@ test('keeps Expand all and Collapse all in views that list interactions under li
   page,
 }) => {
   await page.goto('/#/?dataset=grocery&graph=c4');
-  await expect(page.getByRole('button', { name: 'Expand all interactions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Expand all' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Collapse all' })).toBeVisible();
 });
 

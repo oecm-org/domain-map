@@ -117,7 +117,7 @@ export function SystemView({ id }: { id: string }) {
         {system.purpose && <p className="lead">{system.purpose}</p>}
         <p className="label-line">
           {facts.domain && <a href={href([], { domain: facts.domain.id })}>{facts.domain.name}</a>}
-          <a href={href([], { select: `system:${system.id}` })}>Show it on the map</a>
+          <a href={href([], { select: `system:${system.id}` })}>On the map</a>
         </p>
       </header>
 
@@ -132,7 +132,7 @@ export function SystemView({ id }: { id: string }) {
         )}
 
         <section className="card" aria-labelledby="parts-title">
-          <h2 id="parts-title">Its components</h2>
+          <h2 id="parts-title">Components</h2>
           <ul className="system-parts">
             {facts.components.map((component) => {
               const label = componentLabel(model, component.id);
@@ -150,7 +150,7 @@ export function SystemView({ id }: { id: string }) {
         <Links
           id="used-by"
           title="Used by"
-          empty="Nothing outside it is recorded calling or sending to it."
+          empty="None"
           links={facts.receivesFrom}
           line={(link, item) => (
             <>
@@ -164,7 +164,7 @@ export function SystemView({ id }: { id: string }) {
         <Links
           id="depends-on"
           title="Depends on"
-          empty="It is not recorded calling or sending to anything outside it."
+          empty="None"
           links={facts.sendsTo}
           line={(link, item) => (
             <>
@@ -178,7 +178,7 @@ export function SystemView({ id }: { id: string }) {
 
         {facts.internal.length > 0 && (
           <section className="card" aria-labelledby="internal-title">
-            <h2 id="internal-title">Between its components</h2>
+            <h2 id="internal-title">Inside</h2>
             <ul>
               {facts.internal.map((interaction) => (
                 <li key={interaction.id}>
@@ -193,7 +193,7 @@ export function SystemView({ id }: { id: string }) {
 
         {facts.flows.length > 0 && (
           <section className="card" aria-labelledby="flows-title">
-            <h2 id="flows-title">Takes part in</h2>
+            <h2 id="flows-title">Flows</h2>
             <ul>
               {facts.flows.map((flow) => (
                 <li key={flow.id}>

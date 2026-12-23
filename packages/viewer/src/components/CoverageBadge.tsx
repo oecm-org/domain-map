@@ -43,9 +43,16 @@ export function CoverageBadge({
   const text = COVERAGE_TEXT[coverage];
   return (
     <span className="badges">
-      <span className={`badge badge-${text.tone}`} title={text.title}>
-        {text.label}
-      </span>
+      <HoverCard
+        label={`What ${text.label} means`}
+        trigger={(describedBy) => (
+          <span className={`badge badge-${text.tone}`} aria-describedby={describedBy}>
+            {text.label}
+          </span>
+        )}
+      >
+        {text.title}
+      </HoverCard>
     </span>
   );
 }

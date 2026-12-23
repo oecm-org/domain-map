@@ -82,10 +82,7 @@ export function StepOperationCards({
             <span className="op-badge op-none">NO CONTRACT</span>
             <span className="muted">{gap.protocol}</span>
           </p>
-          <p>
-            No document in the dataset describes this interaction, so there is no request or
-            response to show. {gap.reason}
-          </p>
+          <p>{gap.reason}</p>
         </div>
       )}
     </div>

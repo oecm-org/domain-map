@@ -33,7 +33,7 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
   return (
     <section className="dom-summary" aria-label={`In ${domain.name}`}>
       <p className="inspector-eyebrow">In {domain.name}</p>
-      <h2 className="dom-title">What it holds and how it connects</h2>
+      <h2 className="dom-title">At a glance</h2>
       {(parent || subdomains.length > 0) && (
         <p className="dom-line">
           {parent && <>Part of {domainLink(parent.id)}. </>}
@@ -60,12 +60,12 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
           />
         </Card>
         <Card title="Depends on">
-          <Links links={facts.dependsOn} domainLink={domainLink} none="Calls nothing outside." />
+          <Links links={facts.dependsOn} domainLink={domainLink} none="None" />
         </Card>
         <Card title="Used by">
-          <Links links={facts.usedBy} domainLink={domainLink} none="Nothing outside calls it." />
+          <Links links={facts.usedBy} domainLink={domainLink} none="None" />
         </Card>
-        <Card title="Flows it takes part in" count={facts.flows.length}>
+        <Card title="Flows" count={facts.flows.length}>
           <Items
             items={facts.flows.map((flow) => {
               const phases = flowPhases(flow)?.phases.length;
@@ -76,7 +76,7 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
                 </span>
               );
             })}
-            none="No flow touches it."
+            none="None"
           />
         </Card>
         <Card title="Data and contracts">
@@ -93,22 +93,21 @@ export default function DomainSummary({ domainId }: { domainId: string }) {
                 </a>
               )),
             ]}
-            none="No data store or contract."
+            none="None"
           />
         </Card>
-        <Card title="How well it is known">
+        <Card title="Coverage">
           <p>
             {levels.length === 0
-              ? 'Its components do not say.'
+              ? 'Not stated'
               : levels
                   .map((level) => `${facts.coverage[level]} ${COVERAGE_TEXT[level].label}`)
                   .join(', ')}
             {facts.coverage.unstated > 0 && levels.length > 0
               ? `, ${facts.coverage.unstated} not stated`
               : ''}
-            .
           </p>
-          <a href={href(['inventory'], { sort: 'coverage' })}>Coverage in the inventory →</a>
+          <a href={href(['inventory'], { sort: 'coverage' })}>Inventory →</a>
         </Card>
       </div>
     </section>
@@ -157,8 +156,7 @@ function Links({
         <li key={link.domainId ?? '-'}>
           {domainLink(link.domainId)}{' '}
           <span className="dom-note">
-            {link.protocols.join(', ')}, {link.interactions}{' '}
-            {link.interactions === 1 ? 'interaction' : 'interactions'}
+            {link.protocols.join(', ')} · {link.interactions}
           </span>
           <ul className="dom-parts">
             {link.componentIds.slice(0, CARD_ITEMS).map((id) => (

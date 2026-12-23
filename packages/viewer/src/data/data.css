@@ -45,11 +45,6 @@
   cursor: pointer;
 }
 
-.data-hint {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
 /* When a view cannot show every store at once */
 .data-note {
   max-width: 46rem;

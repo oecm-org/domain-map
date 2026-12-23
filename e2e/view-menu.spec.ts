@@ -22,7 +22,7 @@ test.describe('the view menu', () => {
     await viewEntry(menu, 'Sequence').click();
     await expect(page).toHaveURL(/flows=sequence/);
     await expect(menu).toHaveCount(0);
-    await expect(page.getByText(/Trial view: Sequence\./)).toBeVisible();
+    await expect(page.getByText(/Trial view: Sequence ·/)).toBeVisible();
 
     const again = await openViewMenu(page, 'flows');
     await expect(viewEntry(again, 'Sequence')).toHaveAttribute('aria-checked', 'true');
@@ -33,7 +33,7 @@ test.describe('the view menu', () => {
 
   test('leads back to the default view from a drawing made of links', async ({ page }) => {
     await page.goto(`${FLOW}&flows=list`);
-    await expect(page.getByText('Trial view: List.')).toBeVisible();
+    await expect(page.getByText('Trial view: List ·')).toBeVisible();
     await page.getByRole('link', { name: /^Back to / }).click();
     await expect(page).not.toHaveURL(/flows=/);
     await expect(page.getByText(/Trial view/)).toHaveCount(0);
@@ -85,7 +85,7 @@ test.describe('the view menu', () => {
     );
     await arrangements.getByRole('menuitemradio', { name: 'In a grid' }).click();
     await expect(page).toHaveURL(/map\.layout=grid/);
-    await expect(page.getByText('Arrange each domain: In a grid (trial).')).toBeVisible();
+    await expect(page.getByText('Arrange each domain: In a grid (trial) ·')).toBeVisible();
     await page.getByRole('link', { name: 'Back to Mixed' }).click();
     await expect(page).not.toHaveURL(/map\.layout/);
     await expect(page.getByText(/\(trial\)/)).toHaveCount(0);

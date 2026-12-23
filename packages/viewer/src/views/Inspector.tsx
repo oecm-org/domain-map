@@ -17,6 +17,8 @@ import type { GraphSelection } from '../graph/renderer.ts';
 import { PresenceBadge } from '../components/Presence.tsx';
 import type { MapScope } from '../app/scope.ts';
 import { ScopeActions, ScopeSummary } from './ScopeActions.tsx';
+import { count } from '../components/count.ts';
+import { NothingSelected } from '../components/Hint.tsx';
 
 const DomainSummary = lazy(() => import('./DomainSummary.tsx'));
 
@@ -76,7 +78,7 @@ export default function Inspector({
           <DomainSummary domainId={domainId} />
         </Suspense>
       ) : (
-        <SystemSummary onSelect={onSelect} />
+        <SystemSummary selected={selection !== undefined} onSelect={onSelect} />
       )}
     </aside>
   );
@@ -113,17 +115,20 @@ function SystemFacts({
       <h2>{facts.system.name}</h2>
       {open && facts.system.purpose && <p>{facts.system.purpose}</p>}
       {open && (
-        <a className="inspector-open" href={href(['system', facts.system.id])}>
-          Open {facts.system.name} →
+        <a
+          className="inspector-open"
+          href={href(['system', facts.system.id])}
+          aria-label={`Open ${facts.system.name}`}
+        >
+          Open →
         </a>
       )}
       {pickable && <ScopeActions id={facts.system.id} name={facts.system.name} />}
       <p className="muted">
-        {count(facts.components.length, 'component')}; {count(inward, 'interaction')} in, {outward}{' '}
-        out
+        {count(facts.components.length, 'component')} · {inward} in, {outward} out
       </p>
       <Listed
-        title="Its components"
+        title="Components"
         items={facts.components.map((component) => (
           <a key={component.id} href={href(['component', component.id])}>
             {component.name}
@@ -185,11 +190,11 @@ function ComponentSummary({ id }: { id: string }) {
         <h3>Talks with</h3>
         <p>
           {count(others.size, 'component')}
-          {domain && outside > 0 ? `, ${outside} of them outside ${domain}` : ''}
+          {domain && outside > 0 ? `, ${outside} outside ${domain}` : ''}
         </p>
       </div>
       <Listed
-        title="Flows it takes part in"
+        title="Flows"
         items={flows.map(({ flow, own, all }) => (
           <span key={flow.id}>
             <a href={href(['flow', flow.id])}>{flow.name}</a>{' '}
@@ -200,7 +205,7 @@ function ComponentSummary({ id }: { id: string }) {
         ))}
       />
       <Listed
-        title="Contracts it offers"
+        title="Contracts"
         items={documents.map((document) => (
           <a key={document.id} href={href(['contract', document.id])}>
             {document.name}
@@ -246,15 +251,19 @@ function Preview({
             <LifecycleBadge component={component} />
             <PresenceBadge element={component} />
           </p>
-          <a className="inspector-open" href={href(['component', component.id])}>
-            Open {component.name} →
+          <a
+            className="inspector-open"
+            href={href(['component', component.id])}
+            aria-label={`Open ${component.name}`}
+          >
+            Open →
           </a>
           {pickable && <ScopeActions id={component.id} name={component.name} />}
           <p className="muted">
-            {callers.size} {callers.size === 1 ? 'caller' : 'callers'}, {callees.size} it calls
+            Called by {callers.size} · calls {callees.size}
           </p>
           <Listed
-            title="Flows it takes part in"
+            title="Flows"
             items={flows.map((flow) => (
               <a key={flow.id} href={href(['flow', flow.id])}>
                 {flow.name}
@@ -275,22 +284,27 @@ function Preview({
           <h2>{facts.domain.name}</h2>
           {facts.domain.description && <p>{facts.domain.description}</p>}
           <div className="inspector-actions">
-            <a className="inspector-open" href={href([], { domain: facts.domain.id })}>
-              Focus on {facts.domain.name} →
+            <a
+              className="inspector-open"
+              href={href([], { domain: facts.domain.id })}
+              aria-label={`Focus on ${facts.domain.name}`}
+            >
+              Focus →
             </a>
             {onZoomTo && (
               <button
                 type="button"
                 className="secondary inspector-zoom"
                 onClick={() => onZoomTo(facts.domain.id)}
+                aria-label={`Zoom to ${facts.domain.name}`}
               >
-                Zoom to {facts.domain.name}
+                Zoom
               </button>
             )}
             {pickable && <ScopeActions id={facts.domain.id} name={facts.domain.name} />}
           </div>
           <p className="muted">
-            {count(facts.components.length, 'component')}, {count(facts.flows.length, 'flow')},{' '}
+            {count(facts.components.length, 'component')} · {count(facts.flows.length, 'flow')} ·{' '}
             {count(facts.dataStores.length, 'data store')}
           </p>
           <Listed
@@ -335,11 +349,11 @@ function Preview({
             {label(sourceId)} → {label(targetId)}
           </h2>
           <p className="muted">
-            {[...new Set(between.map((item) => item.protocol))].join(', ')} · {between.length}{' '}
-            {between.length === 1 ? 'interaction' : 'interactions'}
+            {[...new Set(between.map((item) => item.protocol))].join(', ')} ·{' '}
+            {count(between.length, 'interaction')}
           </p>
           <a className="inspector-open" href={href(['pair', sourceId, targetId])}>
-            Open what passes between them →
+            Interactions →
           </a>
           <Listed
             title="Interactions"
@@ -355,38 +369,46 @@ function Preview({
   }
 }
 
-function SystemSummary({ onSelect }: { onSelect(selection: GraphSelection): void }) {
+function SystemSummary({
+  selected,
+  onSelect,
+}: {
+  /** Whether what is selected stands above it. */
+  selected: boolean;
+  onSelect(selection: GraphSelection): void;
+}) {
   const { model } = useModel();
   const domains = [...model.domains.values()].filter((domain) => domain.parentId === undefined);
   return (
     <section className="inspector-scope" aria-label="The whole system">
       <p className="inspector-eyebrow">The whole system</p>
-      <p>
-        {model.components.size} components and {model.interactions.size} known interactions
-        {domains.length > 0 ? ` in ${domains.length} domains` : ''}. Interactions are the ones
-        recorded in the dataset, not a guaranteed inventory.
-      </p>
+      {!selected && (
+        <p className="muted">
+          <NothingSelected>
+            Select a domain, a component or a line to see what it is and where it leads.
+          </NothingSelected>
+        </p>
+      )}
       {domains.length > 0 && (
-        <ul className="inspector-list">
-          {domains.map((domain) => (
-            <li key={domain.id}>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => onSelect({ kind: 'domain', id: domain.id })}
-              >
-                {domain.name}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <h3>Domains</h3>
+          <ul className="inspector-list">
+            {domains.map((domain) => (
+              <li key={domain.id}>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => onSelect({ kind: 'domain', id: domain.id })}
+                >
+                  {domain.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
-}
-
-function count(value: number, noun: string): string {
-  return `${value} ${noun}${value === 1 ? '' : 's'}`;
 }
 
 function Listed({ title, items }: { title: string; items: ReactNode[] }) {

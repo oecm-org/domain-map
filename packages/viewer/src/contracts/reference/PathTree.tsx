@@ -55,8 +55,7 @@ export function PathTreeNav({
       return next;
     });
 
-  if (trees.length === 0)
-    return <p className="empty">No operation has a path, a procedure or a channel.</p>;
+  if (trees.length === 0) return <p className="empty">No paths</p>;
   return (
     <>
       {trees.map((tree) => (
@@ -214,7 +213,7 @@ export function PathPage({ pathKey, selectionHref }: { pathKey: string; selectio
   const scope = useContracts();
   const trees = useMemo(() => pathTrees([...scope.operations.values()]), [scope]);
   const node = findPathNode(trees, pathKey);
-  if (!node) return <p className="empty">Nothing lies under this place any more.</p>;
+  if (!node) return <p className="empty">Not found</p>;
   const operations = operationsUnder(node);
   const providers = new Set(operations.flatMap((item) => item.providers));
   return (

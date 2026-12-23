@@ -17,6 +17,7 @@ import {
   type DataRendererProps,
 } from './renderer.ts';
 import { useDataScope, type DataScope } from './scope.ts';
+import { count } from '../components/count.ts';
 
 /** The interactions that read or write an entity and count under the filters, in dataset order. */
 function usageOf(scope: DataScope, entityId: string) {
@@ -59,11 +60,7 @@ function DataStores() {
   return (
     <section aria-label="Data stores">
       {stores.length === 0 ? (
-        <p className="empty">
-          {model.dataStores.size === 0
-            ? 'This dataset describes no data stores.'
-            : 'No data store matches the filters.'}
-        </p>
+        <p className="empty">{model.dataStores.size === 0 ? 'No data stores' : 'No matches'}</p>
       ) : (
         <ul className="flow-list">
           {stores.map((store) => (
@@ -75,8 +72,9 @@ function DataStores() {
               </h2>
               <p className="muted">
                 {store.engine}
-                {store.engineVersion ? ` ${store.engineVersion}` : ''}, {store.entities.length}{' '}
-                entities, {store.snapshots?.length ?? 0} structure snapshots
+                {store.engineVersion ? ` ${store.engineVersion}` : ''} ·{' '}
+                {count(store.entities.length, 'table')} ·{' '}
+                {count(store.snapshots?.length ?? 0, 'snapshot')}
               </p>
             </li>
           ))}
@@ -132,7 +130,7 @@ function DataStore({ storeId }: { storeId: string }) {
         </table>
       </section>
       <section className="card" aria-labelledby="snapshots-title">
-        <h2 id="snapshots-title">Where the structure comes from</h2>
+        <h2 id="snapshots-title">Sources</h2>
         {store.snapshots?.length ? (
           <ul>
             {store.snapshots.map((snapshot) => (
@@ -143,7 +141,7 @@ function DataStore({ storeId }: { storeId: string }) {
             ))}
           </ul>
         ) : (
-          <p className="empty">No structure is recorded for this store.</p>
+          <p className="empty">None recorded</p>
         )}
       </section>
     </div>
@@ -194,7 +192,7 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
       <section className="card" aria-labelledby="usage-title">
         <h2 id="usage-title">Used by</h2>
         {usage.length === 0 ? (
-          <p className="empty">No recorded interaction reads or writes it.</p>
+          <p className="empty">None recorded</p>
         ) : (
           <ul>
             {usage.map(({ interaction, mode }) => (
@@ -211,7 +209,7 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
       </section>
 
       {structures.length === 0 ? (
-        <p className="empty">No structure is recorded for this entity.</p>
+        <p className="empty">No structure recorded</p>
       ) : (
         <section aria-labelledby="structure-title">
           <h2 id="structure-title">Structure</h2>
@@ -350,7 +348,7 @@ function DataEntity({ storeId, entityId }: { storeId: string; entityId: string }
           )}
           {differences.length > 0 && selected && (
             <section className="card" aria-labelledby="differences-title">
-              <h2 id="differences-title">Differences between sources</h2>
+              <h2 id="differences-title">Differences</h2>
               {differences.map(({ other, difference }) => (
                 <Difference
                   key={other.snapshot.id}
@@ -384,7 +382,7 @@ function DataUser({ componentId }: { componentId: string }) {
       <section className="card" aria-labelledby="user-title">
         <h2 id="user-title">Reads and writes</h2>
         {used.length === 0 ? (
-          <p className="empty">No recorded interaction reads or writes data.</p>
+          <p className="empty">None recorded</p>
         ) : (
           <ul>
             {used.map((item) => (

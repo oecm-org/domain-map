@@ -56,7 +56,7 @@ async function openLarge(page: Page, address: string): Promise<number> {
   await page.goto(address);
   const started = Date.now();
   await page.locator('input[type=file]').setInputFiles(dataset);
-  await expect(page.getByText(/known interactions/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.counts')).toBeVisible({ timeout: 60_000 });
   return started;
 }
 

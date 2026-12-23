@@ -87,8 +87,8 @@ Every page, the home page too, sits in a frame (ADR 0009):
   branch of the current page open. Flows, Data, Contracts and Deployment say how many they hold,
   in the domain the filter names or in the whole system; with other filters set the counts are
   left out, as the pages would count otherwise. Arrow keys move between rows, Right and Left
-  open and close a branch. **Hide the pages**, at its top, folds it away, which this browser
-  remembers, and **Show the pages** beside the breadcrumbs brings it back. The links to the
+  open and close a branch. **Hide pages**, at its top, folds it away, which this browser
+  remembers, and **Show pages** beside the breadcrumbs brings it back. The links to the
   sections, with their counts, stand in the top bar only when the tree is folded away.
 - **The breadcrumbs** above a page lead from the home page down to it. While the filter names a
   domain, which every page keeps, a chip beside them says so ("In Payments", with × for the
@@ -116,6 +116,14 @@ A domain's page is the architecture with that domain in the filter (`#/?domain=<
 deployment resource's page the deployment with the resource selected
 (`#/deployment?resource=<id>`).
 
+### Labels and hints
+
+The pages carry labels of a word or two and the counts, and leave the room to the drawing. What
+a label means, what a count leaves out or why something is not drawn stands behind the **i**
+beside it: resting the pointer on it, focusing it from the keyboard or tapping it on a phone
+opens the explanation, and Escape, or a tap elsewhere, closes it. A level of coverage explains
+itself the same way. The names and descriptions of the dataset are shown as they are written.
+
 ### Map pages
 
 The home page, the architecture and a domain's page are one map page: the map of the system, or
@@ -124,7 +132,7 @@ the map selects and does not leave the page: a domain (its box zoomed out, or it
 in), a component or a line between two. Selecting a domain leaves the map where it is; a double
 click on its box, or **Zoom to** in the inspector, zooms to its components, also when the domains
 level is kept. The inspector previews the selection, with the link that opens it:
-"Focus on Payments →", "Open Transfer service →", "Open what passes between them →". The
+**Focus →** for a domain, **Open →** for a component or a system, **Interactions →** for a line. The
 selection is kept in the address (`select=domain:<id>`, `select=system:<id>`,
 `select=component:<id>`, `select=pair:<id>:<id>`), so Back from the page it opened finds the map
 as it was. What is
@@ -170,12 +178,12 @@ name in the environment chosen in the top bar (or in every environment, each wit
 applies), the filter for the component's own lines (such as `service.name: wallet-service`), the
 other components that write there, and a link to the log tool when one is given, opened only
 when clicked. The page of two components ends with
-**Where this happens**: the flow steps that use their interactions, with the phase of each and a
+**Flows**: the flow steps that use their interactions, with the phase of each and a
 link to the step.
 
 The map of the system, and of a domain, leaves retired and peripheral components out, with the
 lines to them, and the count above it says how many: a reader learning the system sees what it
-is made of today. **Show retired and peripheral** beside Logical and Deployment draws them
+is made of today. **Retired and peripheral** beside Logical and Deployment draws them
 (`background=shown`), dashed and marked on the card, last in their domain so that the map
 without them has no gaps. Their own pages, the flows they take part in and the lists show them
 anyway. A deprecated component is always drawn, its card and its badges say so.
@@ -189,13 +197,12 @@ a product.
 
 ### Your view: the map narrowed by hand
 
-**Choose what to show** above the map narrows it to some domains, systems and components: a
+**Pick components** above the map narrows it to some domains, systems and components: a
 newcomer sees only the few systems they work with, and a reader can mark what they already know
 and see how it connects. The picker lists the domains with their systems and components, with a
-search; checking a domain or a system takes all of its components. **Also show what they talk
-with** adds the components one interaction away, drawn dashed around them. The map lays out only
+search; checking a domain or a system takes all of its components. **With neighbors** adds the components one interaction away, drawn dashed around them. The map lays out only
 what it shows, so that it stays compact, and the line above it says what it holds, with
-**Edit** and **Show everything**. With nothing selected the inspector lists what is picked,
+**Edit** and **Show all**. With nothing selected the inspector lists what is picked,
 each with **remove**; with a domain, system or component selected it offers **Show only** it, or
 to add it to the view or take it out.
 
@@ -227,8 +234,7 @@ filter; below it, the sources the dataset rests on, with the version each was re
 commit and how long ago it was read. The version and the commit link to the repository where its
 host is GitHub, GitLab, Bitbucket or Azure DevOps, the version as a tag of that name. The coverage
 page's old address (`#/coverage`) leads here, sorted by coverage. The filters of the top bar
-stand open there; they narrow it as they narrow every page, and **Show them on the map** takes
-them to the map. A search by name, identifier, alias or technology (`q`), the lifecycle
+stand open there; they narrow it as they narrow every page, and **On the map** takes them to the map. A search by name, identifier, alias or technology (`q`), the lifecycle
 (`lifecycle`), the contracts (`contract=documented`, `missing` or `none`) and, with more than one
 environment, the components missing from some of them (`presence=partial`) narrow the table
 only. A column's header sorts by it, and again the other way (`sort=<column>` or `-<column>`).
@@ -290,8 +296,7 @@ drawing and the way around it differ.
 The views are kept for trying them on real data, so the pages show no switch between them. A
 right click on a drawing opens a menu of its views, on every page that draws one (components,
 flows, data, contracts and deployment); the context menu key opens it from the keyboard. With
-Shift held, on a link, in a field or on selected text, the browser's own menu opens instead. A
-view other than the default says so in one line above the drawing.
+Shift held, on a link, in a field or on selected text, the browser's own menu opens instead. A view other than the default says so above the drawing, with the way back.
 
 Components (`graph`):
 
@@ -303,7 +308,7 @@ Components (`graph`):
   passing under other cards, and a small dot marks where it starts, so that a line coming out
   from under a card does not seem to start there. The domains stand further apart, and the label
   of a band shorter than itself goes beside the band, so that the arrow stays in sight. Labels
-  follow one switch, **Labels on the lines** (`map.labels=off` turns it off): on, every line and
+  follow one switch, **Line labels** (`map.labels=off` turns it off): on, every line and
   band drawn has its label, at every level; off, none has. A closed label says, on every line and
   band alike, what runs there as the legend names it: how many calls, messages and data accesses,
   such as "3 calls, 1 message"; where one band's label has no room, every band of the view says
@@ -337,8 +342,7 @@ Components (`graph`):
   domains level it draws no bands while nothing is selected or pointed at; pointing at a domain
   previews all of its bands without labels, and selecting it draws them lit, with their labels
   toward the other domains. Between components it draws the lines of
-  the component selected, with their labels, of the one pointed at, without, and of the
-  neighborhood on a component page. A note above the map says so.
+  the component selected, with their labels, of the one pointed at, without, and of the neighborhood on a component page. **Lines on selection** above the map says so.
 - `c4`: C4-style boxes inside their domains, or where they run in the deployment perspective.
   A component page shows its context: callers above, what it calls below, data and channels to
   the right, outside systems to the left. `c4.level=landscape` shows each domain as one box.
@@ -354,7 +358,7 @@ Flows (`flows`):
   step that the way does not reach gets the way that leads there, in place of the old address.
   **Play** moves through the steps by itself within one history entry: started from no step or
   from the last one, it adds the first step once, and the steps after it replace each other. Any
-  other move stops it. **Follow the steps** keeps the current step in view: the view frames both
+  other move stops it. **Follow** keeps the current step in view: the view frames both
   ends of the step, zooming out as far as two distant components need. The route starts with the
   components level kept, so that they and the arrow between them stay drawn at any zoom; **Auto**
   among the level buttons lets the level follow the zoom instead. **Full screen** shows the route

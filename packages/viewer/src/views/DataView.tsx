@@ -15,6 +15,7 @@ import {
   type RendererState,
 } from '../renderers/state.ts';
 import { NotFound } from './NotFound.tsx';
+import { FilteredNote, PageTitle } from '../components/Hint.tsx';
 
 /**
  * The data stores, their tables and who uses them, drawn by the data renderer named by the
@@ -99,16 +100,17 @@ function DataPage({
   return (
     <article aria-labelledby="data-title" className="data-page">
       <header className="view-header">
-        <h1 id="data-title">{title}</h1>
-        {selection === undefined && (
-          <p className="lead">
-            The documented databases, their tables or collections, and who uses them.
-          </p>
-        )}
-        {selection?.type === 'component' && (
-          <p className="muted">What this component reads and writes.</p>
-        )}
-        <FilteredNote context={context} />
+        <PageTitle
+          id="data-title"
+          hint={
+            selection === undefined
+              ? 'The documented databases, their tables or collections, and who uses them.'
+              : selection.type === 'component' && 'What this component reads and writes.'
+          }
+        >
+          {title}
+        </PageTitle>
+        <StoresFiltered context={context} />
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -164,12 +166,12 @@ function selectionChanges(
 }
 
 /** Says how many stores the filters leave, and what the readers and writers are narrowed to. */
-function FilteredNote({ context }: { context: FilterContext }) {
+function StoresFiltered({ context }: { context: FilterContext }) {
   if (!hasActiveFilter(context.filter)) return null;
   const { shown, total } = hiddenStores(context);
   return (
-    <p className="muted" role="status">
-      Filtered: {shown} of {total} data stores, with the reads and writes that match the filters.
-    </p>
+    <FilteredNote shown={shown} total={total} noun="data stores">
+      The reads and writes are those that match the filters.
+    </FilteredNote>
   );
 }

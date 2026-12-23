@@ -16,7 +16,7 @@ async function openCrowded(page: Page) {
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(toOecm(dataset))),
   });
-  await expect(page.getByText(/connections are too many to draw at once/)).toBeVisible({
+  await expect(page.getByText('Lines on selection')).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.locator('.map-region-node').first()).toBeAttached({ timeout: 30_000 });

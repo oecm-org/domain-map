@@ -12,6 +12,8 @@ import {
 import { useFilterContext } from '../app/filters.ts';
 import { useModel } from '../app/dataset.tsx';
 import { useHref } from '../components/links.tsx';
+import { count } from '../components/count.ts';
+import { FilteredNote, PageTitle } from '../components/Hint.tsx';
 
 export function FlowsView() {
   const { model } = useModel();
@@ -25,22 +27,20 @@ export function FlowsView() {
   return (
     <section aria-labelledby="flows-title">
       <header className="view-header">
-        <h1 id="flows-title">Flows</h1>
-        <p className="lead">
-          Business scenarios, step by step. Flows describe supported scenarios, not recorded
-          executions.
-        </p>
+        <PageTitle
+          id="flows-title"
+          hint="Business scenarios, step by step: what the system supports, not recorded executions."
+        >
+          Flows
+        </PageTitle>
       </header>
       {flows.length < all.length && (
-        <p className="muted" role="status">
-          Filtered: {flows.length} of {all.length} flows, those with a step on a component that
-          matches the filters.
-        </p>
+        <FilteredNote shown={flows.length} total={all.length} noun="flows">
+          Flows with a step on a component that matches the filters.
+        </FilteredNote>
       )}
       {flows.length === 0 ? (
-        <p className="empty">
-          {all.length === 0 ? 'This dataset has no flows.' : 'No flow matches the filters.'}
-        </p>
+        <p className="empty">{all.length === 0 ? 'No flows' : 'No matches'}</p>
       ) : (
         <ul className="flow-list">
           {flows.map((flow) => (
@@ -59,7 +59,10 @@ export function FlowsView() {
               )}
               <p className="muted">
                 {flow.trigger ? `Starts when: ${flow.trigger} ` : ''}
-                {flattenSteps(flowInEnvironment(flow, environmentId).steps).length} steps
+                {count(
+                  flattenSteps(flowInEnvironment(flow, environmentId).steps).length,
+                  'step',
+                )}{' '}
                 {waysText(scenarios(model, flow, options).length)}
               </p>
             </li>
@@ -70,10 +73,10 @@ export function FlowsView() {
   );
 }
 
-function waysText(count: number): string {
+function waysText(ways: number): string {
   // The ways are counted up to the limit of scenarios().
-  if (count >= 64) return ', 64 or more ways through it';
-  return count > 1 ? `, ${count} ways through it` : '';
+  if (ways >= 64) return ' · 64+ ways';
+  return ways > 1 ? ` · ${ways} ways` : '';
 }
 
 /** A flow stays when the component criteria are not set, or one of its steps meets them. */

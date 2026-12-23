@@ -6,6 +6,7 @@ import { DeploymentFrame } from '../parts.tsx';
 import type { DeploymentRendererProps, DeploymentSelection } from '../renderer.ts';
 import { useDeployment } from '../scope.ts';
 import './infrastructure.css';
+import { Hint } from '../../components/Hint.tsx';
 
 interface Highlight {
   /** The selected component and what it talks to in the environment. */
@@ -69,9 +70,9 @@ export default function Infrastructure(props: DeploymentRendererProps) {
       className="inf-view"
       props={props}
       controls={
-        <span className="muted">
+        <Hint label="How to use the drawing">
           Select a component to light up what it talks to, or a box for the resource.
-        </span>
+        </Hint>
       }
     >
       <div className="inf-page">
@@ -94,16 +95,22 @@ export default function Infrastructure(props: DeploymentRendererProps) {
           ))}
           <div className="inf-side">
             <section className="inf-loose dp-site-outside">
-              <h2>Outside systems</h2>
-              <p className="inf-note">Run by someone else; reached over the network.</p>
+              <div className="title-line">
+                <h2>Outside systems</h2>
+                <Hint label="What outside means">
+                  Run by someone else; reached over the network.
+                </Hint>
+              </div>
               <div className="inf-chips">{outside.map((item) => chip(item.id))}</div>
             </section>
             {unplaced.length > 0 && (
               <section className="inf-loose dp-site-unplaced">
-                <h2>No recorded place</h2>
-                <p className="inf-note">
-                  Used in {name}, but the dataset does not say where they run.
-                </p>
+                <div className="title-line">
+                  <h2>No recorded place</h2>
+                  <Hint label="What this means">
+                    Used in {name}, but the dataset does not say where they run.
+                  </Hint>
+                </div>
                 <div className="inf-chips">{unplaced.map((item) => chip(item.id))}</div>
               </section>
             )}

@@ -84,9 +84,7 @@ describe('where the demo runs', () => {
     const rows = new Map(facts.rows().map((row) => [row.componentId, row]));
     expect(rows.get('wallet-db')?.notes).toContain('Runs only in production.');
     expect(rows.get('transfer-service')?.notes.join(' ')).toContain('Only in staging');
-    expect(rows.get('ledger-postings')?.notes).toContain(
-      'The dataset records no place where it runs.',
-    );
+    expect(rows.get('ledger-postings')?.notes).toContain('No recorded place.');
     expect(rows.size).toBe(demo.components?.length);
   });
 
@@ -126,7 +124,7 @@ describe('deployment without environments', () => {
       'On-premise ↔ Outside systems',
     ]);
     expect(tiny.hosting('app', undefined)).toBe('machine');
-    expect(tiny.rows().map((row) => row.notes)).toEqual([[], ['Outside: run by someone else.']]);
+    expect(tiny.rows().map((row) => row.notes)).toEqual([[], ['Outside.']]);
   });
 });
 
