@@ -14,6 +14,7 @@ export {
 export { inspectDocument, type InspectedDocument, type TargetIndex } from './documents.ts';
 export {
   exportLikeC4,
+  LIKEC4_COMPONENTS_PER_VIEW,
   LIKEC4_WAYS_PER_FLOW,
   likec4Name,
   ViewerUrlError,

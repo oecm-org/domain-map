@@ -8,7 +8,8 @@ export const LIKEC4_MANIFEST_VERSION = 1;
 /** The LikeC4 views that were written, by what they show. */
 export interface LikeC4Views {
   landscape: string;
-  all: string;
+  /** Missing when the model has too many components for one picture. */
+  all?: string;
   /** Domain ID to view name. */
   domains: Record<string, string>;
   /** Component ID to view name. */
@@ -66,14 +67,21 @@ export function parseLikeC4Manifest(text: string, datasetId: string): LikeC4Mani
   const flows = views['flows'] === undefined ? {} : table('flows');
   const landscape = views['landscape'];
   const all = views['all'];
-  if (!domains || !components || !environments || !flows || !plain(landscape) || !plain(all))
-    return undefined;
+  if (!domains || !components || !environments || !flows || !plain(landscape)) return undefined;
+  if (all !== undefined && !plain(all)) return undefined;
   const revision = value['revision'];
   return {
     manifestVersion: LIKEC4_MANIFEST_VERSION,
     datasetId,
     ...(typeof revision === 'string' ? { revision } : {}),
-    views: { landscape, all, domains, components, environments, flows },
+    views: {
+      landscape,
+      ...(all === undefined ? {} : { all }),
+      domains,
+      components,
+      environments,
+      flows,
+    },
   };
 }
 

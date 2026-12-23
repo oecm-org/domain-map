@@ -32,6 +32,11 @@ The model has these views:
 | `flow_<flow>`           | The usual way through one flow, step by step             |
 | `flow_<n>_<flow>`       | The flow's other ways, numbered from 2                   |
 
+LikeC4 needs minutes for a picture of a few hundred components, which nobody could read anyway.
+With more than 150 components the model has no `all_components`, and the command says so. When more
+than 150 run in one environment, `deployment_<env>` shows only its resources, and each of them has a
+view with what runs there, `deployment_<env>______<resource>`.
+
 View and element names come from IDs: each separator becomes a run of underscores of its own
 length, one for `-`, two for `_`, three for `.`, four for the `/` of a qualified ID and five for
 the `~` of IDs DomainMap makes up (`wallet-service` becomes `wallet_service`, `payments/ledger`
