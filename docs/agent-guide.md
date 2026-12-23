@@ -201,6 +201,6 @@ another**) to see the result; gaps are easier to spot in a drawing than in a fil
 
 An agent that answers questions about a system, rather than writing its model, reads the model
 file itself: one YAML file with the contract documents inside. Give it the YAML, not the model
-converted to indented JSON, which costs about 40 percent more tokens. A model of a few hundred
-components fits in an agent's context; the [agent benchmark](evaluation/benchmark.md) has the
-measured sizes, and measures whether the model helps.
+converted to indented JSON, which costs 30 to 40 percent more tokens. A model of a few hundred
+components fits in an agent's context: the marketplace demo, with about 220 components, is about
+136,000 tokens as YAML.
