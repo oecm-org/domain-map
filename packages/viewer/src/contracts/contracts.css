@@ -29,6 +29,7 @@
   --op-put: var(--warn);
   --op-delete: var(--danger);
   --op-rpc: var(--d2);
+  --op-graphql: var(--d4);
   --op-event: var(--d1);
   --op-file: var(--d3);
 }
@@ -652,6 +653,11 @@
 }
 .ct-view .op-rpc {
   --op: var(--op-rpc);
+}
+.ct-view .op-query,
+.ct-view .op-mutation,
+.ct-view .op-subscription {
+  --op: var(--op-graphql);
 }
 .ct-view .op-send,
 .ct-view .op-receive {

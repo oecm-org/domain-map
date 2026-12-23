@@ -28,6 +28,7 @@ import { Hint } from '../../components/Hint.tsx';
 const SHOWS: { value: Show; label: string; param?: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'HTTP API', label: 'HTTP', param: 'http' },
+  { value: 'GraphQL', label: 'GraphQL', param: 'graphql' },
   { value: 'gRPC', label: 'gRPC', param: 'grpc' },
   { value: 'Events', label: 'Events', param: 'events' },
   { value: 'File format', label: 'Files', param: 'files' },

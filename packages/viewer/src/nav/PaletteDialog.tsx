@@ -46,7 +46,7 @@ function pageKeyOf(result: SearchResult): string | undefined {
 
 /** How an operation is known: its method and path, its channel, or its name. */
 function operationTitle(operation: ContractOperation): string {
-  if (operation.method && operation.path)
+  if (operation.kind === 'http' && operation.method && operation.path)
     return `${operation.method.toUpperCase()} ${operation.path}`;
   return operation.channel ?? operation.name;
 }

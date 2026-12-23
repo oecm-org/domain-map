@@ -35,7 +35,7 @@ On the data pages, `component=<id>` selects a component that reads or writes dat
 path keeps the store or the table the page is about.
 
 Contract addresses also accept `method` with `path`, `channel` with `message`, or
-`pointer`; `label` for a place that only has a name, such as a gRPC method; and `from` to
+`pointer`; `label` for a place that only has a name, such as a gRPC method or a GraphQL field; and `from` to
 link back to where they were opened. On the contract pages, `component=<id>` selects a
 component, with what it offers and uses, and `gap=<interaction>` an interaction no document
 describes.
@@ -466,7 +466,7 @@ filters, with the uses that count. The operation cards beside flow steps are not
   example made from the schema; a long description shows its first lines until it is opened. The
   panel of what is selected stands beside the page only while something is selected. The side
   list goes by document or, with **Paths** at its top (`reference.nav=paths`), by place across
-  every document: trees of HTTP paths, gRPC methods and channels, a segment a row, a chain of
+  every document: trees of HTTP paths, GraphQL fields, gRPC methods and channels, a segment a row, a chain of
   segments that holds nothing else joined into one, the branches in alphabetical order. A path's
   name lists everything under it on the page (`reference.path`), from every document that has
   it, with who serves each operation and how many components use it; an operation opens in its
@@ -474,7 +474,7 @@ filters, with the uses that count. The operation cards beside flow steps are not
 - `graph`: each document as a box with its operations, between the components that use them on
   the left and the one that offers it on the right; interactions without a contract are red
   dashed lines, unused operations amber rows. `graph.family` shows one kind of document
-  (`http`, `grpc`, `events` or `files`), `graph.gaps=only` lights up only what is missing.
+  (`http`, `graphql`, `grpc`, `events` or `files`), `graph.gaps=only` lights up only what is missing.
 - `payloads`: the payloads by operation. A chosen payload (`payloads.payload`, its position in
   the operation) or definition (`payloads.definition`) shows field by field with type, limits
   and description, and how often each field occurs elsewhere; a chosen field
