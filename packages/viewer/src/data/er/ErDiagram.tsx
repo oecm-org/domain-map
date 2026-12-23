@@ -37,6 +37,7 @@ import {
   type PlacedTable,
 } from './layout.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
+import { Hint } from '../../components/Hint.tsx';
 
 /** Up to this many tables, the diagram shows every store; beyond it, one store at a time. */
 export const ER_TABLE_LIMIT = 120;
@@ -257,9 +258,9 @@ export default function ErDiagram({
           Readers and writers
         </label>
         <DataSearch onPick={(found) => showTable(found.entityId, found.field)} />
-        <span className="data-hint">
+        <Hint label="How to use the diagram">
           Click a table, a database or a component. Switch a database’s snapshot in its header.
-        </span>
+        </Hint>
       </div>
       {shown.partial && shown.stores.length > 0 && <PartialNote scope={scope} what="diagram" />}
       <div className="data-workspace">
@@ -270,12 +271,12 @@ export default function ErDiagram({
             <div className="data-canvas" ref={canvas}>
               {laid.status === 'pending' && (
                 <p className="dm-status" role="status">
-                  Laying out the tables...
+                  Drawing the tables…
                 </p>
               )}
               {laid.status === 'failed' && (
                 <p className="dm-status dm-failed" role="alert">
-                  The diagram could not be laid out. The list view shows the same tables.
+                  The diagram could not be drawn; the list view shows the same tables.
                 </p>
               )}
               <svg
@@ -908,41 +909,41 @@ function Legend() {
           <svg width="22" height="14" aria-hidden="true">
             <FieldGlyph primary={false} pointsTo x={4} y={0} size={14} />
           </svg>
-          Points to another table
+          Foreign key
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="er-legend-link">
             <path d="M2,7 H38 M8,1 V13 M12,1 V13 M26,7 L38,1 M26,7 L38,13 M24,1 V13" />
           </svg>
-          One to many, by a foreign key
+          One to many
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="er-legend-link er-is-relation">
             <path d="M2,7 H38" />
           </svg>
-          Relation that nothing enforces
+          Not enforced
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="er-legend-access er-is-write">
             <path d="M2,7 H32 M30,2 L38,7 L30,12" />
           </svg>
-          Writes into the table
+          Writes
         </li>
         <li>
           <svg width="40" height="14" aria-hidden="true" className="er-legend-access er-is-read">
             <path d="M8,7 H38 M10,2 L2,7 L10,12" />
           </svg>
-          Reads from the table
+          Reads
         </li>
         <li>
           <span className="er-legend-text">
             <s>field</s>
           </span>
-          Missing in the chosen snapshot
+          Missing in this snapshot
         </li>
         <li>
           <span className="er-legend-text">{'≠'}3</span>
-          Differs from the first snapshot (hover for what)
+          Differs from the first snapshot
         </li>
         <li>
           <span className="er-legend-text er-is-plain">uuid?</span>

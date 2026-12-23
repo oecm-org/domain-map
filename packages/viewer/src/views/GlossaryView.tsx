@@ -9,7 +9,7 @@ import {
   type GlossaryGrade,
   type TermReach,
 } from '@domain-map/core';
-import type { GlossaryTerm } from '@domain-map/schema';
+import type { GlossaryTerm } from '@domain-map/core';
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useModel } from '../app/dataset.tsx';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
@@ -82,17 +82,16 @@ export function GlossaryView() {
     <section aria-labelledby="glossary-title">
       <header className="view-header">
         <h1 id="glossary-title">Glossary</h1>
-        <p className="lead">The business terms used in this system.</p>
       </header>
       {all.length === 0 ? (
-        <p className="empty">This dataset has no glossary.</p>
+        <p className="empty">No glossary</p>
       ) : (
         <>
           <div className="glossary-filters" role="group" aria-label="Filter the terms">
             <input
               type="search"
               className="glossary-search"
-              placeholder="Find a term or a word in a definition"
+              placeholder="Term or definition"
               aria-label="Find a term"
               value={query}
               onChange={(event) => set({ q: event.target.value || undefined })}

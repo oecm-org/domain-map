@@ -43,11 +43,7 @@ export function PhaseStrip({
               <a
                 href={stepHref(reached ?? phase.startStepId)}
                 aria-current={index === current ? 'step' : undefined}
-                title={
-                  reached === undefined
-                    ? 'Not on the way shown; this leads to a way that reaches it.'
-                    : phase.description
-                }
+                title={reached === undefined ? 'On another way' : phase.description}
               >
                 <span className="phase-number">{index + 1}</span>
                 <span className="phase-name">{phase.name}</span>
@@ -57,11 +53,7 @@ export function PhaseStrip({
         })}
       </ol>
       <p className="phase-note" aria-live="polite">
-        {shown
-          ? shown.description
-            ? `${shown.name}: ${shown.description}`
-            : shown.name
-          : 'The main stages of this flow. Choose one to start there.'}
+        {shown && (shown.description ? `${shown.name}: ${shown.description}` : shown.name)}
       </p>
     </nav>
   );

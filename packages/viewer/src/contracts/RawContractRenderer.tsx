@@ -38,13 +38,7 @@ function DocumentList() {
     ? filteredContractScope(context).documents.flatMap((item) => model.documents.get(item.id) ?? [])
     : [...model.documents.values()];
   if (documents.length === 0)
-    return (
-      <p className="empty">
-        {model.documents.size === 0
-          ? 'This dataset embeds no contract documents.'
-          : 'No contract document matches the filters.'}
-      </p>
-    );
+    return <p className="empty">{model.documents.size === 0 ? 'No contracts' : 'No matches'}</p>;
   return (
     <ul className="flow-list">
       {documents.map((document) => (

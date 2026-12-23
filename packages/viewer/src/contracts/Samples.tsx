@@ -102,8 +102,9 @@ export function requestSample(operation: Operation, exampleIndex = 0): Sample {
       };
     }
     case 'rpc':
+    case 'graphql':
       return {
-        head: `${placeOf(operation)}  ${request?.type ?? ''}`.trim(),
+        head: `${placeOf(operation)}  ${request?.definition ?? ''}`.trim(),
         ...(example ? { body: pretty(example.value) } : {}),
         language: 'json',
         written: example?.written ?? false,

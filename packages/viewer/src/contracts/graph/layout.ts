@@ -48,7 +48,12 @@ export interface Graph {
 
 export type Show = 'all' | Family;
 
-const GAP_FAMILY: Record<string, Family> = { grpc: 'gRPC', http: 'HTTP API', sftp: 'File format' };
+const GAP_FAMILY: Record<string, Family> = {
+  graphql: 'GraphQL',
+  grpc: 'gRPC',
+  http: 'HTTP API',
+  sftp: 'File format',
+};
 
 /** The graph for one family of documents, or for all of them. */
 export function graphFor(contracts: ContractScope, show: Show): Graph {

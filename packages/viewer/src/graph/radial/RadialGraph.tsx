@@ -52,6 +52,7 @@ import {
 } from './tween.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
 import { PresenceNote } from '../../components/Presence.tsx';
+import { ZoomHint } from '../../components/Hint.tsx';
 
 /** What the graph keeps while a dataset is open, so that the next component continues it. */
 const MEMORY = {
@@ -95,10 +96,8 @@ export default function RadialGraph({
 
   const outerCount = [...layout.spots.values()].filter((spot) => spot.ring === 2).length;
 
-  if (graph.nodes.length === 0)
-    return <p className="empty">Nothing matches the current filters.</p>;
-  if (layout.spots.size === 0)
-    return <p className="empty">The radial graph needs a component in the middle.</p>;
+  if (graph.nodes.length === 0) return <p className="empty">No matches</p>;
+  if (layout.spots.size === 0) return <p className="empty">No component in the middle</p>;
 
   return (
     <>
@@ -108,17 +107,15 @@ export default function RadialGraph({
       </div>
       {layout.hidden.length > 0 && (
         <p className="dm-note">
-          The outer ring shows {outerCount} of {outerCount + layout.hidden.length} components
-          further out.{' '}
+          Outer ring: {outerCount} of {outerCount + layout.hidden.length} ·{' '}
           <a
             href={routeHash(route, {
               graph: 'list',
               depth: route.params.get('depth') ?? String(RADIAL_DEPTH),
             })}
           >
-            +{layout.hidden.length} more
-          </a>{' '}
-          in the list.
+            {layout.hidden.length} more in the list
+          </a>
         </p>
       )}
       <Stage
@@ -580,7 +577,9 @@ function Stage({
           ⤢
         </button>
       </div>
-      <p className="dm-hint">Hold Ctrl and scroll, or pinch, to zoom.</p>
+      <div className="dm-hint">
+        <ZoomHint />
+      </div>
     </div>
   );
 }
@@ -887,18 +886,16 @@ function Legend({ model }: { model: DatasetModel }) {
     <Bubble label="Legend" className="rd-legend">
       <ul>
         <li>
-          <span className="rd-swatch rd-swatch-in" aria-hidden="true" /> Calls the component in the
-          middle (left)
+          <span className="rd-swatch rd-swatch-in" aria-hidden="true" /> Calls the middle one (left)
         </li>
         <li>
-          <span className="rd-swatch rd-swatch-out" aria-hidden="true" /> Called by the component in
-          the middle (right)
+          <span className="rd-swatch rd-swatch-out" aria-hidden="true" /> Called by the middle one
+          (right)
         </li>
         <li>
-          <span className="rd-swatch rd-swatch-outer" aria-hidden="true" /> Further out: two or
-          three steps away
+          <span className="rd-swatch rd-swatch-outer" aria-hidden="true" /> Two or three steps away
         </li>
-        <li>Numbers on the lines: interactions; select one to list them</li>
+        <li>Number: interactions; select it to list them</li>
         {domains.map((domain) => (
           <li key={domain.id}>
             <span

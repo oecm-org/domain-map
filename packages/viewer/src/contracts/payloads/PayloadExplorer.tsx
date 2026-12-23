@@ -11,6 +11,8 @@ import { ContractPanel, OperationBadge } from '../ContractPanel.tsx';
 import type { ContractRendererProps } from '../renderer.ts';
 import { useContracts, type ContractScope } from '../scope.ts';
 import './payloads.css';
+import { Hint } from '../../components/Hint.tsx';
+import { count } from '../../components/count.ts';
 
 /** What the tree shows: one payload of an operation, or a named definition of a document. */
 type Subject =
@@ -90,7 +92,7 @@ export default function PayloadExplorer({
       <div className="sx-bar">
         <FieldSearch scope={scope} onPick={pickField} />
         <span className="hint">
-          {scope.fields.length} distinct field names in {scope.operations.size} operations
+          {count(scope.fields.length, 'field')} · {count(scope.operations.size, 'operation')}
         </span>
       </div>
       <div className="workspace sx-workspace">
@@ -111,7 +113,7 @@ export default function PayloadExplorer({
               onOpen={open}
             />
           ) : (
-            <p className="sx-none">This dataset has no contract payloads.</p>
+            <p className="sx-none">No payloads</p>
           )}
           <UsageCard
             group={field ? fieldsByKey.get(field) : undefined}
@@ -366,7 +368,7 @@ function TreeCard({
           <button type="button" onClick={() => setOpen(new Set())}>
             Collapse all
           </button>
-          <span className="muted">Click a field to see where else it is used.</span>
+          <Hint label="How to use the fields">Click a field to see where else it is used.</Hint>
         </p>
       </header>
       <div ref={scroller} className="sx-tree" role="tree" aria-label="Fields">
@@ -651,14 +653,16 @@ function Suggestions({ onPickField }: { onPickField(key: string): void }) {
   return (
     <section className="sx-card sx-usage" aria-label="Fields shared between contracts">
       <header className="sx-card-head">
-        <p className="sx-trail">Where is a field used?</p>
-        <h2>Fields that several contracts share</h2>
-        <p className="sx-note">
-          Pick one to see every payload that carries it, and whether its type agrees everywhere.
-        </p>
+        <div className="title-line">
+          <h2>Shared fields</h2>
+          <Hint label="What shared fields are">
+            Fields that several contracts carry. Pick one to see every payload with it, and whether
+            its type agrees everywhere.
+          </Hint>
+        </div>
       </header>
       {shared.length === 0 ? (
-        <p className="sx-none">No field name occurs in more than one contract.</p>
+        <p className="sx-none">None</p>
       ) : (
         <ul className="sx-suggestions">
           {shared.map((group) => (
@@ -694,7 +698,7 @@ function FieldSearch({ scope, onPick }: { scope: ContractScope; onPick(key: stri
       <input
         className="search"
         type="search"
-        placeholder="Where is a field used? Try movementId"
+        placeholder="Find a field"
         aria-label="Find a field"
         value={text}
         onChange={(event) => setText(event.target.value)}

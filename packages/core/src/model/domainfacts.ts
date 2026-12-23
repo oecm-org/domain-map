@@ -1,4 +1,4 @@
-import type { Component, DataStore, Document, Domain, Flow } from '@domain-map/schema';
+import type { Component, DataStore, Document, Domain, Flow } from '../view/types.ts';
 import { COVERAGE_LEVELS, type Coverage } from './coverage.ts';
 import { flattenSteps, stepComponents } from './flows.ts';
 import type { DatasetModel } from './model.ts';

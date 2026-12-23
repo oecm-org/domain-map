@@ -1,27 +1,46 @@
 # wrong-reference-type: a reference names an object of the wrong kind.
-specVersion: '0.9'
-dataset: { id: fixture, name: Wrong reference type }
+oecm: "1.0"
+id: fixture
+name: Wrong reference type
 environments:
-  - { id: production, name: Production }
+  production:
+    name: Production
 components:
-  - { id: api, name: API, kind: service }
-  - { id: orders-db, name: Orders database, kind: data-store }
-  - { id: stock-db, name: Stock database, kind: data-store }
-deploymentResources:
-  - { id: cluster, name: Cluster, kind: cluster }
+  api:
+    name: API
+    kind: service
+  orders-db:
+    name: Orders database
+    kind: data-store
+  stock-db:
+    name: Stock database
+    kind: data-store
+resources:
+  cluster:
+    name: Cluster
+    kind: cluster
 deployments:
-  - { id: api-on-cluster, componentId: production, resourceId: cluster }
+  api-on-cluster:
+    component: production
+    resources:
+      - cluster
 dataStores:
-  - id: orders-store
-    componentId: orders-db
+  orders-store:
     engine: postgresql
-    entities: [{ id: orders-table, name: orders }]
-  - id: stock-store
-    componentId: stock-db
+    provider: orders-db
+  stock-store:
     engine: postgresql
-    entities: [{ id: stock-table, name: stock }]
-    snapshots:
-      - id: stock-migrations
-        origin: migrations
-        structures:
-          - entityId: orders-table
+    provider: stock-db
+tables:
+  orders-table:
+    store: orders-store
+    name: orders
+  stock-table:
+    store: stock-store
+    name: stock
+dataSnapshots:
+  stock-migrations:
+    store: stock-store
+    origin: expected
+    tables:
+      - table: orders-table

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildModel,
   exportLikeC4,
+  LIKEC4_COMPONENTS_PER_VIEW,
   LIKEC4_WAYS_PER_FLOW,
   likec4Name,
   likec4ViewHref,
@@ -22,7 +23,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const demo = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!demo) throw new Error('the demo dataset must be valid');
@@ -90,6 +91,43 @@ describe('exportLikeC4', () => {
     expect(Object.keys(manifest.views.environments).length).toBeGreaterThan(0);
     for (const name of Object.values(manifest.views.environments))
       expect(source).toContain(`deployment view ${name} {`);
+  });
+
+  it('draws no picture with more components than LikeC4 can lay out in reasonable time', () => {
+    // The demo with a crowd of further services, all in the same place.
+    const service = demo.components?.find((item) => item.id === 'wallet-service');
+    const deployment = demo.deployments?.find((item) => item.id === 'wallet-production');
+    if (!service || !deployment) throw new Error('the demo has a wallet service in production');
+    const crowd = Array.from({ length: LIKEC4_COMPONENTS_PER_VIEW }, (_, n) => `crowd-${n}`);
+    const large = structuredClone(demo);
+    large.components = [
+      ...(large.components ?? []),
+      ...crowd.map((id) => ({ ...service, id, name: id })),
+    ];
+    large.deployments = [
+      ...(large.deployments ?? []),
+      ...crowd.map((id) => ({ ...deployment, id: `${id}-production`, componentId: id })),
+    ];
+    const { source, manifest, notes } = exportLikeC4(buildModel(large));
+    expect(source).not.toContain('all_components');
+    expect(manifest.views.all).toBeUndefined();
+    expect(notes.join()).toContain('The picture of all components left out');
+    expect(parseLikeC4Manifest(JSON.stringify(manifest), demo.dataset.id)).toEqual(manifest);
+
+    const deploymentView = (name: string) => {
+      const start = source.indexOf(`  deployment view ${name} {\n`);
+      return start < 0 ? undefined : source.slice(start, source.indexOf('\n  }\n', start));
+    };
+    // The environment shows its places; what runs in a place has a view of its own.
+    expect(manifest.views.environments['production']).toBe('deployment_production');
+    expect(deploymentView('deployment_production')).toMatch(/include production, production\.\w+/);
+    expect(deploymentView('deployment_production')).not.toContain('*');
+    expect(deploymentView('deployment_production______payments_namespace')).toMatch(
+      /title 'Production deployment: .+'\n[^]*include (production\.\S+), \1\.\*/,
+    );
+    // Nothing runs in the cloud account itself, and few enough run in staging.
+    expect(deploymentView('deployment_production______cloud_account')).toBeUndefined();
+    expect(deploymentView('deployment_staging')).toContain('include staging.**');
   });
 
   it('writes a dynamic view for every way through each flow, the usual way first', () => {
@@ -195,8 +233,12 @@ describe('exportLikeC4', () => {
 
   it('maps every ID to a distinct LikeC4 name', () => {
     expect(likec4Name('ledger-service')).toBe('ledger_service');
-    expect(likec4Name('1x')).toBe('n__1x');
+    expect(likec4Name('1x')).toBe('N_1x');
     expect(likec4Name('n-1x')).toBe('n_1x');
+    expect(likec4Name('n_1x')).toBe('n__1x');
+    const separated = ['a-b', 'a_b', 'a.b', 'a/b', 'a~b', 'a-b-c', 'a-b.c', 'a.b-c'];
+    expect(new Set(separated.map(likec4Name)).size).toBe(separated.length);
+    expect(likec4Name('orders/orders-api')).toBe('orders____orders_api');
     expect(likec4Name('model')).toBe('model_');
     expect(likec4Name('views')).toBe('views_');
     const ids = (demo.components ?? []).map((component) => component.id);
@@ -317,7 +359,7 @@ describe('the view index', () => {
   it('describes the views it wrote', () => {
     expect(exported.manifest.datasetId).toBe('wallet-demo');
     expect(exported.manifest.views.landscape).toBe('index');
-    expect(likec4ViewHref(exported.manifest.views.all)).toBe('#/view/all_components/');
+    expect(likec4ViewHref(exported.manifest.views.landscape)).toBe('#/view/index/');
   });
 
   it('is read back for the dataset it belongs to', () => {

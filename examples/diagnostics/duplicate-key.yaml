@@ -1,6 +1,6 @@
 # duplicate-key: a mapping repeats a key.
-specVersion: '0.9'
-dataset:
-  id: fixture
-  name: Duplicate key
-  name: Duplicate key again
+oecm: '1.0'
+name: Duplicate key
+components:
+  api: { name: API, kind: service }
+  api: { name: API again, kind: service }

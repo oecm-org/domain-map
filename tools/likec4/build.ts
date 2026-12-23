@@ -18,7 +18,7 @@ const root = resolve(import.meta.dirname, '..', '..');
 const MODEL_FOLDER = 'file:///likec4';
 /** The Node.js that runs LikeC4 when this one is older than LikeC4 needs (22.22.3). */
 const NODE_FOR_LIKEC4 = 'node@24.21.0';
-const demo = join(root, 'examples', 'demo', 'wallet.dataset.yaml');
+const demo = join(root, 'examples', 'demo', 'wallet.oecm.yaml');
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { output: { type: 'string' }, 'viewer-url': { type: 'string' } },
@@ -54,6 +54,8 @@ try {
     '--use-hash-history',
     '--build-webcomponent',
     'false',
+    // In a container LikeC4 would look for an installed Graphviz instead of using its own.
+    '--no-use-dot',
     '--title',
     'DomainMap',
     '-o',

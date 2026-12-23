@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { generateDataset } from '../packages/generator/src/generate.ts';
+import { toOecm } from '../packages/generator/src/oecm.ts';
 import { expect, test } from './guard.ts';
 
 // A map with too many lines to follow draws them on demand: at rest none, as the note above it
@@ -11,11 +12,11 @@ const dataset = generateDataset({ components: 250, interactions: 650, seed: 1, d
 async function openCrowded(page: Page) {
   await page.goto('/');
   await page.locator('input[type=file]').setInputFiles({
-    name: 'crowded.dataset.json',
+    name: 'crowded.oecm.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(dataset)),
+    buffer: Buffer.from(JSON.stringify(toOecm(dataset))),
   });
-  await expect(page.getByText(/connections are too many to draw at once/)).toBeVisible({
+  await expect(page.getByText('Lines on selection')).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.locator('.map-region-node').first()).toBeAttached({ timeout: 30_000 });

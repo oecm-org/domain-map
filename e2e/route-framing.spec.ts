@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { generateDataset } from '../packages/generator/src/generate.ts';
+import { toOecm } from '../packages/generator/src/oecm.ts';
 import { expect, test } from './guard.ts';
 
 // On a large map the two ends of a step can lie far apart. The route frames every step with both
@@ -11,9 +12,9 @@ const flow = dataset.flows?.[0];
 async function openRoute(page: Page) {
   await page.goto('/');
   await page.locator('input[type=file]').setInputFiles({
-    name: 'large.dataset.json',
+    name: 'large.oecm.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(dataset)),
+    buffer: Buffer.from(JSON.stringify(toOecm(dataset))),
   });
   await expect(page.locator('.dataset-name')).toBeVisible({ timeout: 30_000 });
   await page.evaluate((id) => {

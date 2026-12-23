@@ -1,4 +1,4 @@
-import type { Component, DeploymentResource, Domain, Flow, Interaction } from '@domain-map/schema';
+import type { Component, DeploymentResource, Domain, Flow, Interaction } from '../view/types.ts';
 import { interactionStyle, summarizeCounts, type Count } from '../model/aggregate.ts';
 import { targetLabel } from '../model/contracts.ts';
 import type { DatasetModel } from '../model/model.ts';
@@ -56,6 +56,12 @@ const DOMAIN_COLORS = ['#0f7476', '#4450c2', '#946013', '#a63659'];
 
 /** At most this many ways through one flow become dynamic views; combinations grow quickly. */
 export const LIKEC4_WAYS_PER_FLOW = 16;
+
+/**
+ * At most this many components are drawn in one picture. LikeC4 needs seconds for a hundred, but
+ * minutes for two hundred, and nobody can read them.
+ */
+export const LIKEC4_COMPONENTS_PER_VIEW = 150;
 
 const NODE_KINDS: Record<string, string> = {
   'cloud-account': 'account',
@@ -224,14 +230,26 @@ const KEYWORDS = new Set([
   'xsmall',
 ]);
 
+/** The underscores that stand for each separator an ID can hold, one more for each. */
+const SEPARATORS: Record<string, string> = {
+  '-': '_',
+  _: '__',
+  '.': '___',
+  '/': '____',
+  '~': '_____',
+};
+
 /**
- * A LikeC4 name for a kebab-case ID: hyphens become underscores. A name that starts with a digit
- * gets "n__" in front and a keyword gets "_" behind; plain IDs never produce either, so two IDs
- * never share a name.
+ * A LikeC4 name for an ID. A model's IDs are lowercase letters and digits with single separators
+ * between them ("-", "_" or "." in a local ID, "/" after a namespace, "~" in the IDs DomainMap
+ * makes up): each separator becomes a run of underscores of its own length, so a kebab-case ID
+ * keeps its usual name ("ledger-service" is "ledger_service"). A name that starts with a digit
+ * gets "N_" in front and a keyword gets "_" behind; no ID makes an uppercase letter or a name
+ * that ends with "_", so two IDs never share a name.
  */
 export function likec4Name(id: string): string {
-  const name = id.replace(/-/g, '_');
-  if (/^[0-9]/.test(name)) return `n__${name}`;
+  const name = id.replace(/[-_./~]/g, (separator) => SEPARATORS[separator] ?? '_');
+  if (/^[0-9]/.test(name)) return `N_${name}`;
   return KEYWORDS.has(name.toLowerCase()) ? `${name}_` : name;
 }
 
@@ -453,6 +471,11 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     );
 
   const environmentViews: Record<string, string> = {};
+  /** The resources of each environment by their path, with what runs directly in them. */
+  const placesOf = new Map<
+    string,
+    { path: string; resource: DeploymentResource; runs: number }[]
+  >();
   write(0, 'deployment {');
   for (const environment of environments) {
     const here = placed.filter((item) => item.environmentId === environment.id);
@@ -465,14 +488,18 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
         id = model.deploymentResources.get(id)?.parentId;
       }
     }
-    const node = (depth: number, resource: DeploymentResource) => {
+    const places: { path: string; resource: DeploymentResource; runs: number }[] = [];
+    placesOf.set(environment.id, places);
+    const node = (depth: number, resource: DeploymentResource, parent: string) => {
+      const place = { path: `${parent}.${likec4Name(resource.id)}`, resource, runs: 0 };
+      places.push(place);
       const kind = known(NODE_KINDS, resource.kind) ?? 'node';
       write(depth, `${likec4Name(resource.id)} = ${kind} ${text(resource.name)} {`);
       if (resource.description) write(depth + 1, `description ${text(resource.description)}`);
       for (const child of resources.filter(
         (item) => item.parentId === resource.id && used.has(item.id),
       ))
-        node(depth + 1, child);
+        node(depth + 1, child, place.path);
       const instances = new Set<string>();
       for (const { deployment } of here.filter(
         (item) => item.deployment.resourceId === resource.id,
@@ -482,6 +509,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
         instances.add(component.id);
         write(depth + 1, `${likec4Name(component.id)} = instanceOf ${pathOf(component)}`);
       }
+      place.runs = instances.size;
       write(depth, '}');
     };
     write(1, `${likec4Name(environment.id)} = environment ${text(environment.name)} {`);
@@ -489,7 +517,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
     for (const resource of resources.filter(
       (item) => used.has(item.id) && (item.parentId === undefined || !used.has(item.parentId)),
     ))
-      node(2, resource);
+      node(2, resource, likec4Name(environment.id));
     write(1, '}');
     environmentViews[environment.id] = `deployment_${likec4Name(environment.id)}`;
   }
@@ -498,7 +526,7 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
 
   const views: LikeC4Views = {
     landscape: 'index',
-    all: 'all_components',
+    ...(components.length <= LIKEC4_COMPONENTS_PER_VIEW ? { all: 'all_components' } : {}),
     domains: {},
     components: {},
     environments: environmentViews,
@@ -512,13 +540,19 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
   write(2, 'include *');
   write(2, 'autoLayout TopBottom');
   write(1, '}');
-  write(1, 'view all_components {');
-  write(2, `title ${text('All components')}`);
-  write(2, `description ${text('Every component, inside its domain.')}`);
-  const roots = domains.filter(isRoot).map((domain) => `${likec4Name(domain.id)}.**`);
-  write(2, `include ${['*', ...roots].join(', ')}`);
-  write(2, 'autoLayout TopBottom');
-  write(1, '}');
+  if (views.all === undefined)
+    notes.push(
+      `The picture of all components left out, since ${components.length} are too many for one; each domain and component has its own`,
+    );
+  else {
+    write(1, `view ${views.all} {`);
+    write(2, `title ${text('All components')}`);
+    write(2, `description ${text('Every component, inside its domain.')}`);
+    const roots = domains.filter(isRoot).map((domain) => `${likec4Name(domain.id)}.**`);
+    write(2, `include ${['*', ...roots].join(', ')}`);
+    write(2, 'autoLayout TopBottom');
+    write(1, '}');
+  }
   for (const domain of domains) {
     const name = `domain_${likec4Name(domain.id)}`;
     views.domains[domain.id] = name;
@@ -543,12 +577,38 @@ export function exportLikeC4(model: DatasetModel, options: LikeC4ExportOptions =
   for (const environment of environments) {
     const name = known(environmentViews, environment.id);
     if (name === undefined) continue;
-    write(1, `deployment view ${name} {`);
-    write(2, `title ${text(`${environment.name} deployment`)}`);
-    write(2, `description ${text(`Where each component runs in ${environment.name}.`)}`);
-    write(2, `include ${likec4Name(environment.id)}.**`);
-    write(2, 'autoLayout TopBottom');
-    write(1, '}');
+    const root = likec4Name(environment.id);
+    const places = placesOf.get(environment.id) ?? [];
+    const runs = places.reduce((sum, place) => sum + place.runs, 0);
+    const deploymentView = (key: string, title: string, about: string, include: string) => {
+      write(1, `deployment view ${key} {`);
+      write(2, `title ${text(title)}`);
+      write(2, `description ${text(about)}`);
+      write(2, `include ${include}`);
+      write(2, 'autoLayout TopBottom');
+      write(1, '}');
+    };
+    const title = `${environment.name} deployment`;
+    if (runs <= LIKEC4_COMPONENTS_PER_VIEW) {
+      const about = `Where each component runs in ${environment.name}.`;
+      deploymentView(name, title, about, `${root}.**`);
+      continue;
+    }
+    // Too many for one picture: the places first, then what runs in each.
+    deploymentView(
+      name,
+      title,
+      `The places of ${environment.name}; each has a view with the components that run there.`,
+      [root, ...places.map(({ path }) => path)].join(', '),
+    );
+    // Six underscores, which no name has, keep the two names apart.
+    for (const { path, resource } of places.filter((place) => place.runs > 0))
+      deploymentView(
+        `${name}______${likec4Name(resource.id)}`,
+        `${title}: ${resource.name}`,
+        `The components that run in ${resource.name}.`,
+        `${path}, ${path}.*`,
+      );
   }
 
   // A dynamic view for every way through a flow, the usual way first. LikeC4 cannot branch

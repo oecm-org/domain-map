@@ -51,6 +51,32 @@ right-click view menu; see [visual iterations](evaluation/README.md#visual-itera
 standalone prototypes of rounds A to F are archived as the tag `archive/prototypes`; rounds A
 to C were built on the `explore/visuals` branch, archived as the tag `archive/explore/visuals`.
 
+## Texts of the viewer
+
+The drawing carries the meaning; the viewer's own texts name things and step back.
+
+- A button, a heading or a field has a label of one or two words. A link that says only **Open →**
+  has an `aria-label` that names what it opens, starting with the words on it.
+- No sentences that stand on a page all the time. What needs explaining goes behind a `Hint`
+  (`packages/viewer/src/components/Hint.tsx`), which opens with the pointer, the keyboard and a
+  tap; a page's own explanation goes into its `PageTitle`.
+- A `title` attribute is not an explanation: a phone and a keyboard do not show it. Keep it for
+  what the page says elsewhere too.
+- State in as few words as it takes: "None", "No matches", "Filtered: 5 of 18 components".
+- Errors, and anything the reader has to decide about, stay whole sentences.
+- Texts of the dataset are never shortened or reworded.
+
+## The demos
+
+The four demos of the start page are copies from
+[oecm-examples](https://github.com/apostx/oecm-examples)
+([ADR 0024](adr/0024-demos-from-oecm-examples.md)). Change them there, then take the change over:
+
+```sh
+npm run examples:update               # the latest commit
+npm run examples:update -- <commit>   # or a given one
+```
+
 ## Publishing the demo site
 
 Each release publishes a built copy of the viewer with the demo datasets to the public

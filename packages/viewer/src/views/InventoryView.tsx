@@ -9,7 +9,7 @@ import {
 } from '@domain-map/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useModel } from '../app/dataset.tsx';
-import { hasActiveFilter, useFilterContext } from '../app/filters.ts';
+import { useFilterContext } from '../app/filters.ts';
 import { buildHash, navigate, routeHash, useRoute } from '../app/router.ts';
 import { COVERAGE_TEXT, CoverageBadge } from '../components/CoverageBadge.tsx';
 import { LifecycleBadge } from '../components/LifecycleBadge.tsx';
@@ -17,6 +17,8 @@ import { useHref } from '../components/links.tsx';
 import { presenceText } from '../components/Presence.tsx';
 import { ageText, SourceCommit, sourceLabel, SourceVersion } from '../components/Sources.tsx';
 import { kindInfo } from '../diagram/kinds.tsx';
+import { count } from '../components/count.ts';
+import { Hint, PageTitle } from '../components/Hint.tsx';
 
 type Column =
   | 'name'
@@ -111,15 +113,18 @@ export function InventoryView() {
   return (
     <section aria-labelledby="inventory-title">
       <header className="view-header">
-        <h1 id="inventory-title">Inventory</h1>
-        <p className="lead">
-          Every component with what the dataset knows about it. The environment and the filters
-          above narrow it as they narrow every page; the search and this page's own filters work
-          here only. A component is covered when its own code or configuration was analyzed,
-          partially covered when it is described from indirect sources, uncovered when it is known
-          to exist but nothing specific enough is known yet. The dataset describes what is known; it
-          is not a guaranteed complete inventory.
-        </p>
+        <PageTitle
+          id="inventory-title"
+          hint={
+            <>
+              Every component with what the dataset knows about it, not a guaranteed complete
+              inventory. The environment and the filters above narrow every page; the search and the
+              filters below work here only.
+            </>
+          }
+        >
+          Inventory
+        </PageTitle>
         {(info.revision || info.generatedAt || info.generator) && (
           <p className="muted">
             {[
@@ -138,7 +143,7 @@ export function InventoryView() {
           <input
             type="search"
             value={typed}
-            placeholder="Name, ID, alias or technology"
+            placeholder="Name, ID, technology"
             onChange={(event) => {
               setTyped(event.target.value);
               set('q', event.target.value.trim());
@@ -178,7 +183,14 @@ export function InventoryView() {
         )}
       </div>
       <p className="inventory-coverage">
-        <span className="muted">Coverage:</span>{' '}
+        <span className="muted">Coverage</span>{' '}
+        <Hint label="What coverage means">
+          {COVERAGE_LEVELS.map((level) => (
+            <span key={level} className="hovercard-run">
+              <strong>{COVERAGE_TEXT[level].label}</strong>: {COVERAGE_TEXT[level].title}
+            </span>
+          ))}
+        </Hint>{' '}
         {COVERAGE_LEVELS.map((level, index) => (
           <span key={level}>
             {index > 0 && ' · '}
@@ -196,16 +208,14 @@ export function InventoryView() {
         )}
       </p>
       <p className="inventory-summary" role="status">
-        {rows.length === all.length
-          ? `${all.length} components`
-          : `${rows.length} of ${all.length} components`}
-        {hasActiveFilter(context.filter) || local ? ' match the filters' : ''}.{' '}
-        <a href={buildHash([], params)}>Show them on the map</a>
+        {rows.length === all.length ? '' : `${rows.length} of `} {count(all.length, 'component')} ·{' '}
+        <a href={buildHash([], params)}>On the map</a>{' '}
         {local && (
-          <span className="muted">
-            {' '}
-            with the filters above; the search and this page's filters stay here.
-          </span>
+          <>
+            <Hint label="What the map shows">
+              The map takes the filters above; the search and the filters of this page stay here.
+            </Hint>
+          </>
         )}
       </p>
       <div className="inventory-scroll">
@@ -297,12 +307,12 @@ export function InventoryView() {
           </tbody>
         </table>
       </div>
-      {rows.length === 0 && <p className="empty">No component matches the filters.</p>}
+      {rows.length === 0 && <p className="empty">No matches</p>}
 
       <section className="card inventory-sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources</h2>
         {sources.length === 0 ? (
-          <p className="empty">No sources are listed.</p>
+          <p className="empty">None</p>
         ) : (
           <table>
             <thead>

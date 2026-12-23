@@ -1,29 +1,44 @@
 # unknown-field: a key, index or relation names a field that the structure does not define.
-specVersion: '0.9'
-dataset: { id: fixture, name: Unknown field }
+oecm: "1.0"
+id: fixture
+name: Unknown field
 components:
-  - { id: orders-db, name: Orders database, kind: data-store }
+  orders-db:
+    name: Orders database
+    kind: data-store
 dataStores:
-  - id: orders-store
-    componentId: orders-db
+  orders-store:
     engine: postgresql
-    entities:
-      - { id: orders-table, name: orders }
-      - { id: customers-table, name: customers }
-    snapshots:
-      - id: orders-migrations
-        origin: migrations
-        structures:
-          - entityId: customers-table
-            fields:
-              - { name: id, type: uuid }
-          - entityId: orders-table
-            fields:
-              - { name: id, type: uuid }
-              - { name: customer_id, type: uuid }
-            indexes:
-              - { name: orders_by_date, fields: [created_at] }
-            keys:
-              - kind: foreign
-                fields: [customer_id]
-                references: { entityId: customers-table, fields: [customer_key] }
+    provider: orders-db
+tables:
+  orders-table:
+    store: orders-store
+    name: orders
+  customers-table:
+    store: orders-store
+    name: customers
+dataSnapshots:
+  orders-migrations:
+    store: orders-store
+    origin: expected
+    tables:
+      - table: customers-table
+        columns:
+          - name: id
+            type: uuid
+      - table: orders-table
+        columns:
+          - name: id
+            type: uuid
+          - name: customer_id
+            type: uuid
+        indexes:
+          - name: orders_by_date
+            columns:
+              - created_at
+        relations:
+          - columns:
+              - customer_id
+            table: customers-table
+            targetColumns:
+              - customer_key

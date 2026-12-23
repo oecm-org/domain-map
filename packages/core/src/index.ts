@@ -1,6 +1,6 @@
-export { SPEC_VERSION } from '@domain-map/schema';
-export type * from '@domain-map/schema';
-export { bundleSource, type BundleOptions, type BundleResult } from './bundle.ts';
+export { OECM_VERSIONS } from '@domain-map/schema';
+export type * as Oecm from '@domain-map/schema';
+export type * from './view/types.ts';
 export {
   DIAGNOSTIC_SEVERITY,
   summarize,
@@ -14,6 +14,7 @@ export {
 export { inspectDocument, type InspectedDocument, type TargetIndex } from './documents.ts';
 export {
   exportLikeC4,
+  LIKEC4_COMPONENTS_PER_VIEW,
   LIKEC4_WAYS_PER_FLOW,
   likec4Name,
   ViewerUrlError,
@@ -29,6 +30,8 @@ export {
 } from './export/likec4-index.ts';
 export { DATASET_META, pageWithDataset, ViewerPageError } from './export/viewer-page.ts';
 export { extensionsOf } from './extensions.ts';
+export { indexEntities, typeLabel, type EntityEntry, type EntityIndex } from './oecm/entities.ts';
+export { readModel, type ReadResult } from './oecm/read.ts';
 export {
   parseInline,
   parseMarkdown,
@@ -38,19 +41,10 @@ export {
 } from './formats/markdown.ts';
 export * from './model/index.ts';
 export { parseText, type ParsedText, type ParseResult } from './parse.ts';
-export {
-  assembleSource,
-  checkPart,
-  hasParts,
-  isPart,
-  type AssembleResult,
-  type PartSummary,
-  type SourceHost,
-} from './parts.ts';
 export { escapeSegment, joinPointer, parsePointer, resolvePointer } from './pointer.ts';
 export {
   locateDiagnostics,
-  validateDataset,
+  validateModel,
   validateText,
   type ValidationOptions,
   type ValidationResult,

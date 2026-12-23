@@ -23,8 +23,8 @@ test.describe('@navigation journeys', () => {
 
   test('offers the demos from the simplest and opens each one', async ({ page }) => {
     await page.goto('/');
-    const demos = page.getByRole('region', { name: 'Or explore a demo' });
-    await expect(demos.getByRole('button')).toHaveText([
+    const demos = page.getByRole('region', { name: 'Demos' });
+    await expect(demos.getByRole('listitem').getByRole('button')).toHaveText([
       'Town library',
       'Online grocery',
       'Multi-currency wallet',
@@ -33,7 +33,7 @@ test.describe('@navigation journeys', () => {
     await demos.getByRole('button', { name: 'Town library' }).click();
     await expect(page).toHaveURL(/dataset=library/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Town library (demo)');
-    await expect(page.getByText(/3 components, 5 known interactions/)).toBeVisible();
+    await expect(page.getByText(/^3 components · 5 interactions/)).toBeVisible();
   });
 
   test('opens another demo when the address names it', async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe('@navigation journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Town library (demo)');
     await page.goto('/#/home?dataset=grocery');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Online grocery (demo)');
-    await expect(page.getByText(/13 components, 17 known interactions/)).toBeVisible();
+    await expect(page.getByText(/^13 components · 19 interactions/)).toBeVisible();
   });
 
   test('selects a domain on the home map, then focuses on it', async ({ page }) => {
@@ -55,7 +55,7 @@ test.describe('@navigation journeys', () => {
       .click();
     await expect(page).toHaveURL(/select=domain%3Apayments/);
     await expect(inspector).toContainText('Selected · Domain');
-    await inspector.getByRole('link', { name: 'Focus on Payments →' }).click();
+    await inspector.getByRole('link', { name: 'Focus on Payments' }).click();
     await expect(page).toHaveURL(/domain=payments/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments');
   });
@@ -63,7 +63,7 @@ test.describe('@navigation journeys', () => {
   test('leads from the home page to a component and back to the selection', async ({ page }) => {
     await page.goto(`${HOME}&select=component:transfer-service`);
     const inspector = page.getByRole('complementary', { name: 'Selection' });
-    await inspector.getByRole('link', { name: 'Open Transfer service →' }).click();
+    await inspector.getByRole('link', { name: 'Open Transfer service' }).click();
     await expect(page).toHaveURL(/#\/component\/transfer-service/);
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumbs' });
     await expect(crumbs.getByRole('link')).toHaveText([
@@ -106,12 +106,12 @@ test.describe('@navigation journeys', () => {
 
   test('folds the tree away and keeps it folded', async ({ page }) => {
     await page.goto('/#/flows?dataset=demo');
-    await page.getByRole('button', { name: 'Hide the pages' }).click();
+    await page.getByRole('button', { name: 'Hide pages' }).click();
     await expect(page.getByRole('navigation', { name: 'All pages' })).toBeHidden();
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'All pages' })).toBeHidden();
-    await page.getByRole('button', { name: 'Show the pages' }).click();
+    await page.getByRole('button', { name: 'Show pages' }).click();
     await expect(page.getByRole('navigation', { name: 'All pages' })).toBeVisible();
   });
 
@@ -158,11 +158,11 @@ test.describe('@navigation journeys', () => {
     const inspector = page.getByRole('complementary', { name: 'Selection' });
     await expect(inspector).toContainText('Selected · Interactions');
     await expect(inspector.getByRole('region', { name: 'About Transfer service' })).toContainText(
-      'Flows it takes part in',
+      'Flows',
     );
-    await inspector.getByRole('link', { name: 'Open what passes between them →' }).click();
+    await inspector.getByRole('link', { name: 'Interactions →' }).click();
     await expect(page).toHaveURL(/#\/pair\/transfer-service\/payment-provider/);
-    const where = page.getByRole('region', { name: 'Where this happens' });
+    const where = page.getByRole('region', { name: 'Flows', exact: true });
     await expect(where).toContainText('Charge card · phase Payment initiation');
     await where.getByRole('link', { name: 'Add money from a card' }).click();
     await expect(page).toHaveURL(/#\/flow\/top-up\/step\/charge-card/);
@@ -190,7 +190,7 @@ test.describe('@navigation journeys', () => {
 
   test('keeps the address of the architecture overview', async ({ page }) => {
     await page.goto('/#/?dataset=demo');
-    await expect(page.getByText(/known interactions/)).toBeVisible();
+    await expect(page.locator('.counts')).toBeVisible();
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumbs' });
     await expect(crumbs.getByRole('link')).toHaveText(['Home']);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Architecture');

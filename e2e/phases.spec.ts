@@ -31,14 +31,14 @@ test('a phase the shown way does not reach leads to a way that does', async ({ p
   await page.goto(address('/flow/top-up/step/reject-top-up'));
   await expect(currentPhase(page)).toContainText('Risk check');
   const callback = phases(page).getByRole('link', { name: /Provider callback/ });
-  await expect(callback).toHaveAttribute('title', /Not on the way shown/);
+  await expect(callback).toHaveAttribute('title', /On another way/);
 
   await callback.click();
   await expect(page).toHaveURL(/\/step\/await-payment-result/);
   await expect(currentPhase(page)).toContainText('Provider callback');
   await expect(phases(page).getByRole('link', { name: /Provider callback/ })).not.toHaveAttribute(
     'title',
-    /Not on the way shown/,
+    /On another way/,
   );
 });
 
@@ -56,7 +56,7 @@ test('a contract opened from a step leads back to the same phase and way', async
   await expect(currentPhase(page)).toContainText('Payment initiation');
   await expect(phases(page).getByRole('link', { name: /Completion/ })).toHaveAttribute(
     'title',
-    /Not on the way shown/,
+    /On another way/,
   );
 });
 

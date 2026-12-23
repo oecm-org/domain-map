@@ -13,7 +13,7 @@ import {
 } from '../src/index.ts';
 
 const source = readFileSync(
-  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
   'utf8',
 );
 const demo = validateText(source).dataset;
@@ -84,9 +84,7 @@ describe('where the demo runs', () => {
     const rows = new Map(facts.rows().map((row) => [row.componentId, row]));
     expect(rows.get('wallet-db')?.notes).toContain('Runs only in production.');
     expect(rows.get('transfer-service')?.notes.join(' ')).toContain('Only in staging');
-    expect(rows.get('ledger-postings')?.notes).toContain(
-      'The dataset records no place where it runs.',
-    );
+    expect(rows.get('ledger-postings')?.notes).toContain('No recorded place.');
     expect(rows.size).toBe(demo.components?.length);
   });
 
@@ -98,7 +96,6 @@ describe('where the demo runs', () => {
 describe('deployment without environments', () => {
   test('every deployment counts, and every interaction', () => {
     const dataset: Dataset = {
-      specVersion: '0.9',
       dataset: { id: 'tiny', name: 'Tiny' },
       components: [
         { id: 'app', name: 'App', kind: 'service' },
@@ -127,13 +124,12 @@ describe('deployment without environments', () => {
       'On-premise ↔ Outside systems',
     ]);
     expect(tiny.hosting('app', undefined)).toBe('machine');
-    expect(tiny.rows().map((row) => row.notes)).toEqual([[], ['Outside: run by someone else.']]);
+    expect(tiny.rows().map((row) => row.notes)).toEqual([[], ['Outside.']]);
   });
 });
 
 describe('the places a component runs in', () => {
   const model = buildModel({
-    specVersion: '0.9',
     dataset: { id: 'places', name: 'Places' },
     environments: [
       { id: 'production', name: 'Production' },

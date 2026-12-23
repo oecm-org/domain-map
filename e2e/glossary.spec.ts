@@ -63,7 +63,7 @@ test('downloads the terms shown as flashcards and as a quiz', async ({ page }) =
 
 test('a component page leads to its terms in the glossary', async ({ page }) => {
   await page.goto('/#/component/reconciliation-job?dataset=demo');
-  await page.getByRole('link', { name: 'Its terms in the glossary →' }).click();
+  await page.getByRole('link', { name: 'Glossary →' }).click();
   await expect(page).toHaveURL(/#\/glossary\?.*of=reconciliation-job/);
   await expect(page.locator('dl.glossary dt')).toHaveText([
     /Night run/,

@@ -4,6 +4,7 @@ import { useModel } from '../app/dataset.tsx';
 import { navigate, routeHash, useRoute } from '../app/router.ts';
 import { scopeIds, type MapScope } from '../app/scope.ts';
 import { compress, describePicked, scopeTree } from './ScopePicker.tsx';
+import { count } from '../components/count.ts';
 
 /** Writes the IDs of the map's own scope to the address; none shows everything again. */
 function useWriteScope() {
@@ -34,8 +35,13 @@ export function ScopeActions({ id, name }: { id: string; name: string }) {
   const change = (next: Set<string>) => write(compress(tree, next));
   if (ids.length === 0)
     return (
-      <button type="button" className="secondary" onClick={() => write([id])}>
-        Show only {name}
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => write([id])}
+        aria-label={`Show only ${name}`}
+      >
+        Show only
       </button>
     );
   return own.every((item) => picked.has(item)) ? (
@@ -47,16 +53,18 @@ export function ScopeActions({ id, name }: { id: string; name: string }) {
         for (const item of own) next.delete(item);
         change(next);
       }}
+      aria-label={`Remove from view: ${name}`}
     >
-      Remove {name} from your view
+      Remove from view
     </button>
   ) : (
     <button
       type="button"
       className="secondary"
       onClick={() => change(new Set([...picked, ...own]))}
+      aria-label={`Add to view: ${name}`}
     >
-      Add {name} to your view
+      Add to view
     </button>
   );
 }
@@ -75,8 +83,8 @@ export function ScopeSummary({ scope }: { scope: MapScope }) {
       <p className="inspector-eyebrow">Your view</p>
       <p>
         {describePicked(model, scope.ids)}: {scope.componentIds.size - scope.around.size} of{' '}
-        {model.components.size} components
-        {scope.around.size > 0 ? `, and ${scope.around.size} they talk with around them` : ''}.
+        {count(model.components.size, 'component')}
+        {scope.around.size > 0 && ` + ${count(scope.around.size, 'neighbor')}`}
       </p>
       <ul className="inspector-list">
         {known.map((id) => (

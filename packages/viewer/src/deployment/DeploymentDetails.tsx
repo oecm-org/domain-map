@@ -9,6 +9,7 @@ import { KindIcon, kindInfo } from '../diagram/kinds.tsx';
 import { ResourceIcon, SiteBadge } from './icons.tsx';
 import type { DeploymentRendererProps, DeploymentSelection } from './renderer.ts';
 import { useDeployment } from './scope.ts';
+import { NothingSelected } from '../components/Hint.tsx';
 
 type Href = DeploymentRendererProps['selectionHref'];
 
@@ -26,7 +27,9 @@ export function DeploymentDetails({
     <aside className="dp-details" aria-label="Details">
       {selection === undefined ? (
         <p className="dp-details-empty">
-          Select a component, a resource or a call to see where it runs and what it crosses.
+          <NothingSelected>
+            Select a component, a resource or a call to see where it runs and what it crosses.
+          </NothingSelected>
         </p>
       ) : selection.type === 'component' ? (
         <ComponentDetails
@@ -125,9 +128,7 @@ function ComponentDetails({
                   </a>
                 ) : (
                   <span className="muted">
-                    {component.kind === 'external-system'
-                      ? 'Outside: run by someone else'
-                      : 'No recorded place'}
+                    {component.kind === 'external-system' ? 'Outside' : 'No recorded place'}
                   </span>
                 )}
                 <span className="dp-details-sub">{scope.environmentName(column)}</span>
@@ -239,7 +240,7 @@ function ResourceDetails({
       <section>
         <h3>Runs here</h3>
         {deployments.length === 0 ? (
-          <p className="muted">Nothing is deployed to it directly.</p>
+          <p className="muted">None</p>
         ) : (
           <ul className="dp-details-links">
             {deployments.map((deployment) => (

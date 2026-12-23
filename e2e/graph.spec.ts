@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { parse } from 'yaml';
+import { validateText } from '../packages/core/src/index.ts';
 import { expect, test } from './guard.ts';
 import {
   GRAPH_RENDERERS_UNDER_TEST,
@@ -10,10 +10,11 @@ import {
 } from './renderers.ts';
 import { openViewMenu } from './views.ts';
 
-const demo = parse(
-  readFileSync(join(import.meta.dirname, '..', 'examples', 'demo', 'wallet.dataset.yaml'), 'utf8'),
-) as { components: { id: string; name: string }[] };
-const names = new Map(demo.components.map((component) => [component.id, component.name]));
+// The components as the viewer reads them from the model, external systems and actors included.
+const demo = validateText(
+  readFileSync(join(import.meta.dirname, '..', 'examples', 'demo', 'wallet.oecm.yaml'), 'utf8'),
+).dataset;
+const names = new Map((demo?.components ?? []).map((component) => [component.id, component.name]));
 
 /** The renderer that draws a page when the chosen one cannot: the first that can. */
 const DEFAULT_OVERVIEW = GRAPH_RENDERERS_UNDER_TEST.find((item) => item.pages.includes('overview'));
@@ -80,7 +81,7 @@ async function openByClick(page: Page, id: string, name: string): Promise<void> 
   if (!page.url().includes(`component/${id}`))
     await page
       .getByRole('complementary', { name: 'Selection' })
-      .getByRole('link', { name: `Open ${name} →` })
+      .getByRole('link', { name: `Open ${name}`, exact: true })
       .click();
 }
 
@@ -145,7 +146,7 @@ for (const renderer of graphRenderersUnderTest()) {
         (await drawn(page))?.edges.find(
           (item) => item.sourceId === 'web-wallet' && item.targetId === 'api-gateway',
         );
-      await expect.poll(async () => (await edge())?.interactionCount).toBe(5);
+      await expect.poll(async () => (await edge())?.interactionCount).toBe(6);
       await reveal(page, (await edge())?.key ?? '');
       await expect.poll(async () => (await edge())?.toggle).toBeDefined();
       const collapsed = await edge();
@@ -158,7 +159,7 @@ for (const renderer of graphRenderersUnderTest()) {
       if (!expanded?.toggle) throw new Error('the expanded edge has no toggle');
       await page.mouse.click(expanded.toggle.x, expanded.toggle.y);
       await expect.poll(async () => (await edge())?.expanded).toBe(false);
-      expect((await edge())?.interactionCount).toBe(5);
+      expect((await edge())?.interactionCount).toBe(6);
     });
 
     test('shows what is upstream and downstream of a component', async ({ page }) => {
@@ -228,7 +229,7 @@ for (const renderer of graphRenderersUnderTest()) {
       await page.goto(`/#/component/ledger-service?dataset=demo&graph=${id}`);
       await drawnBy(page, id);
       await page.getByRole('button', { name: 'Saved views (0)' }).click();
-      await page.getByLabel('Name for this view').fill('Ledger drawn');
+      await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Ledger drawn');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await page.goto('/#/flows?dataset=demo');
       await page.getByRole('link', { name: 'Ledger drawn' }).click();

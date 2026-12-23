@@ -1,15 +1,19 @@
 # invalid-doc-target: a documentation target mixes targeting styles or does not fit the format.
-specVersion: '0.9'
-dataset: { id: fixture, name: Invalid documentation target }
+oecm: "1.0"
+id: fixture
+name: Invalid documentation target
 components:
-  - id: orders-api
+  orders-api:
     name: Orders API
-    kind: service
     documentation:
-      - { documentId: orders-openapi, operationId: listOrders, pointer: /paths }
-      - { documentId: orders-openapi, channel: orders }
+      - document: orders-openapi
+        operationId: listOrders
+        pointer: /paths
+      - document: orders-openapi
+        channel: orders
+    kind: service
 documents:
-  - id: orders-openapi
+  orders-openapi:
     name: Orders API
     format: openapi
     content: |

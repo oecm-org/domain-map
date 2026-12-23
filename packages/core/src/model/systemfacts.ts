@@ -6,7 +6,7 @@ import type {
   Flow,
   Interaction,
   System,
-} from '@domain-map/schema';
+} from '../view/types.ts';
 import { flattenSteps, stepComponents } from './flows.ts';
 import type { DatasetModel } from './model.ts';
 

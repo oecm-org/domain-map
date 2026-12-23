@@ -1,4 +1,4 @@
-import type { Step } from '@domain-map/schema';
+import type { Step } from './view/types.ts';
 import { joinPointer } from './pointer.ts';
 
 /** Visits every step of a flow, including steps in branches and failure paths. */

@@ -57,8 +57,9 @@ prepared from `main` by release-please, which derives the next version and the c
 from commit messages. While the version is below 1.0, breaking changes increase the
 minor version.
 
-The dataset format has its own version (`specVersion`), documented together with its
-compatibility rules.
+DomainMap reads models of OECM, whose version (`oecm`) is that of the OECM specification. Which
+versions DomainMap reads is recorded in [ADR 0023](docs/adr/0023-minor-versions-of-oecm.md)
+and in the [model reference](docs/model-reference.md).
 
 ## Branches
 

@@ -26,7 +26,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const dataset = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!dataset) throw new Error('the demo dataset must be valid');
@@ -37,7 +37,7 @@ const context = (filter: ModelFilter = {}): FilterContext => ({ model, filter, n
 describe('buildModel', () => {
   it('indexes objects and adjacency', () => {
     expect(model.components.size).toBe(18);
-    expect(model.outgoing.get('web-wallet')?.length).toBe(5);
+    expect(model.outgoing.get('web-wallet')?.length).toBe(6);
     expect(model.incoming.get('ledger-service')?.map((item) => item.id)).toEqual([
       'ledger-receives-postings',
       'reconciliation-books-corrections',
@@ -68,8 +68,8 @@ describe('aggregation', () => {
     const webToGateway = edges.find(
       (edge) => edge.sourceId === 'web-wallet' && edge.targetId === 'api-gateway',
     );
-    expect(webToGateway?.interactionIds).toHaveLength(5);
-    expect(summarizeCounts(webToGateway?.protocols ?? [])).toBe('http ×5');
+    expect(webToGateway?.interactionIds).toHaveLength(6);
+    expect(summarizeCounts(webToGateway?.protocols ?? [])).toBe('http ×5, graphql ×1');
 
     const transferToProvider = edges.find(
       (edge) => edge.sourceId === 'transfer-service' && edge.targetId === 'payment-provider',
@@ -114,7 +114,6 @@ describe('filters', () => {
 
   it('leaves out retired and peripheral components when asked', () => {
     const small = buildModel({
-      specVersion: '0.9',
       dataset: { id: 'small', name: 'Small' },
       components: [
         { id: 'a', name: 'A', kind: 'service' },

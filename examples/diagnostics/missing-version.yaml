@@ -1,0 +1,4 @@
+# missing-version: the document does not say which OECM version it is written in.
+name: No version
+components:
+  api: { name: API, kind: service }

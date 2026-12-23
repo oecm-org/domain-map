@@ -1,0 +1,8 @@
+# renamed-reference: a reference names a former ID; it resolves to the renamed entity.
+oecm: '1.0'
+name: Renamed reference
+components:
+  web: { name: Web app, kind: web-client }
+  orders-api: { name: Orders API, kind: service, formerIds: [order-service] }
+interactions:
+  list-orders: { source: web, target: order-service, protocol: http, pattern: request-response }

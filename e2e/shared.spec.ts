@@ -21,7 +21,7 @@ test.describe('@shared journeys', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Multi-currency wallet (demo)' }),
     ).toBeVisible();
-    await expect(page.getByText(/18 components, 33 known interactions/)).toBeVisible();
+    await expect(page.getByText(/^18 components · 36 interactions/)).toBeVisible();
   });
 
   test('finds a component by codename and shows what it does', async ({ page }) => {
@@ -36,9 +36,7 @@ test.describe('@shared journeys', () => {
     await expect(
       page.getByText("Keeps each customer's wallets and balances per currency.").first(),
     ).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Names and identifiers' })).toContainText(
-      'purse',
-    );
+    await expect(page.getByRole('region', { name: 'Names' })).toContainText('purse');
   });
 
   test('collapses and expands the interactions between two components', async ({ page }) => {
@@ -62,9 +60,9 @@ test.describe('@shared journeys', () => {
     ).toBeVisible();
     await expect(
       page.getByRole('region', { name: /Web wallet → API gateway/ }).locator('tbody tr'),
-    ).toHaveCount(5);
+    ).toHaveCount(6);
     await expect(page.getByRole('region', { name: /API gateway → Web wallet/ })).toContainText(
-      'Nothing recorded in this direction.',
+      'None',
     );
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Web wallet' })).toBeVisible();
@@ -101,8 +99,31 @@ test.describe('@shared journeys', () => {
     await page.goto('/');
     await page
       .locator('input[type=file]')
-      .setInputFiles(join(examples, 'minimal', 'minimal.dataset.yaml'));
+      .setInputFiles(join(examples, 'minimal', 'minimal.oecm.yaml'));
     await expect(page.getByRole('heading', { level: 1, name: 'Minimal example' })).toBeVisible();
+  });
+
+  test('opens a model of OECM 1.1 that uses what the version adds', async ({ page }) => {
+    const model = {
+      oecm: '1.1',
+      name: 'Tools',
+      components: { agent: { name: 'Agent' }, server: { name: 'Tool server' } },
+      interfaces: { tools: { provider: 'server', protocol: 'mcp' } },
+      interactions: { asks: { source: 'agent', target: 'tools', protocol: 'mcp' } },
+      aiResources: { review: { name: 'Code review', kind: 'skill' } },
+    };
+    const openModel = (oecm: string) =>
+      page.locator('input[type=file]').setInputFiles({
+        name: 'tools.oecm.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ ...model, oecm })),
+      });
+    await page.goto('/');
+    await openModel('1.1');
+    await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
+    await page.goto('/');
+    await openModel('1.0');
+    await expect(page.getByRole('table')).toContainText("'aiResources' came with OECM 1.1");
   });
 
   test('reports validation errors and can open the dataset anyway', async ({ page }) => {
@@ -113,7 +134,7 @@ test.describe('@shared journeys', () => {
     await expect(page.getByRole('heading', { name: 'Validation report' })).toBeVisible();
     await expect(page.getByRole('table')).toContainText('unknown-reference');
     await page.getByRole('button', { name: /Open anyway/ }).click();
-    await expect(page.getByRole('status')).toContainText('validation errors');
+    await expect(page.getByRole('status')).toContainText('Validation errors');
   });
   test('walks through a flow and opens the operation behind a step', async ({ page }) => {
     await open(page, '/#/flows?dataset=demo');
@@ -175,7 +196,7 @@ test.describe('@shared journeys', () => {
     await expect(indexes).toContainText('Makes duplicate provider callbacks harmless.');
     await page.getByRole('link', { name: 'Captured (production)' }).click();
     await expect(page.getByRole('table', { name: 'Indexes' })).toContainText('transfers_recent');
-    await expect(page.getByRole('region', { name: 'Differences between sources' })).toContainText(
+    await expect(page.getByRole('region', { name: 'Differences' })).toContainText(
       'Indexes only in Captured (production): transfers_recent',
     );
   });
@@ -184,7 +205,10 @@ test.describe('@shared journeys', () => {
     // The coverage page's old address leads to the inventory, sorted by coverage.
     await open(page, '/#/coverage?dataset=demo');
     await expect(page).toHaveURL(/#\/inventory\?.*sort=coverage/);
-    await expect(page.getByText('it is not a guaranteed complete inventory.')).toBeVisible();
+    await page.getByRole('button', { name: 'About this page' }).hover();
+    await expect(page.getByRole('tooltip', { name: 'About this page' })).toContainText(
+      'not a guaranteed complete inventory',
+    );
     const rows = page.locator('.inventory-table tbody tr');
     await expect(rows.first()).toHaveAttribute('data-component-id', 'tax-reporting');
     await expect(rows.first()).toContainText('uncovered');
@@ -207,7 +231,7 @@ test.describe('@shared journeys', () => {
   test('saves a view, exports it and imports it again', async ({ page }) => {
     await open(page, '/#/component/ledger-service?dataset=demo&env=production');
     await page.getByRole('button', { name: 'Saved views (0)' }).click();
-    await page.getByLabel('Name for this view').fill('Ledger in production');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Ledger in production');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await open(page, '/#/flows?dataset=demo');
@@ -218,13 +242,13 @@ test.describe('@shared journeys', () => {
     await page.getByRole('button', { name: 'Saved views (1)' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Export to a file' }).click(),
+      page.getByRole('button', { name: 'Export' }).click(),
     ]);
     const file = await download.path();
     expect(JSON.parse(readFileSync(file, 'utf8')).views[0].name).toBe('Ledger in production');
 
     await page.getByRole('button', { name: 'Delete Ledger in production' }).click();
-    await expect(page.getByText('No saved views for this dataset yet.')).toBeVisible();
+    await expect(page.getByText('None yet')).toBeVisible();
     await page.getByLabel('Saved views file').setInputFiles(file);
     await expect(page.getByRole('link', { name: 'Ledger in production' })).toBeVisible();
   });

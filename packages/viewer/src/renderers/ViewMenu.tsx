@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { routeHash, useRoute, type Route } from '../app/router.ts';
 import { rendererChanges, type RendererState } from './state.ts';
 import './view-menu.css';
+import { Hint } from '../components/Hint.tsx';
 
 interface Choice {
   id: string;
@@ -118,15 +119,16 @@ export function ViewMenu({
     <div className="vm-area" data-view-menu={param} onContextMenu={onContextMenu}>
       {switchable && current !== fallback && shown && (
         <p className="vm-note">
-          Trial view: {shown.label}.{' '}
+          Trial view: {shown.label} · <a href={hrefOf(fallback)}>Back to {renderers[0]?.label}</a>{' '}
           {/* A drawing made of links, such as the list, leaves the right click to the browser. */}
-          <a href={hrefOf(fallback)}>Back to {renderers[0]?.label}</a>; right-click the drawing for
-          the other views.
+          <Hint label="About trial views" align="end">
+            Right-click the drawing for the other views.
+          </Hint>
         </p>
       )}
       {chosen && usual && chosen !== usual && (
         <p className="vm-note">
-          {choice?.label}: {chosen.label} (trial). <a href={usual.href}>Back to {usual.label}</a>.
+          {choice?.label}: {chosen.label} (trial) · <a href={usual.href}>Back to {usual.label}</a>
         </p>
       )}
       {children}

@@ -1,14 +1,42 @@
 # system-candidate: a component takes part in no interaction while its parts do.
-specVersion: '0.9'
-dataset: { id: fixture, name: System candidate }
+oecm: "1.0"
+id: fixture
+name: System candidate
 components:
-  - { id: web, name: Web app, kind: web-client }
-  - { id: orders-service, name: Orders service, kind: service }
-  - { id: orders-api, name: Orders API, kind: service, parentId: orders-service }
-  - { id: orders-worker, name: Orders worker, kind: job, parentId: orders-service }
-  - { id: broker, name: Message broker, kind: broker }
-  - { id: orders-topic, name: Orders topic, kind: channel, parentId: broker }
+  web:
+    name: Web app
+    kind: web-client
+  orders-service:
+    name: Orders service
+    kind: service
+  orders-api:
+    name: Orders API
+    kind: service
+    parent: orders-service
+  orders-worker:
+    name: Orders worker
+    kind: job
+    parent: orders-service
+  broker:
+    name: Message broker
+    kind: broker
+  orders-topic:
+    name: Orders topic
+    kind: channel
+    parent: broker
 interactions:
-  - { id: place, sourceId: web, targetId: orders-api, protocol: http, pattern: request-response }
-  - { id: publish, sourceId: orders-api, targetId: orders-topic, protocol: kafka, pattern: publish-subscribe }
-  - { id: consume, sourceId: orders-topic, targetId: orders-worker, protocol: kafka, pattern: publish-subscribe }
+  place:
+    source: web
+    target: orders-api
+    protocol: http
+    pattern: request-response
+  publish:
+    source: orders-api
+    target: orders-topic
+    protocol: kafka
+    pattern: publish-subscribe
+  consume:
+    source: orders-topic
+    target: orders-worker
+    protocol: kafka
+    pattern: publish-subscribe

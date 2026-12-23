@@ -529,6 +529,15 @@
   border-bottom: 1px solid var(--line);
 }
 
+.cref-view .ov-subhead {
+  margin: 36px 0 6px;
+}
+
+.cref-view .ov-subhead h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
 .cref-view .ov-head h2 {
   margin: 0;
   font-size: 30px;
@@ -552,17 +561,6 @@
   margin: 0;
   font-size: 15.5px;
   color: var(--muted);
-}
-
-.cref-view .ov-subhead {
-  margin: 36px 0 6px;
-  font-size: 20px;
-}
-
-.cref-view .ov-note {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 .cref-view .ov-link {

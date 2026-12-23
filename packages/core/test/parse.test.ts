@@ -8,14 +8,14 @@ const codes = (text: string) => {
 
 describe('parseText', () => {
   it('reads JSON and YAML with positions', () => {
-    const json = parseText('{\n  "specVersion": "0.9",\n  "dataset": { "id": "a" }\n}');
+    const json = parseText('{\n  "oecm": "1.0",\n  "domains": { "a": {} }\n}');
     if (!json.ok) throw new Error('JSON should parse');
-    expect(json.parsed.locate('/dataset/id')).toEqual({ line: 3, column: 16 });
+    expect(json.parsed.locate('/domains/a')).toEqual({ line: 3, column: 16 });
 
-    const yaml = parseText('specVersion: "0.9"\ndataset:\n  id: a\n');
+    const yaml = parseText("oecm: '1.0'\ndomains:\n  a: {}\n");
     if (!yaml.ok) throw new Error('YAML should parse');
-    expect(yaml.parsed.locate('/dataset/id')).toEqual({ line: 3, column: 3 });
-    expect(yaml.parsed.locate('/dataset/missing')).toEqual({ line: 2, column: 1 });
+    expect(yaml.parsed.locate('/domains/a')).toEqual({ line: 3, column: 3 });
+    expect(yaml.parsed.locate('/domains/missing')).toEqual({ line: 2, column: 1 });
   });
 
   it('reports duplicate keys in YAML and JSON', () => {
@@ -39,8 +39,7 @@ describe('parseText', () => {
   });
 
   it('treats __proto__ as an unknown property without touching prototypes', () => {
-    const text =
-      '{"specVersion": "0.9", "dataset": {"id": "d", "name": "D"}, "__proto__": {"polluted": true}}';
+    const text = '{"oecm": "1.0", "name": "D", "__proto__": {"polluted": true}}';
     const result = validateText(text);
     expect(result.diagnostics.map((item) => [item.code, item.path])).toEqual([
       ['schema-violation', '/__proto__'],

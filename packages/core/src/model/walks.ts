@@ -1,4 +1,4 @@
-import type { DocTarget, Flow, Step } from '@domain-map/schema';
+import type { DocTarget, Flow, Step } from '../view/types.ts';
 import { existsIn } from './environments.ts';
 import { flattenSteps } from './flows.ts';
 import type { DatasetModel } from './model.ts';

@@ -50,6 +50,7 @@ import {
   type StoreBlocks,
 } from './blocks.ts';
 import './datamap.css';
+import { Hint } from '../../components/Hint.tsx';
 
 /** The overview starts with the components drawn, so at the components level at least. */
 const OVERVIEW_ZOOM = { min: LEVEL_STEPS[0] + 0.03, max: 1.05 };
@@ -181,21 +182,21 @@ function DataMapView({
           Other traffic
         </label>
         <DataSearch onPick={(found) => showTable(found.entityId, found.field)} />
-        <span className="data-hint">
+        <Hint label="How to use the map">
           Zoom in to open the databases; click a table or a component.
-        </span>
+        </Hint>
       </div>
       <div className="data-workspace">
         <div className="data-stage">
           <div className="data-canvas" ref={canvas}>
             {laid.status === 'pending' && (
               <p className="dm-status" role="status">
-                Drawing the map...
+                Drawing the map…
               </p>
             )}
             {laid.status === 'failed' && (
               <p className="dm-status dm-failed" role="alert">
-                The map could not be drawn ({laid.message}). The list view shows the same tables.
+                The map could not be drawn ({laid.message}); the list view shows the same tables.
               </p>
             )}
             {laid.status === 'ready' && (

@@ -102,7 +102,7 @@ function HostingMapView(props: DeploymentRendererProps) {
       <div className="hm-canvas" ref={canvas}>
         {laid.status === 'pending' && (
           <p className="dm-status" role="status">
-            Drawing the map...
+            Drawing the map…
           </p>
         )}
         {laid.status === 'failed' && (
@@ -126,7 +126,7 @@ function HostingMapView(props: DeploymentRendererProps) {
           ))}
           <li className="hm-not-here">
             <span className="hm-swatch" aria-hidden="true" />
-            Not in this environment
+            Not here
           </li>
         </ul>
       </aside>

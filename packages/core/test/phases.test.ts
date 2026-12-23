@@ -17,7 +17,7 @@ const demoPath = join(
   '..',
   'examples',
   'demo',
-  'wallet.dataset.yaml',
+  'wallet.oecm.yaml',
 );
 const dataset = validateText(readFileSync(demoPath, 'utf8')).dataset;
 if (!dataset) throw new Error('the demo dataset must be valid');
@@ -83,28 +83,5 @@ describe('flow phases', () => {
       'phase-order',
     ]);
     expect(flowPhases(reversed)).toBeUndefined();
-  });
-});
-
-describe('phases written in format 0.2', () => {
-  it('are read from x-phases as the flow phases of the current format', () => {
-    const text = [
-      "specVersion: '0.2'",
-      'dataset: { id: shop, name: Shop }',
-      'components:',
-      '  - { id: shop, name: Shop, kind: service }',
-      'flows:',
-      '  - id: checkout',
-      '    name: Checkout',
-      '    x-phases:',
-      '      - { id: order, name: Order, startStepId: take-order }',
-      '    steps:',
-      '      - { type: action, id: take-order, componentId: shop, description: Takes the order. }',
-    ].join('\n');
-    const result = validateText(text);
-    expect(result.dataset?.specVersion).toBe('0.9');
-    expect(result.dataset?.flows?.[0]?.phases?.map((phase) => phase.id)).toEqual(['order']);
-    expect(result.diagnostics.map((item) => item.code)).toEqual(['migrated-spec-version']);
-    expect(result.diagnostics[0]?.message).toContain('format 0.2');
   });
 });

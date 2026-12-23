@@ -12,7 +12,7 @@ import {
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;
@@ -22,8 +22,13 @@ const trees = pathTrees([...contracts.operations.values()]);
 const labels = (node: PathNode): string[] => node.children.map((child) => child.label);
 
 describe('the places of the operations', () => {
-  it('make a tree of paths, one of procedures and one of channels', () => {
-    expect(trees.map((tree) => tree.title)).toEqual(['HTTP paths', 'gRPC methods', 'Channels']);
+  it('make a tree of paths, one of fields, one of procedures and one of channels', () => {
+    expect(trees.map((tree) => tree.title)).toEqual([
+      'HTTP paths',
+      'GraphQL fields',
+      'gRPC methods',
+      'Channels',
+    ]);
     const http = trees[0]?.root;
     expect(http?.count).toBe(
       [...contracts.operations.values()].filter(

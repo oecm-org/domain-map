@@ -1,6 +1,8 @@
 import type { StoreFacts } from '@domain-map/core';
 import type { DataRendererProps, DataSelection } from './renderer.ts';
 import { storeOfSelection, type DataScope } from './scope.ts';
+import { count } from '../components/count.ts';
+import { Hint } from '../components/Hint.tsx';
 
 /**
  * The stores a view shows when it cannot show every one at once: the store of the selection, or
@@ -31,8 +33,11 @@ export function storesInView(
 export function PartialNote({ scope, what }: { scope: DataScope; what: string }) {
   return (
     <p className="data-note">
-      This dataset has {scope.stores.length} data stores, too many for one {what}, so it shows the
-      store you are on. Pick another one in the details or in the list view.
+      One of {scope.stores.length} data stores{' '}
+      <Hint label="Why not all">
+        They are too many for one {what}, so it shows the store you are on. Pick another one in the
+        details or in the list view.
+      </Hint>
     </p>
   );
 }
@@ -50,8 +55,11 @@ export function StoreChooser({
   return (
     <div className="data-chooser">
       <p className="data-note">
-        This dataset has {scope.stores.length} data stores and {scope.entities.length} tables, too
-        many for one {what}. Pick a store.
+        Pick a store{' '}
+        <Hint label="Why not all">
+          {scope.stores.length} data stores and {scope.entities.length} tables are too many for one{' '}
+          {what}.
+        </Hint>
       </p>
       <ul>
         {scope.stores.map((store) => (
@@ -64,7 +72,8 @@ export function StoreChooser({
               {store.name}
             </a>{' '}
             <span className="muted">
-              {store.engine} · {store.entities.length} tables · {store.users.length} users
+              {store.engine} · {count(store.entities.length, 'table')} ·{' '}
+              {count(store.users.length, 'user')}
             </span>
           </li>
         ))}

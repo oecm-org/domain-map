@@ -1,4 +1,4 @@
-import type { Component, Interaction } from '@domain-map/schema';
+import type { Component, Interaction } from '../view/types.ts';
 import type { Coverage } from './coverage.ts';
 import { existsIn } from './environments.ts';
 import type { DatasetModel } from './model.ts';

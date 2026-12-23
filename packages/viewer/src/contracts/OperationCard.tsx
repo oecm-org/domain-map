@@ -8,7 +8,7 @@ import {
 import { useHref } from '../components/links.tsx';
 import { OperationBadge, Party } from './ContractPanel.tsx';
 import './operation-card.css';
-import { placeOf } from './present.ts';
+import { answersHeading, placeOf } from './present.ts';
 import { useContracts } from './scope.ts';
 
 function shortFields(fields: readonly ContractField[], limit = 6) {
@@ -82,10 +82,7 @@ export function StepOperationCards({
             <span className="op-badge op-none">NO CONTRACT</span>
             <span className="muted">{gap.protocol}</span>
           </p>
-          <p>
-            No document in the dataset describes this interaction, so there is no request or
-            response to show. {gap.reason}
-          </p>
+          <p>{gap.reason}</p>
         </div>
       )}
     </div>
@@ -143,7 +140,7 @@ function OperationCard({
   );
   const responsePart = outcomes.length > 0 && (
     <section className={response ? 'is-now' : undefined}>
-      <h4>{operation.kind === 'rpc' ? 'Returns' : 'Responses'}</h4>
+      <h4>{answersHeading(operation)}</h4>
       <ul className="op-card-outcomes">
         {outcomes.map((outcome) => (
           <li key={outcome.status}>

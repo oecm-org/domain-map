@@ -4,12 +4,12 @@ CHANGELOG.md
 LICENSE
 packages/schema/spec/**/*.json
 packages/schema/src/generated/
-examples/feature-tour/feature-tour.dataset.yaml
-examples/demo/wallet.dataset.yaml
-examples/parts/shop.dataset.yaml
-examples/library/library.dataset.yaml
-examples/marketplace/marketplace.dataset.yaml
-examples/grocery/grocery.dataset.yaml
+
+# Copies of oecm-examples, which are formatted there
+examples/demo/
+examples/grocery/
+examples/library/
+examples/marketplace/
 
 # Fixtures whose exact line numbers are part of the tests
 examples/diagnostics/

@@ -117,7 +117,7 @@ export function Sidebar({ onHide }: { onHide(): void }) {
   return (
     <nav className="nav-side" aria-label="All pages">
       <button type="button" className="link-button nav-fold" onClick={onHide}>
-        Hide the pages
+        Hide pages
       </button>
       <ul ref={list} className="nav-tree" role="tree" aria-label="Pages" onKeyDown={onKey}>
         {(site.page('home')?.children ?? []).map((key) => row(key, 0))}

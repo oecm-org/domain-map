@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { validateDataset } from '../../core/src/index.ts';
-import { generateDataset } from '../src/generate.ts';
+import { validateModel } from '../../core/src/index.ts';
+import { generateDataset, generateModel } from '../src/generate.ts';
 
 describe('generateDataset', () => {
-  it('produces a valid dataset of about the requested size', () => {
-    const dataset = generateDataset({ components: 300, interactions: 3000, seed: 7 });
-    const result = validateDataset(dataset);
+  it('produces a valid model of about the requested size', () => {
+    const options = { components: 300, interactions: 3000, seed: 7 };
+    const dataset = generateDataset(options);
+    const result = validateModel(generateModel(options));
     expect(result.diagnostics.filter((item) => item.severity === 'error')).toEqual([]);
     expect(dataset.components?.length).toBeGreaterThanOrEqual(300);
     expect(dataset.interactions?.length).toBeGreaterThan(2900);

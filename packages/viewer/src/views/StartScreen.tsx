@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { useDataset } from '../app/dataset.tsx';
 import { navigate } from '../app/router.ts';
 import { DEMOS } from '../loading/load.ts';
+import { Hint } from '../components/Hint.tsx';
 
 export function StartScreen({ message }: { message?: string }) {
   const { openFile } = useDataset();
@@ -18,9 +19,7 @@ export function StartScreen({ message }: { message?: string }) {
   return (
     <main className="start">
       <h1>DomainMap</h1>
-      <p className="lead">
-        Explore the architecture, data and business flows of a system from one dataset file.
-      </p>
+      <p className="lead">The architecture, data and flows of a system, from one file.</p>
       {message && (
         <p className="notice" role="alert">
           {message}
@@ -35,7 +34,7 @@ export function StartScreen({ message }: { message?: string }) {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
       >
-        <p>Drop a dataset file (JSON or YAML) here, or</p>
+        <p>Drop a JSON or YAML file here, or</p>
         <button type="button" className="primary" onClick={() => input.current?.click()}>
           Open a dataset
         </button>
@@ -51,8 +50,10 @@ export function StartScreen({ message }: { message?: string }) {
         />
       </div>
       <section className="demos" aria-labelledby="demos-title">
-        <h2 id="demos-title">Or explore a demo</h2>
-        <p className="muted">Fictional systems, from the simplest to the richest.</p>
+        <div className="title-line">
+          <h2 id="demos-title">Demos</h2>
+          <Hint label="About the demos">Fictional systems, from the simplest to the richest.</Hint>
+        </div>
         <ul>
           {DEMOS.map((demo) => (
             <li key={demo.id}>
@@ -70,8 +71,10 @@ export function StartScreen({ message }: { message?: string }) {
         </ul>
       </section>
       <p className="privacy">
-        Everything stays on this computer: the viewer makes no network requests and sends nothing
-        anywhere.
+        Everything stays on this computer{' '}
+        <Hint label="About privacy">
+          The viewer makes no network requests and sends nothing anywhere.
+        </Hint>
       </p>
     </main>
   );

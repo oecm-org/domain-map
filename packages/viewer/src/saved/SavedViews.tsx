@@ -76,8 +76,7 @@ export function SavedViews() {
             }}
           >
             <label>
-              Name for this view{' '}
-              <input value={name} onChange={(event) => setName(event.target.value)} />
+              Name <input value={name} onChange={(event) => setName(event.target.value)} />
             </label>{' '}
             <button type="submit" className="secondary" disabled={!name.trim()}>
               Save
@@ -89,7 +88,7 @@ export function SavedViews() {
             </p>
           )}
           {overlay.views.length === 0 ? (
-            <p className="empty">No saved views for this dataset yet.</p>
+            <p className="empty">None yet</p>
           ) : (
             <ul className="saved-list">
               {overlay.views.map((view) => {
@@ -111,7 +110,7 @@ export function SavedViews() {
                         className="badge badge-warning"
                         title="The dataset no longer contains these"
                       >
-                        refers to missing {missing.join(', ')}
+                        missing {missing.join(', ')}
                       </span>
                     )}
                     <button
@@ -131,14 +130,14 @@ export function SavedViews() {
           )}
           <p className="toolbar">
             <button type="button" className="link-button" onClick={() => downloadOverlay(overlay)}>
-              Export to a file
+              Export
             </button>
             <button
               type="button"
               className="link-button"
               onClick={() => fileInput.current?.click()}
             >
-              Import from a file
+              Import
             </button>
             <input
               ref={fileInput}

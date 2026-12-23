@@ -17,7 +17,7 @@ import {
 } from '../src/index.ts';
 
 const source = readFileSync(
-  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+  join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
   'utf8',
 );
 const demo = validateText(source).dataset;
@@ -117,7 +117,7 @@ describe('data facts of the demo', () => {
     ]);
     const writer = ledger?.access[0];
     expect(writer?.flows.some((flow) => flow.id === 'top-up' && flow.via)).toBe(true);
-    expect(access.filter((item) => item.componentId === 'wallet-service')).toHaveLength(2);
+    expect(access.filter((item) => item.componentId === 'wallet-service')).toHaveLength(4);
   });
 
   test('the next ring out reaches an entity through its readers and writers', () => {

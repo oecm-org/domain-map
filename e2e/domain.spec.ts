@@ -11,7 +11,7 @@ test('a domain page says what the domain holds and how it connects', async ({ pa
   await expect(summary.getByRole('region', { name: 'Used by' })).toContainText(
     'Customer experience',
   );
-  await expect(summary.getByRole('region', { name: 'Flows it takes part in' })).toContainText(
+  await expect(summary.getByRole('region', { name: 'Flows' })).toContainText(
     'Add money from a card',
   );
 

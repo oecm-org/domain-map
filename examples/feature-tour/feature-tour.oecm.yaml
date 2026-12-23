@@ -1,0 +1,828 @@
+# Feature tour: a small, fictional online bookshop that uses every part of the model that
+# DomainMap shows. The contract documents are embedded in the documents collection.
+oecm: '1.0'
+id: bookshop-feature-tour
+name: Bookshop feature tour
+description: A fictional online bookshop. All names, hosts and values are invented.
+revision: 2026-10-11
+generatedAt: 2026-10-11T08:00:00Z
+generator:
+  name: hand-written
+topics:
+  topic-sales:
+    name: Sales
+  topic-logistics:
+    name: Logistics
+terms:
+  order:
+    name: Order
+    definition: A customer's request to buy one or more books.
+    about:
+      - orders-api
+      - place-order
+    topics:
+      - topic-sales
+    scope: common
+    level: basic
+  fulfilment:
+    name: Fulfilment
+    definition: Picking, packing and shipping the books of a paid order.
+    aliases:
+      - shipping
+    about:
+      - fulfilment-worker
+      - ship-order
+    topics:
+      - topic-logistics
+    scope: industry
+    level: intermediate
+domains:
+  sales:
+    name: Sales
+    description: Everything from browsing to a paid order.
+  logistics:
+    name: Logistics
+    description: Getting paid orders to customers.
+environments:
+  production:
+    name: Production
+    kind: production
+  staging:
+    name: Staging
+    kind: staging
+repositories:
+  storefront-repo:
+    name: storefront
+    url: https://git.example.com/bookshop/storefront
+  orders-repo:
+    name: orders
+    url: https://git.example.com/bookshop/orders
+    defaultBranch: main
+  fulfilment-repo:
+    name: fulfilment
+    url: https://git.example.com/bookshop/fulfilment
+systems:
+  orders:
+    name: Orders
+    summary: Takes orders and keeps them until they are shipped.
+    description: The orders API and its database, released together from the orders repository.
+    domain: sales
+    repositories:
+      - orders-repo
+  payment-provider:
+    name: Payment provider
+    summary: Charges cards on behalf of the shop (simulated in this example).
+    coverage:
+      level: partial
+      note: An outside service, known from its integration guide and the calls made to it.
+    citations:
+      - source: provider-guide
+    external: true
+  payment-sandbox:
+    name: Payment sandbox
+    summary: Test double of the payment provider, used in staging.
+    coverage:
+      level: partial
+      note: The provider's test environment, known from its integration guide.
+    citations:
+      - source: provider-guide
+    external: true
+components:
+  storefront:
+    name: Storefront
+    summary: Lets customers browse books and place orders.
+    domain: sales
+    repositories:
+      - storefront-repo
+    coverage:
+      level: covered
+    citations:
+      - source: storefront-repo-head
+    kind: web-client
+    technologies:
+      - name: TypeScript
+        kind: language
+      - name: React
+        kind: framework
+  orders-api:
+    name: Orders API
+    summary: Accepts orders, takes payment and tracks order status.
+    domain: sales
+    repositories:
+      - orders-repo
+    aliases:
+      - order service
+    coverage:
+      level: covered
+    citations:
+      - source: orders-repo-head
+    documentation:
+      - document: orders-openapi
+        label: API reference
+      - document: orders-openapi
+        pointer: /components/schemas/Order
+        label: Order schema
+    kind: service
+    system: orders
+    technologies:
+      - name: Kotlin
+        kind: language
+      - name: JVM 21
+        kind: runtime
+      - name: Spring Boot
+        kind: framework
+    responsibilities:
+      - Validate baskets and calculate totals
+      - Request payments and record their results
+      - Announce paid orders to fulfilment
+    infrastructureNames:
+      - orders-api-deployment
+    codenames:
+      - quill
+  orders-db:
+    name: Orders database
+    summary: Stores orders and their lines.
+    domain: sales
+    coverage:
+      level: covered
+    citations:
+      - source: orders-migrations
+      - source: production-schema-export
+    kind: data-store
+    system: orders
+    technologies:
+      - name: PostgreSQL
+        kind: product
+        version: '16'
+  message-broker:
+    name: Message broker
+    summary: Carries events between the sales and logistics systems.
+    coverage:
+      level: partial
+      note: Known from the services that publish and consume through it; its own configuration was not read.
+    kind: broker
+    technologies:
+      - name: RabbitMQ
+        kind: product
+  order-events:
+    name: Order events
+    summary: Announces orders that are paid and ready to ship.
+    coverage:
+      level: partial
+      note: Known from the code that publishes to it and the code that consumes it.
+    documentation:
+      - document: order-events-asyncapi
+        channel: orderEvents
+    kind: channel
+    parent: message-broker
+    infrastructureNames:
+      - bookshop.orders
+  fulfilment-worker:
+    name: Fulfilment worker
+    summary: Turns paid orders into picking lists and shipping labels.
+    domain: logistics
+    repositories:
+      - fulfilment-repo
+    coverage:
+      level: covered
+      note: The repository is written in Go; an interview mentioned Rust, possibly a planned rewrite.
+    citations:
+      - source: fulfilment-repo-head
+      - source: architecture-interview
+    kind: service
+    technologies:
+      - name: Go
+        kind: language
+  shipping-labels:
+    name: Unidentified label service
+    summary: Produces shipping labels.
+    coverage:
+      level: uncovered
+      note: Seen as an outgoing call of the fulfilment worker to labels.example.invalid; the receiving system is not known.
+    kind: unknown
+resources:
+  cloud-account:
+    name: Shop cloud account
+    kind: cloud-account
+    provider: aws
+    infrastructureNames:
+      - '123456789012'
+  cloud-region:
+    name: Primary region
+    kind: region
+    provider: aws
+    parent: cloud-account
+  shop-cluster:
+    name: Shop cluster
+    kind: cluster
+    provider: aws
+    parent: cloud-region
+    environment: production
+    description: Managed Kubernetes cluster.
+  shop-namespace:
+    name: shop
+    kind: namespace
+    provider: aws
+    parent: shop-cluster
+  orders-database-instance:
+    name: Orders database instance
+    kind: managed-database
+    provider: aws
+    parent: cloud-region
+    environment: production
+  main-datacenter:
+    name: Main data center
+    kind: datacenter
+    provider: on-premise
+  broker-host:
+    name: Broker host
+    kind: host
+    provider: on-premise
+    parent: main-datacenter
+  warehouse-vm:
+    name: Warehouse VM
+    kind: vm
+    provider: on-premise
+    parent: main-datacenter
+deployments:
+  storefront-in-production:
+    component: storefront
+    resources:
+      - shop-namespace
+    environment: production
+  orders-api-in-production:
+    component: orders-api
+    resources:
+      - shop-namespace
+    environment: production
+  orders-db-in-production:
+    component: orders-db
+    resources:
+      - orders-database-instance
+    environment: production
+  broker-in-production:
+    component: message-broker
+    resources:
+      - broker-host
+    environment: production
+  fulfilment-in-production:
+    component: fulfilment-worker
+    resources:
+      - warehouse-vm
+    environment: production
+interactions:
+  storefront-creates-order:
+    source: storefront
+    target: orders-api
+    name: Create order
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        operationId: createOrder
+  storefront-reads-order:
+    source: storefront
+    target: orders-api
+    name: Read order
+    protocol: http
+    pattern: request-response
+    documentation:
+      - document: orders-openapi
+        method: get
+        path: /orders/{orderId}
+  orders-api-stores-order:
+    source: orders-api
+    target: orders-db
+    name: Store order
+    protocol: sql
+    pattern: request-response
+    dataAccess:
+      - table: orders-table
+        mode: read-write
+      - table: order-lines-table
+        mode: write
+  orders-api-requests-payment:
+    source: orders-api
+    target: payment-provider
+    name: Request payment
+    protocol: http
+    pattern: request-response
+    environments:
+      - production
+  orders-api-requests-sandbox-payment:
+    source: orders-api
+    target: payment-sandbox
+    name: Request payment (sandbox)
+    protocol: http
+    pattern: request-response
+    environments:
+      - staging
+  payment-provider-reports-result:
+    source: payment-provider
+    target: orders-api
+    name: Payment result
+    protocol: http
+    pattern: callback
+    documentation:
+      - document: orders-openapi
+        operationId: receivePaymentResult
+    environments:
+      - production
+    correlatesWith: orders-api-requests-payment
+  payment-sandbox-reports-result:
+    source: payment-sandbox
+    target: orders-api
+    name: Payment result (sandbox)
+    protocol: http
+    pattern: callback
+    documentation:
+      - document: orders-openapi
+        operationId: receivePaymentResult
+    environments:
+      - staging
+    correlatesWith: orders-api-requests-sandbox-payment
+  orders-api-publishes-order-placed:
+    source: orders-api
+    target: order-events
+    name: Order placed
+    protocol: amqp
+    pattern: publish-subscribe
+    documentation:
+      - document: order-events-asyncapi
+        channel: orderEvents
+        message: orderPlaced
+  fulfilment-receives-order-placed:
+    source: order-events
+    target: fulfilment-worker
+    name: Order placed
+    protocol: amqp
+    pattern: publish-subscribe
+    documentation:
+      - document: order-events-asyncapi
+        operationId: consumeOrderPlaced
+  fulfilment-requests-label:
+    source: fulfilment-worker
+    target: shipping-labels
+    name: Request shipping label
+    protocol: http
+    pattern: request-response
+relationships:
+  orders-api-owns-orders-db:
+    type: owns
+    source: orders-api
+    target: orders-db
+    description: Only the Orders API writes to the orders database.
+flows:
+  place-order:
+    name: Place an order
+    trigger: A customer confirms the basket in the storefront.
+    steps:
+      - kind: interaction
+        id: submit-order
+        interaction: storefront-creates-order
+        leg: request
+        description: The storefront sends the basket.
+      - kind: action
+        id: check-basket
+        performer: orders-api
+        description: Checks stock levels and calculates the total.
+      - kind: interaction
+        id: save-order
+        interaction: orders-api-stores-order
+        description: Stores the order as pending.
+      - kind: interaction
+        id: request-payment
+        environments:
+          - production
+        interaction: orders-api-requests-payment
+        description: Asks the payment provider to charge the card.
+        retry:
+          maxAttempts: 3
+          backoff: exponential, starting at 2 seconds
+        onFailure:
+          description: The provider stays unreachable.
+          steps:
+            - kind: end
+              id: payment-unavailable
+              outcome: failure
+              description: The order stays pending and the customer is asked to try again.
+      - kind: interaction
+        id: request-sandbox-payment
+        environments:
+          - staging
+        interaction: orders-api-requests-sandbox-payment
+        description: Asks the payment sandbox to charge a test card.
+      - kind: interaction
+        id: confirm-receipt
+        interaction: storefront-creates-order
+        leg: response
+        description: The customer sees that the order was received; payment continues in the background.
+        asyncBoundary: true
+      - kind: wait
+        id: await-payment-result
+        description: Waits for the provider to report the result.
+        timeout: 15 minutes
+        onTimeout:
+          description: No result arrives in time.
+          steps:
+            - kind: action
+              id: cancel-unpaid
+              performer: orders-api
+              description: Cancels the unpaid order.
+            - kind: end
+              id: timed-out
+              outcome: cancelled
+      - kind: interaction
+        id: receive-payment-result
+        environments:
+          - production
+        interaction: payment-provider-reports-result
+        description: The provider reports whether the payment succeeded.
+      - kind: interaction
+        id: receive-sandbox-result
+        environments:
+          - staging
+        interaction: payment-sandbox-reports-result
+        description: The sandbox reports whether the test payment succeeded.
+      - kind: choice
+        id: payment-outcome
+        branches:
+          - condition: Payment approved
+            steps:
+              - kind: parallel
+                id: after-payment
+                branches:
+                  - name: Fulfilment
+                    steps:
+                      - kind: interaction
+                        id: announce-order
+                        interaction: orders-api-publishes-order-placed
+                        description: Publishes an order-placed event.
+                        asyncBoundary: true
+                      - kind: subflow
+                        id: ship
+                        flow: ship-order
+                  - name: Bookkeeping
+                    steps:
+                      - kind: action
+                        id: mark-paid
+                        performer: orders-api
+                        description: Marks the order as paid.
+              - kind: end
+                id: placed
+                outcome: success
+          - condition: Payment declined
+            steps:
+              - kind: action
+                id: mark-declined
+                performer: orders-api
+                description: Marks the order as declined.
+              - kind: end
+                id: declined
+                outcome: failure
+    phases:
+      - id: order
+        name: Order
+        description: The basket becomes a pending order with its total.
+        start: submit-order
+      - id: payment
+        name: Payment
+        description: The provider is asked to charge the card; the customer hears that the order was received.
+        start: request-payment
+      - id: result
+        name: Payment result
+        description: The provider reports the result, or the unpaid order is cancelled in time.
+        start: await-payment-result
+      - id: completion
+        name: Completion
+        description: A paid order is announced, shipped and booked.
+        start: payment-outcome
+  ship-order:
+    name: Ship an order
+    trigger: An order-placed event arrives.
+    steps:
+      - kind: interaction
+        id: pick-up-event
+        interaction: fulfilment-receives-order-placed
+        description: The fulfilment worker receives the event.
+      - kind: action
+        id: pick-books
+        performer: fulfilment-worker
+        description: Creates a picking list for the warehouse.
+      - kind: interaction
+        id: print-label
+        interaction: fulfilment-requests-label
+        description: Requests a shipping label.
+        retry:
+          maxAttempts: 5
+      - kind: end
+        id: shipped
+        outcome: success
+documents:
+  orders-openapi:
+    name: Orders API
+    format: openapi
+    formatVersion: 3.1.0
+    version: 1.4.0
+    mediaType: application/yaml
+    content: |
+      openapi: 3.1.0
+      info:
+        title: Orders API
+        version: 1.4.0
+        description: Fictional API of the bookshop feature tour.
+      paths:
+        /orders:
+          post:
+            operationId: createOrder
+            summary: Place an order
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/NewOrder'
+            responses:
+              '201':
+                description: The order was accepted and is waiting for payment.
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Order'
+        /orders/{orderId}:
+          get:
+            operationId: getOrder
+            summary: Read an order
+            parameters:
+              - name: orderId
+                in: path
+                required: true
+                schema:
+                  type: string
+            responses:
+              '200':
+                description: The order.
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Order'
+        /payment-results:
+          post:
+            operationId: receivePaymentResult
+            summary: Callback used by the payment provider
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/PaymentResult'
+            responses:
+              '204':
+                description: The result was recorded.
+      components:
+        schemas:
+          NewOrder:
+            type: object
+            required: [lines]
+            properties:
+              lines:
+                type: array
+                minItems: 1
+                items:
+                  $ref: '#/components/schemas/OrderLine'
+          OrderLine:
+            type: object
+            required: [isbn, quantity]
+            properties:
+              isbn:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+          Order:
+            type: object
+            required: [id, status, lines]
+            properties:
+              id:
+                type: string
+              status:
+                type: string
+                enum: [pending, paid, declined, cancelled, shipped]
+              lines:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderLine'
+          PaymentResult:
+            type: object
+            required: [orderId, outcome]
+            properties:
+              orderId:
+                type: string
+              outcome:
+                type: string
+                enum: [approved, declined]
+    citations:
+      - source: orders-repo-head
+  order-events-asyncapi:
+    name: Order events
+    format: asyncapi
+    formatVersion: 3.0.0
+    version: 1.1.0
+    mediaType: application/yaml
+    content: |
+      asyncapi: 3.0.0
+      info:
+        title: Order events
+        version: 1.1.0
+        description: Fictional events of the bookshop feature tour.
+      channels:
+        orderEvents:
+          address: bookshop.orders
+          messages:
+            orderPlaced:
+              $ref: '#/components/messages/orderPlaced'
+      operations:
+        publishOrderPlaced:
+          action: send
+          channel:
+            $ref: '#/channels/orderEvents'
+          messages:
+            - $ref: '#/channels/orderEvents/messages/orderPlaced'
+        consumeOrderPlaced:
+          action: receive
+          channel:
+            $ref: '#/channels/orderEvents'
+          messages:
+            - $ref: '#/channels/orderEvents/messages/orderPlaced'
+      components:
+        messages:
+          orderPlaced:
+            summary: An order was paid and can be shipped.
+            payload:
+              type: object
+              required: [orderId, placedAt]
+              properties:
+                orderId:
+                  type: string
+                placedAt:
+                  type: string
+                  format: date-time
+    citations:
+      - source: orders-repo-head
+dataStores:
+  orders-store:
+    engine: postgresql
+    engineVersion: '16'
+    provider: orders-db
+tables:
+  orders-table:
+    store: orders-store
+    name: orders
+    kind: table
+    schema: shop
+    description: One row per order placed in the storefront.
+  order-lines-table:
+    store: orders-store
+    name: order_lines
+    kind: table
+    schema: shop
+    description: The books and quantities of each order.
+dataSnapshots:
+  orders-store-migrations:
+    store: orders-store
+    origin: expected
+    description: The structure the migration scripts are expected to produce.
+    citations:
+      - source: orders-migrations
+    tables:
+      - table: orders-table
+        columns:
+          - name: id
+            type: uuid
+            nullable: false
+          - name: status
+            type: text
+            nullable: false
+            description: pending, paid, declined, cancelled or shipped
+          - name: total_amount
+            type: numeric(12,2)
+            nullable: false
+          - name: currency
+            type: char(3)
+            nullable: false
+          - name: created_at
+            type: timestamptz
+            nullable: false
+            defaultExpression: now()
+        primaryKey:
+          columns:
+            - id
+        indexes:
+          - name: orders_by_status
+            columns:
+              - status
+              - created_at
+            type: btree
+      - table: order-lines-table
+        columns:
+          - name: order_id
+            type: uuid
+            nullable: false
+          - name: line_no
+            type: integer
+            nullable: false
+          - name: isbn
+            type: text
+            nullable: false
+          - name: quantity
+            type: integer
+            nullable: false
+        primaryKey:
+          columns:
+            - order_id
+            - line_no
+        relations:
+          - columns:
+              - order_id
+            table: orders-table
+            targetColumns:
+              - id
+  orders-store-production-export:
+    store: orders-store
+    origin: captured
+    environment: production
+    capturedAt: 2026-10-01T03:00:00Z
+    description: Captured from production. It contains an index that the migrations do not create.
+    citations:
+      - source: production-schema-export
+      - basis: observed
+        about:
+          - /tables/0/columns/0
+          - /tables/0/columns/1
+          - /tables/0/columns/2
+          - /tables/0/columns/3
+          - /tables/0/columns/4
+    tables:
+      - table: orders-table
+        columns:
+          - name: id
+            type: uuid
+            nullable: false
+          - name: status
+            type: text
+            nullable: false
+          - name: total_amount
+            type: numeric(12,2)
+            nullable: false
+          - name: currency
+            type: char(3)
+            nullable: false
+          - name: created_at
+            type: timestamptz
+            nullable: false
+        primaryKey:
+          columns:
+            - id
+        indexes:
+          - name: orders_by_status
+            columns:
+              - status
+              - created_at
+            type: btree
+          - name: orders_recent
+            columns:
+              - created_at
+            type: btree
+            description: Created by hand during an incident; not in the migrations.
+sources:
+  storefront-repo-head:
+    kind: repository
+    repository: storefront-repo
+    revision: 1e6b2a7
+    capturedAt: 2026-10-06
+  orders-repo-head:
+    kind: repository
+    repository: orders-repo
+    revision: 4f2a9c1
+    capturedAt: 2026-10-06
+  orders-migrations:
+    kind: repository
+    repository: orders-repo
+    revision: 4f2a9c1
+    path: db/migrations
+    capturedAt: 2026-10-06
+  fulfilment-repo-head:
+    kind: repository
+    repository: fulfilment-repo
+    revision: 9b7e3d0
+    capturedAt: 2026-10-06
+  production-schema-export:
+    capturedAt: 2026-10-01
+    description: Schema-only export of the production orders database; contains no data.
+  provider-guide:
+    kind: document
+    capturedAt: 2026-03-02
+    description: The payment provider's integration guide (fictional).
+  architecture-interview:
+    capturedAt: 2026-09-20
+    description: Conversation with the (fictional) fulfilment team.

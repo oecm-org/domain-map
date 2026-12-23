@@ -833,7 +833,7 @@ export function MapLegend() {
             <PlaceTag place={{ site: 'cloud' }} />
             <PlaceTag place={{ site: 'datacenter' }} />
           </span>
-          Where it runs, as deployed: its cloud provider, or on-premise
+          Where it runs
         </li>
       </ul>
     </Bubble>

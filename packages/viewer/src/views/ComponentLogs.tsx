@@ -1,5 +1,5 @@
 import { componentLogs, type DatasetModel } from '@domain-map/core';
-import type { LogName } from '@domain-map/schema';
+import type { LogName } from '@domain-map/core';
 import { useModel } from '../app/dataset.tsx';
 import { useFilterContext } from '../app/filters.ts';
 import { ComponentLink, ExternalLink } from '../components/links.tsx';
@@ -19,8 +19,8 @@ export default function ComponentLogs({ id }: { id: string }) {
       {logs.length === 0 ? (
         <p className="empty">
           {environmentId && model.logSourcesByComponent.has(id)
-            ? `No log source recorded in ${model.environments.get(environmentId)?.name ?? environmentId}.`
-            : 'No log source recorded.'}
+            ? `None in ${model.environments.get(environmentId)?.name ?? environmentId}`
+            : 'None recorded'}
         </p>
       ) : (
         <ul className="log-sources">

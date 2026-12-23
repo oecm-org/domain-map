@@ -11,9 +11,10 @@ import type { ReactNode } from 'react';
 import { useHref } from '../components/links.tsx';
 import { KindIcon } from '../diagram/kinds.tsx';
 import './contracts.css';
-import { badgeOf, placeOf, providerHeading, usersHeading } from './present.ts';
+import { answersHeading, badgeOf, placeOf, providerHeading, usersHeading } from './present.ts';
 import type { ContractRendererProps, ContractSelection } from './renderer.ts';
 import { useContracts } from './scope.ts';
+import { Hint, NothingSelected } from '../components/Hint.tsx';
 
 type SelectionHref = ContractRendererProps['selectionHref'];
 
@@ -22,7 +23,7 @@ export interface PanelAction {
   run(): void;
 }
 
-/** The kind of an operation as a colored badge: the HTTP method, RPC, SEND, RECEIVE or FILE. */
+/** The kind of an operation as a colored badge: the HTTP method, RPC, QUERY, SEND, RECEIVE or FILE. */
 export function OperationBadge({ operation }: { operation: ContractOperation }) {
   const badge = badgeOf(operation);
   return <span className={`op-badge op-${badge.toLowerCase()}`}>{badge}</span>;
@@ -34,11 +35,13 @@ export function FormatBadge({ document }: { document: ContractDocumentFacts }) {
       ? 'OpenAPI'
       : document.format === 'asyncapi'
         ? 'AsyncAPI'
-        : document.format === 'protobuf'
-          ? 'protobuf'
-          : document.format === 'markdown'
-            ? 'Markdown'
-            : document.format;
+        : document.format === 'graphql'
+          ? 'GraphQL'
+          : document.format === 'protobuf'
+            ? 'protobuf'
+            : document.format === 'markdown'
+              ? 'Markdown'
+              : document.format;
   return <span className={`format-badge format-${document.format}`}>{label}</span>;
 }
 
@@ -114,8 +117,10 @@ export function ContractPanel({
       ) : (
         <div className="details-body">
           <p className="details-empty-inline">
-            {empty ??
-              'Select an operation to see who offers it, who uses it, in which flows, and what goes in and out.'}
+            <NothingSelected>
+              {empty ??
+                'Select an operation to see who offers it, who uses it, in which flows, and what goes in and out.'}
+            </NothingSelected>
           </p>
           {children}
         </div>
@@ -200,7 +205,10 @@ function OperationDetails({
         </h3>
         {operation.uses.length === 0 ? (
           <p className="muted">
-            Unused: no interaction in the dataset uses it. It may be used from outside the dataset.
+            Unused{' '}
+            <Hint label="What unused means">
+              No interaction in the dataset uses it. It may be used from outside the dataset.
+            </Hint>
           </p>
         ) : (
           <UseList uses={operation.uses} selectionHref={selectionHref} />
@@ -305,7 +313,7 @@ function PayloadSummary({ operation }: { operation: ContractOperation }) {
       )}
       {operation.responses.length > 0 && (
         <section>
-          <h3>{operation.kind === 'rpc' ? 'Returns' : 'Responses'}</h3>
+          <h3>{answersHeading(operation)}</h3>
           <ul className="details-plain">
             {operation.responses.map((outcome) => (
               <li key={outcome.status}>
@@ -432,14 +440,10 @@ function GapDetails({
         </p>
       </header>
       {gap.description && <p className="details-purpose">{gap.description}</p>}
-      <p className="gap-note">
-        No document in the dataset describes this interaction. {gap.reason}
-      </p>
+      <p className="gap-note">{gap.reason}</p>
       <Actions actions={actions} />
       <StepList steps={gap.steps} />
-      {gap.steps.length === 0 && (
-        <p className="muted">It is not part of any flow in the dataset either.</p>
-      )}
+      {gap.steps.length === 0 && <p className="muted">In no flow</p>}
       {children}
     </div>
   );

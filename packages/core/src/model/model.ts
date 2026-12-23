@@ -15,7 +15,7 @@ import type {
   Repository,
   Source,
   System,
-} from '@domain-map/schema';
+} from '../view/types.ts';
 
 /**
  * A read-only, indexed view of a validated dataset. Every view in the viewer is derived from

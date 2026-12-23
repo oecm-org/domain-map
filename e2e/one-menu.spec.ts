@@ -14,9 +14,9 @@ test('lists the sections in one menu at a time', async ({ page }) => {
   await expect(page).toHaveURL(/#\/flows/);
   await expect(top).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Hide the pages' }).click();
+  await page.getByRole('button', { name: 'Hide pages' }).click();
   await expect(tree).toHaveCount(0);
   await expect(top.getByRole('link', { name: 'Flows' })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Show the pages' }).click();
+  await page.getByRole('button', { name: 'Show pages' }).click();
   await expect(top).toHaveCount(0);
 });

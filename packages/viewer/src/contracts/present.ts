@@ -2,13 +2,15 @@ import type { ContractField, ContractOperation, ContractPayload } from '@domain-
 
 // How the contract views name and show operations: badges, places, headings and examples.
 
-/** A short badge for an operation: the HTTP method, RPC, SEND, RECEIVE or FILE. */
+/** A short badge for an operation: the HTTP method, RPC, QUERY, SEND, RECEIVE or FILE. */
 export function badgeOf(operation: ContractOperation): string {
   switch (operation.kind) {
     case 'http':
       return (operation.method ?? 'http').toUpperCase();
     case 'rpc':
       return 'RPC';
+    case 'graphql':
+      return (operation.method ?? 'query').toUpperCase();
     case 'send':
       return 'SEND';
     case 'receive':
@@ -25,6 +27,8 @@ export function placeOf(operation: ContractOperation): string {
       return operation.path ?? '';
     case 'rpc':
       return operation.service ? `${operation.service}/${operation.name}` : operation.name;
+    case 'graphql':
+      return operation.path ?? operation.name;
     case 'send':
     case 'receive':
       return operation.address ?? operation.channel ?? '';
@@ -45,6 +49,11 @@ export function usersHeading(operation: ContractOperation): string {
     default:
       return 'Called by';
   }
+}
+
+/** What comes back: one result, or a response for each status. */
+export function answersHeading(operation: ContractOperation): string {
+  return operation.kind === 'rpc' || operation.kind === 'graphql' ? 'Returns' : 'Responses';
 }
 
 export function providerHeading(operation: ContractOperation): string {

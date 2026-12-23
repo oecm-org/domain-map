@@ -1,9 +1,9 @@
-# unknown-reference: a reference names an ID that does not exist.
-specVersion: '0.9'
-dataset: { id: fixture, name: Unknown reference }
+# unknown-reference: a reference names an ID that no entity has.
+oecm: '1.0'
+name: Unknown reference
 components:
-  - { id: web, name: Web app, kind: web-client }
-  - { id: orders-api, name: Orders API, kind: service, formerIds: [order-service] }
+  web: { name: Web app, kind: web-client }
+  orders-api: { name: Orders API, kind: service }
 interactions:
-  - { id: list-orders, sourceId: web, targetId: order-service, protocol: http, pattern: request-response }
-  - { id: get-stock, sourceId: web, targetId: stock-api, protocol: http, pattern: request-response }
+  list-orders: { source: web, target: orders-api, protocol: http, pattern: request-response }
+  get-stock: { source: web, target: stock-api, protocol: http, pattern: request-response }

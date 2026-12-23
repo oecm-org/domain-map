@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Writes a synthetic dataset as JSON.
+// Writes a synthetic OECM model as JSON.
 // Usage: node packages/generator/src/main.ts --components 2000 --interactions 20000 [--seed 1]
 //          [--domains <count>] --output <file>
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { generateDataset } from './generate.ts';
+import { generateModel } from './generate.ts';
 
 const { values } = parseArgs({
   options: {
@@ -22,14 +22,14 @@ if (values.output === undefined) {
   process.exit(2);
 }
 
-const dataset = generateDataset({
+const model = generateModel({
   components: Number(values.components),
   interactions: Number(values.interactions),
   seed: Number(values.seed),
   ...(values.domains !== undefined ? { domains: Number(values.domains) } : {}),
 });
 mkdirSync(dirname(values.output), { recursive: true });
-writeFileSync(values.output, JSON.stringify(dataset));
+writeFileSync(values.output, JSON.stringify(model));
 process.stdout.write(
-  `Wrote ${values.output}: ${dataset.components?.length} components, ${dataset.interactions?.length} interactions\n`,
+  `Wrote ${values.output}: ${Object.keys(model.components ?? {}).length} components, ${Object.keys(model.interactions ?? {}).length} interactions\n`,
 );

@@ -44,6 +44,7 @@ import { flowLayout } from './compact.ts';
 import { frameCards, markPoint, marksAnchor, placesOf, type Place } from './places.ts';
 import { formatWay, routeWalk } from './way.ts';
 import './route.css';
+import { ZoomHint } from '../../components/Hint.tsx';
 
 /** Before, at, or after the selected step; "all" when no step is selected. */
 type StepState = 'all' | 'past' | 'current' | 'future';
@@ -221,12 +222,13 @@ function RouteView({
             type="checkbox"
             checked={follow}
             onChange={(event) => setFollow(event.target.checked)}
+            aria-label="Follow the steps"
           />
-          Follow the steps
+          Follow
         </label>
         <LevelControl />
         <FullscreenButton target={() => container.current?.closest('.route-renderer')} />
-        <p className="dm-note route-note">Hold Ctrl and scroll, or pinch, to zoom.</p>
+        <ZoomHint />
       </div>
       <div className="route-layout">
         <div
@@ -238,13 +240,12 @@ function RouteView({
         >
           {layout.status === 'pending' && (
             <p className="dm-status" role="status">
-              Drawing the map of {model.components.size.toLocaleString('en')} components...
+              Drawing the map…
             </p>
           )}
           {layout.status === 'failed' && (
             <p className="dm-status dm-failed" role="alert">
-              The map could not be drawn ({layout.message}). <a href={listHref}>Show the list</a>,
-              which has the same steps.
+              The map could not be drawn ({layout.message}). <a href={listHref}>Show the list</a>
             </p>
           )}
           {layout.status === 'ready' && (
@@ -663,11 +664,7 @@ function Caption({
     return (
       <div ref={ref} className="route-caption">
         <p className="route-caption-title">
-          {count} step{count === 1 ? '' : 's'} on this way
-        </p>
-        <p className="route-caption-hint">
-          Play the route, or go through it with Start walkthrough. Each decision on the way lets you
-          choose where it goes.
+          {count} step{count === 1 ? '' : 's'}
         </p>
       </div>
     );
@@ -739,7 +736,7 @@ function Ways({
   });
   return (
     <section className="route-ways" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>Ways through this flow</h2>
+      <h2 id={`${id}-title`}>Ways</h2>
       <ul>
         {named.map(({ way, name }) => (
           <li key={signature(way.walk)}>
@@ -760,7 +757,7 @@ function Ways({
           </li>
         ))}
       </ul>
-      {ways.length >= 64 && <p className="muted">The first 64 ways are listed.</p>}
+      {ways.length >= 64 && <p className="muted">First 64</p>}
     </section>
   );
 }

@@ -22,10 +22,13 @@ import {
   type Show,
 } from './layout.ts';
 import { Bubble } from '../../diagram/Bubble.tsx';
+import { count } from '../../components/count.ts';
+import { Hint } from '../../components/Hint.tsx';
 
 const SHOWS: { value: Show; label: string; param?: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'HTTP API', label: 'HTTP', param: 'http' },
+  { value: 'GraphQL', label: 'GraphQL', param: 'graphql' },
   { value: 'gRPC', label: 'gRPC', param: 'grpc' },
   { value: 'Events', label: 'Events', param: 'events' },
   { value: 'File format', label: 'Files', param: 'files' },
@@ -202,8 +205,8 @@ export default function ContractGraph({
         </div>
         <p className="graph-stats">
           <span>
-            {documented} interactions use {scope.operations.size} operations in{' '}
-            {scope.documents.length} documents
+            {count(scope.documents.length, 'document')} ·{' '}
+            {count(scope.operations.size, 'operation')} · {count(documented, 'interaction')}
           </span>
           {firstGap && (
             <a
@@ -215,8 +218,10 @@ export default function ContractGraph({
           )}
           {graph && partial && (
             <span className="stat-partial">
-              {whole.documents.length} documents are too many for one graph: it shows what is around
-              the selection
+              Around the selection{' '}
+              <Hint label="Why not all">
+                {whole.documents.length} documents are too many for one graph.
+              </Hint>
             </span>
           )}
           {firstUnused && (
@@ -224,7 +229,7 @@ export default function ContractGraph({
               className="stat stat-unused"
               href={selectionHref({ type: 'operation', key: firstUnused.key })}
             >
-              {unused} unused operation{unused === 1 ? '' : 's'}
+              {unused} unused
             </a>
           )}
         </p>
@@ -234,7 +239,7 @@ export default function ContractGraph({
             checked={gapsOnly}
             onChange={(event) => change({ gaps: event.target.checked ? 'only' : undefined })}
           />
-          Light up only what is missing
+          Gaps only
         </label>
       </div>
       <div className="workspace">
@@ -242,12 +247,12 @@ export default function ContractGraph({
           {!graph && <DocumentChooser documents={whole.documents} selectionHref={selectionHref} />}
           {graph && failed && (
             <p className="dm-status dm-failed" role="alert">
-              The graph could not be laid out. The reference shows the same contracts.
+              The graph could not be drawn; the reference shows the same contracts.
             </p>
           )}
           {graph && !failed && laid?.graph !== graph && (
             <p className="dm-status" role="status">
-              Laying out the contracts...
+              Drawing the contracts…
             </p>
           )}
           {graph && laid && laid.graph === graph && (
@@ -295,9 +300,12 @@ function DocumentChooser({
   return (
     <div className="graph-chooser">
       <p>
-        This dataset has {documents.length} documents with {scope.operations.size} operations, too
-        many for one graph. Pick a document, or a component in the reference view, and the graph
-        shows what is around it.
+        Pick a document{' '}
+        <Hint label="Why not all">
+          {documents.length} documents with {scope.operations.size} operations are too many for one
+          graph. Pick a document, or a component in the reference view, and the graph shows what is
+          around it.
+        </Hint>
       </p>
       <ul>
         {sorted.map((document) => {
@@ -816,25 +824,25 @@ function Legend() {
           <svg width="34" height="10" aria-hidden="true">
             <path d="M1,5 H31" className="edge edge-use" markerEnd="url(#cgr-arrow-use)" />
           </svg>
-          uses the operation of that row
+          Uses the operation
         </li>
         <li>
           <svg width="34" height="10" aria-hidden="true">
             <path d="M1,5 H33" className="edge edge-offer" />
           </svg>
-          the document is offered by, or carried by
+          Offered or carried by
         </li>
         <li>
           <svg width="34" height="10" aria-hidden="true">
             <path d="M1,5 H31" className="edge edge-gap" />
           </svg>
-          an interaction no document describes
+          No contract
         </li>
         <li>
-          <span className="legend-unused">unused</span> an operation nothing in the dataset uses
+          <span className="legend-unused">unused</span> Nothing uses it
         </li>
       </ul>
-      <p className="muted">Database reads and writes are left out; they are data, not contracts.</p>
+      <p className="muted">Without database access</p>
     </Bubble>
   );
 }

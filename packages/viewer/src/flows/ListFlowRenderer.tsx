@@ -94,7 +94,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
                 </span>
               ))}
               <PairLink first={interaction.sourceId} second={interaction.targetId}>
-                all between these two
+                Interactions →
               </PairLink>
             </p>
             {step.onFailure && (
@@ -197,8 +197,7 @@ function ListFlow({ flow, selected: key, stepHref }: FlowRendererProps) {
 
 function StepMarks({ step }: { step: Step }) {
   const marks: string[] = [];
-  if ('asyncBoundary' in step && step.asyncBoundary)
-    marks.push('continues asynchronously after this step');
+  if ('asyncBoundary' in step && step.asyncBoundary) marks.push('asynchronous');
   if ('retry' in step && step.retry) {
     const parts = [
       step.retry.maxAttempts ? `up to ${step.retry.maxAttempts} attempts` : undefined,

@@ -9,14 +9,13 @@ import {
   inSomeEnvironments,
   interactionMatches,
   scenarios,
-  validateDataset,
   walk,
   type Dataset,
   type Flow,
 } from '../src/index.ts';
+import { validateView } from './view.ts';
 
 const dataset: Dataset = {
-  specVersion: '0.9',
   dataset: { id: 'shop', name: 'Shop' },
   environments: [
     { id: 'production', name: 'Production' },
@@ -193,6 +192,6 @@ describe('a flow in an environment', () => {
   });
 
   it('holds together in every environment, as the validator finds', () => {
-    expect(validateDataset(dataset).diagnostics).toEqual([]);
+    expect(validateView(dataset).diagnostics).toEqual([]);
   });
 });

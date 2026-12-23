@@ -6,7 +6,7 @@ import { boxOf, layoutSwimlane, START } from '../src/flows/swimlane/layout.ts';
 
 const demo = validateText(
   readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.dataset.yaml'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'demo', 'wallet.oecm.yaml'),
     'utf8',
   ),
 ).dataset;

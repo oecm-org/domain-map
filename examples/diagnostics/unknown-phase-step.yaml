@@ -1,14 +1,27 @@
 # unknown-phase-step: a phase starts with a step that its flow does not have.
-specVersion: '0.9'
-dataset: { id: fixture, name: Unknown phase step }
+oecm: "1.0"
+id: fixture
+name: Unknown phase step
 components:
-  - { id: shop, name: Shop, kind: service }
+  shop:
+    name: Shop
+    kind: service
 flows:
-  - id: checkout
+  checkout:
     name: Checkout
-    phases:
-      - { id: order, name: Order, startStepId: take-order }
-      - { id: payment, name: Payment, startStepId: pay }
     steps:
-      - { type: action, id: take-order, componentId: shop, description: Takes the order. }
-      - { type: action, id: take-payment, componentId: shop, description: Takes the payment. }
+      - kind: action
+        id: take-order
+        performer: shop
+        description: Takes the order.
+      - kind: action
+        id: take-payment
+        performer: shop
+        description: Takes the payment.
+    phases:
+      - id: order
+        name: Order
+        start: take-order
+      - id: payment
+        name: Payment
+        start: pay

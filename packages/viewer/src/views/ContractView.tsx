@@ -24,6 +24,7 @@ import {
   type RendererState,
 } from '../renderers/state.ts';
 import { NotFound } from './NotFound.tsx';
+import { FilteredNote, PageTitle } from '../components/Hint.tsx';
 
 /** The parameters that name a part of a document, as contract links write them. */
 const TARGET_PARAMS = ['op', 'method', 'path', 'channel', 'message', 'pointer', 'label'] as const;
@@ -106,7 +107,13 @@ function ContractPage({ documentId }: { documentId?: string }) {
         </p>
       )}
       <header className="view-header">
-        <h1 id="contract-title">
+        <PageTitle
+          id="contract-title"
+          hint={
+            !document &&
+            'The contract documents of the dataset: what each component offers, who uses it, and the calls no contract describes.'
+          }
+        >
           {document
             ? located && located.pointer !== ''
               ? located.label
@@ -114,8 +121,8 @@ function ContractPage({ documentId }: { documentId?: string }) {
                 ? operation.title
                 : document.name
             : 'Contracts'}
-        </h1>
-        {document ? (
+        </PageTitle>
+        {document && (
           <p className="label-line">
             <span>{document.name}</span>
             <span className="kind">{document.format}</span>
@@ -126,19 +133,13 @@ function ContractPage({ documentId }: { documentId?: string }) {
               <span className="muted">version {document.documentVersion}</span>
             )}
           </p>
-        ) : (
-          <p className="lead">
-            The contract documents of the dataset: what each component offers, who uses it, and the
-            calls no contract describes.
-          </p>
         )}
         {missing && target && (
           <p className="notice">
-            {targetLabel(model, target)} does not exist in this document. The whole document is
-            shown instead.
+            {targetLabel(model, target)} is not in this document; all of it is shown.
           </p>
         )}
-        {documentId === undefined && <FilteredNote context={context} />}
+        {documentId === undefined && <DocumentsFiltered context={context} />}
       </header>
       {chosen !== renderer && (
         <p className="notice" role="status">
@@ -226,13 +227,12 @@ function describeOrigin(hash: string): string {
 }
 
 /** Says how many documents the filters leave, and that the uses are narrowed too. */
-function FilteredNote({ context }: { context: FilterContext }) {
+function DocumentsFiltered({ context }: { context: FilterContext }) {
   if (!hasActiveFilter(context.filter)) return null;
   const { shown, total } = hiddenDocuments(context);
   return (
-    <p className="muted" role="status">
-      Filtered: {shown} of {total} documents, with the uses and the calls without a contract that
-      match the filters.
-    </p>
+    <FilteredNote shown={shown} total={total} noun="documents">
+      The uses and the calls without a contract are those that match the filters.
+    </FilteredNote>
   );
 }

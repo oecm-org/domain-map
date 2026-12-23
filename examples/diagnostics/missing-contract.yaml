@@ -1,11 +1,37 @@
 # missing-contract: a covered component answers calls that no contract describes.
-specVersion: '0.9'
-dataset: { id: fixture, name: Missing contract }
+oecm: "1.0"
+id: fixture
+name: Missing contract
 components:
-  - { id: web, name: Web app, kind: web-client }
-  - { id: orders-api, name: Orders API, kind: service, coverage: covered }
-  - { id: stock-api, name: Stock API, kind: service, coverage: partial }
+  web:
+    name: Web app
+    kind: web-client
+  orders-api:
+    name: Orders API
+    coverage:
+      level: covered
+    kind: service
+  stock-api:
+    name: Stock API
+    coverage:
+      level: partial
+    kind: service
 interactions:
-  - { id: place, sourceId: web, targetId: orders-api, name: Place order, protocol: http, pattern: request-response }
-  - { id: track, sourceId: web, targetId: orders-api, name: Track order, protocol: http, pattern: request-response }
-  - { id: reserve, sourceId: orders-api, targetId: stock-api, name: Reserve stock, protocol: http, pattern: request-response }
+  place:
+    source: web
+    target: orders-api
+    name: Place order
+    protocol: http
+    pattern: request-response
+  track:
+    source: web
+    target: orders-api
+    name: Track order
+    protocol: http
+    pattern: request-response
+  reserve:
+    source: orders-api
+    target: stock-api
+    name: Reserve stock
+    protocol: http
+    pattern: request-response

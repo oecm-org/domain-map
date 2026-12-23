@@ -1,22 +1,49 @@
 # environment-mismatch: an interaction, a deployment or a flow step exists where what it rests on
 # does not.
-specVersion: '0.9'
-dataset: { id: fixture, name: Environment mismatch }
+oecm: "1.0"
+id: fixture
+name: Environment mismatch
 environments:
-  - { id: production, name: Production }
-  - { id: staging, name: Staging }
+  production:
+    name: Production
+  staging:
+    name: Staging
+systems:
+  sandbox:
+    name: Payment sandbox
+    environments:
+      - staging
+    external: true
 components:
-  - { id: shop, name: Shop, kind: service }
-  - { id: sandbox, name: Payment sandbox, kind: external-system, environmentIds: [staging] }
-interactions:
-  - { id: charge, sourceId: shop, targetId: sandbox, protocol: http, pattern: request-response }
-deploymentResources:
-  - { id: cluster, name: Cluster, kind: kubernetes-cluster }
+  shop:
+    name: Shop
+    kind: service
+resources:
+  cluster:
+    name: Cluster
+    kind: kubernetes-cluster
 deployments:
-  - { id: sandbox-in-production, componentId: sandbox, resourceId: cluster, environmentId: production }
+  sandbox-in-production:
+    system: sandbox
+    resources:
+      - cluster
+    environment: production
+interactions:
+  charge:
+    source: shop
+    target: sandbox
+    protocol: http
+    pattern: request-response
 flows:
-  - id: pay
+  pay:
     name: Pay
     steps:
-      - { type: interaction, id: charge-sandbox, interactionId: charge, environmentIds: [staging] }
-      - { type: action, id: confirm, componentId: sandbox, description: Confirms the charge. }
+      - kind: interaction
+        id: charge-sandbox
+        environments:
+          - staging
+        interaction: charge
+      - kind: action
+        id: confirm
+        performer: sandbox
+        description: Confirms the charge.

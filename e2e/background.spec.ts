@@ -18,17 +18,17 @@ test('leaves retired and peripheral components off a domain’s map until asked'
   await expect(card(page, 'storefront-api')).toBeAttached();
   await expect(card(page, 'classic-shop')).toHaveCount(0);
   await expect(card(page, 'storefront-metrics-job')).toHaveCount(0);
-  await expect(page.locator('.counts')).toContainText('2 retired or peripheral are not shown');
+  await expect(page.locator('.counts')).toContainText('2 hidden');
 
   // The switch draws them, marked, and the address keeps the choice.
-  const toggle = page.getByRole('checkbox', { name: 'Show retired and peripheral (2)' });
+  const toggle = page.getByRole('checkbox', { name: 'Retired and peripheral (2)' });
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect(page).toHaveURL(/background=shown/);
   await expect(card(page, 'classic-shop')).toHaveClass(/map-is-retired/);
   await expect(card(page, 'classic-shop')).toContainText('retired');
   await expect(card(page, 'storefront-metrics-job')).toContainText('peripheral');
-  await expect(page.locator('.counts')).not.toContainText('not shown');
+  await expect(page.locator('.counts')).not.toContainText('hidden');
 });
 
 test('shows a retired component on its own page, and marks a deprecated one', async ({ page }) => {

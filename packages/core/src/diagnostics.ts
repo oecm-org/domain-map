@@ -4,7 +4,9 @@ export type Severity = 'error' | 'warning' | 'info';
 export const DIAGNOSTIC_SEVERITY = {
   'parse-error': 'error',
   'duplicate-key': 'error',
-  'unsupported-spec-version': 'error',
+  'missing-version': 'error',
+  'unsupported-version': 'error',
+  'unresolved-model': 'error',
   'schema-violation': 'error',
   'duplicate-id': 'error',
   'duplicate-entry': 'error',
@@ -18,14 +20,13 @@ export const DIAGNOSTIC_SEVERITY = {
   'invalid-doc-target': 'error',
   'unknown-doc-target': 'error',
   'document-parse-error': 'error',
-  'invalid-content-file': 'error',
-  'invalid-part': 'error',
   'conflicting-environments': 'error',
   'external-reference': 'warning',
   'broken-reference': 'warning',
   'self-interaction': 'warning',
   'removed-id': 'warning',
-  'reference-in-other-part': 'warning',
+  'renamed-reference': 'warning',
+  'system-interaction': 'warning',
   'phase-order': 'warning',
   'missing-domain': 'warning',
   'missing-targets': 'warning',
@@ -37,7 +38,6 @@ export const DIAGNOSTIC_SEVERITY = {
   'uncovered-component': 'info',
   'system-candidate': 'info',
   'flow-without-phases': 'info',
-  'migrated-spec-version': 'info',
 } as const satisfies Record<string, Severity>;
 
 export type DiagnosticCode = keyof typeof DIAGNOSTIC_SEVERITY;
@@ -52,8 +52,6 @@ export interface Location {
 export interface RelatedLocation extends Partial<Location> {
   /** JSON Pointer to the related value. */
   path: string;
-  /** The file it is in, when a dataset is assembled from several files. */
-  file?: string;
 }
 
 export interface Diagnostic extends Partial<Location> {
@@ -64,8 +62,6 @@ export interface Diagnostic extends Partial<Location> {
   path: string;
   /** Another place involved, for example the first use of a duplicate ID. */
   related?: RelatedLocation;
-  /** The file it is in, when a dataset is assembled from several files. */
-  file?: string;
 }
 
 export function createDiagnostic(
