@@ -1,7 +1,7 @@
 import type { ContractOperation } from '@domain-map/core';
 
 /** The kinds of place an operation has: a path, a procedure or a channel. */
-export type PathFamily = 'http' | 'rpc' | 'events';
+export type PathFamily = 'http' | 'graphql' | 'rpc' | 'events';
 
 /** A step down the tree of places: a segment, or several when they hold nothing else. */
 export interface PathNode {
@@ -27,6 +27,7 @@ export interface PathTree {
 const FAMILY: Record<PathFamily, { title: string; join: (segments: readonly string[]) => string }> =
   {
     http: { title: 'HTTP paths', join: (segments) => `/${segments.join('/')}` },
+    graphql: { title: 'GraphQL fields', join: (segments) => segments.join('.') },
     rpc: { title: 'gRPC methods', join: (segments) => segments.join('.') },
     events: { title: 'Channels', join: (segments) => segments.join('/') },
   };
@@ -40,9 +41,10 @@ export function placeSegments(
       return operation.path === undefined
         ? undefined
         : { family: 'http', segments: operation.path.split('/').filter(Boolean) };
+    case 'graphql':
     case 'rpc': {
       const service = (operation.service ?? '').split('.').filter(Boolean);
-      return { family: 'rpc', segments: [...service, operation.name] };
+      return { family: operation.kind, segments: [...service, operation.name] };
     }
     case 'send':
     case 'receive': {
@@ -57,14 +59,14 @@ export function placeSegments(
 }
 
 /**
- * The places of every operation as trees, one for paths, one for procedures and one for
- * channels: a node for each segment, and a chain of segments that holds nothing else joined into
+ * The places of every operation as trees, one for paths, one for GraphQL fields, one for
+ * procedures and one for channels: a node for each segment, and a chain of segments that holds nothing else joined into
  * one, so that "/v1/orders/{id}" reads as "v1/orders" then "{id}"; the branches of a node in
  * alphabetical order, as in a tree of files. Families without operations are left out.
  */
 export function pathTrees(operations: readonly ContractOperation[]): PathTree[] {
   const trees: PathTree[] = [];
-  for (const family of ['http', 'rpc', 'events'] as const) {
+  for (const family of ['http', 'graphql', 'rpc', 'events'] as const) {
     const { title, join } = FAMILY[family];
     const root: PathNode = {
       key: `${family}:`,
@@ -100,7 +102,7 @@ export function pathTrees(operations: readonly ContractOperation[]): PathTree[] 
     }
     if (root.count === 0) continue;
     root.children = root.children
-      .map((child) => compact(child, family === 'rpc' ? '.' : '/'))
+      .map((child) => compact(child, family === 'http' || family === 'events' ? '/' : '.'))
       .sort((a, b) => a.label.localeCompare(b.label));
     trees.push({ family, title, root });
   }

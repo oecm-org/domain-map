@@ -69,14 +69,15 @@ The person who starts the agent prepares the ground:
    existing style where it already does.
 8. **Give every API its contract, and every call its operation.** A component whose code you
    read (coverage `covered`) and that others call over HTTP, gRPC or the like offers an API.
-   - Embed its OpenAPI, AsyncAPI or protobuf file as a document, with the file's text as
+   - Embed its OpenAPI, AsyncAPI, GraphQL or protobuf file as a document, with the file's text as
      `content`, and name it in the component's `documentation`.
    - When the repository has no such file, write an OpenAPI 3.1 document from its routes and
      controllers: every path and method, its parameters, and the request and response bodies as
      far as the code shows them. Embed that, and say in the document's description that it was
      written from the code.
    - Point each interaction that calls the API at the operation it uses: `documentation` with
-     the `document` and the `operationId`, or the `method` and `path`. Name the interaction after
+     the `document` and the `operationId`, or the `method` and `path`; for gRPC and GraphQL the
+     procedure or field as the `label`. Name the interaction after
      the operation, such as "Create order"; never "HTTP call" or the protocol.
    - An interaction without `documentation` shows as a call without a contract, and the
      operation as unused. The validator warns with `missing-contract` and `missing-targets`
@@ -96,7 +97,7 @@ The person who starts the agent prepares the ground:
 | Build files and entry points (`package.json`, `pom.xml`, `go.mod`, a `Dockerfile`)  | One component per deployable unit, with `kind`, `technologies` (language, runtime, framework, with a version) and `repositories`; several deployable units of one project together form a system (`system`), and modules inside one process are not components |
 | README, the documentation folder, decision records                                  | `summary`, `description` and `responsibilities`; glossary terms; a `document` source for what only the documents say                                                                                                                                           |
 | HTTP and gRPC clients, generated clients, base URLs in configuration                | Interactions from the caller to the callee, with `protocol`, `pattern: request-response` and `documentation` when the operation is known                                                                                                                       |
-| Routes and controllers, OpenAPI, AsyncAPI and protobuf files                        | Documents with their `content`, `documentation` on the component that offers them, the operations that interactions point at                                                                                                                                   |
+| Routes and controllers, OpenAPI, AsyncAPI, GraphQL and protobuf files               | Documents with their `content`, `documentation` on the component that offers them, the operations that interactions point at                                                                                                                                   |
 | Message producers and consumers, topic and queue names in configuration             | Channels with the broker as `parent`; an interaction from each producer to the channel and from the channel to each consumer, each with `documentation`                                                                                                        |
 | Database migrations, ORM entities, repositories or DAOs                             | A data-store component, a data store with it as `provider`, its `tables` and an `expected` snapshot; `dataAccess` on each database interaction                                                                                                                 |
 | Kubernetes manifests, Helm charts, Terraform, serverless configuration, deploy jobs | Resources (account, region, cluster, namespace, function) and one deployment per component and environment, with the `version` (image tag, chart app version) where it says                                                                                    |

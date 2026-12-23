@@ -12,7 +12,7 @@ import { HoverCard } from '../../components/HoverCard.tsx';
 import { PathPage, PathTreeNav } from './PathTree.tsx';
 import { ContractPanel, FormatBadge, OperationBadge, Party } from '../ContractPanel.tsx';
 import { FieldTree } from '../FieldTree.tsx';
-import { placeOf, usersHeading } from '../present.ts';
+import { answersHeading, placeOf, usersHeading } from '../present.ts';
 import type { ContractRendererProps, ContractSelection } from '../renderer.ts';
 import { requestSample, responseSample, SampleCode } from '../Samples.tsx';
 import { useContracts, type ContractScope } from '../scope.ts';
@@ -22,6 +22,7 @@ import { Hint } from '../../components/Hint.tsx';
 
 const FAMILIES: { family: ContractFamily; title: string }[] = [
   { family: 'HTTP API', title: 'HTTP APIs' },
+  { family: 'GraphQL', title: 'GraphQL APIs' },
   { family: 'gRPC', title: 'gRPC services' },
   { family: 'Events', title: 'Events' },
   { family: 'File format', title: 'File formats' },
@@ -816,7 +817,7 @@ function OperationSection({
 
         {operation.responses.length > 0 && (
           <div className="ref-block">
-            <h3>{operation.kind === 'rpc' ? 'Returns' : 'Responses'}</h3>
+            <h3>{answersHeading(operation)}</h3>
             <ul className="ref-responses">
               {operation.responses.map((outcome) => (
                 <li key={outcome.status}>
@@ -905,7 +906,7 @@ function Samples({
       {operation.responses.length > 0 && (
         <div className="ref-sample">
           <p className="ref-sample-label">
-            {operation.kind === 'rpc' ? 'Returns' : 'Response'}
+            {operation.responses[0]?.status === 'returns' ? 'Returns' : 'Response'}
             <span>from the schema</span>
           </p>
           {operation.responses.length > 1 && (

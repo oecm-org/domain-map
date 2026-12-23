@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { useHref } from '../components/links.tsx';
 import { KindIcon } from '../diagram/kinds.tsx';
 import './contracts.css';
-import { badgeOf, placeOf, providerHeading, usersHeading } from './present.ts';
+import { answersHeading, badgeOf, placeOf, providerHeading, usersHeading } from './present.ts';
 import type { ContractRendererProps, ContractSelection } from './renderer.ts';
 import { useContracts } from './scope.ts';
 import { Hint, NothingSelected } from '../components/Hint.tsx';
@@ -23,7 +23,7 @@ export interface PanelAction {
   run(): void;
 }
 
-/** The kind of an operation as a colored badge: the HTTP method, RPC, SEND, RECEIVE or FILE. */
+/** The kind of an operation as a colored badge: the HTTP method, RPC, QUERY, SEND, RECEIVE or FILE. */
 export function OperationBadge({ operation }: { operation: ContractOperation }) {
   const badge = badgeOf(operation);
   return <span className={`op-badge op-${badge.toLowerCase()}`}>{badge}</span>;
@@ -35,11 +35,13 @@ export function FormatBadge({ document }: { document: ContractDocumentFacts }) {
       ? 'OpenAPI'
       : document.format === 'asyncapi'
         ? 'AsyncAPI'
-        : document.format === 'protobuf'
-          ? 'protobuf'
-          : document.format === 'markdown'
-            ? 'Markdown'
-            : document.format;
+        : document.format === 'graphql'
+          ? 'GraphQL'
+          : document.format === 'protobuf'
+            ? 'protobuf'
+            : document.format === 'markdown'
+              ? 'Markdown'
+              : document.format;
   return <span className={`format-badge format-${document.format}`}>{label}</span>;
 }
 
@@ -311,7 +313,7 @@ function PayloadSummary({ operation }: { operation: ContractOperation }) {
       )}
       {operation.responses.length > 0 && (
         <section>
-          <h3>{operation.kind === 'rpc' ? 'Returns' : 'Responses'}</h3>
+          <h3>{answersHeading(operation)}</h3>
           <ul className="details-plain">
             {operation.responses.map((outcome) => (
               <li key={outcome.status}>

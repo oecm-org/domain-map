@@ -1,5 +1,11 @@
 import type { DocTarget, Document, Interaction } from '../view/types.ts';
 import { inspectDocument } from '../documents.ts';
+import {
+  parseGraphql,
+  type GraphqlField,
+  type GraphqlRef,
+  type GraphqlSchema,
+} from '../formats/graphql.ts';
 import { parseMarkdown, type Block, type Inline } from '../formats/markdown.ts';
 import { findType, isScalar, parseProto, type ProtoFile } from '../formats/protobuf.ts';
 import { joinPointer, resolvePointer } from '../pointer.ts';
@@ -13,7 +19,7 @@ import type { DatasetModel } from './model.ts';
 // nothing uses, and every field name across documents. The facts are worked out once per
 // model and shared, so callers must not change them.
 
-export type ContractOperationKind = 'http' | 'rpc' | 'send' | 'receive' | 'file';
+export type ContractOperationKind = 'http' | 'rpc' | 'graphql' | 'send' | 'receive' | 'file';
 
 /** One field of a payload, with the fields inside it. */
 export interface ContractField {
@@ -108,6 +114,7 @@ export interface ContractOperation {
   /** The name a developer knows it by: operationId, procedure or operation key. */
   name: string;
   kind: ContractOperationKind;
+  /** The HTTP method, or for GraphQL "query", "mutation" or "subscription". */
   method?: string;
   path?: string;
   channel?: string;
@@ -116,6 +123,7 @@ export interface ContractOperation {
   message?: string;
   /** Every message it carries. */
   messages: string[];
+  /** The service of a procedure, or the type of a GraphQL field, such as "Query". */
   service?: string;
   /** A webhook: the operation is called by the provider of the document. */
   webhook?: boolean;
@@ -150,7 +158,7 @@ export interface ContractDefinition {
   usedBy: string[];
 }
 
-export type ContractFamily = 'HTTP API' | 'gRPC' | 'Events' | 'File format' | 'Other';
+export type ContractFamily = 'HTTP API' | 'GraphQL' | 'gRPC' | 'Events' | 'File format' | 'Other';
 
 export interface ContractDocumentFacts {
   id: string;
@@ -445,6 +453,7 @@ export function contractTargetOf(model: DatasetModel, operation: ContractOperati
       }
       target.operationId = operation.name;
       return target;
+    case 'graphql':
     case 'rpc': {
       const document = describeContracts(model).documents.find(
         (item) => item.id === operation.documentId,
@@ -509,6 +518,8 @@ function familyOf(format: Document['format']): ContractFamily {
   switch (format) {
     case 'openapi':
       return 'HTTP API';
+    case 'graphql':
+      return 'GraphQL';
     case 'protobuf':
       return 'gRPC';
     case 'asyncapi':
@@ -591,6 +602,13 @@ function readDocument(model: DatasetModel, document: Document): ContractDocument
         usedBy: [],
       })),
     ];
+  } else if (document.format === 'graphql') {
+    const schema = parseGraphql(document.content);
+    const description =
+      document.description ?? schema.types.get(schema.roots[0]?.type ?? '')?.description;
+    if (description) result.description = description;
+    result.operations = graphqlOperations(document.id, schema);
+    result.definitions = graphqlDefinitions(document.id, schema);
   } else if (document.format === 'markdown') {
     const blocks = parseMarkdown(document.content);
     result.blocks = blocks;
@@ -1078,6 +1096,152 @@ function protoFields(
   });
 }
 
+// GraphQL
+
+const GRAPHQL_SCALARS: Record<string, string> = {
+  String: 'string',
+  ID: 'string (ID)',
+  Int: 'integer',
+  Float: 'number',
+  Boolean: 'boolean',
+};
+/** Types refer to each other in every direction, so a tree of them all would hardly end. */
+const GRAPHQL_DEPTH = 4;
+
+/** What a client can ask for: the fields of the types that the schema starts with. */
+function graphqlOperations(documentId: string, schema: GraphqlSchema): ContractOperation[] {
+  return schema.roots.flatMap(({ operation, type: root }) =>
+    (schema.types.get(root)?.fields ?? []).map((field): ContractOperation => {
+      const type = schema.types.get(field.type.name);
+      return {
+        ...blankOperation(documentId, field.name, 'graphql'),
+        // A query and a mutation may have the same name.
+        key: `${documentId}/${root}.${field.name}`,
+        method: operation,
+        service: root,
+        path: `${root}.${field.name}`,
+        title: field.description ? firstSentence(field.description) : field.name,
+        ...(field.description ? { summary: field.description } : {}),
+        deprecated: field.deprecated !== undefined,
+        ...(field.arguments.length > 0
+          ? {
+              request: graphqlPayload(schema, field.arguments, {
+                role: 'request',
+                label: 'Arguments',
+                type: 'object',
+                list: false,
+              }),
+            }
+          : {}),
+        responses: [
+          {
+            status: 'returns',
+            payload: {
+              ...graphqlPayload(schema, type?.fields ?? [], {
+                role: 'response',
+                label: 'Result',
+                type: graphqlTypeText(field.type),
+                list: field.type.list,
+                ...(type ? { definition: type.name } : {}),
+              }),
+              ...(type?.description ? { description: type.description } : {}),
+            },
+          },
+        ],
+      };
+    }),
+  );
+}
+
+function graphqlPayload(
+  schema: GraphqlSchema,
+  list: readonly GraphqlField[],
+  about: Pick<ContractPayload, 'role' | 'label' | 'type' | 'list' | 'definition'>,
+): ContractPayload {
+  const known = about.definition === undefined ? [] : [about.definition];
+  const fields = graphqlFields(schema, list, known);
+  const reaches = new Set(known);
+  const walk = (items: readonly ContractField[]) => {
+    for (const field of items) {
+      if (field.definition) reaches.add(field.definition);
+      walk(field.children);
+    }
+  };
+  walk(fields);
+  return { ...about, fields, examples: [], reaches: [...reaches] };
+}
+
+function graphqlTypeText(type: GraphqlRef): string {
+  const base = GRAPHQL_SCALARS[type.name] ?? type.name;
+  return type.list ? `array of ${base}` : base;
+}
+
+/** The types that a value of a union or an interface can have. */
+function graphqlMembers(schema: GraphqlSchema, name: string): string[] {
+  const type = schema.types.get(name);
+  if (type?.kind !== 'interface') return type?.members ?? [];
+  return [...schema.types.values()]
+    .filter((item) => item.implements.includes(name) && item.kind === 'object')
+    .map((item) => item.name);
+}
+
+function graphqlFields(
+  schema: GraphqlSchema,
+  fields: readonly GraphqlField[],
+  trail: readonly string[],
+): ContractField[] {
+  return fields.map((item) => {
+    const type = schema.types.get(item.type.name);
+    const members = graphqlMembers(schema, item.type.name);
+    const field: ContractField = {
+      name: item.name,
+      type: graphqlTypeText(item.type),
+      required: item.type.required && item.defaultValue === undefined,
+      constraints: [
+        ...(members.length > 0 ? [`one of ${members.join(', ')}`] : []),
+        ...(item.arguments.length > 0
+          ? [`arguments: ${item.arguments.map(({ name }) => name).join(', ')}`]
+          : []),
+        ...(item.defaultValue !== undefined ? [`default ${item.defaultValue}`] : []),
+        ...(item.deprecated !== undefined
+          ? [`deprecated${item.deprecated ? `: ${item.deprecated}` : ''}`]
+          : []),
+      ],
+      repeated: item.type.list,
+      children: [],
+      ...(item.description ? { description: item.description } : {}),
+    };
+    if (!type) return field;
+    field.definition = type.name;
+    if (type.kind === 'enum') field.values = [...type.values];
+    else if (trail.includes(type.name)) field.circular = true;
+    else if (trail.length < GRAPHQL_DEPTH)
+      field.children = graphqlFields(schema, type.fields, [...trail, type.name]);
+    return field;
+  });
+}
+
+function graphqlDefinitions(documentId: string, schema: GraphqlSchema): ContractDefinition[] {
+  return [...schema.types.values()]
+    .filter((type) => !schema.roots.some((root) => root.type === type.name))
+    .map((type) => {
+      const members = graphqlMembers(schema, type.name);
+      const kind = { object: 'type', input: 'input type' }[type.kind as string] ?? type.kind;
+      return {
+        key: `${documentId}#${type.name}`,
+        documentId,
+        name: type.name,
+        kind: type.kind === 'enum' ? 'enum' : 'schema',
+        type: members.length > 0 ? `${kind} of ${members.join(', ')}` : kind,
+        ...(type.description ? { description: type.description } : {}),
+        list: false,
+        fields: graphqlFields(schema, type.fields, [type.name]),
+        ...(type.kind === 'enum' ? { values: [...type.values] } : {}),
+        usedBy: [],
+      };
+    });
+}
+
 // Markdown
 
 function plain(content: readonly Inline[]): string {
@@ -1455,6 +1619,10 @@ export function operationSourceLines(
     while (start > 0 && /^\s*\/\//.test(lines[start - 1] ?? '')) start--;
     return { start: start + 1, end: index + 1 };
   }
+  if (document.format === 'graphql')
+    return parseGraphql(document.content)
+      .types.get(operation.service ?? '')
+      ?.fields.find((field) => field.name === operation.name)?.lines;
   if (document.format === 'markdown') return { start: 1, end: lines.length };
   const pointer = operation.pointer?.split('/').slice(1) ?? [];
   if (pointer.length === 0) return undefined;

@@ -476,7 +476,7 @@ function conventions(dataset: Dataset): Diagnostic[] {
       createDiagnostic(
         'missing-contract',
         joinPointer('', 'components', index),
-        `component '${component.id}' is covered and answers ${calls.length} call${calls.length === 1 ? '' : 's'} (${protocols}) that no contract describes: embed its OpenAPI, AsyncAPI or protobuf document, or write one from its routes, name it in documentation, and point the calls at its operations`,
+        `component '${component.id}' is covered and answers ${calls.length} call${calls.length === 1 ? '' : 's'} (${protocols}) that no contract describes: embed its OpenAPI, AsyncAPI, GraphQL or protobuf document, or write one from its routes, name it in documentation, and point the calls at its operations`,
       ),
     );
   });

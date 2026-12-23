@@ -228,6 +228,117 @@ describe('the contract facts of other datasets', () => {
     expect(owner?.children[1]?.children).toEqual([]);
   });
 
+  it('reads the fields that a GraphQL schema starts with as its operations', () => {
+    const schema = `
+schema @link(url: "https://example.com/spec") { query: RootQuery, mutation: Mutation }
+
+"What the shop answers."
+type RootQuery {
+  # Comments are left out.
+  """
+  One order. It is null
+    when it is of another customer.
+  """
+  order(id: ID!, language: String = "en", filter: Filter = { states: [OPEN], max: 5 }): Order @cost(weight: 2)
+  "The orders of a customer."
+  orders(first: Int! = 20): [Order!]!
+}
+type Mutation { cancel(id: ID!): Order @deprecated(reason: "Use close") }
+extend type RootQuery { search(words: [String!]!): [Result] }
+
+type Order implements Node & Timed @key(fields: "id") {
+  id: ID!, state: State!, lines(first: Int): [Line!]!, placedAt: DateTime
+}
+interface Node { id: ID! }
+interface Timed { placedAt: DateTime }
+type Line { product: Product!, order: Order! }
+type Product { name: String!, price: Float, sold: Boolean! }
+union Result = | Order | Product
+enum State { "Not paid yet." OPEN PAID @deprecated }
+input Filter { states: [State!], max: Int = 10 }
+scalar DateTime @specifiedBy(url: "https://example.com/time")
+directive @cost(weight: Int = 1) repeatable on FIELD_DEFINITION | OBJECT
+type Subscribed { by: Node }`;
+    const facts = factsOf({
+      components: [service('a'), service('b')],
+      documents: [document('shop', 'graphql', schema)],
+      interactions: [
+        call('a-reads', 'a', 'b', [{ documentId: 'shop', label: 'order' }]),
+        call('a-cancels', 'a', 'b', [{ documentId: 'shop', label: 'Mutation.cancel' }]),
+        call('a-asks', 'a', 'b', [{ documentId: 'shop', label: 'Order' }]),
+      ],
+    });
+    const [shop] = facts.documents;
+    expect(shop).toMatchObject({ family: 'GraphQL', description: 'What the shop answers.' });
+    expect(shop?.operations.map((item) => [item.key, item.method, item.deprecated])).toEqual([
+      ['shop/RootQuery.order', 'query', false],
+      ['shop/RootQuery.orders', 'query', false],
+      ['shop/RootQuery.search', 'query', false],
+      ['shop/Mutation.cancel', 'mutation', true],
+    ]);
+    expect(facts.byInteraction).toEqual(
+      new Map([
+        ['a-reads', ['shop/RootQuery.order']],
+        ['a-cancels', ['shop/Mutation.cancel']],
+      ]),
+    );
+    expect(facts.gaps.map((gap) => gap.interactionId)).toEqual(['a-asks']);
+
+    const order = facts.operations.get('shop/RootQuery.order');
+    expect(order?.summary).toBe('One order. It is null\n  when it is of another customer.');
+    expect(order?.request?.fields.map((field) => [field.name, field.type, field.required])).toEqual(
+      [
+        ['id', 'string (ID)', true],
+        ['language', 'string', false],
+        ['filter', 'Filter', false],
+      ],
+    );
+    expect(order?.request?.fields[2]?.constraints).toEqual(['default { states: [OPEN], max: 5 }']);
+    const result = order?.responses[0]?.payload;
+    expect(result).toMatchObject({ type: 'Order', definition: 'Order', list: false });
+    expect(result?.reaches).toEqual(['Order', 'State', 'Line', 'Product', 'DateTime']);
+    const lines = result?.fields.find((field) => field.name === 'lines');
+    expect(lines).toMatchObject({ type: 'array of Line', constraints: ['arguments: first'] });
+    expect(lines?.children.map((field) => [field.name, field.circular ?? false])).toEqual([
+      ['product', false],
+      ['order', true],
+    ]);
+    expect(facts.operations.get('shop/RootQuery.search')?.responses[0]?.payload).toMatchObject({
+      type: 'array of Result',
+      list: true,
+    });
+
+    const types = new Map(shop?.definitions.map((item) => [item.name, item]));
+    expect(types.get('Result')?.type).toBe('union of Order, Product');
+    expect(types.get('Subscribed')?.fields[0]?.constraints).toEqual(['one of Order']);
+    expect(types.get('State')).toMatchObject({ kind: 'enum', values: ['OPEN', 'PAID'] });
+    expect(types.has('RootQuery')).toBe(false);
+
+    const text = schema.split('\n');
+    const shown = (key: string) => {
+      const operation = facts.operations.get(key);
+      const range = shop && operation && operationSourceLines(shop, operation);
+      return range && text.slice(range.start - 1, range.end);
+    };
+    expect(shown('shop/RootQuery.orders')).toEqual([
+      '  "The orders of a customer."',
+      '  orders(first: Int! = 20): [Order!]!',
+    ]);
+    expect(shown('shop/RootQuery.order')).toHaveLength(5);
+  });
+
+  it('reads what it can of a GraphQL document that is cut off or holds no schema', () => {
+    const operations = (content: string) =>
+      factsOf({
+        components: [service('a')],
+        documents: [document('cut', 'graphql', content)],
+      }).documents[0]?.operations.map((item) => item.name);
+    expect(operations('type Query { a: Int, b(c: [Int = [1, {d: ')).toEqual(['a']);
+    expect(operations('query Orders($id: ID!) { order(id: $id) { type id } }')).toEqual([]);
+    expect(operations('type')).toEqual([]);
+    expect(operations('{')).toEqual([]);
+  });
+
   it('uses the receive operation for a channel target on the receiving side', () => {
     const events = {
       asyncapi: '3.0.0',

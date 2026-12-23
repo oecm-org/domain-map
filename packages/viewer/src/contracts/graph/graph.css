@@ -199,6 +199,9 @@
   transition: opacity 0.15s;
 }
 
+.cgr-view .family-graphql {
+  --family: var(--op-graphql);
+}
 .cgr-view .family-grpc {
   --family: var(--op-rpc);
 }

@@ -588,9 +588,10 @@ one part of it. Use at most one way of locating:
 
 The validator checks that the operation, channel, message or fragment exists.
 
-`label` names the place for readers. In formats without these locators, such as protobuf or
-Markdown, it is the only way to name the place, for example `ReserveFunds` for a gRPC method; the
-viewer shows it and may use it to find that place in the document.
+`label` names the place for readers. In formats without these locators, such as protobuf, GraphQL
+or Markdown, it is the only way to name the place: `ReserveFunds` for a gRPC method, or `order` for
+a field of the type `Query` or `Mutation`. The viewer shows it and uses it to find that place in
+the document. A call that asks for several fields names each in an entry of its own.
 
 ## Data stores
 
