@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.31.0](https://github.com/apostx/domain-map/compare/v0.30.0...v0.31.0) (2026-12-23)
+
+
+### Features
+
+* **core:** read the operations of GraphQL schemas ([#170](https://github.com/apostx/domain-map/issues/170)) ([e54823e](https://github.com/apostx/domain-map/commit/e54823ef82ae02a2c517d95deb1a09ee942e9162))
+* **demo:** take the demos from oecm-examples ([#171](https://github.com/apostx/domain-map/issues/171)) ([bf94d54](https://github.com/apostx/domain-map/commit/bf94d54ff44f407b8dc077ede881e71ed5f89951))
+* **viewer:** keep the pages to short labels, with explanations behind hints ([#167](https://github.com/apostx/domain-map/issues/167)) ([fa39678](https://github.com/apostx/domain-map/commit/fa3967845935fb627218d5f73f9950be9c6f0dc9))
+
+
+### Bug Fixes
+
+* **core:** split the LikeC4 pictures that are too large to lay out ([#169](https://github.com/apostx/domain-map/issues/169)) ([104fa05](https://github.com/apostx/domain-map/commit/104fa05c4391a8ea79ecaa00ba38e1791698dbb6))
+
 ## [0.30.0](https://github.com/apostx/domain-map/compare/v0.29.1...v0.30.0) (2026-12-23)
 
 
