@@ -1,7 +1,7 @@
 # OECM 1.1 schemas
 
 A copy of the JSON Schemas of the
-[Open Enterprise Context Model](https://github.com/apostx/open-enterprise-context-model) 1.1:
+[Open Enterprise Context Model](https://github.com/oecm-org/open-enterprise-context-model) 1.1:
 `schemas/1.1` of release 1.1.0 (last changed in commit `2126a31`), unmodified, under the Apache
 License 2.0. DomainMap depends on no package or tool of OECM. The schemas of a released version do
 not change.

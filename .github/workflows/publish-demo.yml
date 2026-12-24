@@ -1,7 +1,7 @@
 name: Publish the demo site
 
 # Builds the viewer and publishes it with the demo datasets to the public repository
-# apostx/domain-map-demo, which GitHub Pages serves. Release Please calls it after each release;
+# oecm-org/domain-map-demo, which GitHub Pages serves. Release Please calls it after each release;
 # it can also be run by hand. Only the built viewer, the licenses and a README leave this
 # repository, and only after tools/release/site.ts found no trace of a private machine in them.
 # Needs the secret DEMO_DEPLOY_KEY: the private half of a deploy key with write access to the
@@ -32,7 +32,7 @@ jobs:
       - name: Check out the public site
         uses: actions/checkout@v7
         with:
-          repository: apostx/domain-map-demo
+          repository: oecm-org/domain-map-demo
           ssh-key: ${{ secrets.DEMO_DEPLOY_KEY }}
           path: site
       - name: Assemble the site and check it for private traces

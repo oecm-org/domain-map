@@ -1,6 +1,6 @@
 # Model reference
 
-DomainMap reads one model of the [Open Enterprise Context Model](https://github.com/apostx/open-enterprise-context-model)
+DomainMap reads one model of the [Open Enterprise Context Model](https://github.com/oecm-org/open-enterprise-context-model)
 (OECM), version 1.0 or 1.1. The OECM specification defines every member; this page says which of
 them DomainMap reads, what each becomes in the views, and what it leaves out
 ([ADR 0022](adr/0022-oecm-as-the-input-format.md)). The [producer guide](producer-guide.md)
@@ -26,7 +26,7 @@ components:
 - **One resolved document.** DomainMap reads a single JSON or YAML document. `models` (a list of
   other models) and `$include` or `$includeText` anywhere outside an `x-` member are reported as
   `unresolved-model`: resolve them first, for example with `oecm export --format oecm` of the
-  [reference tooling](https://github.com/apostx/oecm-tools). Contract documents are embedded as `documents` with
+  [reference tooling](https://github.com/oecm-org/oecm-tools). Contract documents are embedded as `documents` with
   their `content`.
 - **Both forms.** A model with a `namespace` has local keys (`ledger-service`), and its
   references may be local (`ledger-service`), qualified (`payments/ledger-service`) or at the

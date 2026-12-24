@@ -1,7 +1,7 @@
 # Producer guide
 
 This guide explains how to describe a software system as an
-[OECM](https://github.com/apostx/open-enterprise-context-model) model that DomainMap shows well,
+[OECM](https://github.com/oecm-org/open-enterprise-context-model) model that DomainMap shows well,
 by hand or with a tool: how to go about it, how to model common situations, and what the viewer
 does with each part. The OECM specification defines the model; this guide is about using it
 for DomainMap. Four other pages complete it:
@@ -116,7 +116,7 @@ about IDs that disappeared since an earlier revision.
 DomainMap reads one resolved document. A model that lists other `models`, or uses `$include` or
 `$includeText`, is reported as `unresolved-model`: resolve it into one document first, with the
 contract documents embedded in `content`. The `oecm` command of the
-[reference tooling of OECM](https://github.com/apostx/oecm-tools) writes that document, the
+[reference tooling of OECM](https://github.com/oecm-org/oecm-tools) writes that document, the
 normalized form:
 
 ```sh

@@ -2,7 +2,7 @@
 
 A coding agent that can read a system's repositories can write its model and keep it up to
 date. DomainMap reads models of the
-[Open Enterprise Context Model](https://github.com/apostx/open-enterprise-context-model)
+[Open Enterprise Context Model](https://github.com/oecm-org/open-enterprise-context-model)
 (OECM). This page is the agent's working method: what to read, what it becomes, how to mark what
 is uncertain, how to check the result, and how to update a model from the commits that changed
 since the last run. Give it to the agent together with the [producer guide](producer-guide.md),

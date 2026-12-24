@@ -69,7 +69,7 @@ The drawing carries the meaning; the viewer's own texts name things and step bac
 ## The demos
 
 The four demos of the start page are copies from
-[oecm-examples](https://github.com/apostx/oecm-examples)
+[oecm-examples](https://github.com/oecm-org/oecm-examples)
 ([ADR 0024](adr/0024-demos-from-oecm-examples.md)). Change them there, then take the change over:
 
 ```sh
@@ -80,8 +80,8 @@ npm run examples:update -- <commit>   # or a given one
 ## Publishing the demo site
 
 Each release publishes a built copy of the viewer with the demo datasets to the public
-repository `apostx/domain-map-demo`, which GitHub Pages serves at
-https://apostx.github.io/domain-map-demo/. The source stays in this repository.
+repository `oecm-org/domain-map-demo`, which GitHub Pages serves at
+https://oecm-org.github.io/domain-map-demo/. The source stays in this repository.
 
 - Release Please calls [publish-demo.yml](../.github/workflows/publish-demo.yml) when it has
   made a release; the workflow can also be run by hand from the Actions tab.
