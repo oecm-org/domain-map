@@ -73,6 +73,9 @@ npm run viewer -- --dir site
 Running the command again replaces the site; see
 [a site with your model](docs/viewer.md#a-site-with-your-model).
 
+[OECM Prism](https://github.com/oecm-org/oecm-prism) does this whenever the model changes. It runs in
+Docker, and shows the model in DomainMap, on its LikeC4 page and in the viewers of other formats.
+
 ## Writing and checking a model
 
 The [producer guide](docs/producer-guide.md) explains how to describe a system so that DomainMap
