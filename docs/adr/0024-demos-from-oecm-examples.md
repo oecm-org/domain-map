@@ -30,7 +30,7 @@ Where do the demos live, and how does DomainMap get them?
 
 Chosen option: 3.
 
-- **Where.** [oecm-examples](https://github.com/apostx/oecm-examples) holds the library, the
+- **Where.** [oecm-examples](https://github.com/oecm-org/oecm-examples) holds the library, the
   grocery, the wallet and the marketplace with its generator. They are changed there.
 - **Copies.** `npm run examples:update` copies the four files at the latest commit, or at the one
   it is given, and writes the commit and the checksums into `examples/upstream.json`. A test

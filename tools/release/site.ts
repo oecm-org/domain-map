@@ -16,7 +16,7 @@ import {
 import { join, relative, resolve } from 'node:path';
 
 /** Where the site is served; links in its README point there. */
-export const SITE_URL = 'https://apostx.github.io/domain-map-demo/';
+export const SITE_URL = 'https://oecm-org.github.io/domain-map-demo/';
 
 /** What must never reach a public build, by what it would give away. */
 export const FORBIDDEN: readonly { what: string; pattern: RegExp }[] = [
